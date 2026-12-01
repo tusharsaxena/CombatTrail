@@ -214,6 +214,7 @@ local SUITES = {
     { name = "test_layout_cap", dir = "tests/_kit/" },
     { name = "test_lizard_sighted", dir = "tests/_kit/" },
     { name = "test_client_globals", dir = "tests/_kit/" },
+    { name = "test_toc_paths", dir = "tests/_kit/" },
     -- The diagnostics contract, against this addon's dispatcher (Kit.diagnostics below), and the skin
     -- switch over this addon's painted surfaces (Kit.skinSwitch below, tests/skin_surfaces.lua).
     { name = "test_diagnostics_contract", dir = "tests/_kit/" },
