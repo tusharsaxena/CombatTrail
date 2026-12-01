@@ -1,0 +1,1 @@
+SD124-CT pass: docs true vs code (LibKa0s v1.124.0 d77d485, kit rev 68, badge 1871 = test-cases Total, Style.FollowTip at 4 hovers, validate-seeds.md moved per documentation-§3 six-row rule); SD commit docs-only (no lua/toc/libs/kit), CRLF as declared; gate re-run: Retail 1871 passed/0 failed/1 skipped, Forever 1861/0/1, luacheck 0/0 in 221 files
