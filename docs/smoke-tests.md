@@ -22,6 +22,7 @@ owner runs them; an agent never marks a row passed. Every check names its client
 | (not run yet) | 0.1.0, branch `feat/2026-11-25-combat-sequence` (the owner's Combat Sequence ruling of 2026-11-25: new SM-CT-SQ1 to SM-CT-SQ11; superseded wholly or in part, and amended to say so: SM-CT-LG3, LG13, LG14, LG15, LG16, LG17 and LG25, and in their HIT, HEAL, Amount, chip or name wording SM-CT-LG2, LG7, LG19, R40, R41, R43, R44, S13 and L3; no row carried a pass mark to withdraw) | |
 | (not run yet) | 0.1.0, branch `feat/2026-11-26-owner-feedback-round4` (the owner's fourth feedback round: new R4-CT-SM1 to R4-CT-SM9; the rulings recorded on SM-CT-LG22 and SM-CT-LG27; superseded in part, and amended to say so: SM-CT-H12, LG1, LG11, LG14, LG17, LG21, LG22 and SQ9) | |
 | (not run yet) | 0.1.0, branch `feat/2026-11-26-owner-feedback-round5` (the owner's fifth feedback round: new R5-CT-SM1 to R5-CT-SM4) | |
+| (not run yet) | 0.1.0, branch `feat/2026-12-01-revendor-libka0s-v1-124` (LibKa0s v1.124.0; RV124A-CT: an item tooltip follows its growth, SM-CT-T17) | |
 | (not run yet) | 0.1.0, branch `feat/2026-11-13-callout` (the center call-out: SM-CT-RM12, RM14, RM31, RM77 to RM92; the showcase and the samples' alerts: SM-CT-M6, M7; WoW Forever's live Pet figure: SM-CT-P8, SM-CT-H15; the sim window beside the Race window: SM-CT-M4; the Forever Multi-Shot ID: SM-CT-M5; LibKa0s v1.102.0's call-out look and the one tab with no sample line: SM-CT-RM82, RM84, RM85, RM91, RM92) | |
 
 ## How to run it
