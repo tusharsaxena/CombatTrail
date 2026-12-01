@@ -53,12 +53,23 @@ cursor, and none is offset from a corner of its control.
   the docked lane, side by side or wider. A free lane, or one on a unit frame (the client's frame,
   never in the group), is its own group. The compare, the gear view and the timeline stand on their
   own, so each is its own group.
+- **Late growth** (`Style.FollowTip`, the library's `FollowGrowth`, Tooltip minor 2, item RV124A-CT).
+  A client item tooltip the client fills after Show (an uncached item reads *Retrieving item
+  information* first) grows after it is placed. The four hovers that fill one follow it once placed:
+  the gear view's slots, the Gear and Talents cells, the Usage rows and the compare's used-item
+  lines. Each size change re-runs the body rule while the hovered element owns the shown tooltip, so
+  a grown tooltip stays beside the window and level with the element, moving to the window's left
+  when it no longer fits on the right. The follow ends when the tooltip hides or changes owner. With
+  a version 1 Tooltip copy or no library, nothing follows and the first placement stands. Spell
+  hovers do not follow: their data is ready at Show.
 - **The fallback**, used with no library or with geometry the library cannot read (a secret
   included), attaches the tooltip centered 2 px above the element. It never uses the cursor.
 - **Verification**: `tests/test_tooltip_place.lua` covers the seam on the kit's fake screen
   (`mock_screen.lua`), with right-fits and left-fallback layouts, the chrome flip, the group and the
-  fallback, and the docked lanes (side by side, the default dock with a wider Pet lane, a hidden
-  docked lane, undocked). It also sweeps every hover on every window in test mode for an `ANCHOR_NONE` owner and a
+  fallback, the docked lanes (side by side, the default dock with a wider Pet lane, a hidden
+  docked lane, undocked), and late growth (a grown tooltip left alone when not followed, re-placed
+  to the window's left when followed, the follow ended by a hide, nothing with a version 1 copy, and
+  the four item hovers following by the hovered element). It also sweeps every hover on every window in test mode for an `ANCHOR_NONE` owner and a
   placement, checks the named surfaces by rule, and guards the source against any anchor but
   `ANCHOR_NONE`.
 

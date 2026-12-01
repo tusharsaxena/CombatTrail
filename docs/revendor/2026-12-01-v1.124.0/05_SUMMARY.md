@@ -27,3 +27,21 @@ bundle, and it adds to this summary too. The owner decided the adoptions upfront
 Nothing else was owed. No test pins a library minor exactly. `LIB_FILES` comes from `LibKa0s.xml`, so it
 needs no edit. No surface-parity test or stub enumerates the Options instance's `O.IconChooser*` members.
 Every TOC comment path resolves.
+
+## M2: adoptions (RV124A-CT)
+
+Candidates in `02_CANDIDATES.md`, rulings in `03_DECISIONS.md`, the item in `04_EXECUTION_PLAN.md`.
+
+- **Adopted, `followgrowth`:** `Style.FollowTip(tip, el)` (`modules/Style.lua`) calls LibKa0s-Tooltip-1.0 minor 2's
+  `FollowGrowth`, feature-detected. The four hovers that fill a client item tooltip call it right after
+  `Style.PlaceBody`: the gear view's slot, the Gear and Talents cell, the compare's used-item line and the Usage row.
+  A tooltip that grows after Show (an uncached item) is re-placed by the same body rule on each size change, so it
+  stays beside its window and level with the hovered element. The look is unchanged. With a version 1 copy or no
+  library nothing follows. No host code was retired: Combat Trail had no growth hook to replace.
+- **Not adopted:** `pixelsize` and `placeor`, both refuted in discovery (no player-visible change and no code saved).
+- **Tests:** four cases in `tests/test_tooltip_place.lua` (one characterization, three new), on the kit's fake screen
+  and over the four hovers.
+- **Smoke:** SM-CT-T17 in `docs/smoke-tests.md`.
+- **Gate:** `ka0s-bounded luacheck .` 0 warnings / 0 errors in 221 files; `ka0s-bounded lua tests/run.lua` 1871 passed,
+  0 failed, 1 skipped (1872 total); `KA0S_KIT_CLIENT=forever` 1861 passed, 0 failed, 1 skipped (1862 total); the seed
+  tool's tests 37 passed; `tests/perf.lua` within its ceilings; no file over the 1500-line cap.

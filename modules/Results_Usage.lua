@@ -304,6 +304,7 @@ local function rowTip(p, row)
     end
     tt:Show()
     Style.PlaceBody(tt, row)
+    Style.FollowTip(tt, row)   -- an uncached item grows after Show: re-placed as it does
 end
 
 --- An item or buff row's right-click while editing: a menu with *Never show <name>* (Usage.Hide, or

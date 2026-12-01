@@ -725,6 +725,7 @@ local function usageTip(line)
     tt:AddLine(L["The other fight: %s"]:format(line.other:GetText() or ""), Style.Rgb(PALETTE.BEST_TEXT))
     tt:Show()
     Style.PlaceBody(tt, line)
+    Style.FollowTip(tt, line)   -- an uncached item grows after Show: re-placed as it does
 end
 
 local function usageLine(i)
