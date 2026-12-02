@@ -1788,7 +1788,7 @@ Total.
 - header strip: the gear view is a companion: the close alone, no settings mark
 - header strip: the ability timeline is a companion: the close alone, no settings mark
 
-### test_tooltip_place.lua (18)
+### test_tooltip_place.lua (22)
 
 - tooltip seam: a body tooltip opens right of its window, level with the row, 2 px off
 - tooltip seam: a body tooltip with no room on the right opens left of the window
@@ -1807,6 +1807,10 @@ Total.
 - tooltip surfaces: the Combat Sequence window's filter bar is chrome, above; its rows open beside it
 - tooltip surfaces: a chrome chip's tooltip is centered 2 px above it on the fake screen
 - tooltip surfaces: the Results Combat Sequence section's chips and rows open beside the Results window
+- tooltip growth: placed once and not followed, a tooltip that grows keeps its first point
+- tooltip growth: followed, a tooltip that grows past the screen re-places to the window's left
+- tooltip growth: with a version 1 Tooltip copy, or no library, Style.FollowTip does nothing
+- tooltip growth: the item hovers follow GameTooltip by the hovered element after placing it
 - tooltip guard: the addon's own code names no cursor or corner anchor
 
 ### test_window_chrome.lua (13)
@@ -2070,6 +2074,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ### test_diagnostics_contract.lua (9)
 
 - diagnostics contract: both forms run the report
@@ -2239,7 +2248,7 @@ Total.
 | test_gear.lua | 6 |
 | test_bar_textures.lua | 18 |
 | test_title_bar.lua | 14 |
-| test_tooltip_place.lua | 18 |
+| test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 13 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2259,8 +2268,9 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | test_diagnostics_contract.lua | 8 |
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1865** |
+| **Total** | **1871** |

@@ -63,15 +63,17 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   answers true and every Retail-only feature must be absent. Each per-client feature has a present
   test and an absent test.
 - The kit's own gates run as suites too: line endings, the US-English prose gate, the 1500-line cap,
-  lizard's sighted parity, client globals, the diagnostics contract, the skin switch and the skin
-  values. `tests/test_docs.lua` holds the doc set to the code.
+  lizard's sighted parity, client globals, the TOC-comment paths (`test_toc_paths`, kit revision 68:
+  every `core\`, `modules\` or `settings\` path a comment line of `CombatTrail.toc` names resolves to a
+  tracked file), the diagnostics contract, the skin switch and the skin values. `tests/test_docs.lua` holds the doc set to the code.
 
 ## Where the counts live
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 1851 cases at R5-REV (2026-11-26), plus one declared skip.
-  `KA0S_KIT_CLIENT=forever lua tests/run.lua --list` lists 1841, without the Retail-only cases. In a
+  listed under the Retail profile: 1871 cases at SD124-CT (2026-12-02, LibKa0s v1.124.0, kit
+  revision 68), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1861,
+  without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row

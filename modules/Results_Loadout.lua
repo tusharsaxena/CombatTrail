@@ -211,6 +211,7 @@ local function itemTip(cell)
     end
     tt:Show()
     Style.PlaceBody(tt, cell)
+    Style.FollowTip(tt, cell)   -- an uncached item grows after Show: re-placed as it does
 end
 
 local function onItemClick(cell)

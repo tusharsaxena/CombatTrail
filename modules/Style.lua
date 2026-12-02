@@ -631,6 +631,19 @@ function Style.PlaceBody(tip, element, group)
     return attachAbove(tip, element)
 end
 
+--- Keep a placed tooltip placed as it grows: the library's FollowGrowth (Tooltip minor 2) re-runs the
+--- last placement on each size change while `element` owns the shown tooltip, and once next frame.
+--- For an item tooltip the client fills after Show (uncached data). Does nothing with a version 1
+--- copy or no library (the first placement stands).
+--- @param tip table  a GameTooltip, shown and placed
+--- @param element table  the hovered frame that owns it
+--- @return boolean  true when it is followed
+function Style.FollowTip(tip, element)
+    local Tip = tipLib()
+    if not (Tip and type(Tip.FollowGrowth) == "function") then return false end
+    return Tip.FollowGrowth(tip, element) == true
+end
+
 --- The chrome rule on a shown tooltip: centered on `element`, above it, below only without room
 --- above (the library's PlaceAttached); else attached above it. Answers `above`, `below` or `attached`.
 --- @param tip table  a GameTooltip, shown

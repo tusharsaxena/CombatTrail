@@ -553,6 +553,108 @@ test("tooltip surfaces: the Results Combat Sequence section's chips and rows ope
     log.restore()
 end)
 
+-- ── late growth (RV124A-CT, LibKa0s-Tooltip-1.0 minor 2 FollowGrowth) ─────────────────────────
+-- An uncached item tooltip ("Retrieving item information") grows after it was placed. Placed once,
+-- its beside-the-window point goes stale; followed (Style.FollowTip), each size change re-runs the
+-- body rule. A window on the screen's right: a 250 px tooltip fits on its right, a 400 px one does not.
+
+local function growingTip(NS, M)
+    local scr = installScreen(M, { width = 1920, height = 1080 })
+    local win = scr.frame{ left = 1200, bottom = 300, width = 400, height = 500 }
+    local row = scr.frame{ left = 1210, bottom = 600, width = 380, height = 20, parent = win }
+    local tip = scr.tooltip{ width = 250, height = 90 }
+    NS.Style.OwnTip(tip, row)
+    assertEqual(NS.Style.PlaceBody(tip, row), "right", "the first size fits on the right")
+    return scr, tip, row
+end
+
+test("tooltip growth: placed once and not followed, a tooltip that grows keeps its first point", function()
+    local NS, M = fresh()
+    local scr, tip = growingTip(NS, M)
+    local l0, _, _, t0 = scr.rectOf(tip)
+    assertTrue(near(l0, 1600 + GAP), "right of the window, 2 px off: " .. tostring(l0))
+    tip:__size(400, 160)
+    tip:__fire("OnSizeChanged", 400, 160)
+    local l1, _, _, t1 = scr.rectOf(tip)
+    assertTrue(near(l1, l0) and near(t1, t0), "nothing re-placed it: its left still " .. tostring(l1))
+    scr.restore()
+end)
+
+test("tooltip growth: followed, a tooltip that grows past the screen re-places to the window's left", function()
+    local NS, M = fresh()
+    local scr, tip, row = growingTip(NS, M)
+    assertTrue(NS.Style.FollowTip(tip, row), "the library follows it")
+    tip:__size(400, 160)
+    tip:__fire("OnSizeChanged", 400, 160)
+    local _, _, r, t = scr.rectOf(tip)
+    assertTrue(near(r, 1200 - GAP), "re-placed 2 px left of the window: its right " .. tostring(r))
+    assertTrue(near(t, 620), "still level with the row: " .. tostring(t))
+    -- Hidden, the follow ends: a later size change re-places nothing.
+    tip:Hide()
+    tip:__fire("OnHide")
+    local before = #tip.__log
+    tip:__size(250, 90)
+    tip:__fire("OnSizeChanged", 250, 90)
+    assertEqual(#tip.__log, before, "nothing re-placed it after it hid")
+    scr.restore()
+end)
+
+test("tooltip growth: with a version 1 Tooltip copy, or no library, Style.FollowTip does nothing", function()
+    local NS, M = fresh()
+    local Tip = M.LibStub("LibKa0s-Tooltip-1.0")
+    local follow, beside = Tip.FollowGrowth, Tip.PlaceBeside
+    local hooked = 0
+    local tip = M.CreateFrame("GameTooltip", nil, M.UIParent)
+    rawset(tip, "HookScript", function() hooked = hooked + 1 end)
+    Tip.FollowGrowth = nil   -- a version 1 copy won LibStub
+    assertFalse(NS.Style.FollowTip(tip, M.UIParent), "version 1: not followed")
+    Tip.FollowGrowth, Tip.PlaceBeside = follow, nil   -- no placement major at all
+    assertFalse(NS.Style.FollowTip(tip, M.UIParent), "no library: not followed")
+    Tip.PlaceBeside = beside
+    assertEqual(hooked, 0, "the tooltip was never hooked")
+end)
+
+-- Every hover that fills a client item tooltip follows it by the hovered element once it is placed:
+-- the gear view's slots, the Gear and Talents cells, the Usage rows and the compare's used-item lines.
+test("tooltip growth: the item hovers follow GameTooltip by the hovered element after placing it", function()
+    local NS, M = fresh()
+    local pane = openAll(NS)
+    local Tip = M.LibStub("LibKa0s-Tooltip-1.0")
+    local follow = Tip.FollowGrowth
+    local calls, placedFirst = {}, true
+    local log = spy(M)
+    Tip.FollowGrowth = function(tip, el)
+        calls[#calls + 1] = { tip, el }
+        if #log.placed == 0 then placedFirst = false end
+        return follow(tip, el)
+    end
+    local function followed(f, what)
+        calls = {}
+        local h = hover(M, log, f)
+        assertTrue(h ~= nil, what .. " shows a tooltip")
+        assertEqual(#calls, 1, what .. " follows once")
+        assertTrue(calls[1][1] == M.GameTooltip and calls[1][2] == f, what .. ": GameTooltip, by the hovered element")
+    end
+    local function firstWith(list, key)
+        for _, f in pairs(list or {}) do if f[key] then return f end end
+    end
+    local gear = firstWith(NS.ResultsGear.__ui().cells, "item")
+    assertTrue(gear ~= nil, "a gear slot with an item")
+    followed(gear, "a gear slot")
+    local lo = firstWith(pane.lo.cells, "item")
+    assertTrue(lo ~= nil, "a Gear and Talents cell with an item")
+    followed(lo, "a Gear and Talents cell")
+    local urow = firstWith(pane.usage.items, "data")
+    assertTrue(urow ~= nil, "a Usage row")
+    followed(urow, "a Usage row")
+    local uline = firstWith(NS.ResultsCompare.__ui().usageLines, "data")
+    assertTrue(uline ~= nil, "a compare used-item line")
+    followed(uline, "a compare used-item line")
+    assertTrue(placedFirst, "placed before it is followed (Replace re-runs that placement)")
+    Tip.FollowGrowth = follow
+    log.restore()
+end)
+
 -- ── the guard ───────────────────────────────────────────────────────────────────────────────────
 
 -- The addon's own Lua, comments stripped: no tooltip is owned at any anchor but ANCHOR_NONE, and no
