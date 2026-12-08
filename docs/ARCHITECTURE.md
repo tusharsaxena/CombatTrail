@@ -256,7 +256,7 @@ Retail only (declared `clients = { "retail" }`). Feature verbs refuse while stoo
 ## Event Subscriptions
 
 `NS.RegisterGameEvents` (core/CombatTrail.lua) rebuilds every module's set from current settings at
-enable and at each stand-up; the stand-down drops all of them (core/LifecycleSetup.lua's `MODULES`).
+enable and at each stand-up; the stand-down drops all of them (core/LifecycleSetup.lua's `MODULES`). Every timer is cancelable at the stand-down (slash-commands-§7): the addon object's AceTimers go with `CancelAllTimers` (the skin notice's combat retry among them), and a one-frame deferral (the Results windows' close-stack settles, the detail's restyle, the grip's next-frame layout) is armed through `NS.NextFrame`, whose handles `NS.CancelNextFrames` cancels. The one bare `C_Timer.After` left is the settings panel's drag throttle (settings/OptionsSetup.lua), which must outlive a stand-down; `tests/test_disabled.lua` holds the authored source to that.
 
 - **Lanes:** `UNIT_SPELLCAST_START`, `_SUCCEEDED`, `_INTERRUPTED`, `_FAILED`, `_EMPOWER_START` for
   the lanes switched on (LaneCasts); the visibility rules' events (LaneVisibility) and Edit Mode's

@@ -399,7 +399,7 @@ local function onHide()
     -- Escape (UISpecialFrames): the player closed it. The cover stays until the close stack is done,
     -- so the Results window, hidden by the same Escape, still sees it and shows again.
     Timeline.wanted = false
-    if C_Timer and C_Timer.After then C_Timer.After(0, settle) else settle() end
+    if not NS.NextFrame(settle) then settle() end
 end
 
 -- Every size change, the grip's or not: the tracked size the layouts read, never under the minimums.

@@ -693,7 +693,7 @@ function onHide()
     if NS.Preview then NS.Preview.ResultsClosed() end
     hideFollowers()
     closePopups()
-    if not talentTreeShown() and C_Timer and C_Timer.After then C_Timer.After(0, reopenUnderTree) end
+    if not talentTreeShown() then NS.NextFrame(reopenUnderTree) end
 end
 
 -- THE MODAL COVER. While the ability timeline is open over the window (one strata above it,
@@ -1059,9 +1059,13 @@ function Results.OnSourceChanged(swapped)
     end
 end
 
+-- A restyle already waiting for the next frame (Results.Restyle, below); the stand-down cancels it.
+local restylePending = false
+
 --- The lifecycle's stand-down: the window hides (it decides not to show while stood down).
 function Results.Suspend()
     stopTreeWait()
+    restylePending = false
     hideWindow()
 end
 
@@ -1079,9 +1083,6 @@ end
 --- The built window, for the suites (nil until first shown).
 function Results.__ui() return ui end
 
--- A restyle already waiting for the next frame.
-local restylePending = false
-
 local function restyleNow()
     restylePending = false
     if windowShown() and ui.detail.record then ui.detail:Show(ui.detail.record) end
@@ -1094,10 +1095,9 @@ end
 --- tick, and the detail's redraw is the whole pane (tests/test_bar_textures.lua).
 function Results.Restyle()
     if not (windowShown() and ui.detail.record) then return end
-    if not (C_Timer and C_Timer.After) then return restyleNow() end
     if restylePending then return end
+    if not NS.NextFrame(restyleNow) then return restyleNow() end
     restylePending = true
-    C_Timer.After(0, restyleNow)
 end
 
 -- ── the store, heard on the bus ─────────────────────────────────────────────────────────────────
