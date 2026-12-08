@@ -2065,6 +2065,14 @@ Total.
 - skin surfaces: the lane label's Font flags lead with From skin, its default
 - skin surfaces: each declared companion is a bool schema row
 
+### test_skin_escape.lua (5)
+
+- skin escape: with the library, NS.SkinEscape is the facade's Skin.Escape
+- skin escape: the library-absent stub writes the library's wrapped shape
+- skin escape: a token the skin leaves alone answers the bare text on both loads
+- skin escape: the row menu's Delete is Skin.Escape of sem.danger
+- skin escape: a fight group header's count is Skin.Escape of text.disabled
+
 ### test_docs.lua (15)
 
 - docs: README opens on its H1 and keeps the canonical section order
@@ -2331,6 +2339,7 @@ Total.
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
 | test_skin_surfaces.lua | 5 |
+| test_skin_escape.lua | 5 |
 | test_docs.lua | 15 |
 | test_eol.lua | 2 |
 | test_prose.lua | 15 |
@@ -2342,4 +2351,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1924** |
+| **Total** | **1929** |

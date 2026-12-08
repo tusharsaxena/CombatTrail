@@ -1094,8 +1094,8 @@ local function bindHeader(row, g)
     row.record, row.group = nil, g
     row.sel:Hide()
     showCells(row, false)
-    row.groupLabel:SetText(("%s  %s  %s(%d)|r"):format(g.collapsed and CHEVRON_SHUT or CHEVRON_OPEN,
-        g.label, NS.SkinEscape("text.disabled") or "", g.count))
+    row.groupLabel:SetText(("%s  %s  %s"):format(g.collapsed and CHEVRON_SHUT or CHEVRON_OPEN,
+        g.label, NS.SkinEscape("text.disabled", ("(%d)"):format(g.count))))
     row.groupLabel:Show()
 end
 

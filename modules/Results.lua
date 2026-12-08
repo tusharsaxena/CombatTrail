@@ -957,7 +957,7 @@ function Results.RowMenu(record, owner)
         if record.id == selected or selected == nil then cmp:SetEnabled(false) end
         NS.ResultsRaceDetail.FillRowMenu(root, record)
         -- A destructive item in the skin's `sem.danger`.
-        root:CreateButton((NS.SkinEscape("sem.danger") or "") .. L["Delete"] .. "|r",
+        root:CreateButton(NS.SkinEscape("sem.danger", L["Delete"]),
             function() Results.ConfirmDelete(record.id) end)
     end)
     return true

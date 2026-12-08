@@ -36,15 +36,29 @@ about a secret first (Toast minor 5); the kit's `M.__fire` allocates less.
 - **Sim `panel.onShown`** (lead, LIB-ABT-13), `26c09bf`: the step window's shown edge repaints the
   settings through the descriptor. The `ShowPanel` / `HidePanel` wrappers and the frame hooked by its
   global name are gone.
+- **`Skin.Escape`** (review fix, LIB-TC-35), the commit after `5a92973` ("RV-CombatTrail: fix the Skin.Escape
+  decline"):
+  `NS.SkinEscape(name, text)` (`core/SkinSetup.lua`) answers the facade's `S.Escape(token, text)` when
+  it has one and keeps its own body, now the library's wrapped shape and clamp, as the library-absent
+  stub. The row menu's Delete (`modules/Results.lua`) and a fight group header's count
+  (`modules/Results_Table.lua`) pass their text through it instead of building
+  `prefix .. text .. "|r"`. The strings on screen are the same bytes on Ka0s Default; a token the skin
+  leaves alone now answers the bare text, with no stray `|r`. New suite `tests/test_skin_escape.lua`
+  (five cases), red on the source before the change.
 
 ## Declined
 
-Fourteen candidates, each a row in Ka0sAddonsCommonTasks
+Thirteen candidates, each a row in Ka0sAddonsCommonTasks
 `docs/2026-12-08-COLLECTION_SWEEP/plan-data/declines/CombatTrail.md` (owner ruling: no GitHub issue):
-`isPerfHeld`, `panel.close`, `unchangedSuffix`, `Skin.Escape`, `PixelStop` and `Footer{ pixelStopAt }`,
+`isPerfHeld`, `panel.close`, `unchangedSuffix`, `PixelStop` and `Footer{ pixelStopAt }`,
 `place.width`, `Section{ gapAbove }`, function tooltips, `CreateMediaPicker`, the IconBrowser
 `fileIdOnly` and picker seam, the WidgetsHeader rest tint, kit `__hooks` / `__fireHooks`, and the Export
 and Recipes majors. Reasons are in `03_DECISIONS.md`.
+
+**Correction (review RV-CombatTrail-skinescape).** `Skin.Escape` was first declined as "no hand-rolled
+escape (no `SkinEscape`)", backed by a grep said to come back empty. It does not: `core/SkinSetup.lua:319`
+defined `NS.SkinEscape`, the body the library member was written to replace, with two call sites. The
+review rejected the decline; the candidate was adopted (above) and its register row deleted.
 
 ## Observed, not acted on
 
@@ -63,6 +77,7 @@ Nothing was skipped or left unreached.
 | `12c32be` SkinNoticeArm | 0/0, 225 files | 1919 passed, 1 skipped | 1909 passed, 1 skipped | 37 passed |
 | `d39856f` gapBelow | 0/0, 226 files | 1922 passed, 1 skipped | 1912 passed, 1 skipped | 37 passed |
 | `26c09bf` onShown | 0/0, 226 files | 1924 passed, 1 skipped | 1914 passed, 1 skipped | 37 passed |
+| Skin.Escape (review fix) | 0/0, 227 files | 1929 passed, 1 skipped | 1919 passed, 1 skipped | 37 passed |
 
 Every run was through `~/.claude/dev-copilot/bin/ka0s-bounded`, with 0 failed. The kit's
 `test_layout_cap` held every file under the 1500-line cap.

@@ -190,7 +190,7 @@ Style.OnLooks(function()
 end)
 
 --- A "|cffrrggbb" escape for a DATA hue `c` (no token: the same under every skin), each channel
---- rounded to the byte. A token's escape is NS.SkinEscape's.
+--- rounded to the byte. A token's escape is NS.SkinEscape's (the library's Skin.Escape).
 function Style.HueEscape(c)
     local function byte(v) return math.floor(v * 255 + 0.5) end
     return ("|cff%02x%02x%02x"):format(byte(c[1]), byte(c[2]), byte(c[3]))

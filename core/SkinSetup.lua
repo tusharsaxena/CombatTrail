@@ -36,7 +36,8 @@ local addonName, NS = ...
 --                           skins }. Registered with the owner; the degraded facade answers each
 --                           one's `default`.
 --   NS.SkinColor(name)      a color token as a call site writes it (three components when opaque).
---   NS.SkinEscape(name)     a color token as a "|cffrrggbb" escape, rounded to the byte.
+--   NS.SkinEscape(name, text) `text` wrapped in a color token's "|cffrrggbb...|r" escape: the
+--                           library's Skin.Escape (Skin minor 19), this file's stub without it.
 --   NS.QualityColor(q)      an item quality's r, g, b: the skin's q.* token where it sets one (a
 --                           legibility override), else the client's ITEM_QUALITY_COLORS; nil for none
 --                           (LootHistory's).
@@ -313,14 +314,18 @@ function NS.SkinColor(name)
     return r, g, b, a
 end
 
---- A color token as a "|cffrrggbb" escape, each channel rounded to the nearest byte (1/3 is 55),
---- so markup a call site wrote as a literal keeps its bytes on Ka0s Default. nil for a token the
---- skin leaves alone.
-function NS.SkinEscape(name)
-    local r, g, b = NS.Skin.Color(name)
-    if r == nil then return nil end
-    local function byte(v) return math.floor(v * 255 + 0.5) end
-    return ("|cff%02x%02x%02x"):format(byte(r), byte(g), byte(b))
+--- `text` in the color token `name` as "|cffrrggbb<text>|r", each channel clamped to [0, 1] and
+--- rounded to the nearest byte (1/3 is 55), so markup a call site wrote as a literal keeps its bytes
+--- on Ka0s Default; `tostring(text)` alone for a token the skin leaves alone. The library's
+--- Skin.Escape (Skin minor 19, LIB-TC-35) when the facade has it; the body below is the
+--- library-absent stub, the same rule, so both loads write the same bytes.
+function NS.SkinEscape(name, text)
+    local S = NS.Skin
+    if type(S.Escape) == "function" then return S.Escape(name, text) end
+    local r, g, b = S.Color(name)
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return tostring(text) end
+    local function byte(v) return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5) end
+    return ("|cff%02x%02x%02x%s|r"):format(byte(r), byte(g), byte(b), tostring(text))
 end
 
 -- The six qualities the skin schema names (q.poor .. q.legendary); every other quality (artifact,

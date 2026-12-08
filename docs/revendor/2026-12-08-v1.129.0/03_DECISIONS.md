@@ -19,7 +19,7 @@ No interview. The run's plan settles this addon's candidates (Ka0sAddonsCommonTa
 | perfheld | Declined | register row | Would refuse `race ignore` under the perf hold (ruling X10); retires nothing the launcher does not still need |
 | simclose | Declined | register row | Not applicable: no pinned window |
 | unchangedsuffix | Declined | register row | Not applicable: no counted gate |
-| skinescape | Declined | register row | Not applicable: no hand-rolled escape |
+| skinescape | **Adopted** (review fix) | see `05_SUMMARY.md` | Retires the hand-built escape body: `NS.SkinEscape(name, text)` is the facade's `Skin.Escape` and keeps its body as the library-absent stub; both call sites pass their text through it. First declined on false evidence ("no `SkinEscape`"); the run's review rejected the decline (RV-CombatTrail-skinescape) |
 | pixelstop | Declined | register row | Hardening for foreign frames; every window is the addon's own |
 | placewidth | Declined | register row | Not applicable: no `spec.place` |
 | gapabove | Declined | register row | Not applicable: no copied section gap |
@@ -31,4 +31,4 @@ No interview. The run's plan settles this addon's candidates (Ka0sAddonsCommonTa
 | export | Declined | register row | New capability, nothing to retire |
 | recipes | Declined | register row | No use in this addon |
 
-Fourteen register rows in all.
+Thirteen register rows in all (fourteen until the review moved `skinescape` to an adoption and its row was deleted).
