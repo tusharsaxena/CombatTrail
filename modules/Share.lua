@@ -9,8 +9,9 @@ local _, NS = ...
 -- Mastery 721.4 · top: Kill Command 25.4%, Barbed Shot 17.1%". What the fight was against and its
 -- difficulty (the keystone level, the delve tier after it), the length, the DPS, the spec (the class
 -- where the client has none) and the item level, then the two spells that did the most of the
--- fight's merged damage. A line past one chat message (Share.MAX_CHAT bytes) drops its top spells,
--- then is cut, so it always fits. A RACE shares in the same shape: its length is the race length,
+-- fight's merged damage. A line past one chat message (Share.MAX_CHAT bytes) drops its top spells;
+-- one that still does not fit is refused with one printed line, never cut (events-frames-taint-§11: a
+-- byte cut can split a multibyte character). A RACE shares in the same shape: its length is the race length,
 -- its DPS the race DPS (RaceRecord.Dps), and an incomplete race says so after it (spec §9).
 --
 -- THE RACE'S OWN LINES (Race mode, Retail only), printed to the player's own chat, never sent: on the
@@ -127,13 +128,18 @@ local function lineWith(record, count)
     return clean(table.concat(parts, SEP))
 end
 
--- The line alone, at most MAX_CHAT bytes: fewer top spells first, then a cut.
+-- The line alone, at most MAX_CHAT bytes: fewer top spells first; nil when even the line with no
+-- spells runs past one message (refused, never cut).
 local function plainLine(record)
     for count = Share.TOP_SPELLS, 0, -1 do
         local line = lineWith(record, count)
         if #line <= Share.MAX_CHAT then return line end
     end
-    return lineWith(record, 0):sub(1, Share.MAX_CHAT)
+    return nil
+end
+
+local function shareable(record)
+    return type(record) == "table" and record.status == "final"
 end
 
 --- The fight's talents link ([<spec>: <loadout>]), or nil when it has no talent string.
@@ -152,14 +158,16 @@ local function includeTalents()
     return NS.GetSetting("results.shareTalents") == true
 end
 
---- The one line a fight is shared as, or nil for a record with nothing to share. `withTalents`
+--- The one line a fight is shared as, or nil for a record with nothing to share or a line too long
+--- for one chat message. `withTalents`
 --- appends the talents link when the fight has one and both fit in one chat message.
 --- @param record table
 --- @param withTalents boolean|nil
 --- @return string|nil
 function Share.Line(record, withTalents)
-    if type(record) ~= "table" or record.status ~= "final" then return nil end
+    if not shareable(record) then return nil end
     local line = plainLine(record)
+    if not line then return nil end
     local link = withTalents and Share.TalentsLink(record) or nil
     if link and #line + 1 + #link <= Share.MAX_CHAT then return line .. " " .. link end
     return line
@@ -197,14 +205,33 @@ local function refuseInCombat()
     return false
 end
 
---- Send `record`'s line to one channel. Refused in combat.
+-- A final fight whose line cannot fit one chat message: one line says why, nothing is sent.
+local function refuseTooLong(record)
+    if not shareable(record) then return false end
+    NS.Print(L["This fight's line is too long for one chat message, so it was not shared."])
+    return false
+end
+
+-- Test mode (the sample history) never reaches a real channel: what would be sent is printed to the
+-- player's own chat instead (events-frames-taint-§11, preview-mode's no-send contract).
+local function testMode()
+    local Source = NS.ResultsSource
+    return Source ~= nil and Source.IsMock() == true
+end
+
+--- Send `record`'s line to one channel. Refused in combat; under test mode printed, never sent; a send
+--- the client refuses prints one line and answers false.
 --- @param record table
 --- @param channel string  "SAY" | "PARTY" | "RAID" | "GUILD" | "WHISPER"
 --- @param target string|nil  the whisper's recipient
 --- @return boolean sent
 function Share.Send(record, channel, target)
     local messages = Share.Messages(record)
-    if not messages then return false end
+    if not messages then return refuseTooLong(record) end
+    if testMode() then
+        for _, text in ipairs(messages) do NS.Print(text) end
+        return true
+    end
     if fighting() then return refuseInCombat() end
     local send = NS.Compat.ChatSender()
     if type(send) ~= "function" then return false end
@@ -212,6 +239,7 @@ function Share.Send(record, channel, target)
         local ok, err = pcall(send, text, channel, nil, target)
         if not ok then
             if NS.Debug then NS.Debug("Share", "send to %s failed: %s", channel, tostring(err)) end
+            NS.Print(L["The fight could not be sent to chat."])
             return false
         end
     end
@@ -290,7 +318,7 @@ end
 --- @return boolean opened
 function Share.Prompt(record, owner)
     local line = Share.Line(record, false)
-    if not line then return false end
+    if not line then return refuseTooLong(record) end
     if fighting() then return refuseInCombat() end
     if not NS.CanOpenMenu() then
         NS.Print(line)

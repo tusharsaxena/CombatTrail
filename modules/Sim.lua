@@ -308,6 +308,14 @@ local function dockFrame()
     return s and hud or rw
 end
 
+-- Every start and stop (the verb, the panel, the launcher, its own end), and every show and hide of
+-- the step window (its close mark and Escape included), repaints an open settings page, so Master
+-- controls' Sim mode box shows the live sim: it reads "window shown or running".
+local function repaintSettings()
+    local H = NS.Helpers
+    if H and type(H.RefreshScalars) == "function" then H.RefreshScalars() end
+end
+
 local function newSession()
     local lib = NS.SimLib
     if not (lib and lib.New) then return nil end
@@ -333,19 +341,15 @@ local function newSession()
         panel = {
             title = function() return L["Combat Trail - SIM"] end,
             anchorTo = dockFrame,
+            -- The window's own shown flag, on every edge (ShowPanel, HidePanel, the close mark,
+            -- Escape): LibKa0s-Sim-1.0 minor 7's notification (LIB-ABT-13).
+            onShown = function() repaintSettings() end,
         },
     })
 end
 
 --- The stepper's session, or nil with no LibKa0s-Sim-1.0.
 Sim.session = newSession()
-
--- Every start and stop (the verb, the panel, the launcher, its own end) repaints an open settings
--- page, so Master controls' Sim mode box shows the live sim.
-local function repaintSettings()
-    local H = NS.Helpers
-    if H and type(H.RefreshScalars) == "function" then H.RefreshScalars() end
-end
 
 -- The stepper's own Stop (reason "stop") ends the preview as well: the beat and the fight are Sim's,
 -- not the session's. Sim.Cancel's stopSession runs quiet and a Restart's reason is "restart", so
@@ -358,39 +362,6 @@ if Sim.session then
         keepPanel = false
     end)
     Sim.session:AddListener(repaintSettings)
-end
-
--- The sim window's show and hide repaint the settings too: the box reads "window shown or running",
--- and the window also closes by its own close control and by Escape, neither of which goes through
--- HidePanel. The library builds the window on its first show and publishes no handle, so the frame
--- is found by its global name (the library's `<name>SimPanel`) after that show and hooked once.
-local PANEL_NAME = "CombatTrailSimPanel"
-local panelHooked = false
-local function hookPanel()
-    if panelHooked then return end
-    local frame = _G[PANEL_NAME]
-    if type(frame) ~= "table" or type(frame.HookScript) ~= "function" then return end
-    panelHooked = true
-    frame:HookScript("OnShow", repaintSettings)
-    frame:HookScript("OnHide", repaintSettings)
-end
-if Sim.session then
-    -- The members are the instance's own fields (the library installs them per session), so the wrap
-    -- is this session's alone; it repaints only when the window's state moved.
-    local session = Sim.session
-    local show, hide = session.ShowPanel, session.HidePanel
-    function session.ShowPanel(...)
-        local was = session:IsPanelShown()
-        local shown = show(...)
-        hookPanel()
-        if not was and session:IsPanelShown() then repaintSettings() end
-        return shown
-    end
-    function session.HidePanel(...)
-        local was = session:IsPanelShown()
-        hide(...)
-        if was and not session:IsPanelShown() then repaintSettings() end
-    end
 end
 
 --- Dock a shown sim window again, beside what dockFrame answers now: the Race window's show and hide

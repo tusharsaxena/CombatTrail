@@ -48,12 +48,13 @@ Total.
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
 
-### test_settings.lua (19)
+### test_settings.lua (20)
 
 - settings: the pages register in the panel's order, General first and Profiles last
 - settings: every page is a subcategory under its player-facing name
 - settings: every page renders without printing
-- settings: the General page's tabs are Master controls, Look and skin and Keybindings
+- settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings
+- settings: Master controls carries at most two extras, and Debug logging is not one
 - settings: general.enabled round-trips through /ct set and /ct get
 - settings: general.locked round-trips through /ct set and /ct get
 - settings: general.testMode round-trips through /ct set and /ct get
@@ -69,6 +70,45 @@ Total.
 - settings: the schema validates against the defaults
 - settings: Reset all settings puts every general row back
 - settings: library absent, the pages register nothing and the switch still writes
+
+### test_disabled.lua (18)
+
+- disabled 1: enabled, the addon registers something and shows something
+- disabled 2+3: disabling through the write seam leaves NO registration behind
+- disabled 2+3: /ct disable takes the same route and leaves nothing registered
+- disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms
+- disabled 5: every window that was shown is hidden, refused at the source
+- disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
+- disabled 7: every verb answers while disabled; a feature verb answers exactly one refusal line
+- disabled 8: launcher clicks and the key bindings write nothing and show nothing
+- disabled 9: re-enabling restores the set FROM CURRENT STATE, not a snapshot
+- disabled 10: releasing ONE hold does not resurrect an addon the other holds down
+- disabled: the skin notice's combat retry is canceled by the stand-down and writes nothing
+- disabled: after a stand-up the skin notice's combat retry can arm again
+- disabled: the skin notice's combat retry claims the notice once combat ends
+- disabled: the skin notice's retry is the library's SkinNoticeArm on an AceTimer
+- disabled: a next-frame settle armed before the stand-down is canceled and never runs
+- disabled: a next-frame settle runs once, a frame later, while standing up
+- disabled: no authored file arms a bare C_Timer.After but the panel's drag throttle
+- disabled: no authored frame carries a non-unit event registration
+
+### test_surface_parity.lua (15)
+
+- parity: the degraded load is the library-absent load, and it initializes and answers /ct
+- parity: the DebugLog stub carries every member this addon calls
+- parity: the Perf stub carries every member this addon reads
+- parity: the Pool stub carries every member this addon calls
+- parity: the Launcher stub carries every member this addon calls
+- parity: the Lifecycle stub carries the live latch's surface
+- parity: the Slash stub carries every member this addon calls
+- parity: the Bus stub carries the record's surface
+- parity: the Sim stub carries the seam's surface
+- parity: the Core seam carries every member this addon reads
+- parity: the Widgets seam carries every member this addon calls
+- parity: the Media and Env seams carry every member this addon calls
+- parity: the Toast stub carries the live instance's surface
+- parity: the Callout stub answers every member a live call-out has (Retail)
+- parity: the Options stub carries every Helpers member this addon calls
 
 ### test_slash.lua (24)
 
@@ -695,7 +735,7 @@ Total.
 - bests: Before is the best on the board fought before; Delta the verdict against it
 - bests: Delta works for fights too, and defaults its list to the store
 
-### test_retention.lua (15)
+### test_retention.lua (16)
 
 - retention: only the newest log.store.fights fights keep their log, bests included
 - retention: purge removes >7 days except bests
@@ -709,6 +749,7 @@ Total.
 - retention: a record from a later version is left alone
 - retention: the purge runs at login and on a daily timer
 - retention: the daily run waits out combat and a fight in progress
+- retention: the login and stand-up run waits out combat, then the retry purges
 - retention: the stand-down cancels the daily timer, the stand-up arms it again
 - retention: /ct purge purges now and says how many went
 - retention: EstimateBytes sizes the store as SavedVariables writes it
@@ -1089,7 +1130,7 @@ Total.
 - countdown: all eight packs ship, each on disk with every line the call-out speaks
 - countdown: Text to play offers Countdown 10 to 1 first
 - countdown: the profile's call-out table is seeded from its rows: the library's DEFAULTS under Combat Trail's own
-- countdown: the stub answers every member a live call-out has, as an idle call-out does
+- countdown: the stub answers as an idle call-out does
 - countdown: the library absent, the seam answers the stub and the countdown counts nothing
 - countdown: a countdown the call-out refuses is not reported armed
 - countdown: 10..1 show one per second in the last 10 s, then go at the buzzer
@@ -1171,7 +1212,7 @@ Total.
 - toast: a class or spec the client cannot draw takes no room
 - toast: the rows' text draws larger than the same font unscaled, each row at its font's size
 - toast: the History page's New-best toast tab, the races row on Retail only
-- toast: the stub answers every member a live toast has, as an empty toast does
+- toast: the stub answers as an empty toast does
 
 ### test_slices.lua (19)
 
@@ -1679,11 +1720,15 @@ Total.
 - insights charts: every bar of data draws the skin's bar texture, under this addon's skin
 - insights charts: the damage tail after the buzzer draws in the chart's bar color, not a best's blue
 
-### test_share.lua (13)
+### test_share.lua (17)
 
 - share: line format and length <= 255
 - share: talents link appended when enabled
 - share: send goes out of combat only, and the menu grays the channels the player is not in
+- share: a line too long for one chat message is refused with one line, nothing sent
+- share: a sender that raises fails the send with one printed line, and the addon runs on
+- share: a send under the chat lockdown is refused with a printed reason
+- share: under test mode the line is printed and the sender is never called
 - share: the row menu's Share is live for a stored fight
 - share: the whisper box offers the target as the client addresses them (realm on Retail, full regional name on Forever)
 - share: forever: the line names the predominant talent tree (D5)
@@ -1695,7 +1740,7 @@ Total.
 - share: a lost race prints that it could not be read, and has no score line
 - share: on WoW Forever a saved race still shares, and no race line is printed
 
-### test_timeline.lua (14)
+### test_timeline.lua (15)
 
 - timeline: rows order long CDs first
 - timeline: decodes packed casts
@@ -1711,6 +1756,7 @@ Total.
 - timeline: Escape goes to it first, and it closes with the Results window
 - timeline: the empty cases
 - timeline: a stand-down refuses the open
+- timeline: no authored file adds a literal number to GetFrameLevel()
 
 ### test_timeline_marks.lua (11)
 
@@ -1829,6 +1875,17 @@ Total.
 - window chrome: with no library the HUD and Results titles carry the test word, no strip
 - window chrome: with no library the Race window's title carries the sample word, no strip
 
+### test_master.lua (8)
+
+- master: Master controls carries General visibility, Master scale and Master opacity
+- master: Master scale multiplies every window's own scale
+- master: Master opacity multiplies every window's own opacity
+- master: General visibility Never hides the displays and Always brings them back
+- master: Only in combat and Only out of combat follow PLAYER_REGEN_*
+- master: the combat events are registered only for a combat mode, and never while stood down
+- master: test mode shows the displays whatever General visibility says
+- master: a profile switch re-syncs the combat edges and re-applies the new profile's scale
+
 ### test_usage_edit.lua (4)
 
 - usage edit: the pure rows, ticks and saves
@@ -1874,6 +1931,12 @@ Total.
 - history page: /ct set reaches a history path
 - history page: the keep-bests tooltip names the board's spec, a talent tree on Forever (D5, D11)
 
+### test_flush_notes.lua (3)
+
+- flush notes: the History page's notes keep the row gap above the controls under them
+- flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
+- flush notes: the Race mode page's notes keep the row gap (Retail)
+
 ### test_preview.lua (14)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
@@ -1891,7 +1954,7 @@ Total.
 - preview: a real fight's capture never takes a sample line
 - preview: the Results window's Combat Sequence section draws a sample fight's sequence
 
-### test_sim.lua (15)
+### test_sim.lua (17)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -1908,6 +1971,8 @@ Total.
 - sim: the session's own start (Sim.Open without arm) shows the step window
 - sim: the window's own Start, a typed start after a close and a restart show the step window
 - sim: the fight plays a sample Combat Sequence as it goes, and its end leaves the real ring alone
+- sim: the idle window's show and hide each repaint the settings once
+- sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
 
 ### test_race_preview.lua (8)
 
@@ -1999,6 +2064,14 @@ Total.
 - skin surfaces: every lane companion is a row on the Lanes page, on by default
 - skin surfaces: the lane label's Font flags lead with From skin, its default
 - skin surfaces: each declared companion is a bool schema row
+
+### test_skin_escape.lua (5)
+
+- skin escape: with the library, NS.SkinEscape is the facade's Skin.Escape
+- skin escape: the library-absent stub writes the library's wrapped shape
+- skin escape: a token the skin leaves alone answers the bare text on both loads
+- skin escape: the row menu's Delete is Skin.Escape of sem.danger
+- skin escape: a fight group header's count is Skin.Escape of text.disabled
 
 ### test_docs.lua (15)
 
@@ -2178,7 +2251,9 @@ Total.
 | test_load.lua | 23 |
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
-| test_settings.lua | 19 |
+| test_settings.lua | 20 |
+| test_disabled.lua | 18 |
+| test_surface_parity.lua | 15 |
 | test_slash.lua | 24 |
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
@@ -2200,7 +2275,7 @@ Total.
 | test_loadouts.lua | 22 |
 | test_filters.lua | 12 |
 | test_bests.lua | 21 |
-| test_retention.lua | 15 |
+| test_retention.lua | 16 |
 | test_record.lua | 18 |
 | test_race_record.lua | 16 |
 | test_race_scoring.lua | 20 |
@@ -2241,8 +2316,8 @@ Total.
 | test_results_races.lua | 27 |
 | test_insights_data.lua | 14 |
 | test_insights.lua | 23 |
-| test_share.lua | 13 |
-| test_timeline.lua | 14 |
+| test_share.lua | 17 |
+| test_timeline.lua | 15 |
 | test_timeline_marks.lua | 11 |
 | test_compare.lua | 12 |
 | test_gear.lua | 6 |
@@ -2250,11 +2325,13 @@ Total.
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 13 |
+| test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 17 |
+| test_flush_notes.lua | 3 |
 | test_preview.lua | 14 |
-| test_sim.lua | 15 |
+| test_sim.lua | 17 |
 | test_race_preview.lua | 8 |
 | test_sim_race.lua | 14 |
 | test_showcase.lua | 16 |
@@ -2262,6 +2339,7 @@ Total.
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
 | test_skin_surfaces.lua | 5 |
+| test_skin_escape.lua | 5 |
 | test_docs.lua | 15 |
 | test_eol.lua | 2 |
 | test_prose.lua | 15 |
@@ -2273,4 +2351,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1871** |
+| **Total** | **1929** |

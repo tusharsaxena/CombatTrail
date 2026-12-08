@@ -132,11 +132,13 @@ local function lines(NS, log)
     return table.concat(out, ",")
 end
 
--- The Combat Log frame's registrations: [event] = a row, and `units` [event] = { [unit] = true }.
+-- The Combat Log's registrations, on its unit frame or its AceEvent target: [event] = a row, and
+-- `units` [event] = { [unit] = true }.
 local function unitRegs(inst)
     local out, units = {}, {}
+    local frame, target = inst.NS.CombatLog.EventFrame(), inst.NS.CombatLog.EventTarget()
     for _, r in ipairs(inst.mocks.__registrations()) do
-        if r.target == inst.NS.CombatLog.EventFrame() then
+        if (frame and r.target == frame) or (target and r.target == target) then
             out[r.event] = r
             units[r.event] = units[r.event] or {}
             if r.unit then units[r.event][r.unit] = true end

@@ -413,7 +413,7 @@ local function onHide()
     -- Escape (UISpecialFrames): the player closed it. The cover stays until the close stack is done,
     -- so the Results window, hidden by the same Escape, still sees it and shows again.
     Gear.wanted = false
-    if C_Timer and C_Timer.After then C_Timer.After(0, settle) else settle() end
+    if not NS.NextFrame(settle) then settle() end
 end
 
 local function ensureWindow()
@@ -733,7 +733,8 @@ Style.OnLooks(function() if Gear.IsShown() then draw() end end)
 --- The Results window's scale on this one (it opens over that window, in its units).
 function Gear.ApplyScale()
     local scale = tonumber(NS.GetSetting("results.scale"))
-    if ui and scale and scale > 0 then ui.frame:SetScale(scale) end
+    if ui and scale and scale > 0 then ui.frame:SetScale(scale * NS.Master.Scale()) end
+    if ui then ui.frame:SetAlpha(NS.Master.Alpha()) end
 end
 
 --- The Master controls' Reset position: nothing is stored, so an open view centers again.

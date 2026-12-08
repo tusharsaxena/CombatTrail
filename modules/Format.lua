@@ -351,6 +351,24 @@ local function configTrial(v)
     return answerOf(pcall(abbreviateWith, v, config))
 end
 
+-- The trial's lines for each client formatter candidate, appended to `out`.
+local function trialCandidates(out, v)
+    for _, c in ipairs(NS.Compat.NumberFormatterCandidates()) do
+        out[#out + 1] = ("   %s with the ladder: %s"):format(c.name, trialOf(c, LADDER, v))
+        if c.name == "CreateNumericRuleFormatter" then
+            out[#out + 1] = ("   %s with the whole-number rule: %s"):format(c.name, trialOf(c, RULES, v))
+        end
+    end
+end
+
+-- The trial's lines for C_StringUtil's whole-number helpers, appended to `out`.
+local function trialStringUtil(out, v)
+    for _, name in ipairs(STRING_UTIL_TRIALS) do
+        local fn = NS.Compat.NamespaceFunction("C_StringUtil", name)
+        out[#out + 1] = ("   C_StringUtil.%s: %s"):format(name, fn and answerOf(pcall(fn, v)) or "missing")
+    end
+end
+
 --- `/ct probe`'s trial of value `v` (the live DPS figure, secret in combat): each client formatter
 --- built afresh with the ladder (the rule formatter with the whole-number rule too), the one in
 --- use, AbbreviateNumbers, C_StringUtil's whole-number helpers and string.format, each answer
@@ -360,21 +378,13 @@ end
 function Format.Trial(v)
     local value = Secrets.IsSealed(v) and "secret" or (v == nil and "nil" or ("plain " .. tostring(v)))
     local out = { "format trial: value " .. value }
-    for _, c in ipairs(NS.Compat.NumberFormatterCandidates()) do
-        out[#out + 1] = ("   %s with the ladder: %s"):format(c.name, trialOf(c, LADDER, v))
-        if c.name == "CreateNumericRuleFormatter" then
-            out[#out + 1] = ("   %s with the whole-number rule: %s"):format(c.name, trialOf(c, RULES, v))
-        end
-    end
+    trialCandidates(out, v)
     local inUse = formatter == nil and "not built yet" or (formatter == false and "none") or tostring(formatterName)
     out[#out + 1] = "   formatter in use: " .. inUse
     local abbr = AbbreviateNumbers
     out[#out + 1] = "   AbbreviateNumbers: " .. (type(abbr) == "function" and answerOf(pcall(abbr, v)) or "missing")
     out[#out + 1] = "   AbbreviateNumbers with the ladder's config: " .. configTrial(v)
-    for _, name in ipairs(STRING_UTIL_TRIALS) do
-        local fn = NS.Compat.NamespaceFunction("C_StringUtil", name)
-        out[#out + 1] = ("   C_StringUtil.%s: %s"):format(name, fn and answerOf(pcall(fn, v)) or "missing")
-    end
+    trialStringUtil(out, v)
     out[#out + 1] = "   string.format %d: " .. answerOf(pcall(string.format, "%d", v))
     return out
 end

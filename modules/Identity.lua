@@ -297,6 +297,18 @@ function Identity.Who()
     return readWho()
 end
 
+--- A `who`'s footer line: its spec and name, plain strings only, joined by a middle dot (the HUD's
+--- and the Race window's footers).
+--- @param who table
+--- @return string
+function Identity.WhoLine(who)
+    local parts = {}
+    for _, s in ipairs({ Secrets.PlainString(who.specName), Secrets.PlainString(who.name) }) do
+        if s then parts[#parts + 1] = s end
+    end
+    return table.concat(parts, " \194\183 ")
+end
+
 -- ── the identity ────────────────────────────────────────────────────────────────────────────────
 
 -- The enemy that took the most damage, and how many others did: the meter's list is highest first.

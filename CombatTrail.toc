@@ -239,6 +239,9 @@ modules\Hud_Split.lua
 # The detached log window (CL-11b2): captures NS.Style, NS.LogTable and NS.CombatLog and builds its bus
 # receiver at FILE SCOPE; reaches NS.Hud, NS.HudLog, NS.RaceWindow and NS.Sim at CALL time only.
 modules\LogWindow.lua
+# The HUD's title bar and footer (peeled from modules\Hud.lua, CT-16): captures NS.L at FILE SCOPE;
+# reaches NS.Style, NS.Hud, NS.HudLog and NS.Identity at CALL time only.
+modules\Hud_Chrome.lua
 # LOAD-BEARING: builds its bus receiver (FIGHT_* / SETTINGS_CHANGED) at FILE SCOPE through core\Bus.lua
 # and captures NS.Perf and NS.Secrets there; reaches NS.HudStates, NS.HudLog, NS.Meter, NS.Identity,
 # NS.Bests, NS.Recorder and NS.db at CALL time only.

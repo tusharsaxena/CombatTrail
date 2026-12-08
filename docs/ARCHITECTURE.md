@@ -33,9 +33,8 @@ Retail a fourth:
 
 Core, meter, HUD and Results code is adapted from DPS Race @045f479 with every race concept removed;
 Race mode then ports DPS Race @f8078c7's race layer back on top of it. The lanes are new code grown
-from the owner's CastTrail. One codebase serves **Retail and WoW
-Forever** (`## Interface: 120105, 16001`); every client check goes through `NS.Compat`
-(clients-§3).
+from the owner's CastTrail. One codebase serves **Retail and WoW Forever** (`## Interface: 120105,
+16001`); every client check goes through `NS.Compat` (clients-§3).
 
 ### Per-client features (clients-§4)
 
@@ -201,7 +200,7 @@ scope. The full file-by-file table is [`module-map.md`](module-map.md). By area:
 - **Fights:** Meter, ProbeCurve, Probe, Dummies, Identity, Fight, Watchers, CastCodec, Casts, CombatLog, Usage, Stats, Loadouts,
   Filters, RaceRecord, Bests, Recorder, Retention, Slices.
 - **Race mode (Retail):** RaceTimeline, LateIgnore, RaceScoring, Race, RaceWatchers, RaceClock, AutoArm, RaceVerb.
-- **HUD:** Format, Style, Hud_Appearance, Hud_Tips, Hud_Best, Hud_Breakdown, Hud_Chart, Hud_States, LogTable, LogTable_View, Hud_Log, Hud_Split, LogWindow, Hud, Hud_Wiring.
+- **HUD:** Format, Style, Hud_Appearance, Hud_Tips, Hud_Best, Hud_Breakdown, Hud_Chart, Hud_States, LogTable, LogTable_View, Hud_Log, Hud_Split, LogWindow, Hud_Chrome, Hud, Hud_Wiring.
 - **Race window (Retail):** RaceWindow_Best, RaceWindow_Board, RaceWindow_States, RaceWindow, Countdown (the center call-out,
   through the CalloutSetup seam); and BestToast (the new-best toast, a fight's on both clients, a race's on Retail).
 - **Results:** Sizing, Results_Source, Results_Table, Results_Tips, Results_Fights, Results_Races, Results_Loadout,
@@ -256,11 +255,11 @@ Retail only (declared `clients = { "retail" }`). Feature verbs refuse while stoo
 ## Event Subscriptions
 
 `NS.RegisterGameEvents` (core/CombatTrail.lua) rebuilds every module's set from current settings at
-enable and at each stand-up; the stand-down drops all of them (core/LifecycleSetup.lua's `MODULES`).
+enable and at each stand-up; the stand-down drops all of them (core/LifecycleSetup.lua's `MODULES`). Every timer is cancelable at the stand-down (slash-commands-§7): the addon object's AceTimers go with `CancelAllTimers` (the skin notice's combat retry among them, armed through LibKa0s-Options' `O.SkinNoticeArm` on an AceTimer and dropped by `NS.CancelSkinNoticeRetry`), and a one-frame deferral (the Results windows' close-stack settles, the detail's restyle, the grip's next-frame layout) is armed through `NS.NextFrame`, whose handles `NS.CancelNextFrames` cancels. The one bare `C_Timer.After` left is the settings panel's drag throttle (settings/OptionsSetup.lua), which must outlive a stand-down; `tests/test_disabled.lua` holds the authored source to that. A private `CreateFrame` frame carries only `RegisterUnitEvent` names (events-frames-taint-§1); every non-unit name LaneVisibility, Loadouts, LaneAnchor, Probe, CombatLog and `NS.Master` hear is on an AceEvent target (`LibStub("AceEvent-3.0"):Embed({})`, as Watchers does), dropped in each `Suspend`, and `tests/test_disabled.lua` asserts no frame holds a raw registration.
 
 - **Lanes:** `UNIT_SPELLCAST_START`, `_SUCCEEDED`, `_INTERRUPTED`, `_FAILED`, `_EMPOWER_START` for
   the lanes switched on (LaneCasts); the visibility rules' events (LaneVisibility) and Edit Mode's
-  callbacks (LaneAnchor).
+  callbacks (LaneAnchor); both regen edges for General visibility's combat modes (`NS.Master`).
 - **Fights, by state (Watchers):** idle hears `PLAYER_REGEN_DISABLED` and `ENCOUNTER_START`
   (plus `ENCOUNTER_END` while an encounter is active); combat and settling add `PLAYER_REGEN_ENABLED`,
   `ENCOUNTER_END` and the meter's `DAMAGE_METER_COMBAT_SESSION_UPDATED`, `_CURRENT_SESSION_UPDATED`
@@ -347,6 +346,7 @@ Out of scope, named once as directories: `docs/superpowers/`, `docs/audits/`, `d
 | `slash-dispatch.md` | Present | `NS.COMMANDS` carries eight or more commands |
 | `midnight-quirks.md` | Present | Always, from v2.102.0 of the standard; from v2.117.0, Clients includes Retail (client-quirks-§1) |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1), from v2.117.0 of the standard |
+| `forever-probes.md` | Present | Clients includes Forever and one WoW Forever probe is unanswered (P1, the pet as its own meter source in combat), from v2.127.0 of the standard |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims |
 | `message-bus.md` | Present | Seventeen messages, more than ten |
 | `profiles.md` | Present | The Profiles page ships in the options UI |

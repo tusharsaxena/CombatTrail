@@ -94,6 +94,10 @@ owner's open decisions are listed in the plan's *Owner decisions*.
 
 ## Design limits of v0.1.0
 
+- **The HUD key cannot close a HUD General visibility is hiding.** While *General visibility* hides
+  the displays (Never, or the wrong side of combat), the HUD is still wanted but not up, so the toggle
+  reads it as closed and a press keeps it wanted; it shows when the gate lets it. Close it from the HUD itself
+  once it shows, or set *General visibility* back to *Always*.
 - **Two lanes only**, Player and Pet (target, focus and party lanes are issue #1). The Insights tab
   (issue #2) came with Race mode.
 - **The retention settings are per profile while the store is global**, and the 500-fight cap is

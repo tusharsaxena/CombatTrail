@@ -412,3 +412,24 @@ test("timeline: a stand-down refuses the open", function()
     NS.SetByPath("general.enabled", false)
     assertFalse(NS.ResultsTimeline.Open(pane), "nothing opens while stood down")
 end)
+
+-- FRAME LEVELS FROM THE TABLE (frame-layering-§5, anti-patterns #99): no authored file lifts a frame
+-- with a literal offset; every relative level is a named member of Constants.LAYERS.LEVEL.
+-- red under: the timeline's controls or clips at `GetFrameLevel() + 10` / `+ 5`
+test("timeline: no authored file adds a literal number to GetFrameLevel()", function()
+    local hits = {}
+    for _, rel in ipairs(T.loadedAddonFiles) do
+        rel = rel:gsub("\\", "/")
+        local f = io.open(T.root .. "/" .. rel, "rb")
+        if f then
+            local ln = 0
+            for line in f:lines() do
+                ln = ln + 1
+                local code = line:gsub("%-%-.*$", "")
+                if code:find("GetFrameLevel%(%)%s*[%+%-]%s*%d") then hits[#hits + 1] = rel .. ":" .. ln end
+            end
+            f:close()
+        end
+    end
+    assertEqual(table.concat(hits, ", "), "")
+end)

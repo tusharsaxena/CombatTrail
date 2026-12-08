@@ -261,7 +261,7 @@ end
 -- it (options-ui-§7, §21).
 local function afterRetention(ctx)
     local H = NS.Helpers
-    H.TextRow(ctx, HistoryPage.StoredLine())
+    H.TextRow(ctx, HistoryPage.StoredLine(), { gapBelow = true })
     H.InlineButtonPair(ctx, {
         text    = L["Purge history\226\128\166"],
         tooltip = HistoryPage.PURGE_TOOLTIP(),
@@ -271,14 +271,14 @@ end
 
 -- Before the Recording filters' rows: what they decide.
 local function beforeRecording(ctx)
-    NS.Helpers.TextRow(ctx, L["Every fight is tracked live on the DPS HUD. A fight is stored only when it passes all of these."])
+    NS.Helpers.TextRow(ctx, L["Every fight is tracked live on the DPS HUD. A fight is stored only when it passes all of these."], { gapBelow = true })
 end
 
 -- The Usage tab's list: a blurb, then the library's ID list (an add box over one line per hidden
 -- item, each with its X). The widget never writes: Usage.Hide and Usage.Unhide write the whole value.
 local function afterUsage(ctx)
     local H = NS.Helpers
-    H.TextRow(ctx, L["Items the Results window's Usage never lists, on any fight. Right-click an item in a fight's Usage edit to add it here."])
+    H.TextRow(ctx, L["Items the Results window's Usage never lists, on any fight. Right-click an item in a fight's Usage edit to add it here."], { gapBelow = true })
     H.IdList(ctx, {
         kind        = "item",
         label       = L["Hide an item"],
@@ -296,7 +296,7 @@ local function afterUsage(ctx)
         columns     = 2,
     })
     -- The buffs (CombatTrail #13): world, camp, zone and event buffs Usage lists by their spell.
-    H.TextRow(ctx, L["Buffs the Results window's Usage never lists, on any fight. Right-click a buff in a fight's Usage edit to add it here."])
+    H.TextRow(ctx, L["Buffs the Results window's Usage never lists, on any fight. Right-click a buff in a fight's Usage edit to add it here."], { gapBelow = true })
     H.IdList(ctx, {
         kind        = "spell",
         label       = L["Hide a buff"],
@@ -353,7 +353,7 @@ local function builtInBoxes(ctx)
     local H, Dum = NS.Helpers, NS.Dummies
     local ids = builtInIds()
     if #ids == 0 then return end
-    H.TextRow(ctx, L["Built-in training dummies. Clear one to stop counting it as a dummy."])
+    H.TextRow(ctx, L["Built-in training dummies. Clear one to stop counting it as a dummy."], { gapBelow = true })
     for _, id in ipairs(ids) do
         local d = Dum.BuiltIn(id)
         H.SessionCheckbox(ctx, nil, 1, {
@@ -367,7 +367,7 @@ end
 
 local function afterDummies(ctx)
     local H, Dum = NS.Helpers, NS.Dummies
-    H.TextRow(ctx, L["Your own training dummies: a fight on one is stored as a Training dummies fight. Target a dummy and click Add your target, or type /ct dummy add; either saves what the game says about it."])
+    H.TextRow(ctx, L["Your own training dummies: a fight on one is stored as a Training dummies fight. Target a dummy and click Add your target, or type /ct dummy add; either saves what the game says about it."], { gapBelow = true })
     H.InlineButtonPair(ctx, {
         text    = L["Add your target"],
         tooltip = L["Count your target as a training dummy (single target; /ct dummy add <category> gives another) and save what the game says about it: its level, health, zone and where you stand. A built-in that is switched off is switched back on."],

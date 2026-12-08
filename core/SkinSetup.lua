@@ -36,7 +36,8 @@ local addonName, NS = ...
 --                           skins }. Registered with the owner; the degraded facade answers each
 --                           one's `default`.
 --   NS.SkinColor(name)      a color token as a call site writes it (three components when opaque).
---   NS.SkinEscape(name)     a color token as a "|cffrrggbb" escape, rounded to the byte.
+--   NS.SkinEscape(name, text) `text` wrapped in a color token's "|cffrrggbb...|r" escape: the
+--                           library's Skin.Escape (Skin minor 19), this file's stub without it.
 --   NS.QualityColor(q)      an item quality's r, g, b: the skin's q.* token where it sets one (a
 --                           legibility override), else the client's ITEM_QUALITY_COLORS; nil for none
 --                           (LootHistory's).
@@ -313,14 +314,18 @@ function NS.SkinColor(name)
     return r, g, b, a
 end
 
---- A color token as a "|cffrrggbb" escape, each channel rounded to the nearest byte (1/3 is 55),
---- so markup a call site wrote as a literal keeps its bytes on Ka0s Default. nil for a token the
---- skin leaves alone.
-function NS.SkinEscape(name)
-    local r, g, b = NS.Skin.Color(name)
-    if r == nil then return nil end
-    local function byte(v) return math.floor(v * 255 + 0.5) end
-    return ("|cff%02x%02x%02x"):format(byte(r), byte(g), byte(b))
+--- `text` in the color token `name` as "|cffrrggbb<text>|r", each channel clamped to [0, 1] and
+--- rounded to the nearest byte (1/3 is 55), so markup a call site wrote as a literal keeps its bytes
+--- on Ka0s Default; `tostring(text)` alone for a token the skin leaves alone. The library's
+--- Skin.Escape (Skin minor 19, LIB-TC-35) when the facade has it; the body below is the
+--- library-absent stub, the same rule, so both loads write the same bytes.
+function NS.SkinEscape(name, text)
+    local S = NS.Skin
+    if type(S.Escape) == "function" then return S.Escape(name, text) end
+    local r, g, b = S.Color(name)
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return tostring(text) end
+    local function byte(v) return math.floor(math.max(0, math.min(1, v)) * 255 + 0.5) end
+    return ("|cff%02x%02x%02x%s|r"):format(byte(r), byte(g), byte(b), tostring(text))
 end
 
 -- The six qualities the skin schema names (q.poor .. q.legendary); every other quality (artifact,
@@ -466,15 +471,17 @@ local function pickerClosed()
     NS.SetByPath(PICKER_PATH, true)
 end
 
--- The General page's Look and skin tab: the skin rows' group, so the library's tab takes its place in
--- the strip (settings/General.lua), and the tab the picker's gear selects.
-NS.SKIN_TAB_KEY = "Look and skin"
+-- The General page's Skin tab (skinning-§3: labeled "Skin", keyed "Appearance"): the skin rows'
+-- group, so the library's tab takes its place in the strip (settings/General.lua), and the tab the
+-- picker's gear selects. The active tab is session state on the panel, never stored, so the key's
+-- move from "Look and skin" migrates nothing.
+NS.SKIN_TAB_KEY = "Appearance"
 
 function NS.SkinPickerSpec()
     return {
         owner = addonName, get = NS.SkinChoice, set = NS.WriteSkinChoice,
         -- The gear's default: O.OpenOptionsPanel("general"), then O.SelectTab("general",
-        -- NS.SKIN_TAB_KEY), the Look and skin tab's key on the General page (settings/General.lua).
+        -- NS.SKIN_TAB_KEY), the Skin tab's key on the General page (settings/General.lua).
         page = "general", tab = NS.SKIN_TAB_KEY,
         preview = preview, onClose = pickerClosed,
     }
@@ -533,9 +540,17 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+-- switch never shows it twice. In combat nothing is claimed; the library's O.SkinNoticeArm
+-- (OptionsSkinPickerQueue minor 2, LibKa0s v1.129.0) asks again every few seconds until combat ends, on an
+-- AceTimer on the addon object, so the stand-down's CancelAllTimers takes it and NS.CancelSkinNoticeRetry
+-- drops the arm's handle with it (slash-commands-§7: a callback that can fire after a stand-down is
+-- cancelable). A retry that fires while stood down does nothing, records nothing included.
+local notice   -- the O.SkinNoticeArm handle, built at the first ask
+
+--- Cancel the skin notice's combat retry, if one waits, and let the next ask arm a new one (the stand-down).
+function NS.CancelSkinNoticeRetry()
+    if notice then notice.Cancel() end
+end
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -547,24 +562,23 @@ local noticeStore = {
     set = function(v) local g = noticeGlobal(); if g then g.skinNotice = v end end,
 }
 
+--- One ask of the notice: the frame, or nil and why (O.SkinNotice's answers, plus "standdown" while
+--- stood down, where a seen record still silences the rest, SG-L3; "unavailable" without the library).
 function NS.MaybeShowSkinNotice()
     local O = NS.Helpers
-    if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
-    if NS.IsStoodDown and NS.IsStoodDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        O.SkinNotice(nil, noticeStore, true)
-        return nil, "standdown"
-    end
-    local spec = NS.SkinPickerSpec()
-    local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            NS.MaybeShowSkinNotice()
-        end)
-    end
-    return frame, why
+    if not (O and type(O.SkinNoticeArm) == "function" and noticeGlobal()) then return nil, "unavailable" end
+    notice = notice or O.SkinNoticeArm(NS.SkinPickerSpec, noticeStore, {
+        isStoodDown = NS.IsStoodDown,
+        schedule = function(delay, fn)
+            local addon = NS.addon
+            return addon and addon.ScheduleTimer and addon:ScheduleTimer(fn, delay) or nil
+        end,
+        cancel = function(handle)
+            local addon = NS.addon
+            if addon and addon.CancelTimer then addon:CancelTimer(handle) end
+        end,
+    })
+    return notice.Ask()
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker

@@ -72,10 +72,16 @@ L["Reset this profile to the addon's defaults? Everything you have configured or
 L["Yes"] = "Yes"
 L["No"] = "No"
 L["All settings reset to defaults."] = "All settings reset to defaults."
-L["Restore every General setting on this profile to its addon default: Master controls and the look and skin."] =
-    "Restore every General setting on this profile to its addon default: Master controls and the look and skin."
+L["Restore every General setting on this profile to its addon default: Master controls and the skin."] =
+    "Restore every General setting on this profile to its addon default: Master controls and the skin."
 L["It fills the lanes, the HUD and the Results window with sample data."] =
     "It fills the lanes, the HUD and the Results window with sample data."
+L["It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."] =
+    "It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."
+L["It multiplies each window's own scale."] =
+    "It multiplies each window's own scale."
+L["It multiplies each window's own opacity."] =
+    "It multiplies each window's own opacity."
 L["Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."] =
     "Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."
 L["Show DPS HUD in combat"] = "Show DPS HUD in combat"
@@ -85,8 +91,7 @@ L["Debug logging"] = "Debug logging"
 L["Write this session's developer log to the debug console. A reload turns it off."] =
     "Write this session's developer log to the debug console. A reload turns it off."
 
--- Look and skin tab (settings/General.lua; the tab's own words are the library's)
-L["Look and skin"] = "Look and skin"
+-- Skin tab (settings/General.lua; the tab's own words are the library's)
 L["Skin source"] = "Skin source"
 L["Where this addon's look comes from: the Ka0s skin chosen below, or EllesmereUI."] =
     "Where this addon's look comes from: the Ka0s skin chosen below, or EllesmereUI."
@@ -829,6 +834,8 @@ L["T%d"] = "T%d"
 L["top: %s"] = "top: %s"
 L["Talents"] = "Talents"
 L["You can share a fight once you are out of combat."] = "You can share a fight once you are out of combat."
+L["This fight's line is too long for one chat message, so it was not shared."] = "This fight's line is too long for one chat message, so it was not shared."
+L["The fight could not be sent to chat."] = "The fight could not be sent to chat."
 L["Whisper this fight to:"] = "Whisper this fight to:"
 L["Send"] = "Send"
 L["Share to"] = "Share to"

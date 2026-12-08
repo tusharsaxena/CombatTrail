@@ -137,7 +137,8 @@ local order, orderN = {}, 0                  -- the last walk's new instances, i
 local partial = { player = false, target = false } -- [unit] = true: its map came from an incomplete silent walk
 local fades = {}                             -- a diff's lost instances, sorted (reused)
 local targetOf          -- the target's plain GUID when its map was last walked, or nil
-local frame             -- the event frame (nil until a fight first opens one)
+local frame             -- the unit-event frame (nil until a fight first opens one)
+local aceTarget         -- the AceEvent target of EVENTS (nil until a fight first opens one)
 local registered = false
 local refused = {}      -- [event] = true: the client refused it this session
 local sample            -- the sample seam's ring while it is up: { ring, seq, startT, from, targets }
@@ -351,6 +352,15 @@ end
 -- else put on ("source" when who put it on cannot be read plain).
 -- `harmful` is the walk's filter; an added aura says it itself (isHarmful, else a plain isHelpful of
 -- false).
+-- Why a target's aura is no line, or nil when it is one: a buff ("buff"), or a debuff someone else
+-- put on ("other", or "source" when who put it on cannot be read plain).
+local function targetDrop(aura, harmful)
+    if not harmful then return "buff" end
+    if fromMe(aura) then return nil end
+    local sealed = Secrets.IsSealed(aura.isFromPlayerOrPlayerPet) or Secrets.IsSealed(aura.sourceUnit)
+    return sealed and "source" or "other"
+end
+
 local function mapped(unit, aura, harmful)
     if Secrets.IsSealed(aura) or not Secrets.CanAccessTable(aura) then return nil, "table" end
     local inst, id = Secrets.PlainNumber(aura.auraInstanceID), Secrets.PlainNumber(aura.spellId)
@@ -359,11 +369,8 @@ local function mapped(unit, aura, harmful)
     if harmful == nil then
         harmful = Secrets.PlainTruth(aura.isHarmful) or Secrets.PlainEquals(aura.isHelpful, false)
     end
-    if unit == "target" and not harmful then return nil, "buff" end
-    if unit == "target" and not fromMe(aura) then
-        local sealed = Secrets.IsSealed(aura.isFromPlayerOrPlayerPet) or Secrets.IsSealed(aura.sourceUnit)
-        return nil, sealed and "source" or "other"
-    end
+    local drop = unit == "target" and targetDrop(aura, harmful)
+    if drop then return nil, drop end
     return inst, harmful and -id or id
 end
 
@@ -619,6 +626,15 @@ local function wanted()
     return next(captures) ~= nil
 end
 
+-- The AceEvent target for the non-unit names (events-frames-taint-§1: a private frame is kept only for
+-- RegisterUnitEvent filtering). AceEvent hands a function handler (event, ...).
+local function ensureAceTarget()
+    if aceTarget then return aceTarget end
+    aceTarget = LibStub("AceEvent-3.0"):Embed({})
+    return aceTarget
+end
+local function hearAce(event, ...) onEvent(nil, event, ...) end
+
 local function register()
     if not frame then
         frame = CreateFrame("Frame")
@@ -632,7 +648,7 @@ local function register()
         end
     end
     for _, event in ipairs(EVENTS) do
-        if not refused[event] and not NS.SafeRegisterEvent(frame, event, nil, NS.rejectedEvents) then
+        if not refused[event] and not NS.SafeRegisterEvent(ensureAceTarget(), event, hearAce, NS.rejectedEvents) then
             refused[event] = true
             debug("%s refused by the client", event)
         end
@@ -659,6 +675,7 @@ function CombatLog.Sync()
     if want == registered then return end
     if want then return register() end
     if frame then frame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
     registered, curTarget = false, nil
     clearMaps()
 end
@@ -678,6 +695,11 @@ end
 --- The event frame (nil until a fight first opened one), for the suites and the perf runner.
 function CombatLog.EventFrame()
     return frame
+end
+
+--- The AceEvent target of the non-unit events (nil until a fight first opened one), for the suites.
+function CombatLog.EventTarget()
+    return aceTarget
 end
 
 -- ── a fight's capture ───────────────────────────────────────────────────────────────────────────
@@ -931,6 +953,7 @@ function CombatLog.Suspend()
     targets, targetAt, curTarget = {}, {}, nil
     viewStart, viewFrom = nil, nil
     if frame then frame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
     registered = false
     clearMaps()
     CombatLog.EndSample()

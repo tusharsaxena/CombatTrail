@@ -457,6 +457,16 @@ function Strip:drawBuzzer(at)
     self.buzzer:SetHeight(math.max(1, (self.frameH or 0) - 2 * Chart.INSET))
 end
 
+-- The time axis under the plot: 0:00, the middle and the end of `span` seconds; with no span (no view)
+-- 0:00 alone.
+function Strip:drawAxis(span)
+    self.axis[1]:SetText(NS.Format.Length(0))
+    self.axis[2]:SetText(span and NS.Format.Length(math.floor(span / 2)) or "")
+    self.axis[3]:SetText(span and NS.Format.Length(span) or "")
+end
+
+local NO_VIEW = {}   -- the empty frame's view: no columns, line, buzzer, icons or note
+
 --- Draw `view` (Chart.LiveView's or OverView's). Its `max` may be secret (live with no best): it, as
 --- each column's value, only reaches SetMinMaxValues and SetValue. A nil view draws the empty frame
 --- (the HUD with no fight yet, R6-CT-01): no columns, line or icons, the axis's 0:00 alone.
@@ -466,14 +476,12 @@ function Strip:Draw(view)
     self:layoutColumns(count)
     for i = 1, count do self:fill(i, self.cols[i], view.values[i], view.max) end
     for i = count + 1, #self.cols do self.cols[i]:Hide() end
-    self:drawLine(view and view.best or nil)
-    self:drawBuzzer(view and view.buzzer or nil)
-    local span = view and view.span or 0
-    self:drawIcons(view and view.cooldowns or nil, span)
-    self.note:SetText(view and view.note or "")
-    self.axis[1]:SetText(NS.Format.Length(0))
-    self.axis[2]:SetText(view and NS.Format.Length(math.floor(span / 2)) or "")
-    self.axis[3]:SetText(view and NS.Format.Length(span) or "")
+    local v = view or NO_VIEW
+    self:drawLine(v.best)
+    self:drawBuzzer(v.buzzer)
+    self:drawIcons(v.cooldowns, v.span or 0)
+    self.note:SetText(v.note or "")
+    self:drawAxis(view and (v.span or 0))
 end
 
 local function newIcon(over)

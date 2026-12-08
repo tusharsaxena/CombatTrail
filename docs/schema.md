@@ -25,10 +25,12 @@ default; the file's comments say what each value means.
 | Key | Default | Page |
 |---|---|---|
 | `general.enabled` | `true` | General → Master controls |
+| `general.visibility` | `"always"` (`inCombat`, `outOfCombat`, `never`): when the displays show at all (`NS.Master.Shows`, core/CombatTrail.lua) | General → Master controls |
+| `general.scale`, `general.alpha` | `1`, `1`: Master scale (0.5 to 2) and Master opacity (0 to 1), multiplied into every window's own | General → Master controls |
 | `general.locked` | `false`: the DPS HUD's and the windows' lock (`/ct lock`, `/ct unlock`); never the lanes' since step 7 | General → Master controls |
 | `general.lanesLocked` | `false`: the lanes' own lock (owner feedback item 15, `/ct lanes lock\|unlock\|toggle`): on, Edit Mode does not show their move boxes. Step 7 carried each profile's `general.locked` across | General → Master controls |
 | `general.hudInCombat` | `true` | General → Master controls |
-| `general.fontScale` | `1` | General → Look and skin |
+| `general.fontScale` | `1` | General → Skin |
 | `lanes.player.*`, `lanes.pet.*` | one block per lane, `lane()` in `defaults/Profile.lua` | Lanes (all seven tabs) |
 | `lanes.<k>.anchor` | `{ mode, point, relPoint, x, y, target, gap, frameName }`: the Player lane free at `CENTER` 0, -200, the Pet lane docked under it | Lanes → Size and position |
 | `lanes.<k>.visibility` | `{ show = "always", hideAfter = 5, where, hideMounted, hideVehicle, hidePetBattle, hideResting, alphaCombat, alphaOOC }`; `where` has no `delve` or `arena` key, and there is no `hideVehicle` or `hidePetBattle`, on WoW Forever | Lanes → Visibility |
@@ -76,7 +78,7 @@ default; the file's comments say what each value means.
 | `sequence.store.enabled`, `sequence.store.lines`, `sequence.store.categories.*` | `true`; `NS.Constants.LOG.MAX_PER_FIGHT` (400; 100 to 1000, `MIN_PER_FIGHT` to `MAX_LINES`); one `true` per category in `CombatLog.CATEGORIES` (`casts`, `petCasts`, `playerBuffs`, `playerDebuffs`, `targetDebuffs`, `deaths`; step 8 drops `hits`, `heals` and `targetBuffs`): whether a fight's record keeps its sequence, how many lines (the newest), and which kinds of line it keeps, apart from what any view shows. Each fight freezes them at its start | Combat Sequence → Storage |
 | `sequence.store.fights` | `NS.Constants.LOG.FIGHTS` (100; 0 to `MAX_FIGHTS` 500, 0 keeps every sequence): how many stored fights keep their saved sequence, the newest carrying one; each purge run (modules/Retention.lua: login, daily, `/ct purge`) strips `log`, `logDropped` and `logTargets` from every older one, best-holding fights included, the fight itself kept | Combat Sequence → Storage |
 | `sequence.results.jumpToCast`, `sequence.results.chips.*` | `true`; one `true` per chip of `ResultsLog.CHIPS` (`casts`, `pet`, `buffs`, `debuffs`; step 8 drops `taken` and `heals`): the Results fight detail's Combat Sequence section (modules/Results_Log.lua, CL-11c), whether a click on a CAST row opens the ability timeline at that cast, and the chips each fight opens on (a click on a chip turns it for the fight shown, never stored) | Combat Sequence → Results |
-| `skin.*` | `source = "ka0s"`, `skin = NS.DEFAULT_SKIN` (per client), scope, font, texture, `outline = "hud"`, `pickerSeen = false` | General → Look and skin |
+| `skin.*` | `source = "ka0s"`, `skin = NS.DEFAULT_SKIN` (per client), scope, font, texture, `outline = "hud"`, `pickerSeen = false` | General → Skin |
 
 The debug flag, test mode and the sim are session-only (`NS.State`), never stored.
 
@@ -128,7 +130,7 @@ edge in that color in place of the skin's icon outline (a meaning color, skinnin
 | The Usage hidden buffs | `global.usage.hiddenSpells` | modules/Usage.lua | `Usage.HideSpell`, `Usage.UnhideSpell` and the History page's Usage tab, all through `NS.SetByPath` |
 | The call-out's place | `callout.point` | modules/Countdown.lua's `NS.Callout` (LibKa0s-Callout-1.0) | the call-out's drag-stop (Unlock to move in the Race mode page's Callout tab (its Preview block)) and its `ResetPosition` (Reset position there), both through `NS.SetByPath`, the path in the schema's `writeThrough` (no control chooses it, so it has no row; Retail only) |
 | The Combat Sequence window's place and size | `sequence.window.position`, `sequence.window.width`, `sequence.window.height` | modules/LogWindow.lua | written raw: the title bar's drag-stop, the grip's release (`keepWhereItStands`; the width, and the height with `fill` on); no row, so neither the page's Defaults nor `/ct set` reach them |
-| The last race length armed | `race.lastLength` (no default) | modules/Race.lua | `Race.Arm` (a successful arm); `Race.DefaultLength` reads it before `race.defaultLength` |
+| The last race length armed | `race.lastLength` (no default) | modules/Race.lua | `Race.Arm` (a successful arm); `Race.ForgetLength` clears it (the Race mode page's new default length, `race.defaultLength`'s `onChange`); `Race.DefaultLength` reads it before `race.defaultLength` |
 | A race under way, per character | `global.pendingRaces` (`{ [Bests.CharKey] = slot }`) | modules/Race.lua | written at a race's first hit (and when it follows a split), its `lastDamage` and sessions at each damage update; cleared at its result, a cancel, or a `Race.Resume` that finds it stale. The slot is plain: the race part itself, `startedAt`, `date`, `lastDamage`, `sessions`, `boundBy`, `sharedSession`, `startT`, `snapshot`, `stats`, `talents`, `gearSet`, `baseline` |
 | The training-dummy captures | `global.dummies.captures` | modules/Dummies.lua | `Dummies.Capture` (`/ct dummy add` and `capture`, the Training dummies tab's Add your target) |
 | The skin picker seen | `skin.pickerSeen`, `global.skinNotice` | core/SkinSetup.lua (LibKa0s-Options writes the notice) | the picker's close |

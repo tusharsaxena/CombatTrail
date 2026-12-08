@@ -271,9 +271,10 @@ local function buildList()
     if Source.IsMock() then ui.list:SampleView(true) end
 end
 
--- A sample fight is never shared: its numbers are made up.
+-- A sample fight is never sent: its numbers are made up, so under test mode Share prints the line to the
+-- player's own chat instead (modules/Share.lua, events-frames-taint-§11).
 local function canShare()
-    return NS.Share ~= nil and type(NS.Share.FillMenu) == "function" and not Source.IsMock()
+    return NS.Share ~= nil and type(NS.Share.FillMenu) == "function"
 end
 
 local function buildDetail()
@@ -693,7 +694,7 @@ function onHide()
     if NS.Preview then NS.Preview.ResultsClosed() end
     hideFollowers()
     closePopups()
-    if not talentTreeShown() and C_Timer and C_Timer.After then C_Timer.After(0, reopenUnderTree) end
+    if not talentTreeShown() then NS.NextFrame(reopenUnderTree) end
 end
 
 -- THE MODAL COVER. While the ability timeline is open over the window (one strata above it,
@@ -760,7 +761,8 @@ end
 -- `results.scale` (History > Results window) on the window, read at each show.
 function applyScale()
     local scale = tonumber(NS.GetSetting("results.scale"))
-    if ui and scale and scale > 0 then ui.frame:SetScale(scale) end
+    if ui and scale and scale > 0 then ui.frame:SetScale(scale * NS.Master.Scale()) end
+    if ui then ui.frame:SetAlpha(NS.Master.Alpha()) end
 end
 
 --- A change to Window scale: the window and every follower open over it take it at once.
@@ -955,7 +957,7 @@ function Results.RowMenu(record, owner)
         if record.id == selected or selected == nil then cmp:SetEnabled(false) end
         NS.ResultsRaceDetail.FillRowMenu(root, record)
         -- A destructive item in the skin's `sem.danger`.
-        root:CreateButton((NS.SkinEscape("sem.danger") or "") .. L["Delete"] .. "|r",
+        root:CreateButton(NS.SkinEscape("sem.danger", L["Delete"]),
             function() Results.ConfirmDelete(record.id) end)
     end)
     return true
@@ -1059,9 +1061,13 @@ function Results.OnSourceChanged(swapped)
     end
 end
 
+-- A restyle already waiting for the next frame (Results.Restyle, below); the stand-down cancels it.
+local restylePending = false
+
 --- The lifecycle's stand-down: the window hides (it decides not to show while stood down).
 function Results.Suspend()
     stopTreeWait()
+    restylePending = false
     hideWindow()
 end
 
@@ -1079,9 +1085,6 @@ end
 --- The built window, for the suites (nil until first shown).
 function Results.__ui() return ui end
 
--- A restyle already waiting for the next frame.
-local restylePending = false
-
 local function restyleNow()
     restylePending = false
     if windowShown() and ui.detail.record then ui.detail:Show(ui.detail.record) end
@@ -1094,10 +1097,9 @@ end
 --- tick, and the detail's redraw is the whole pane (tests/test_bar_textures.lua).
 function Results.Restyle()
     if not (windowShown() and ui.detail.record) then return end
-    if not (C_Timer and C_Timer.After) then return restyleNow() end
     if restylePending then return end
+    if not NS.NextFrame(restyleNow) then return restyleNow() end
     restylePending = true
-    C_Timer.After(0, restyleNow)
 end
 
 -- ── the store, heard on the bus ─────────────────────────────────────────────────────────────────

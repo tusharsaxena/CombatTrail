@@ -24,15 +24,23 @@ Recording filters, and the New-best toast's *Toast a race's new best* row exist 
 The whole Race mode page is Retail's: on WoW Forever it is not registered, and none of its rows
 or stored keys exist (`settings/Race.lua`).
 
+A note a page draws itself (`H.TextRow`: the History tabs' opening lines and readouts, the linked Pet
+lane's line, the Race mode tabs' lines) passes `gapBelow = true` (LibKa0s-Options-1.0 OptionsWidgets
+minor 47, LibKa0s#127), so it keeps the row gap a schema row has above whatever follows it;
+`tests/test_flush_notes.lua` holds every tab of those three pages to it with the kit's `flushNotes`.
+
 ## General
 
-Tabs: *Master controls*, *Look and skin*, *Keybindings* (settings/General.lua).
+Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).
 
 ### Master controls
 
 | Row | Key |
 |---|---|
 | Enable Ka0s Combat Trail | `general.enabled` |
+| General visibility | `general.visibility` |
+| Master scale | `general.scale` |
+| Master opacity | `general.alpha` |
 | Lock frame | `general.locked` |
 | Debug console | `general.debugConsole` |
 | Minimap button | `general.minimap.shown` |
@@ -40,9 +48,23 @@ Tabs: *Master controls*, *Look and skin*, *Keybindings* (settings/General.lua).
 | Sim mode | `general.simMode` |
 | Show DPS HUD in combat | `general.hudInCombat` |
 | Lock the lanes | `general.lanesLocked` |
-| Debug logging | `general.debug` |
 
-### Look and skin
+*General visibility* (Always, Only in combat, Only out of combat, Never) gates the displays: the lanes,
+the DPS HUD (and the Race window, which follows it) and the detached Combat Sequence window. A display
+it hides is still wanted and comes back when it lets the display show; test mode and the sim show
+everything whatever it says, and the Results window and what opens over it show when you open them.
+*Master scale* and *Master opacity* multiply each window's own scale and opacity (the lanes', the
+HUD's, the Combat Sequence window's, the Results window's and its followers'); those per-window rows
+stay on their own pages (core/CombatTrail.lua, `NS.Master`).
+
+*Debug logging* (`general.debug`) is a developer knob, so it is not one of the tab's extras
+(options-ui-§15): the row stays in the schema, drawn on no tab, and `/ct debug on|off` or
+`/ct set general.debug` sets it.
+
+### Skin
+
+The library's tab under its own label, *Skin*, and key, `Appearance` (skinning-§3); the skin picker's
+gear opens it.
 
 | Row | Key |
 |---|---|

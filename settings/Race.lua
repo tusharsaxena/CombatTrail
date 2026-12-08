@@ -257,7 +257,7 @@ NS.RegisterSchemaRows(out)
 
 -- Before the Race tab's rows: the page's one history note (the plan's Words rule).
 local function beforeRace(ctx)
-    NS.Helpers.TextRow(ctx, L["Race mode is DPS Race, now part of Combat Trail: a race is a fight on a training dummy, timed to a set length and kept in your history."])
+    NS.Helpers.TextRow(ctx, L["Race mode is DPS Race, now part of Combat Trail: a race is a fight on a training dummy, timed to a set length and kept in your history."], { gapBelow = true })
 end
 
 -- The Late-cast ignore list's body, after its one skipRender row: a blurb, the library's ID list (an
@@ -282,7 +282,7 @@ end
 
 local function afterLate(ctx)
     local H, LI = NS.Helpers, NS.LateIgnore
-    H.TextRow(ctx, L["Spells whose casts after the grace never flag a race, on every saved race. Taking one off flags its casts again."])
+    H.TextRow(ctx, L["Spells whose casts after the grace never flag a race, on every saved race. Taking one off flags its casts again."], { gapBelow = true })
     H.IdList(ctx, {
         kind        = SPELL_KIND,
         label       = L["Ignore a spell"],

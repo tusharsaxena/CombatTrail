@@ -189,10 +189,10 @@ test("countdown: the profile's call-out table is seeded from its rows: the libra
     assertEqual(inst:Get("font"), S.NS.CALLOUT_DEFAULTS.font, "Combat Trail's own font (owner 2026-11-23)")
 end)
 
-test("countdown: the stub answers every member a live call-out has, as an idle call-out does", function()
+-- The stub's member set against a live call-out is tests/test_surface_parity.lua's (testing-§8).
+test("countdown: the stub answers as an idle call-out does", function()
     if forever() then return end
     local S = fresh()
-    T.assertSurfaceParity(CO(S), S.NS.CalloutStub, "Callout instance")
     local stub = S.NS.CalloutStub
     assertFalse(stub.Countdown())
     assertFalse(stub.Show("STOP"))

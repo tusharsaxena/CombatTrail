@@ -11,9 +11,36 @@ local L = NS.L
 -- that builds it: the lanes, the fight watchers, the HUD and the Results window (plan milestones 1 to
 -- 4). A module carries `Suspend` (nothing on screen, no timer, no registration) and `Resume` (rebuilt
 -- from CURRENT settings).
-local MODULES = { "Preview", "LaneCasts", "LaneAnchor", "LaneVisibility", "LaneRender", "Probe", "Meter", "Fight",
+local MODULES = { "Master", "Preview", "LaneCasts", "LaneAnchor", "LaneVisibility", "LaneRender", "Probe", "Meter", "Fight",
                   "Watchers", "Race", "RaceWatchers", "RaceClock", "AutoArm", "Casts", "CombatLog", "Usage", "Loadouts", "Retention",
                   "Slices", "Hud", "HudLog", "LogWindow", "RaceWindow", "Countdown", "BestToast", "Results" }
+
+-- THE NEXT-FRAME SETTLES. A deferral that waits one frame (a window's close-stack settle, a coalesced
+-- redraw, the grip's next-frame layout) is armed here on a C_Timer.NewTimer handle, never on a bare
+-- C_Timer.After, so the stand-down cancels every one still waiting (slash-commands-§7: a callback
+-- that can fire after a stand-down MUST be armed on a cancelable timer).
+local nextFrames = {}   -- the armed handles, as a set
+
+--- Run `fn` once on the next frame. Answers true when armed, false with no C_Timer.NewTimer (the
+--- caller then runs it at once, or not at all, as its own path decides).
+function NS.NextFrame(fn)
+    if not (type(C_Timer) == "table" and C_Timer.NewTimer) then return false end
+    local handle
+    handle = C_Timer.NewTimer(0, function()
+        nextFrames[handle] = nil
+        fn()
+    end)
+    nextFrames[handle] = true
+    return true
+end
+
+--- Cancel every next-frame settle still waiting (the stand-down).
+function NS.CancelNextFrames()
+    for handle in pairs(nextFrames) do
+        if handle.Cancel then handle:Cancel() end
+    end
+    nextFrames = {}
+end
 
 --- Disabled means NOT RUNNING. Every registration goes -- not gated -- every timer is canceled, and
 --- every frame is hidden at the source of its show decision.
@@ -24,6 +51,7 @@ local function standDown()
         if addon.UnregisterAllMessages then addon:UnregisterAllMessages() end
         if addon.CancelAllTimers then addon:CancelAllTimers() end
     end
+    NS.CancelNextFrames()
     NS.BusStandDown()
     for _, name in ipairs(MODULES) do
         local m = NS[name]
@@ -32,6 +60,8 @@ local function standDown()
     -- The first-run skin picker is a frame this addon shows: it goes down unmarked, so it comes back
     -- on the next login the addon stands up for (core/SkinSetup.lua).
     if NS.HideSkinPicker then NS.HideSkinPicker() end
+    -- The skin notice's combat retry: CancelAllTimers took the timer, this drops its latch.
+    if NS.CancelSkinNoticeRetry then NS.CancelSkinNoticeRetry() end
 end
 
 --- Back up FROM CURRENT STATE, never from a snapshot taken at stand-down (performance-§6): a setting

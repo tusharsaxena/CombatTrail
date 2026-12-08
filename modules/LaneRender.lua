@@ -671,7 +671,7 @@ function LaneRender.Apply(laneKey)
     st.cfg = cfg
     local frame = st.frame
     frame:SetSize(Layout.LaneSize(cfg))
-    frame:SetScale(math.max(0.1, num(cfg.scale, 1)))
+    frame:SetScale(math.max(0.1, num(cfg.scale, 1)) * NS.Master.Scale())
     -- The strata, the level and the point (modules/LaneAnchor.lua).
     if NS.LaneAnchor then NS.LaneAnchor.Apply(laneKey) end
     applyBackground(st, cfg)
@@ -694,7 +694,7 @@ function LaneRender.ApplyVisibility(laneKey)
     local st = lanes[laneKey]
     if not (st and st.cfg) or not enabledNow(laneKey) then return end
     local shown, alpha = visibleNow(laneKey)
-    st.frame:SetAlpha(alpha)
+    st.frame:SetAlpha(alpha * NS.Master.Alpha())
     if shown then
         if not st.frame:IsShown() then st.frame:Show() end
     elseif st.frame:IsShown() or #st.icons > 0 then

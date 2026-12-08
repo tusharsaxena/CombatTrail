@@ -39,12 +39,13 @@ local function ctx(over)
     return c
 end
 
--- The events the visibility frame is registered for: { [event] = true }.
+-- The events the visibility rules are registered for, on the unit frame or the AceEvent target:
+-- { [event] = true }.
 local function regs(inst)
-    local frame = inst.NS.LaneVisibility.Frame()
+    local frame, target = inst.NS.LaneVisibility.Frame(), inst.NS.LaneVisibility.EventTarget()
     local out = {}
     for _, r in ipairs(inst.mocks.__registrations()) do
-        if frame and r.target == frame then out[r.event] = true end
+        if (frame and r.target == frame) or (target and r.target == target) then out[r.event] = true end
     end
     return out
 end
@@ -399,7 +400,7 @@ test("lane visibility: stand-down drops every registration and the hide-after ti
     m.__fire("PLAYER_REGEN_ENABLED")
     NS.SetByPath("general.enabled", false)
     assertEqual(next(regs(inst)), nil, "nothing registered while disabled")
-    assertEqual(m.__fireUnconditional(NS.LaneVisibility.Frame(), "PLAYER_REGEN_DISABLED"), 1, "reachable")
+    assertEqual(m.__fireUnconditional(NS.LaneVisibility.EventTarget(), "PLAYER_REGEN_DISABLED"), 1, "reachable")
     assertFalse(lane(inst, "player"):IsShown(), "a stood-down handler shows nothing")
     m.__fireTimers()
     assertFalse(lane(inst, "player"):IsShown(), "no timer brings it back")

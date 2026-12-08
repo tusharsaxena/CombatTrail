@@ -91,11 +91,15 @@ Nested buckets are reported as their own lines; the outer bucket's figure includ
   move is not placed again. With the chips shown by default (item 9) the drawer's height reads the
   HUD's width on every beat, so the HUD's `width()` reads through `NS.GetSetting` rather than the
   local path walker, whose iterator cost 88 bytes a call (`logPlaceIdle` back to 0.2 bytes a beat).
-  `logPaint` is 2,736 bytes a repaint at the default five rows (R4-CT-07, 2026-11-26; 5,376 at the
-  old default of ten, CSEQ-1: each row paints one label fewer with Amount gone; it was 6,992 at CLF-2,
-  5,696 at eight rows); its ceiling is still 10,240.
-- The settle read, the record build and the purge run out of combat. A daily purge that falls due
-  in combat or while a fight is open waits (`Retention.RETRY`, 60 s) and is asked again.
+  `logPaint` is 3,928 bytes a repaint at the default five rows (re-measured 2026-12-08, CT-19, on Lua
+  5.1.5 with `tests/perf.lua`): up from 2,736 (R4-CT-07, 2026-11-26) at 19b4d17 (R5-CT-04), where a
+  pet's cast row gained the paw and its name moves to make room for it, so a beat that mixes the pet's
+  lines and yours re-anchors the name and shows or hides the paw (the kit's widget recorder, 48 bytes a
+  call). Earlier: 5,376 at the old default of ten, CSEQ-1 (each row paints one label fewer with Amount
+  gone); 6,992 at CLF-2, 5,696 at eight rows. Its ceiling is still 10,240.
+- The settle read, the record build and the purge run out of combat. A purge that falls due in
+  combat or while a fight is open, the daily one or the login and stand-up one (`Retention.Sync`: a
+  `/reload` in combat, a mid-pull `/ct enable`), waits (`Retention.RETRY`, 60 s) and is asked again.
 - When the HUD's beat and a slices boundary tick land in one frame they share one `Meter.ReadLive` of
   the session: both bracket their read with `Meter.ShareLive`, whichever runs first asks the client
   and the other is served it within that frame (`GetTime()`), so the client is asked once a frame.

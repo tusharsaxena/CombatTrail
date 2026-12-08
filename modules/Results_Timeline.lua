@@ -261,7 +261,7 @@ local function control(name, glyph, tip, onClick, onEnter)
     -- would drop the hook, and the control would never turn gold.
     if onEnter then b:SetScript("OnEnter", onEnter) end
     Style.AddToStrip(ui.zoomStrip, b)
-    b:SetFrameLevel(ui.content:GetFrameLevel() + 10)
+    b:SetFrameLevel(ui.content:GetFrameLevel() + NS.Constants.LAYERS.LEVEL.TIMELINE_CONTROL)
     b:SetSize(Timeline.CONTROL, Timeline.CONTROL)
     b.icon:SetSize(Timeline.CONTROL_ICON, Timeline.CONTROL_ICON)
     b.glyph:SetFontObject(Timeline.CONTROL_FONT)
@@ -366,7 +366,7 @@ local function buildBody(f)
     ui.scroll:EnableMouseWheel(true)
     ui.scroll:SetScript("OnMouseWheel", onWheel)
     -- The time area's two clips over the content (a child frame draws over its parent's textures).
-    local level = ui.content:GetFrameLevel() + 5
+    local level = ui.content:GetFrameLevel() + NS.Constants.LAYERS.LEVEL.TIMELINE_CLIP
     ui.castsClip, ui.castsLayer = clipLayer(ui.content)
     ui.lanesClip, ui.marks = clipLayer(ui.content)
     ui.castsClip:SetFrameLevel(level)
@@ -399,7 +399,7 @@ local function onHide()
     -- Escape (UISpecialFrames): the player closed it. The cover stays until the close stack is done,
     -- so the Results window, hidden by the same Escape, still sees it and shows again.
     Timeline.wanted = false
-    if C_Timer and C_Timer.After then C_Timer.After(0, settle) else settle() end
+    if not NS.NextFrame(settle) then settle() end
 end
 
 -- Every size change, the grip's or not: the tracked size the layouts read, never under the minimums.
@@ -1077,7 +1077,8 @@ end
 --- The Results window's scale on this one (it opens over that window, in its units).
 function Timeline.ApplyScale()
     local scale = tonumber(NS.GetSetting("results.scale"))
-    if ui and scale and scale > 0 then ui.frame:SetScale(scale) end
+    if ui and scale and scale > 0 then ui.frame:SetScale(scale * NS.Master.Scale()) end
+    if ui then ui.frame:SetAlpha(NS.Master.Alpha()) end
 end
 
 --- The Master controls' Reset position: nothing of this window is stored, so an open one goes back

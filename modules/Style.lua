@@ -190,7 +190,7 @@ Style.OnLooks(function()
 end)
 
 --- A "|cffrrggbb" escape for a DATA hue `c` (no token: the same under every skin), each channel
---- rounded to the byte. A token's escape is NS.SkinEscape's.
+--- rounded to the byte. A token's escape is NS.SkinEscape's (the library's Skin.Escape).
 function Style.HueEscape(c)
     local function byte(v) return math.floor(v * 255 + 0.5) end
     return ("|cff%02x%02x%02x"):format(byte(c[1]), byte(c[2]), byte(c[3]))
@@ -575,6 +575,17 @@ local function simAnchor(panel)
     return ok and type(rel) == "table" and rel or nil
 end
 
+-- The HUD and the Race window frames while the Race window is attached to the HUD and both are shown,
+-- `outer` being one of them; else nil.
+local function attachedPair(outer)
+    local hud = NS.Hud and NS.Hud.Frame and NS.Hud.Frame()
+    local RW = NS.RaceWindow
+    local rw = RW and RW.Frame and RW.Frame()
+    if not (hud and rw and (outer == hud or outer == rw)) then return nil end
+    if not (RW.IsAttached and RW.IsAttached() and shown(rw) and shown(hud)) then return nil end
+    return hud, rw
+end
+
 --- The window group `element`'s tooltip opens beside, as PlaceBeside reads one: the cast lanes while
 --- one is docked on the other (LaneAnchor.TipGroup, the host lane the main frame), the HUD and the
 --- attached Race window (and the sim window docked to either) as `{ main = hud, panels = {...} }`,
@@ -586,11 +597,8 @@ function Style.TipGroup(element)
     local LA = NS.LaneAnchor
     local lanes = LA and LA.TipGroup and LA.TipGroup(outer)
     if lanes then return lanes end
-    local hud = NS.Hud and NS.Hud.Frame and NS.Hud.Frame()
-    local RW = NS.RaceWindow
-    local rw = RW and RW.Frame and RW.Frame()
-    if not (hud and rw and (outer == hud or outer == rw)) then return outer end
-    if not (RW.IsAttached and RW.IsAttached() and shown(rw) and shown(hud)) then return outer end
+    local hud, rw = attachedPair(outer)
+    if not hud then return outer end
     local panels = { rw }
     local sim = _G[addonName .. "SimPanel"]
     local at = simAnchor(sim)

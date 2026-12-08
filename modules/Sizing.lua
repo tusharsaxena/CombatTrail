@@ -17,7 +17,7 @@ local addonName, NS = ...
 --                finished resize owes)
 --   canResize()  optional, the grip's gate
 -- While the grip is held a size change runs `layout`, at most once a frame: GetTime() names the frame,
--- and a second change in the same frame waits for one C_Timer.After(0). The release runs `redraw` once,
+-- and a second change in the same frame waits for one NS.NextFrame (a handle the stand-down cancels). The release runs `redraw` once,
 -- then `done`; so does a hide while the grip is held, which no mouse-up follows. A size change the
 -- grip did not start (the stored size at build, Reset position) runs `redraw` at once.
 --
@@ -47,11 +47,10 @@ local function whileDragging(s, opts)
     local now = frameStamp()
     if now == nil or s.stamp ~= now then return cheap(s, opts) end
     if s.pending then return end
-    if not (C_Timer and C_Timer.After) then return cheap(s, opts) end
     s.pending = true
-    C_Timer.After(0, function()
+    if not NS.NextFrame(function()
         if s.pending and s.dragging then cheap(s, opts) end
-    end)
+    end) then return cheap(s, opts) end
 end
 
 -- The grip's own mouse-down and mouse-up, hooked after the library's: a left press the gate allows

@@ -32,8 +32,8 @@ local _, NS = ...
 -- for a fight with a fight to compare with, labeled just "Compare", its tooltip naming the target
 -- (the best, the runner-up or the picked fight: Pane:CompareTarget, the one answer the timeline, the
 -- gear view and the compare read);
--- Share while modules/Share.lua answers (never on a sample fight); Add note and Delete are the
--- shell's (the note box and the delete's confirmation).
+-- Share while modules/Share.lua answers (a sample fight's line printed, never sent); Add note and
+-- Delete are the shell's (the note box and the delete's confirmation).
 --
 -- NO TABS (owner feedback item 19, 2026-11-25): the detail is one scrolling page. The fight's saved
 -- log (CombatTrail #11, modules/Results_Log.lua) is its Combat Sequence section, under Targets and open by

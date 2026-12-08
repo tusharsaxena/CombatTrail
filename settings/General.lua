@@ -1,6 +1,6 @@
 local addonName, NS = ...
--- settings/General.lua — the General page: `Master controls` first (options-ui-§15), then `Look and
--- skin` (the library's Skin tab with the global font scale under it, skinning-§3), and `Keybindings`
+-- settings/General.lua — the General page: `Master controls` first (options-ui-§15), then `Skin` (the
+-- library's tab, key `Appearance`, with the global font scale under it, skinning-§3), and `Keybindings`
 -- last (options-ui-§20, its rows NS.BINDINGS, core/LauncherSetup.lua's); and the landing page's
 -- spec, NS.LANDING (options-ui-§5).
 
@@ -43,8 +43,10 @@ end
 
 -- ── Master controls ─────────────────────────────────────────────────────────────────────────────
 -- Composed from ONE declaration, the canonical rows in canonical order (options-ui-§15), under the
--- `general.` prefix. No General visibility, Master scale or Master opacity: the lanes and the HUD each
--- carry their own (spec §4, §6). The session rows (debug console, test mode, sim mode) take their
+-- `general.` prefix. General visibility, Master scale and Master opacity are the addon-wide rows
+-- (core/CombatTrail.lua NS.Master): the scale and opacity multiply each window's own, which stay on
+-- their pages (the lanes', the HUD's, the Combat Sequence window's, the Results window's scale). The
+-- session rows (debug console, test mode, sim mode) take their
 -- paths verbatim under `general.` too, so `/ct list` shows Master controls as one group.
 local G = D.general
 local DEBUG_CONSOLE_PATH = "general.debugConsole"
@@ -55,7 +57,6 @@ local masterRows, masterTail = H.MasterControls({
     page             = PAGE,
     prefix           = "general.",
     addonName        = NS.BRAND,          -- the Enable row reads "Enable Ka0s Combat Trail"
-    omit             = { visibility = true, scale = true, alpha = true },
     debugConsolePath = DEBUG_CONSOLE_PATH,
     minimapPath      = NS.MINIMAP_PATH,
     testModePath     = TEST_MODE_PATH,
@@ -64,8 +65,12 @@ local masterRows, masterTail = H.MasterControls({
     simPath          = SIM_MODE_PATH,
     isSimMode        = function() return NS.IsSimMode() end,
     toggleSim        = function() return NS.ToggleSim() end,
-    defaults         = { enabled = G.enabled, locked = G.locked },
+    defaults         = { enabled = G.enabled, visibility = G.visibility, scale = G.scale, alpha = G.alpha,
+                         locked = G.locked },
     notes            = {
+        visibility = L["It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."],
+        scale = L["It multiplies each window's own scale."],
+        alpha = L["It multiplies each window's own opacity."],
         testMode = L["It fills the lanes, the HUD and the Results window with sample data."],
     },
     resetPositionTooltip = NS.Compat.ForClient({ "retail" })
@@ -84,11 +89,17 @@ local masterRows, masterTail = H.MasterControls({
           label = L["Lock the lanes"], default = G.lanesLocked,
           tooltip = L["Keep Edit Mode from showing the lanes' move boxes. /ct lanes lock and /ct lanes unlock set it; Locked above leaves the lanes alone."],
           onChange = function(v) NS.ApplyLanesLocked(v) end },
-        { path = "general.debug", type = "bool", sessionOnly = true, default = false,
-          label = L["Debug logging"],
-          tooltip = L["Write this session's developer log to the debug console. A reload turns it off."] },
     },
 })
+
+-- Debug logging is a developer knob, so it is never an extra (options-ui-§15): its switch is the
+-- debug surface's (`/ct debug on|off`, docs/debug.md). The row stays in the schema, drawn on no tab,
+-- so `/ct set general.debug` and `/ct list` still reach it and Reset all settings turns it off.
+masterRows[#masterRows + 1] = {
+    path = "general.debug", page = PAGE, group = H.MASTER_GROUP, type = "bool", sessionOnly = true,
+    default = false, skipRender = true, label = L["Debug logging"],
+    tooltip = L["Write this session's developer log to the debug console. A reload turns it off."],
+}
 
 -- Rows whose storage is not a profile path: the console (session), test mode and debug logging
 -- (session), and the minimap button (LibDBIcon's own `hide`, inverted -- launcher-§3).
@@ -117,6 +128,9 @@ end
 local reactions = {
     ["general.enabled"] = function(v) NS.ApplyEnabled(v) end,
     ["general.locked"]  = function(v) NS.ApplyLocked(v) end,
+    ["general.visibility"] = function() NS.Master.Changed() end,
+    ["general.scale"]      = function() NS.Master.Changed() end,
+    ["general.alpha"]      = function() NS.Master.Changed() end,
 }
 
 for _, row in ipairs(masterRows) do
@@ -130,9 +144,9 @@ for _, row in ipairs(masterRows) do
 end
 NS.RegisterSchemaRows(masterRows)
 
--- ── Look and skin ── (skinning-§2/§3, core/SkinSetup.lua) the skin this addon wears, per profile. The
--- tab is the library's O.AppearanceTab, relabeled, which draws every `skin.*` row below itself (its
--- choice grids, the Scope's check boxes, the Font and texture dropdowns), so each carries
+-- ── Skin ── (skinning-§2/§3, core/SkinSetup.lua) the skin this addon wears, per profile. The tab is
+-- the library's O.AppearanceTab, under its own label and key, which draws every `skin.*` row below
+-- itself (its choice grids, the Scope's check boxes, the Font and texture dropdowns), so each carries
 -- `skipRender`; they stay schema rows so the defaults resolve, every reset reaches them, and
 -- `/ct get|set skin.skin` validates against `values`. The global font is the tab's Font dropdown
 -- (`skin.font`). The global font scale is this addon's own row, drawn under the library's controls.
@@ -143,7 +157,6 @@ NS.RegisterSchemaRows(masterRows)
 local SKIN = NS.SKIN_TAB_KEY
 local SKIN_SPEC = {
     owner = addonName, get = NS.SkinChoice, set = NS.WriteSkinChoice, key = SKIN,
-    strings = { TAB_LABEL = L["Look and skin"] },
 }
 local SKIN_TAB = H.AppearanceTab(SKIN_SPEC)
 local SD = D.skin
@@ -221,7 +234,7 @@ local LOOK_TAB = {
     end,
 }
 
--- The page's host tabs, in strip order: Look and skin in its group's place, Keybindings last
+-- The page's host tabs, in strip order: Skin in its group's place, Keybindings last
 -- (options-ui-§20), drawn from NS.BINDINGS (core/LauncherSetup.lua, Bindings.xml's order).
 NS.GENERAL_TABS = { LOOK_TAB, H.KeybindingsTab({ bindings = NS.BINDINGS }) }
 
@@ -233,7 +246,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset (options-ui-§13). Defaults never reaches a key: the game keeps them, not the
         -- profile (options-ui-§20).
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls and the look and skin."]
+        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls and the skin."]
             .. " " .. H.KEYBINDS_UNCHANGED,
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

@@ -1,8 +1,8 @@
 # Common tasks — Ka0s Combat Trail
 
 Recipes for the changes made most often here (documentation-§3, Tier 1). Each ends with the green
-gate in [`testing.md`](testing.md): both test profiles, bounded luacheck at 0/0, and lizard with no
-function above CCN 15. Write the failing test first.
+gate in [`testing.md`](testing.md): both test profiles, bounded luacheck at 0/0, and the seed tool's
+tests (complexity is gated at the tag, not the commit). Write the failing test first.
 
 ## Add a setting
 

@@ -211,7 +211,7 @@ end
 local function newToggle(u, mode, text, tip)
     local b = CreateFrame("Button", nil, u.content)
     b:SetSize(Timeline.TOGGLE_W, Timeline.CONTROL)
-    b:SetFrameLevel(u.content:GetFrameLevel() + 10)
+    b:SetFrameLevel(u.content:GetFrameLevel() + NS.Constants.LAYERS.LEVEL.TIMELINE_CONTROL)
     b.label = Style.Text(b, FONT.TEXT, C.dim, "CENTER")
     b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
     b.label:SetText(text)

@@ -274,6 +274,23 @@ test("retention: the daily run waits out combat and a fight in progress", functi
     assertEqual(NS.Retention.Timer().delay, DAY, "and the daily timer is armed again")
 end)
 
+-- docs/performance.md: the purge runs out of combat, so the login and stand-up run (a /reload in combat,
+-- a mid-pull /ct enable) waits like the daily one. red under: Retention.Sync purging with no busy() check
+test("retention: the login and stand-up run waits out combat, then the retry purges", function()
+    local seeded = { global = { schemaVersion = T.NS.SCHEMA_VERSION, fights = {}, fightOrder = {} } }
+    local NS, M = boot(seeded)
+    local old = rec({ t = 1000 })
+    NS.Recorder.Save(old)
+    M.InCombatLockdown = function() return true end
+    NS.Retention.Sync()
+    assertTrue(NS.db.global.fights[old.id] ~= nil, "no purge in combat")
+    assertEqual(NS.Retention.Timer().delay, NS.Retention.RETRY, "asked again shortly")
+    M.InCombatLockdown = function() return false end
+    M.__fireTimers()
+    assertNil(NS.db.global.fights[old.id], "purged once combat is over")
+    assertEqual(NS.Retention.Timer().delay, DAY, "and the daily timer is armed")
+end)
+
 test("retention: the stand-down cancels the daily timer, the stand-up arms it again", function()
     local NS = fresh()
     assertTrue(NS.Retention.Timer() ~= nil)

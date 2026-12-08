@@ -259,3 +259,54 @@ test("sim: the fight plays a sample Combat Sequence as it goes, and its end leav
     assertEqual(CL.Seq(), seq0, "the real ring is as it was")
     assertEqual(CL.__ringCount(), 0, "no sample line reached it")
 end)
+
+-- ── the step window's show and hide repaint the settings (LIB-ABT-13, Sim minor 7) ─────────────────
+-- Master controls' Sim mode box reads "window shown or running", so every change of the window's own
+-- shown flag repaints an open settings page once: the bare verb's idle show, HidePanel, the close mark.
+
+--- Count NS.Helpers.RefreshScalars calls from here on.
+local function countRepaints(NS)
+    local n = { 0 }
+    local real = NS.Helpers.RefreshScalars
+    NS.Helpers.RefreshScalars = function(...) n[1] = n[1] + 1; return real(...) end
+    return n
+end
+
+test("sim: the idle window's show and hide each repaint the settings once", function()
+    local NS = fresh()
+    local session = closed(NS)
+    local n = countRepaints(NS)
+    NS.RunSimVerb("")
+    assertTrue(session:IsPanelShown(), "the bare verb shows the idle window")
+    assertEqual(n[1], 1, "one repaint for the show")
+    session:ShowPanel()
+    assertEqual(n[1], 1, "a show of a shown window repaints nothing")
+    session:HidePanel()
+    assertFalse(session:IsPanelShown())
+    assertEqual(n[1], 2, "one repaint for the hide")
+    session:HidePanel()
+    assertEqual(n[1], 2, "a hide of a hidden window repaints nothing")
+end)
+
+-- red under: the ShowPanel/HidePanel wrappers and the frame hooked by its global name
+test("sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel", function()
+    local NS, M = fresh()
+    local session = closed(NS)
+    for _, member in ipairs({ "ShowPanel", "HidePanel" }) do
+        local src = debug.getinfo(session[member], "S").source
+        assertTrue(src:find("libs/LibKa0s/", 1, true) ~= nil, member .. " is wrapped by the host: " .. src)
+    end
+    local f = io.open(T.root .. "/modules/Sim.lua", "rb")
+    local text = f:read("*a"); f:close()
+    assertTrue(not text:find("HookScript", 1, true), "modules/Sim.lua still hooks the step window")
+    assertTrue(not text:find(PANEL, 1, true), "modules/Sim.lua still finds the window by its global name")
+    -- The close mark hides the frame directly, never through HidePanel; the edge still repaints, once.
+    NS.RunSimVerb("")
+    local n = countRepaints(NS)
+    local frame = M[PANEL]
+    assertTrue(type(frame) == "table" and frame.closeButton ~= nil, "the window's close mark")
+    frame.closeButton:__fire("OnClick")
+    frame:__fire("OnHide")   -- the client fires OnHide from inside the frame's own Hide; the mock does not
+    assertFalse(session:IsPanelShown(), "the close mark hid the window")
+    assertEqual(n[1], 1, "one repaint for the close mark")
+end)

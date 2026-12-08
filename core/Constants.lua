@@ -52,7 +52,9 @@ C.LOGO_128 = ("Interface\\AddOns\\%s\\media\\logos\\combattrail.logo.128.tga"):f
 -- the whole icon band. Levels inside a window (base W): chrome W+1, content W+2 .. W+8, the library resize grip W+10.
 -- The Results detail pane sits at body + LEVEL.DETAIL, the damage chart's overlay at its plot +
 -- LEVEL.CHART_OVERLAY, and the Results window's dim cover under an open modal at W + LEVEL.COVER
--- (the standard's popover band over a window's own content).
+-- (the standard's popover band over a window's own content). The ability timeline's two time-area
+-- clips sit at its scroll content + LEVEL.TIMELINE_CLIP, and its heading-line controls (zoom, pan,
+-- the marks toggles) at content + LEVEL.TIMELINE_CONTROL, over the clips (frame-layering-§5).
 -- THE FIGHT'S TIMING (spec §5, modules/Fight.lua). GRACE: a re-entry into combat this many seconds
 -- after the combat end (Feign Death, Vanish, Shadowmeld) carries the same fight on. SETTLE: the quiet,
 -- in seconds without a damage update for the fight's sessions, before its after-combat read. TICK:
@@ -75,7 +77,8 @@ C.LOG = { MAX_PER_FIGHT = 400, MIN_PER_FIGHT = 100, MAX_LINES = 1000, RING = 200
 C.LAYERS = {
     STRATA = { LANE = "LOW", CHROME = "MEDIUM", HUD = "MEDIUM", WINDOW = "HIGH", MODAL = "DIALOG",
                 SCREEN_ALERT = "FULLSCREEN" },
-    LEVEL  = { LANE = 1, DETAIL = 2, CHART_OVERLAY = 2, COVER = 30, ICON_BAND = 8, LANE_EDIT = 10 },
+    LEVEL  = { LANE = 1, DETAIL = 2, CHART_OVERLAY = 2, COVER = 30, ICON_BAND = 8, LANE_EDIT = 10,
+               TIMELINE_CLIP = 5, TIMELINE_CONTROL = 10 },
 }
 
 -- THE BAR PALETTE (v0.2, DPS Race parity): the source of every bar default, shared with DPS Race's

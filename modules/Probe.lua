@@ -79,7 +79,8 @@ local TOP = 5
 -- The documented enum values, for a client that ships the namespace without the enum.
 local SESSION_CURRENT_DEFAULT, DAMAGE_DONE_DEFAULT = 1, 0
 
-local frame            -- the event frame (nil until the probe first arms)
+local frame            -- the unit-event frame (nil until the probe first arms)
+local aceTarget        -- the AceEvent target of the regen edges (nil until the probe first arms)
 local armed = false    -- session state: watching casts and the next combat
 local counts           -- { inCombat = bucket, outCombat = bucket }
 local samples = {}     -- the meter samples, as report lines
@@ -669,6 +670,7 @@ end
 
 local function unregister()
     if frame then frame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
 end
 
 local function sampleInCombat()
@@ -715,6 +717,15 @@ local function onEvent(_, event, ...)
     if t0 then Perf.Note("probe", debugprofilestop() - t0) end
 end
 
+-- The AceEvent target for the non-unit names (events-frames-taint-§1: a private frame is kept only for
+-- RegisterUnitEvent filtering). AceEvent hands a function handler (event, ...).
+local function ensureAceTarget()
+    if aceTarget then return aceTarget end
+    aceTarget = LibStub("AceEvent-3.0"):Embed({})
+    return aceTarget
+end
+local function hearAce(event, ...) onEvent(nil, event, ...) end
+
 local function register()
     unregister()
     if not armed or NS.IsStoodDown() then return end
@@ -723,8 +734,8 @@ local function register()
         frame:SetScript("OnEvent", onEvent)
     end
     NS.SafeRegisterUnitEvent(frame, "UNIT_SPELLCAST_SUCCEEDED", NS.rejectedEvents, "player", "pet")
-    NS.SafeRegisterEvent(frame, "PLAYER_REGEN_DISABLED", nil, NS.rejectedEvents)
-    NS.SafeRegisterEvent(frame, "PLAYER_REGEN_ENABLED", nil, NS.rejectedEvents)
+    NS.SafeRegisterEvent(ensureAceTarget(), "PLAYER_REGEN_DISABLED", hearAce, NS.rejectedEvents)
+    NS.SafeRegisterEvent(ensureAceTarget(), "PLAYER_REGEN_ENABLED", hearAce, NS.rejectedEvents)
 end
 
 --- Arm the probe: watch casts and the next combat. `fresh` starts the counts and samples again.
@@ -759,6 +770,9 @@ function Probe.Counts() return counts end
 
 --- The event frame (nil until the probe first armed), for the suites.
 function Probe.Frame() return frame end
+
+--- The AceEvent target of the regen edges (nil until the probe first armed), for the suites.
+function Probe.EventTarget() return aceTarget end
 
 --- The lifecycle's stand-down: no registration and no timer. The armed flag stays, so stand-up
 --- comes back watching if the probe was.
