@@ -4,7 +4,7 @@ local _, NS = ...
 -- the bodies draw (the figures, the pace bar's range, the damage chart's columns, the spell rows).
 -- The two bodies are modules/Hud_States.lua; the pace data modules/Hud_Best.lua, the chart and the
 -- pace bar modules/Hud_Chart.lua, the rows modules/Hud_Breakdown.lua, the look
--- modules/Hud_Appearance.lua and the tooltips' words modules/Hud_Tips.lua. Adapted from DPS Race @045f479 (modules/Hud.lua) without its race: no
+-- modules/Hud_Appearance.lua, the tooltips' words modules/Hud_Tips.lua and the title bar and footer modules/Hud_Chrome.lua. Adapted from DPS Race @045f479 (modules/Hud.lua) without its race: no
 -- arm, buzzer, countdown, auto-arm or race length (the race is modules/Race.lua's, drawn by the Race
 -- window); the fight is modules/Fight.lua's.
 --
@@ -515,53 +515,6 @@ end
 local Act = {}
 Hud.Act = Act
 
--- The controls on the band, outermost first: Close, Settings, Lock, the Race control and the Combat Sequence control
--- while each shows, Results (W.HeaderButtons' order, extras . settings . close). Laid again when either
--- comes or goes, so the strip closes up.
-local function layoutHeader(withRace, withLog)
-    local right = { ui.close, ui.settings, ui.lock }
-    if withRace then right[#right + 1] = ui.race end
-    if withLog then right[#right + 1] = ui.log end
-    right[#right + 1] = ui.results
-    ui.header = { right = right, withRace = withRace == true, withLog = withLog == true }
-    NS.Style.Header(ui.frame, { title = ui.frame.title, align = "LEFT", drag = ui.drag, right = right, n = #right })
-end
-
--- The title band: the title LEFT, the marks on the right through W.HeaderButtons (NS.MakeHeader; LibKa0s#86),
--- left to right Results, Race (Retail only), Lock, then Settings (the launcher's registered opener) and
--- the Close in the corner. The HUD sits in the MEDIUM tier, under the settings panel, so it stays up.
-local function buildHeader(f)
-    local Style = NS.Style
-    f.title = f:CreateFontString(nil, "OVERLAY", Style.FONT.TITLE)
-    f.title:SetText(L["Combat Trail"])
-    local extras = { { key = "results", icon = "chart", glyph = "R", tip = L["Results"], onClick = function() Act.results() end },
-                     { key = "log", icon = "ph:list-bullets", glyph = "L", tip = L["Combat Sequence"], onClick = function() Act.log() end } }
-    if NS.Compat.ForClient({ "retail" }) then
-        extras[#extras + 1] = { key = "race", icon = "flag", glyph = "F", tip = L["Race window"], onClick = function() Act.race() end }
-    end
-    extras[#extras + 1] = { key = "lock", icon = "unlock", glyph = "U", tip = L["Lock or unlock the HUD"], onClick = function() Act.lock() end }
-    local hb = NS.MakeHeader(f, { close = function() Act.close() end, settingsTip = L["Settings"], extras = extras })
-    ui.close, ui.settings = hb.close, hb.settings
-    ui.results, ui.race, ui.lock, ui.log = hb.extras.results, hb.extras.race, hb.extras.lock, hb.extras.log
-    local drag = CreateFrame("Frame", nil, f)
-    drag:EnableMouse(true)
-    drag:RegisterForDrag("LeftButton")
-    drag:SetScript("OnDragStart", function() if not locked then f:StartMoving() end end)
-    drag:SetScript("OnDragStop", function()
-        f:StopMovingOrSizing()
-        placeAfterDrag()
-    end)
-    ui.drag = drag
-    layoutHeader(false, NS.HudLog.ControlShown())
-end
-
--- The footer is the library's (NS.MakeFooter: W.Footer, its hairline and its two muted lines); the
--- host writes the lines (footer, below) and shows or hides it whole.
-local function buildFooter(f)
-    ui.foot = NS.MakeFooter(f)
-    ui.footLeft, ui.footRight = ui.foot.left, ui.foot.right
-end
-
 local onHide, render, resized
 
 -- The Race window docked beside it takes its height (Task W4): told each time that height changes.
@@ -578,7 +531,7 @@ end
 local function applyRace()
     local b, bar = ui.race, setting("hud.window.titleBar") ~= false
     local on, log = b ~= nil and NS.RaceMode.On() == true, NS.HudLog.ControlShown()
-    if ui.header.withRace ~= on or ui.header.withLog ~= log then layoutHeader(on, log) end
+    if ui.header.withRace ~= on or ui.header.withLog ~= log then NS.HudChrome.LayoutHeader(ui, on, log) end
     if b then b:SetShown(on and bar) end
     ui.log:SetShown(log and bar)
 end
@@ -616,8 +569,8 @@ local function ensureWindow()
     f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)
-    buildHeader(f)
-    buildFooter(f)
+    NS.HudChrome.BuildHeader(ui, f, function() placeAfterDrag() end)
+    NS.HudChrome.BuildFooter(ui, f)
     applyRace()
     ui.content = CreateFrame("Frame", nil, f)
     NS.ApplySkin(f)
@@ -834,17 +787,10 @@ local function fill()
     return v
 end
 
+-- The footer's lines (modules/Hud_Chrome.lua): who fought, and live, pinned or when the card fades.
 local function footer(v)
-    local snap = cur and cur.snapshot
-    local who = type(snap) == "table" and snap.who or v.idle and NS.Identity.Who() or {}   -- idle: you now
-    ui.footLeft:SetText(NS.Identity.WhoLine(who))
-    local right = ""
-    if v.key == "live" then right = cur and L["live"] or L["waiting for a fight"] end
-    if v.key == "over" then
-        if pinned then right = L["Pinned open"]
-        elseif fadeAt and not held then right = L["Fades %d s after the fight"]:format(tonumber(setting("hud.fadeAfter")) or 0) end
-    end
-    ui.footRight:SetText(right)
+    NS.HudChrome.WriteFooter(ui, v, { fight = cur, pinned = pinned, fading = fadeAt ~= nil and not held,
+                                      fadeAfter = setting("hud.fadeAfter") })
 end
 
 function render()
