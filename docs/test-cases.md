@@ -70,6 +70,11 @@ Total.
 - settings: Reset all settings puts every general row back
 - settings: library absent, the pages register nothing and the switch still writes
 
+### test_disabled.lua (2)
+
+- disabled: the skin notice's combat retry is canceled by the stand-down and writes nothing
+- disabled: after a stand-up the skin notice's combat retry can arm again
+
 ### test_slash.lua (24)
 
 - slash: help lists every verb spec §8 names
@@ -2179,6 +2184,7 @@ Total.
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 19 |
+| test_disabled.lua | 2 |
 | test_slash.lua | 24 |
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
@@ -2273,4 +2279,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1871** |
+| **Total** | **1873** |

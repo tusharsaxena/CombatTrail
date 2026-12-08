@@ -533,9 +533,18 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
+-- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends,
+-- on an AceTimer on the addon object, so the stand-down's CancelAllTimers takes it and NS.CancelSkinNoticeRetry
+-- drops the latch with it (slash-commands-§7: a callback that can fire after a stand-down is cancelable).
 local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+local noticeRetry        -- the retry's AceTimer handle, while it waits
+
+--- Cancel the skin notice's combat retry, if one waits, and let the next ask arm a new one (the stand-down).
+function NS.CancelSkinNoticeRetry()
+    local addon = NS.addon
+    if noticeRetry and addon and addon.CancelTimer then addon:CancelTimer(noticeRetry) end
+    noticeRetry = nil
+end
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -557,12 +566,12 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
+    local addon = NS.addon
+    if why == "combat" and not noticeRetry and addon and addon.ScheduleTimer then
+        noticeRetry = addon:ScheduleTimer(function()
+            noticeRetry = nil
             NS.MaybeShowSkinNotice()
-        end)
+        end, NOTICE_RETRY)
     end
     return frame, why
 end

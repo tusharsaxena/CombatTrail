@@ -124,6 +124,7 @@ local SUITES = {
     "test_loadorder",
     "test_vendor_sync",
     "test_settings",
+    "test_disabled",
     "test_slash",
     "test_lane_casts",
     "test_lane_layout",
