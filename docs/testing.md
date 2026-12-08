@@ -13,7 +13,6 @@ How to verify the addon (documentation-§3; testing). What to install first is t
 | `lua tests/run.lua -j auto` | The same, split across one worker per CPU (testing-§14) |
 | `lua tests/run.lua --list > docs/test-cases.md` | Regenerates the case inventory without running anything |
 | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | Lint, configured by `.luacheckrc`; must report 0 warnings and 0 errors. `luacheck` loads no kit, so it runs through the bounded runner (testing-§15) |
-| `~/.claude/dev-copilot/bin/ka0s-bounded lizard -C 15 -x "./libs/*" -x "./tests/_kit/*" .` | Complexity: no function above CCN 15 |
 | `luac -p path/to/file.lua` | Syntax-check one file |
 | `bash tests/_kit/run-automated-tests.sh` | All four out-of-game suites, written to a dated bundle ([automated-tests/README.md](automated-tests/README.md)) |
 
@@ -21,13 +20,12 @@ Every suite run is bounded by the vendored kit as it loads (memory, time, proces
 
 ## The commit gate
 
-Before **every** commit, all five must hold:
+Before **every** commit, all four must hold (testing-§4: lint and the harness, plus the seed tool's tests):
 
 - `lua tests/run.lua` green;
 - `KA0S_KIT_CLIENT=forever lua tests/run.lua` green (the addon serves both clients, so the suite runs
   under both kit profiles);
 - bounded `luacheck .` at 0/0;
-- `lizard -C 15` over the authored tree with no warning;
 - `python3 -m pytest -q -p no:cacheprovider tools/seeds` green (the seed tool's tests; without pytest,
   `python3 -m unittest discover -s tools/seeds`). The seed contract is
   [`validate-seeds.md`](validate-seeds.md).
@@ -42,7 +40,7 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | yes | yes |
 | `tests` | `lua tests/run.lua` (both profiles) | yes | yes |
 | `perf` | `lua tests/perf.lua` (both profiles; the Combat Sequence's capture and paint scenarios, [`performance.md`](performance.md), *Offline*) | no, recorded only | yes, at `pass`; a skip is not evaluated |
-| `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` | no, recorded only (the commit gate runs lizard directly) | yes, at `pass` with zero functions above CCN 15 |
+| `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` | no, recorded only (complexity is never a commit gate, testing-§4) | yes, at `pass` with zero functions above CCN 15 (`suites.complexity.warnings == 0`, automated-tests-§3) |
 
 ## How the harness works
 
