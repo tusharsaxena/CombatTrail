@@ -417,15 +417,9 @@ end)
 
 -- ── the seam ───────────────────────────────────────────────────────────────────────────────────
 
-test("toast: the stub answers every member a live toast has, as an empty toast does", function()
-    local NS = T.NS
-    local live = NS.BestToast.Instance()
-    local stub = NS.ToastStub
-    for name, fn in pairs(getmetatable(live) and getmetatable(live).__index or live) do
-        if type(fn) == "function" and name:match("^%u") then
-            assertTrue(type(stub[name]) == "function", "the stub lacks " .. name)
-        end
-    end
+-- The stub's member set against a live toast is tests/test_surface_parity.lua's (testing-§8).
+test("toast: the stub answers as an empty toast does", function()
+    local stub = T.NS.ToastStub
     assertFalse(stub.Show())
     assertNil(stub.Current())
     assertEqual(stub.Stats().waiting, 0)

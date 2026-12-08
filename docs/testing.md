@@ -71,13 +71,16 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   (`general.enabled` and `/ct disable`), with `-- red under:` comments on steps 3, 6 and 10, plus the
   cases for what outlives a stand-down (the skin notice's retry, the next-frame settles, no bare
   `C_Timer.After`, no non-unit event on a private frame).
+- `tests/test_surface_parity.lua` is the stub-surface parity suite (testing-§8): per adopted LibKa0s
+  module, the members this addon reaches (each list named by the grep that produced it) present with
+  the same type on the live load and on the library-absent load (`T.load({ libFiles = {} })`).
 
 ## Where the counts live
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 1887 cases at CT-2 (2026-12-08, LibKa0s v1.124.1, kit
-  revision 68), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1877,
+  listed under the Retail profile: 1902 cases at CT-4 (2026-12-08, LibKa0s v1.124.1, kit
+  revision 68), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1892,
   without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.

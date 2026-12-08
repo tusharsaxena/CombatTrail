@@ -89,6 +89,24 @@ Total.
 - disabled: no authored file arms a bare C_Timer.After but the panel's drag throttle
 - disabled: no authored frame carries a non-unit event registration
 
+### test_surface_parity.lua (15)
+
+- parity: the degraded load is the library-absent load, and it initializes and answers /ct
+- parity: the DebugLog stub carries every member this addon calls
+- parity: the Perf stub carries every member this addon reads
+- parity: the Pool stub carries every member this addon calls
+- parity: the Launcher stub carries every member this addon calls
+- parity: the Lifecycle stub carries the live latch's surface
+- parity: the Slash stub carries every member this addon calls
+- parity: the Bus stub carries the record's surface
+- parity: the Sim stub carries the seam's surface
+- parity: the Core seam carries every member this addon reads
+- parity: the Widgets seam carries every member this addon calls
+- parity: the Media and Env seams carry every member this addon calls
+- parity: the Toast stub carries the live instance's surface
+- parity: the Callout stub answers every member a live call-out has (Retail)
+- parity: the Options stub carries every Helpers member this addon calls
+
 ### test_slash.lua (24)
 
 - slash: help lists every verb spec §8 names
@@ -1108,7 +1126,7 @@ Total.
 - countdown: all eight packs ship, each on disk with every line the call-out speaks
 - countdown: Text to play offers Countdown 10 to 1 first
 - countdown: the profile's call-out table is seeded from its rows: the library's DEFAULTS under Combat Trail's own
-- countdown: the stub answers every member a live call-out has, as an idle call-out does
+- countdown: the stub answers as an idle call-out does
 - countdown: the library absent, the seam answers the stub and the countdown counts nothing
 - countdown: a countdown the call-out refuses is not reported armed
 - countdown: 10..1 show one per second in the last 10 s, then go at the buzzer
@@ -1190,7 +1208,7 @@ Total.
 - toast: a class or spec the client cannot draw takes no room
 - toast: the rows' text draws larger than the same font unscaled, each row at its font's size
 - toast: the History page's New-best toast tab, the races row on Retail only
-- toast: the stub answers every member a live toast has, as an empty toast does
+- toast: the stub answers as an empty toast does
 
 ### test_slices.lua (19)
 
@@ -2199,6 +2217,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 19 |
 | test_disabled.lua | 16 |
+| test_surface_parity.lua | 15 |
 | test_slash.lua | 24 |
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
@@ -2293,4 +2312,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1887** |
+| **Total** | **1902** |
