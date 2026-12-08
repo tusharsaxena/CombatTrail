@@ -77,8 +77,8 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 1917 cases at CT-7 (2026-12-08, LibKa0s v1.124.1, kit
-  revision 68), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1907,
+  listed under the Retail profile: 1919 cases at RV-CombatTrail (2026-12-08, LibKa0s v1.129.0, kit
+  revision 72), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1909,
   without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.

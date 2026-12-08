@@ -344,6 +344,51 @@ test("disabled: after a stand-up the skin notice's combat retry can arm again", 
     assertEqual(#M.__timers(), before + 1, "no retry armed after the stand-up")
 end)
 
+-- The retry asks again once combat ends: the notice is claimed and recorded, and nothing re-arms.
+test("disabled: the skin notice's combat retry claims the notice once combat ends", function()
+    local inst = T.load()
+    local NS, M = inst.NS, inst.mocks
+    local O = M.LibStub("LibKa0s-Options-1.0")
+    NS.db.global.skinNotice = nil
+    O.__noticeClaimed = nil
+    M.__fireTimers()
+    M.InCombatLockdown = function() return true end
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    M.__fireTimers()                                  -- still in combat: asks again
+    assertEqual(NS.db.global.skinNotice, nil, "recorded while still in combat")
+    M.InCombatLockdown = function() return false end
+    M.__fireTimers()
+    assertEqual(NS.db.global.skinNotice, O.SKIN_NOTICE_VERSION, "the retry never recorded the notice")
+end)
+
+-- The retry is LibKa0s-Options-1.0's O.SkinNoticeArm (OptionsSkinPickerQueue minor 2, LIB-PCS-25),
+-- scheduled on the addon object's AceTimer, not a hand-rolled NOTICE_RETRY block. The arm is built at
+-- the first ask, which the load itself may make, so the case reads the source and then the behavior.
+-- red under: the hand-rolled retry in core/SkinSetup.lua
+test("disabled: the skin notice's retry is the library's SkinNoticeArm on an AceTimer", function()
+    local f = io.open(T.root .. "/core/SkinSetup.lua", "rb")
+    local src = f:read("*a"); f:close()
+    assertTrue(not src:find("NOTICE_RETRY", 1, true), "core/SkinSetup.lua still carries NOTICE_RETRY")
+    assertTrue(src:find("O.SkinNoticeArm(NS.SkinPickerSpec, noticeStore", 1, true) ~= nil,
+        "core/SkinSetup.lua does not build O.SkinNoticeArm")
+    assertTrue(src:find("addon:ScheduleTimer(fn, delay)", 1, true) ~= nil,
+        "the arm's retry is not scheduled on the addon's AceTimer")
+    local inst = T.load()
+    local NS, M = inst.NS, inst.mocks
+    assertEqual(type(NS.Helpers.SkinNoticeArm), "function", "the vendored Options has no SkinNoticeArm")
+    NS.db.global.skinNotice = nil
+    M.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
+    M.__fireTimers()
+    M.InCombatLockdown = function() return true end
+    local before = #M.__timers()
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    assertEqual(#M.__timers(), before + 1, "the combat ask armed no retry")
+    NS.MaybeShowSkinNotice()
+    assertEqual(#M.__timers(), before + 1, "a second ask in combat armed a second retry")
+end)
+
 -- THE NEXT-FRAME SETTLES (NS.NextFrame, core/LifecycleSetup.lua). The Results windows' close-stack
 -- settles, the detail's restyle and the grip's next-frame layout wait one frame on a C_Timer.NewTimer
 -- handle the stand-down cancels: a settle that ran after it could re-arm the talent-tree ticker.
