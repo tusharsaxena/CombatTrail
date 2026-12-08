@@ -1732,7 +1732,7 @@ Total.
 - share: a lost race prints that it could not be read, and has no score line
 - share: on WoW Forever a saved race still shares, and no race line is printed
 
-### test_timeline.lua (14)
+### test_timeline.lua (15)
 
 - timeline: rows order long CDs first
 - timeline: decodes packed casts
@@ -1748,6 +1748,7 @@ Total.
 - timeline: Escape goes to it first, and it closes with the Results window
 - timeline: the empty cases
 - timeline: a stand-down refuses the open
+- timeline: no authored file adds a literal number to GetFrameLevel()
 
 ### test_timeline_marks.lua (11)
 
@@ -2281,7 +2282,7 @@ Total.
 | test_insights_data.lua | 14 |
 | test_insights.lua | 23 |
 | test_share.lua | 13 |
-| test_timeline.lua | 14 |
+| test_timeline.lua | 15 |
 | test_timeline_marks.lua | 11 |
 | test_compare.lua | 12 |
 | test_gear.lua | 6 |
@@ -2312,4 +2313,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1902** |
+| **Total** | **1903** |

@@ -261,7 +261,7 @@ local function control(name, glyph, tip, onClick, onEnter)
     -- would drop the hook, and the control would never turn gold.
     if onEnter then b:SetScript("OnEnter", onEnter) end
     Style.AddToStrip(ui.zoomStrip, b)
-    b:SetFrameLevel(ui.content:GetFrameLevel() + 10)
+    b:SetFrameLevel(ui.content:GetFrameLevel() + NS.Constants.LAYERS.LEVEL.TIMELINE_CONTROL)
     b:SetSize(Timeline.CONTROL, Timeline.CONTROL)
     b.icon:SetSize(Timeline.CONTROL_ICON, Timeline.CONTROL_ICON)
     b.glyph:SetFontObject(Timeline.CONTROL_FONT)
@@ -366,7 +366,7 @@ local function buildBody(f)
     ui.scroll:EnableMouseWheel(true)
     ui.scroll:SetScript("OnMouseWheel", onWheel)
     -- The time area's two clips over the content (a child frame draws over its parent's textures).
-    local level = ui.content:GetFrameLevel() + 5
+    local level = ui.content:GetFrameLevel() + NS.Constants.LAYERS.LEVEL.TIMELINE_CLIP
     ui.castsClip, ui.castsLayer = clipLayer(ui.content)
     ui.lanesClip, ui.marks = clipLayer(ui.content)
     ui.castsClip:SetFrameLevel(level)
