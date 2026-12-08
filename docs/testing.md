@@ -66,13 +66,18 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   lizard's sighted parity, client globals, the TOC-comment paths (`test_toc_paths`, kit revision 68:
   every `core\`, `modules\` or `settings\` path a comment line of `CombatTrail.toc` names resolves to a
   tracked file), the diagnostics contract, the skin switch and the skin values. `tests/test_docs.lua` holds the doc set to the code.
+- `tests/test_disabled.lua` is the whole-addon disabled-state conformance suite (slash-commands-§7,
+  *The conformance test every addon ships*): the ten steps against the real write seam
+  (`general.enabled` and `/ct disable`), with `-- red under:` comments on steps 3, 6 and 10, plus the
+  cases for what outlives a stand-down (the skin notice's retry, the next-frame settles, no bare
+  `C_Timer.After`, no non-unit event on a private frame).
 
 ## Where the counts live
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 1877 cases at CT-6 (2026-12-08, LibKa0s v1.124.1, kit
-  revision 68), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1867,
+  listed under the Retail profile: 1887 cases at CT-2 (2026-12-08, LibKa0s v1.124.1, kit
+  revision 68), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1877,
   without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.

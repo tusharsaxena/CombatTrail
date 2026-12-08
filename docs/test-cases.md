@@ -70,8 +70,18 @@ Total.
 - settings: Reset all settings puts every general row back
 - settings: library absent, the pages register nothing and the switch still writes
 
-### test_disabled.lua (6)
+### test_disabled.lua (16)
 
+- disabled 1: enabled, the addon registers something and shows something
+- disabled 2+3: disabling through the write seam leaves NO registration behind
+- disabled 2+3: /ct disable takes the same route and leaves nothing registered
+- disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms
+- disabled 5: every window that was shown is hidden, refused at the source
+- disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
+- disabled 7: every verb answers while disabled; a feature verb answers exactly one refusal line
+- disabled 8: launcher clicks and the key bindings write nothing and show nothing
+- disabled 9: re-enabling restores the set FROM CURRENT STATE, not a snapshot
+- disabled 10: releasing ONE hold does not resurrect an addon the other holds down
 - disabled: the skin notice's combat retry is canceled by the stand-down and writes nothing
 - disabled: after a stand-up the skin notice's combat retry can arm again
 - disabled: a next-frame settle armed before the stand-down is canceled and never runs
@@ -2188,7 +2198,7 @@ Total.
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 19 |
-| test_disabled.lua | 6 |
+| test_disabled.lua | 16 |
 | test_slash.lua | 24 |
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
@@ -2283,4 +2293,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1877** |
+| **Total** | **1887** |
