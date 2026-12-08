@@ -1,6 +1,6 @@
 local addonName, NS = ...
--- settings/General.lua — the General page: `Master controls` first (options-ui-§15), then `Look and
--- skin` (the library's Skin tab with the global font scale under it, skinning-§3), and `Keybindings`
+-- settings/General.lua — the General page: `Master controls` first (options-ui-§15), then `Skin` (the
+-- library's tab, key `Appearance`, with the global font scale under it, skinning-§3), and `Keybindings`
 -- last (options-ui-§20, its rows NS.BINDINGS, core/LauncherSetup.lua's); and the landing page's
 -- spec, NS.LANDING (options-ui-§5).
 
@@ -136,9 +136,9 @@ for _, row in ipairs(masterRows) do
 end
 NS.RegisterSchemaRows(masterRows)
 
--- ── Look and skin ── (skinning-§2/§3, core/SkinSetup.lua) the skin this addon wears, per profile. The
--- tab is the library's O.AppearanceTab, relabeled, which draws every `skin.*` row below itself (its
--- choice grids, the Scope's check boxes, the Font and texture dropdowns), so each carries
+-- ── Skin ── (skinning-§2/§3, core/SkinSetup.lua) the skin this addon wears, per profile. The tab is
+-- the library's O.AppearanceTab, under its own label and key, which draws every `skin.*` row below
+-- itself (its choice grids, the Scope's check boxes, the Font and texture dropdowns), so each carries
 -- `skipRender`; they stay schema rows so the defaults resolve, every reset reaches them, and
 -- `/ct get|set skin.skin` validates against `values`. The global font is the tab's Font dropdown
 -- (`skin.font`). The global font scale is this addon's own row, drawn under the library's controls.
@@ -149,7 +149,6 @@ NS.RegisterSchemaRows(masterRows)
 local SKIN = NS.SKIN_TAB_KEY
 local SKIN_SPEC = {
     owner = addonName, get = NS.SkinChoice, set = NS.WriteSkinChoice, key = SKIN,
-    strings = { TAB_LABEL = L["Look and skin"] },
 }
 local SKIN_TAB = H.AppearanceTab(SKIN_SPEC)
 local SD = D.skin
@@ -227,7 +226,7 @@ local LOOK_TAB = {
     end,
 }
 
--- The page's host tabs, in strip order: Look and skin in its group's place, Keybindings last
+-- The page's host tabs, in strip order: Skin in its group's place, Keybindings last
 -- (options-ui-§20), drawn from NS.BINDINGS (core/LauncherSetup.lua, Bindings.xml's order).
 NS.GENERAL_TABS = { LOOK_TAB, H.KeybindingsTab({ bindings = NS.BINDINGS }) }
 
@@ -239,7 +238,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset (options-ui-§13). Defaults never reaches a key: the game keeps them, not the
         -- profile (options-ui-§20).
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls and the look and skin."]
+        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls and the skin."]
             .. " " .. H.KEYBINDS_UNCHANGED,
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

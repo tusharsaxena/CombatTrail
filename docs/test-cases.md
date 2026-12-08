@@ -53,7 +53,7 @@ Total.
 - settings: the pages register in the panel's order, General first and Profiles last
 - settings: every page is a subcategory under its player-facing name
 - settings: every page renders without printing
-- settings: the General page's tabs are Master controls, Look and skin and Keybindings
+- settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings
 - settings: Master controls carries at most two extras, and Debug logging is not one
 - settings: general.enabled round-trips through /ct set and /ct get
 - settings: general.locked round-trips through /ct set and /ct get

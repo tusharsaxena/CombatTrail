@@ -28,7 +28,7 @@ default; the file's comments say what each value means.
 | `general.locked` | `false`: the DPS HUD's and the windows' lock (`/ct lock`, `/ct unlock`); never the lanes' since step 7 | General → Master controls |
 | `general.lanesLocked` | `false`: the lanes' own lock (owner feedback item 15, `/ct lanes lock\|unlock\|toggle`): on, Edit Mode does not show their move boxes. Step 7 carried each profile's `general.locked` across | General → Master controls |
 | `general.hudInCombat` | `true` | General → Master controls |
-| `general.fontScale` | `1` | General → Look and skin |
+| `general.fontScale` | `1` | General → Skin |
 | `lanes.player.*`, `lanes.pet.*` | one block per lane, `lane()` in `defaults/Profile.lua` | Lanes (all seven tabs) |
 | `lanes.<k>.anchor` | `{ mode, point, relPoint, x, y, target, gap, frameName }`: the Player lane free at `CENTER` 0, -200, the Pet lane docked under it | Lanes → Size and position |
 | `lanes.<k>.visibility` | `{ show = "always", hideAfter = 5, where, hideMounted, hideVehicle, hidePetBattle, hideResting, alphaCombat, alphaOOC }`; `where` has no `delve` or `arena` key, and there is no `hideVehicle` or `hidePetBattle`, on WoW Forever | Lanes → Visibility |
@@ -76,7 +76,7 @@ default; the file's comments say what each value means.
 | `sequence.store.enabled`, `sequence.store.lines`, `sequence.store.categories.*` | `true`; `NS.Constants.LOG.MAX_PER_FIGHT` (400; 100 to 1000, `MIN_PER_FIGHT` to `MAX_LINES`); one `true` per category in `CombatLog.CATEGORIES` (`casts`, `petCasts`, `playerBuffs`, `playerDebuffs`, `targetDebuffs`, `deaths`; step 8 drops `hits`, `heals` and `targetBuffs`): whether a fight's record keeps its sequence, how many lines (the newest), and which kinds of line it keeps, apart from what any view shows. Each fight freezes them at its start | Combat Sequence → Storage |
 | `sequence.store.fights` | `NS.Constants.LOG.FIGHTS` (100; 0 to `MAX_FIGHTS` 500, 0 keeps every sequence): how many stored fights keep their saved sequence, the newest carrying one; each purge run (modules/Retention.lua: login, daily, `/ct purge`) strips `log`, `logDropped` and `logTargets` from every older one, best-holding fights included, the fight itself kept | Combat Sequence → Storage |
 | `sequence.results.jumpToCast`, `sequence.results.chips.*` | `true`; one `true` per chip of `ResultsLog.CHIPS` (`casts`, `pet`, `buffs`, `debuffs`; step 8 drops `taken` and `heals`): the Results fight detail's Combat Sequence section (modules/Results_Log.lua, CL-11c), whether a click on a CAST row opens the ability timeline at that cast, and the chips each fight opens on (a click on a chip turns it for the fight shown, never stored) | Combat Sequence → Results |
-| `skin.*` | `source = "ka0s"`, `skin = NS.DEFAULT_SKIN` (per client), scope, font, texture, `outline = "hud"`, `pickerSeen = false` | General → Look and skin |
+| `skin.*` | `source = "ka0s"`, `skin = NS.DEFAULT_SKIN` (per client), scope, font, texture, `outline = "hud"`, `pickerSeen = false` | General → Skin |
 
 The debug flag, test mode and the sim are session-only (`NS.State`), never stored.
 

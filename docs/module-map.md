@@ -148,7 +148,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `settings/Schema.lua` | The schema array and the one write seam |
 | `settings/Slash.lua` | `NS.COMMANDS` and the slash descriptor |
 | `settings/OptionsSetup.lua` | The LibKa0s-Options descriptor (`NS.Helpers`), the panel's color codec (`NS.ColorEncode`, `NS.ColorDecode`) and `NS.RegisterTabbedPage` |
-| `settings/General.lua` | The General page: Master controls (Locked, and the lanes' own *Lock the lanes*), Look and skin, Keybindings |
+| `settings/General.lua` | The General page: Master controls (Locked, and the lanes' own *Lock the lanes*), Skin (key `Appearance`), Keybindings |
 | `settings/Lanes.lua` | The Lanes page and the `/ct lane` verb |
 | `settings/Hud.lua` | The DPS HUD page |
 | `settings/Log.lua` | The Combat Sequence page (key `sequence`, panel `CombatTrailSequencePanel`): eight tabs over every `sequence.*` key a player chooses (#11, CL-11c2, CSEQ-2) |

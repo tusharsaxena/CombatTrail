@@ -38,7 +38,9 @@ test("settings: every page renders without printing", function()
     assertEqual(#M.__printed(), 0, "a render printed: " .. tostring(M.__printed()[1]))
 end)
 
-test("settings: the General page's tabs are Master controls, Look and skin and Keybindings", function()
+-- skinning-§3: the library's Skin tab is labeled exactly "Skin" and keyed "Appearance".
+-- red under: the tab relabeled and re-keyed "Look and skin"
+test("settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings", function()
     local inst = T.load()
     local NS, M = inst.NS, inst.mocks
     M.__subcategories["General"]:__fire("OnShow")
@@ -48,7 +50,10 @@ test("settings: the General page's tabs are Master controls, Look and skin and K
     end
     assertTrue(ctx ~= nil, "the General page's ctx")
     local _, keys = NS.Helpers.RenderTabbedSchema(ctx, "general", nil, nil, { tabs = NS.GENERAL_TABS })
-    assertEqual(table.concat(keys or {}, ","), "Master controls,Look and skin,Keybindings")
+    assertEqual(table.concat(keys or {}, ","), "Master controls,Appearance,Keybindings")
+    assertEqual(NS.GENERAL_TABS[1].key, "Appearance")
+    assertEqual(NS.GENERAL_TABS[1].label, "Skin", "the library's label, not the host's")
+    assertEqual(NS.SkinPickerSpec().tab, "Appearance", "the picker's gear opens the Skin tab")
 end)
 
 -- options-ui-§15's extras bullet: at most two of the addon's own rows follow the canonical set, and a

@@ -26,7 +26,7 @@ or stored keys exist (`settings/Race.lua`).
 
 ## General
 
-Tabs: *Master controls*, *Look and skin*, *Keybindings* (settings/General.lua).
+Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).
 
 ### Master controls
 
@@ -45,7 +45,10 @@ Tabs: *Master controls*, *Look and skin*, *Keybindings* (settings/General.lua).
 (options-ui-§15): the row stays in the schema, drawn on no tab, and `/ct debug on|off` or
 `/ct set general.debug` sets it.
 
-### Look and skin
+### Skin
+
+The library's tab under its own label, *Skin*, and key, `Appearance` (skinning-§3); the skin picker's
+gear opens it.
 
 | Row | Key |
 |---|---|

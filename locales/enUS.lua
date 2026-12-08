@@ -72,8 +72,8 @@ L["Reset this profile to the addon's defaults? Everything you have configured or
 L["Yes"] = "Yes"
 L["No"] = "No"
 L["All settings reset to defaults."] = "All settings reset to defaults."
-L["Restore every General setting on this profile to its addon default: Master controls and the look and skin."] =
-    "Restore every General setting on this profile to its addon default: Master controls and the look and skin."
+L["Restore every General setting on this profile to its addon default: Master controls and the skin."] =
+    "Restore every General setting on this profile to its addon default: Master controls and the skin."
 L["It fills the lanes, the HUD and the Results window with sample data."] =
     "It fills the lanes, the HUD and the Results window with sample data."
 L["Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."] =
@@ -85,8 +85,7 @@ L["Debug logging"] = "Debug logging"
 L["Write this session's developer log to the debug console. A reload turns it off."] =
     "Write this session's developer log to the debug console. A reload turns it off."
 
--- Look and skin tab (settings/General.lua; the tab's own words are the library's)
-L["Look and skin"] = "Look and skin"
+-- Skin tab (settings/General.lua; the tab's own words are the library's)
 L["Skin source"] = "Skin source"
 L["Where this addon's look comes from: the Ka0s skin chosen below, or EllesmereUI."] =
     "Where this addon's look comes from: the Ka0s skin chosen below, or EllesmereUI."
