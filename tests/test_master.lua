@@ -37,10 +37,17 @@ local function everyWindow(NS)
     NS.HudLog.SetShown(true)
     click(NS.HudLog.__ui().detach)
     NS.Results.Show()
-    return {
+    local w = {
         hud = NS.Hud.Frame(), log = NS.LogWindow.__ui().frame, results = NS.Results.__ui().frame,
         lane = NS.LaneRender.Get("player"),
     }
+    -- The Race window too, on Retail (it is absent on WoW Forever).
+    if not NS.Compat.IsForever() then
+        NS.RaceWindow.Show()
+        w.race = NS.RaceWindow.Frame()
+        assertTrue(w.race ~= nil and w.race:IsShown(), "the Race window up")
+    end
+    return w
 end
 
 test("master: Master controls carries General visibility, Master scale and Master opacity", function()
@@ -58,8 +65,8 @@ end)
 test("master: Master scale multiplies every window's own scale", function()
     local _, NS = fresh()
     local w = everyWindow(NS)
-    local own = { hud = w.hud:GetScale(), log = w.log:GetScale(), results = w.results:GetScale(),
-                  lane = w.lane:GetScale() }
+    local own = {}
+    for name, f in pairs(w) do own[name] = f:GetScale() end
     assertTrue(NS.SetByPath("general.scale", 1.5))
     for name, f in pairs(w) do near(f:GetScale(), own[name] * 1.5, name) end
     assertTrue(NS.SetByPath("general.scale", 1))
@@ -69,8 +76,8 @@ end)
 test("master: Master opacity multiplies every window's own opacity", function()
     local _, NS = fresh()
     local w = everyWindow(NS)
-    local own = { hud = w.hud:GetAlpha(), log = w.log:GetAlpha(), results = w.results:GetAlpha(),
-                  lane = w.lane:GetAlpha() }
+    local own = {}
+    for name, f in pairs(w) do own[name] = f:GetAlpha() end
     assertTrue(NS.SetByPath("general.alpha", 0.5))
     for name, f in pairs(w) do near(f:GetAlpha(), own[name] * 0.5, name) end
 end)
@@ -142,8 +149,8 @@ end)
 test("master: a profile switch re-syncs the combat edges and re-applies the new profile's scale", function()
     local _, NS, M = fresh()
     local w = everyWindow(NS)
-    local own = { hud = w.hud:GetScale(), log = w.log:GetScale(), results = w.results:GetScale(),
-                  lane = w.lane:GetScale() }
+    local own = {}
+    for name, f in pairs(w) do own[name] = f:GetScale() end
     -- A copy of Default (the same windows wanted), then its own visibility and scale.
     NS.db:SetProfile("Fight")
     NS.db:CopyProfile("Default")
