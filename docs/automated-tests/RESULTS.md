@@ -32,23 +32,24 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261208-105055`](20261208-105055/) | `88bcdd8` | clean | 0.1.0 | 0/0 | 223 | 1902/1/1903 | pass | 68088 | 8039 | 7.7 | 2.7 | 15 | 0 | **green** |
 | [`20261110-130352`](20261110-130352/) | `d8ce97c` | clean | 0.1.0 | 0/0 | 131 | 726/1/727 | skip | 29566 | 3736 | 7.1 | 2.7 | 15 | 0 | **green** |
 | [`20261110-130020`](20261110-130020/) | `6e81fa8` | clean | 0.1.0 | 0/0 | 131 | 726/1/727 | skip | 29563 | 3735 | 7.1 | 2.7 | 17 | 1 | **green** |
 
 ## Test suite
 
-**727 cases** — 726 passed, 0 failed, 1 skipped. The generated inventory
-[`20261110-130352/test-cases.md`](20261110-130352/test-cases.md) is the authority on which cases existed at this run;
+**1903 cases** — 1902 passed, 0 failed, 1 skipped. The generated inventory
+[`20261208-105055/test-cases.md`](20261208-105055/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 727 cases.
+Moved **727 → 1903** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 131 files** (`luacheck .`).
+**0 warnings / 0 errors over 223 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `tests/_kit/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -57,16 +58,28 @@ to whoever thinks to open `.luacheckrc`.
 
 ## Perf
 
-**This repo ships no `tests/perf.lua`, so `perf` is a permanent `skip`** — the first of
-`automated-tests-§3`'s two sanctioned reasons, *nothing to run*, rather than a ratified
-`performance-§12` no-combat-path exemption. The record is therefore **silent about runtime
-cost**: nothing in this file says this addon is fast or cheap, only that the question was
-never asked.
+**9 scenarios** from `tests/perf.lua`; the measurements are in
+[`20261208-105055/perf.json`](20261208-105055/perf.json).
+
+| `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
+|---|---|---|---|---|
+| `logAuraCaptureOff` | 4000 | 0.01271 | 0.00 | 0.2 |
+| `logAuraCaptureOn` | 4000 | 0.01425 | 2.00 | 0.2 |
+| `logAuraDiffCaptureOff` | 4000 | 0.00531 | 0.00 | 0.2 |
+| `logAuraDiffCaptureOn` | 4000 | 0.00623 | 1.00 | 0.2 |
+| `logCast` | 4000 | 0.00148 | 0.00 | 0.0 |
+| `busyFight` | 4000 | 0.02991 | 0.00 | 0.2 |
+| `logPaint` | 4000 | 0.12602 | 0.00 | 3928.2 |
+| `logPaintIdle` | 4000 | 0.00382 | 0.00 | 0.0 |
+| `logPlaceIdle` | 4000 | 0.01243 | 0.00 | 0.2 |
+
+`perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
+thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261110-130352`](20261110-130352/) — **this run's measurement, not its diff.** Max CCN **15** across 3736
-functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261208-105055`](20261208-105055/) — **this run's measurement, not its diff.** Max CCN **15** across 8039
+functions, **0** of them warned on; 14 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -85,8 +98,20 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `locales/enUS.lua` | 1058 | accepted: a flat string table, one key per line, not tangle |
-| 1000–1500 (on notice) | `modules/Results_Timeline.lua` | 1103 | accepted for v0.1.0: split the drawing helpers out if it grows toward the cap |
+| 1000–1500 (on notice) | `locales/enUS.lua` | 1418 | accepted: a flat string table, one key per line, not tangle |
+| 1000–1500 (on notice) | `modules/Hud.lua` | 1495 |  |
+| 1000–1500 (on notice) | `modules/RaceWindow.lua` | 1291 |  |
+| 1000–1500 (on notice) | `modules/RaceWindow_States.lua` | 1291 |  |
+| 1000–1500 (on notice) | `modules/Results.lua` | 1161 |  |
+| 1000–1500 (on notice) | `modules/Results_Fights.lua` | 1135 |  |
+| 1000–1500 (on notice) | `modules/Results_Insights.lua` | 1100 |  |
+| 1000–1500 (on notice) | `modules/Results_Table.lua` | 1248 |  |
+| 1000–1500 (on notice) | `modules/Results_Timeline.lua` | 1128 | accepted for v0.1.0: split the drawing helpers out if it grows toward the cap |
+| 1000–1500 (on notice) | `modules/Style.lua` | 1041 |  |
+| 1000–1500 (on notice) | `tests/test_combat_log.lua` | 1082 |  |
+| 1000–1500 (on notice) | `tests/test_race.lua` | 1035 |  |
+| 1000–1500 (on notice) | `tests/test_race_window.lua` | 1293 |  |
+| 1000–1500 (on notice) | `tests/test_results_table.lua` | 1019 |  |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
