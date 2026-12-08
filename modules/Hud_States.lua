@@ -402,11 +402,6 @@ end
 -- session's, which draws no chart, DPS Race's rule).
 local function emptyNote(v) return v.idle and L["No fight yet"] or "" end
 
--- The "Damage profile" section at `y` (DPS Race's placeStack): HEAD_GAP of clear space, the heading,
--- the pace bar's line directly under it while the layout shows it and the HUD paces, then the plot
--- frame and its time labels while the layout shows the chart. Each slot is kept whether or not the
--- view has anything to draw in it, so nothing moves when a fight starts or ends (R6-CT-01). The
--- heading stays over the pace line with the plot off, and goes with both off. Answers the y under it.
 -- Both slots off: the section's parts hidden, if built.
 local function hideProfile(body)
     if body.parts.chart then body.parts.chart:SetShown(false) end
@@ -422,6 +417,11 @@ local function placePace(body, pace, pv, paceOn, top, width)
     pace:Set(pv.lo, pv.hi, pv.total)
 end
 
+-- The "Damage profile" section at `y` (DPS Race's placeStack): HEAD_GAP of clear space, the heading,
+-- the pace bar's line directly under it while the layout shows it and the HUD paces, then the plot
+-- frame and its time labels while the layout shows the chart. Each slot is kept whether or not the
+-- view has anything to draw in it, so nothing moves when a fight starts or ends (R6-CT-01). The
+-- heading stays over the pace line with the plot off, and goes with both off. Answers the y under it.
 local function placeProfile(body, v, y)
     local pv, view = v.paceView, v.chartView
     local paceSlot, chartSlot, paceOn, chartOn = profileSlots(v)

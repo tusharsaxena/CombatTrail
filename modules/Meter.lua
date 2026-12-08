@@ -715,16 +715,6 @@ local function livePlayer()
     return part
 end
 
---- Read the player's and the pet's live breakdowns from session `id` (nil: the Current session).
---- Every value is OPAQUE (secret in combat) and only copied; spells keep Blizzard's order. A source
---- the client does not answer (no session, no pet, no API) is nil.
---- @param id number|nil
---- @return table live  { player = {total, dps, rung, maxAmount, spells = { {spellID, total, dps, creature,
----                       creatureName} }}|nil,
----                       pet = {total, dps, maxAmount, spells, folded?}|nil, petOut, petDash }
----                       (on a folding client a plain read splits `pet` out of the player's rows,
----                       `folded`, and marks those rows `isPet`; a secret one leaves `pet` nil and
----                       `petDash` true while a pet is out)
 -- The pet's own live part on a client that keeps it separate, or nil.
 local function liveSeparatePet()
     local pet = Meter.PET_SEPARATE and livePart(Meter.ResolvePet()) or nil
@@ -749,6 +739,16 @@ local function liveFoldedPet(player, petOut)
     return pet, pet == nil and petOut
 end
 
+--- Read the player's and the pet's live breakdowns from session `id` (nil: the Current session).
+--- Every value is OPAQUE (secret in combat) and only copied; spells keep Blizzard's order. A source
+--- the client does not answer (no session, no pet, no API) is nil.
+--- @param id number|nil
+--- @return table live  { player = {total, dps, rung, maxAmount, spells = { {spellID, total, dps, creature,
+---                       creatureName} }}|nil,
+---                       pet = {total, dps, maxAmount, spells, folded?}|nil, petOut, petDash }
+---                       (on a folding client a plain read splits `pet` out of the player's rows,
+---                       `folded`, and marks those rows `isPet`; a secret one leaves `pet` nil and
+---                       `petDash` true while a pet is out)
 function Meter.ReadLive(id)
     local now = GetTime()
     local share = shared and shared.open and shared.at == now and shared or nil

@@ -457,9 +457,6 @@ function Strip:drawBuzzer(at)
     self.buzzer:SetHeight(math.max(1, (self.frameH or 0) - 2 * Chart.INSET))
 end
 
---- Draw `view` (Chart.LiveView's or OverView's). Its `max` may be secret (live with no best): it, as
---- each column's value, only reaches SetMinMaxValues and SetValue. A nil view draws the empty frame
---- (the HUD with no fight yet, R6-CT-01): no columns, line or icons, the axis's 0:00 alone.
 -- The time axis under the plot: 0:00, the middle and the end of `span` seconds; with no span (no view)
 -- 0:00 alone.
 function Strip:drawAxis(span)
@@ -470,6 +467,9 @@ end
 
 local NO_VIEW = {}   -- the empty frame's view: no columns, line, buzzer, icons or note
 
+--- Draw `view` (Chart.LiveView's or OverView's). Its `max` may be secret (live with no best): it, as
+--- each column's value, only reaches SetMinMaxValues and SetValue. A nil view draws the empty frame
+--- (the HUD with no fight yet, R6-CT-01): no columns, line or icons, the axis's 0:00 alone.
 function Strip:Draw(view)
     self:restyle()
     local count = view and view.count or 0

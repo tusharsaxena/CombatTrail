@@ -575,12 +575,6 @@ local function simAnchor(panel)
     return ok and type(rel) == "table" and rel or nil
 end
 
---- The window group `element`'s tooltip opens beside, as PlaceBeside reads one: the cast lanes while
---- one is docked on the other (LaneAnchor.TipGroup, the host lane the main frame), the HUD and the
---- attached Race window (and the sim window docked to either) as `{ main = hud, panels = {...} }`,
---- else the element's top-level window alone.
---- @param element table
---- @return table
 -- The HUD and the Race window frames while the Race window is attached to the HUD and both are shown,
 -- `outer` being one of them; else nil.
 local function attachedPair(outer)
@@ -592,6 +586,12 @@ local function attachedPair(outer)
     return hud, rw
 end
 
+--- The window group `element`'s tooltip opens beside, as PlaceBeside reads one: the cast lanes while
+--- one is docked on the other (LaneAnchor.TipGroup, the host lane the main frame), the HUD and the
+--- attached Race window (and the sim window docked to either) as `{ main = hud, panels = {...} }`,
+--- else the element's top-level window alone.
+--- @param element table
+--- @return table
 function Style.TipGroup(element)
     local outer = Style.WindowOf(element)
     local LA = NS.LaneAnchor

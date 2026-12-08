@@ -351,12 +351,6 @@ local function configTrial(v)
     return answerOf(pcall(abbreviateWith, v, config))
 end
 
---- `/ct probe`'s trial of value `v` (the live DPS figure, secret in combat): each client formatter
---- built afresh with the ladder (the rule formatter with the whole-number rule too), the one in
---- use, AbbreviateNumbers, C_StringUtil's whole-number helpers and string.format, each answer
---- described ("ok, a secret", or the plain text). Never shows a secret's text.
---- @param v any
---- @return table lines
 -- The trial's lines for each client formatter candidate, appended to `out`.
 local function trialCandidates(out, v)
     for _, c in ipairs(NS.Compat.NumberFormatterCandidates()) do
@@ -375,6 +369,12 @@ local function trialStringUtil(out, v)
     end
 end
 
+--- `/ct probe`'s trial of value `v` (the live DPS figure, secret in combat): each client formatter
+--- built afresh with the ladder (the rule formatter with the whole-number rule too), the one in
+--- use, AbbreviateNumbers, C_StringUtil's whole-number helpers and string.format, each answer
+--- described ("ok, a secret", or the plain text). Never shows a secret's text.
+--- @param v any
+--- @return table lines
 function Format.Trial(v)
     local value = Secrets.IsSealed(v) and "secret" or (v == nil and "nil" or ("plain " .. tostring(v)))
     local out = { "format trial: value " .. value }
