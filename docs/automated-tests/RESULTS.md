@@ -99,19 +99,19 @@ None.
 | Band | File | LOC | Disposition |
 |---|---|---|---|
 | 1000–1500 (on notice) | `locales/enUS.lua` | 1418 | accepted: a flat string table, one key per line, not tangle |
-| 1000–1500 (on notice) | `modules/Hud.lua` | 1495 |  |
-| 1000–1500 (on notice) | `modules/RaceWindow.lua` | 1291 |  |
-| 1000–1500 (on notice) | `modules/RaceWindow_States.lua` | 1291 |  |
-| 1000–1500 (on notice) | `modules/Results.lua` | 1161 |  |
-| 1000–1500 (on notice) | `modules/Results_Fights.lua` | 1135 |  |
-| 1000–1500 (on notice) | `modules/Results_Insights.lua` | 1100 |  |
-| 1000–1500 (on notice) | `modules/Results_Table.lua` | 1248 |  |
+| 1000–1500 (on notice) | `modules/Hud.lua` | 1495 | watch: the title bar and footer peeled to modules/Hud_Chrome.lua (CT-16, 1441 lines after); the next named seam goes before it nears the cap |
+| 1000–1500 (on notice) | `modules/RaceWindow.lua` | 1291 | watch: a window shell (build, placement, docking, view); peel a named seam, as Hud_Chrome.lua did for the HUD, if it grows toward the cap |
+| 1000–1500 (on notice) | `modules/RaceWindow_States.lua` | 1291 | accepted: six bodies, each a self-contained builder and updater; split per body if it grows toward the cap |
+| 1000–1500 (on notice) | `modules/Results.lua` | 1161 | watch: a window shell (build, list, detail placement, footer, row menu); peel a named seam if it grows toward the cap |
+| 1000–1500 (on notice) | `modules/Results_Fights.lua` | 1135 | accepted: the filter bar and its fight table in one view; split the filter bar out if it grows toward the cap |
+| 1000–1500 (on notice) | `modules/Results_Insights.lua` | 1100 | accepted: one stats pass feeding its cards and chart sections; split per section if it grows toward the cap |
+| 1000–1500 (on notice) | `modules/Results_Table.lua` | 1248 | accepted: the pooled sortable list plus its small drawing helpers; move the helpers out if it grows toward the cap |
 | 1000–1500 (on notice) | `modules/Results_Timeline.lua` | 1128 | accepted for v0.1.0: split the drawing helpers out if it grows toward the cap |
-| 1000–1500 (on notice) | `modules/Style.lua` | 1041 |  |
-| 1000–1500 (on notice) | `tests/test_combat_log.lua` | 1082 |  |
-| 1000–1500 (on notice) | `tests/test_race.lua` | 1035 |  |
-| 1000–1500 (on notice) | `tests/test_race_window.lua` | 1293 |  |
-| 1000–1500 (on notice) | `tests/test_results_table.lua` | 1019 |  |
+| 1000–1500 (on notice) | `modules/Style.lua` | 1041 | accepted: the shared look the windows draw with (fonts, colors, title-bar geometry and controls); split the controls out if it grows toward the cap |
+| 1000–1500 (on notice) | `tests/test_combat_log.lua` | 1082 | accepted: a test file, one case per behavior; split by topic if it grows toward the cap |
+| 1000–1500 (on notice) | `tests/test_race.lua` | 1035 | accepted: a test file, one case per behavior; split by topic if it grows toward the cap |
+| 1000–1500 (on notice) | `tests/test_race_window.lua` | 1293 | accepted: a test file, one case per behavior; split by topic if it grows toward the cap |
+| 1000–1500 (on notice) | `tests/test_results_table.lua` | 1019 | accepted: a test file, one case per behavior; split by topic if it grows toward the cap |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN
