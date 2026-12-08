@@ -760,7 +760,8 @@ end
 -- `results.scale` (History > Results window) on the window, read at each show.
 function applyScale()
     local scale = tonumber(NS.GetSetting("results.scale"))
-    if ui and scale and scale > 0 then ui.frame:SetScale(scale) end
+    if ui and scale and scale > 0 then ui.frame:SetScale(scale * NS.Master.Scale()) end
+    if ui then ui.frame:SetAlpha(NS.Master.Alpha()) end
 end
 
 --- A change to Window scale: the window and every follower open over it take it at once.

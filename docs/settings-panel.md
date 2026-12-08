@@ -33,6 +33,9 @@ Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).
 | Row | Key |
 |---|---|
 | Enable Ka0s Combat Trail | `general.enabled` |
+| General visibility | `general.visibility` |
+| Master scale | `general.scale` |
+| Master opacity | `general.alpha` |
 | Lock frame | `general.locked` |
 | Debug console | `general.debugConsole` |
 | Minimap button | `general.minimap.shown` |
@@ -40,6 +43,14 @@ Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).
 | Sim mode | `general.simMode` |
 | Show DPS HUD in combat | `general.hudInCombat` |
 | Lock the lanes | `general.lanesLocked` |
+
+*General visibility* (Always, Only in combat, Only out of combat, Never) gates the displays: the lanes,
+the DPS HUD (and the Race window, which follows it) and the detached Combat Sequence window. A display
+it hides is still wanted and comes back when it lets the display show; test mode and the sim show
+everything whatever it says, and the Results window and what opens over it show when you open them.
+*Master scale* and *Master opacity* multiply each window's own scale and opacity (the lanes', the
+HUD's, the Combat Sequence window's, the Results window's and its followers'); those per-window rows
+stay on their own pages (core/CombatTrail.lua, `NS.Master`).
 
 *Debug logging* (`general.debug`) is a developer knob, so it is not one of the tab's extras
 (options-ui-§15): the row stays in the schema, drawn on no tab, and `/ct debug on|off` or

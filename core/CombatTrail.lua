@@ -50,6 +50,8 @@ function NS.RegisterGameEvents()
     -- modules/LaneVisibility.lua), before the frames that read both.
     if NS.LaneAnchor then NS.LaneAnchor.Sync() end
     if NS.LaneVisibility then NS.LaneVisibility.Sync() end
+    -- General visibility's combat edges, for a combat mode (NS.Master, below).
+    NS.Master.Sync()
     -- The lanes' frames, built and styled from the current settings (modules/LaneRender.lua).
     if NS.LaneRender then NS.LaneRender.Sync() end
     -- The meter's session list, read once as the baseline a new fight's session is told apart from
@@ -262,3 +264,104 @@ function NS.RunSimVerb(line)
     if refused() then return false end
     return NS.Sim.RunVerb(line)
 end
+
+-- ── Master controls' display rows ───────────────────────────────────────────────────────────────
+-- General visibility, Master scale and Master opacity (options-ui-§15, CT-7): addon-wide, stored at
+-- `general.visibility`, `general.scale` and `general.alpha`, written through NS.SetByPath like every
+-- row. The scale and the opacity MULTIPLY each window's own (the lanes', the DPS HUD's and what docks
+-- to it, the Combat Sequence window's, the Results window's and its followers'): the per-instance
+-- settings stay on their pages and are not conflated with these. The visibility GATES the displays
+-- (the lanes, the DPS HUD and the Race window that follows it, the detached Combat Sequence window):
+-- each one's own show decision asks NS.Master.Shows(), so a window the gate hides is still wanted and
+-- comes back when the gate opens. The Results window and what opens over it are opened by the player
+-- and are not gated. Test mode and the sim show the displays whatever the gate says (preview-mode).
+--
+-- PLAYER_REGEN_DISABLED / _ENABLED are heard on an AceEvent target only while the visibility is a
+-- combat mode and the addon stands (events-frames-taint-§1, performance); the stand-down drops them
+-- and the stand-up rebuilds them from the current setting.
+
+local Master = {}
+NS.Master = Master
+
+local COMBAT_MODES = { inCombat = true, outOfCombat = true }
+local masterEvents          -- the AceEvent target, built on first use
+local masterHeard = {}      -- event -> true while registered
+local masterCombat = false  -- between PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED
+
+local function masterNumber(path, lo, hi)
+    local v = NS.Secrets.PlainNumber(NS.GetSetting(path)) or 1
+    return math.min(hi, math.max(lo, v))
+end
+
+--- Master scale, 0.5 to 2: every window multiplies its own scale by it.
+function Master.Scale() return masterNumber("general.scale", 0.5, 2) end
+
+--- Master opacity, 0 to 1: every window multiplies its own opacity by it.
+function Master.Alpha() return masterNumber("general.alpha", 0, 1) end
+
+--- Whether General visibility lets the displays show now.
+function Master.Shows()
+    if NS.Preview and NS.Preview.IsActive() then return true end
+    local mode = NS.GetSetting("general.visibility")
+    if mode == "never" then return false end
+    if mode == "inCombat" then return masterCombat end
+    if mode == "outOfCombat" then return not masterCombat end
+    return true
+end
+
+-- The displays re-decide whether they show (a combat edge, the visibility row).
+local function refreshShown()
+    if NS.Hud and NS.Hud.Refresh then NS.Hud.Refresh() end
+    if NS.LogWindow and NS.LogWindow.Refresh then NS.LogWindow.Refresh() end
+    if NS.LaneVisibility and NS.LaneVisibility.Refresh then NS.LaneVisibility.Refresh() end
+end
+
+--- Whether the player is in combat now, read off the client (each answer taken only as plain).
+function Master.InCombatNow()
+    if type(InCombatLockdown) == "function" and InCombatLockdown() == true then return true end
+    if type(UnitAffectingCombat) ~= "function" then return false end
+    return NS.Secrets.PlainTruth(UnitAffectingCombat("player"))
+end
+
+local function onCombat(event)
+    masterCombat = event == "PLAYER_REGEN_DISABLED"
+    refreshShown()
+end
+
+--- Register the combat edges for a combat mode while the addon stands; nothing otherwise.
+function Master.Sync()
+    local want = COMBAT_MODES[NS.GetSetting("general.visibility")] == true and not NS.IsStoodDown()
+    if want == (next(masterHeard) ~= nil) then return end
+    -- Starting to listen: where combat stands now, read once (the edges keep it from here).
+    if want then masterCombat = NS.Master.InCombatNow() end
+    masterEvents = masterEvents or LibStub("AceEvent-3.0"):Embed({})
+    for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
+        if want then masterEvents:RegisterEvent(event, onCombat) else masterEvents:UnregisterEvent(event) end
+        masterHeard[event] = want or nil
+    end
+end
+
+--- The stand-down: every registration goes.
+function Master.Suspend()
+    if masterEvents then masterEvents:UnregisterAllEvents() end
+    masterHeard = {}
+end
+
+--- The stand-up: rebuilt from the current setting.
+Master.Resume = Master.Sync
+
+--- The three rows' reaction (and a profile event): the events follow the visibility, every window
+--- re-applies its scale and opacity, and the displays re-decide.
+function Master.Changed()
+    Master.Sync()
+    if NS.IsStoodDown() then return end
+    if NS.HudAppearance and NS.HudAppearance.Changed then NS.HudAppearance.Changed() end
+    if NS.Results and NS.Results.ApplyScale then NS.Results.ApplyScale() end
+    if NS.LaneRender and NS.LaneRender.Apply then
+        for _, key in ipairs(LANE_KEYS) do NS.LaneRender.Apply(key) end
+    end
+    refreshShown()
+end
+
+--- Whether `event` is registered now (the suite's seam).
+function Master.__registered(event) return masterHeard[event] == true end

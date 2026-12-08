@@ -164,6 +164,8 @@ function LaneVisibility.Decide(laneKey)
     -- Test mode and the sim play their sample casts on the lanes, so a lane shows while either is on.
     local preview = NS.Preview
     if preview and preview.IsActive() then return true, 1 end
+    -- General visibility (Master controls, NS.Master) gates every lane.
+    if not NS.Master.Shows() then return false, 1 end
     local v = visOf(laneKey)
     if v and showMode(v) == "never" then return false, 1 end
     local ctx = LaneVisibility.Context()

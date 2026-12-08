@@ -891,7 +891,8 @@ end
 --- The Results window's scale on this one (it opens over that window, in its units).
 function Compare.ApplyScale()
     local scale = tonumber(NS.GetSetting("results.scale"))
-    if ui and scale and scale > 0 then ui.frame:SetScale(scale) end
+    if ui and scale and scale > 0 then ui.frame:SetScale(scale * NS.Master.Scale()) end
+    if ui then ui.frame:SetAlpha(NS.Master.Alpha()) end
 end
 
 --- The Master controls' Reset position: nothing is stored, so an open window centers again.

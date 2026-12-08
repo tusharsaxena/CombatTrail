@@ -344,7 +344,7 @@ function Appearance.ApplyWindow(f)
     local strata = setting("hud.window.strata")
     if type(strata) ~= "string" or strata == "" then strata = NS.Constants.LAYERS.STRATA.HUD end
     f:SetFrameStrata(strata)
-    f:SetAlpha(Appearance.Number("hud.window.alpha", 0.1, 1))
+    f:SetAlpha(Appearance.Number("hud.window.alpha", 0.1, 1) * NS.Master.Alpha())
 end
 
 --- A HUD look changed: every part restyles on its next draw, and the HUD redraws now, with the Race

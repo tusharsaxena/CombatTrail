@@ -197,6 +197,7 @@ local SUITES = {
     "test_title_bar",
     "test_tooltip_place",
     "test_window_chrome",
+    "test_master",
     "test_usage_edit",
     "test_usage_buffs",
     "test_history_page",

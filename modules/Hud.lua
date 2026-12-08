@@ -467,7 +467,7 @@ local function applyPlacement()
     f:ClearAllPoints()
     f:SetPoint(p.point or d.point or "CENTER", UIParent, p.relPoint or d.relPoint or "CENTER",
         tonumber(p.x) or d.x or 0, tonumber(p.y) or d.y or 0)
-    f:SetScale(tonumber(setting("hud.scale")) or 1)
+    f:SetScale((tonumber(setting("hud.scale")) or 1) * NS.Master.Scale())
 end
 
 -- The shell frame never displays a meter value (only its descendants do), so its own anchor and its
@@ -912,9 +912,9 @@ end
 
 -- ── the public surface ──────────────────────────────────────────────────────────────────────────
 
---- Whether the HUD decides to be up: wanted, and the addon standing.
+--- Whether the HUD decides to be up: wanted, the addon standing, and General visibility (NS.Master).
 function Hud.IsShown()
-    return wanted and not isDown()
+    return wanted and not isDown() and NS.Master.Shows()
 end
 
 --- The HUD's state (Hud.STATE): hidden, live, noBest or over.

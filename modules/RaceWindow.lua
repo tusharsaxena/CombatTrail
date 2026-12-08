@@ -235,7 +235,7 @@ local function applyPlacement()
     f:ClearAllPoints()
     f:SetPoint(anchor[1], anchor[2], anchor[3], anchor[4], anchor[5])
     -- The HUD's scale either way: docked offsets line up only at the same scale.
-    f:SetScale(tonumber(setting("hud.scale")) or 1)
+    f:SetScale((tonumber(setting("hud.scale")) or 1) * NS.Master.Scale())
 end
 
 local function edgeOf(f, name)

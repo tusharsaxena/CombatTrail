@@ -25,6 +25,8 @@ default; the file's comments say what each value means.
 | Key | Default | Page |
 |---|---|---|
 | `general.enabled` | `true` | General → Master controls |
+| `general.visibility` | `"always"` (`inCombat`, `outOfCombat`, `never`): when the displays show at all (`NS.Master.Shows`, core/CombatTrail.lua) | General → Master controls |
+| `general.scale`, `general.alpha` | `1`, `1`: Master scale (0.5 to 2) and Master opacity (0 to 1), multiplied into every window's own | General → Master controls |
 | `general.locked` | `false`: the DPS HUD's and the windows' lock (`/ct lock`, `/ct unlock`); never the lanes' since step 7 | General → Master controls |
 | `general.lanesLocked` | `false`: the lanes' own lock (owner feedback item 15, `/ct lanes lock\|unlock\|toggle`): on, Edit Mode does not show their move boxes. Step 7 carried each profile's `general.locked` across | General → Master controls |
 | `general.hudInCombat` | `true` | General → Master controls |

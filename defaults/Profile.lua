@@ -135,6 +135,11 @@ NS.defaults = {
         -- feedback item 15: `/ct lanes lock|unlock`, schema step 7 carried each profile's lock across).
         general = {
             enabled     = true,
+            -- Master controls' addon-wide display rows (core/CombatTrail.lua NS.Master): when the
+            -- displays show at all, and the scale and opacity every window multiplies its own by.
+            visibility  = "always",
+            scale       = 1,
+            alpha       = 1,
             locked      = false,
             lanesLocked = false,
             hudInCombat = true,

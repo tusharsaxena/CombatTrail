@@ -114,9 +114,10 @@ function LW.Wanted()
     return H ~= nil and H.Open() and H.Home() == "detached"
 end
 
---- Whether the window decides to be up: wanted and the addon standing (the HUD's state is not asked).
+--- Whether the window decides to be up: wanted, the addon standing and General visibility (NS.Master;
+--- the HUD's state is not asked).
 function LW.IsShown()
-    return LW.Wanted() and not isDown()
+    return LW.Wanted() and not isDown() and NS.Master.Shows()
 end
 
 --- Whether the frame is on screen now.
@@ -340,10 +341,10 @@ local function applyPlacement()
     local p = (store() or {}).position or {}
     anchor = { p.point or "CENTER", UIParent, p.relPoint or p.point or "CENTER",
                Secrets.PlainNumber(p.x) or 0, Secrets.PlainNumber(p.y) or 0 }
-    f:SetScale(clamp(Secrets.PlainNumber(setting("sequence.window.scale")) or 1, 0.5, 2))
+    f:SetScale(clamp(Secrets.PlainNumber(setting("sequence.window.scale")) or 1, 0.5, 2) * NS.Master.Scale())
     f:ClearAllPoints()
     f:SetPoint(anchor[1], anchor[2], anchor[3], anchor[4], anchor[5])
-    f:SetAlpha(clamp(Secrets.PlainNumber(setting("sequence.window.alpha")) or 1, 0.1, 1))
+    f:SetAlpha(clamp(Secrets.PlainNumber(setting("sequence.window.alpha")) or 1, 0.1, 1) * NS.Master.Alpha())
 end
 
 -- The grip shown while unlocked, and its bounds: with `fill` off, the width alone (the height is the

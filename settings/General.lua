@@ -43,8 +43,10 @@ end
 
 -- ── Master controls ─────────────────────────────────────────────────────────────────────────────
 -- Composed from ONE declaration, the canonical rows in canonical order (options-ui-§15), under the
--- `general.` prefix. No General visibility, Master scale or Master opacity: the lanes and the HUD each
--- carry their own (spec §4, §6). The session rows (debug console, test mode, sim mode) take their
+-- `general.` prefix. General visibility, Master scale and Master opacity are the addon-wide rows
+-- (core/CombatTrail.lua NS.Master): the scale and opacity multiply each window's own, which stay on
+-- their pages (the lanes', the HUD's, the Combat Sequence window's, the Results window's scale). The
+-- session rows (debug console, test mode, sim mode) take their
 -- paths verbatim under `general.` too, so `/ct list` shows Master controls as one group.
 local G = D.general
 local DEBUG_CONSOLE_PATH = "general.debugConsole"
@@ -55,7 +57,6 @@ local masterRows, masterTail = H.MasterControls({
     page             = PAGE,
     prefix           = "general.",
     addonName        = NS.BRAND,          -- the Enable row reads "Enable Ka0s Combat Trail"
-    omit             = { visibility = true, scale = true, alpha = true },
     debugConsolePath = DEBUG_CONSOLE_PATH,
     minimapPath      = NS.MINIMAP_PATH,
     testModePath     = TEST_MODE_PATH,
@@ -64,8 +65,12 @@ local masterRows, masterTail = H.MasterControls({
     simPath          = SIM_MODE_PATH,
     isSimMode        = function() return NS.IsSimMode() end,
     toggleSim        = function() return NS.ToggleSim() end,
-    defaults         = { enabled = G.enabled, locked = G.locked },
+    defaults         = { enabled = G.enabled, visibility = G.visibility, scale = G.scale, alpha = G.alpha,
+                         locked = G.locked },
     notes            = {
+        visibility = L["It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."],
+        scale = L["It multiplies each window's own scale."],
+        alpha = L["It multiplies each window's own opacity."],
         testMode = L["It fills the lanes, the HUD and the Results window with sample data."],
     },
     resetPositionTooltip = NS.Compat.ForClient({ "retail" })
@@ -123,6 +128,9 @@ end
 local reactions = {
     ["general.enabled"] = function(v) NS.ApplyEnabled(v) end,
     ["general.locked"]  = function(v) NS.ApplyLocked(v) end,
+    ["general.visibility"] = function() NS.Master.Changed() end,
+    ["general.scale"]      = function() NS.Master.Changed() end,
+    ["general.alpha"]      = function() NS.Master.Changed() end,
 }
 
 for _, row in ipairs(masterRows) do

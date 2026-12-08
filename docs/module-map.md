@@ -55,7 +55,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `core/PerfSetup.lua` | `NS.Perf`, the performance harness and its buckets |
 | `core/DebugLogSetup.lua` | `NS.DebugLog`, the gated `NS.Debug` sink and the diagnostics descriptor |
 | `core/LauncherSetup.lua` | The minimap button and broker row, and the three binding buttons |
-| `core/CombatTrail.lua` | AceAddon registration, `NS.RegisterGameEvents`, and the host handlers every surface shares |
+| `core/CombatTrail.lua` | AceAddon registration, `NS.RegisterGameEvents`, the host handlers every surface shares, and `NS.Master` (Master controls' General visibility, Master scale and Master opacity) |
 | `core/Database.lua` | AceDB setup, the profile callbacks and the migration runner, with steps 5 to 9's bodies (`NS.DropRetiredLogKeys`, `NS.DropRetiredWindowKeys`, `NS.CarryLanesLock`, `NS.DropRetiredSequenceKeys`, `NS.MoveLogToSequence`) |
 | `defaults/IgnoreSeeds.lua` | Each lane's ignored spells out of the box, per client |
 | `defaults/Profile.lua` | The AceDB defaults tree, the only place a default is written |

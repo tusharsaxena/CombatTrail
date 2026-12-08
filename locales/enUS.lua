@@ -76,6 +76,12 @@ L["Restore every General setting on this profile to its addon default: Master co
     "Restore every General setting on this profile to its addon default: Master controls and the skin."
 L["It fills the lanes, the HUD and the Results window with sample data."] =
     "It fills the lanes, the HUD and the Results window with sample data."
+L["It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."] =
+    "It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."
+L["It multiplies each window's own scale."] =
+    "It multiplies each window's own scale."
+L["It multiplies each window's own opacity."] =
+    "It multiplies each window's own opacity."
 L["Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."] =
     "Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."
 L["Show DPS HUD in combat"] = "Show DPS HUD in combat"
