@@ -733,7 +733,7 @@ Total.
 - bests: Before is the best on the board fought before; Delta the verdict against it
 - bests: Delta works for fights too, and defaults its list to the store
 
-### test_retention.lua (15)
+### test_retention.lua (16)
 
 - retention: only the newest log.store.fights fights keep their log, bests included
 - retention: purge removes >7 days except bests
@@ -747,6 +747,7 @@ Total.
 - retention: a record from a later version is left alone
 - retention: the purge runs at login and on a daily timer
 - retention: the daily run waits out combat and a fight in progress
+- retention: the login and stand-up run waits out combat, then the retry purges
 - retention: the stand-down cancels the daily timer, the stand-up arms it again
 - retention: /ct purge purges now and says how many went
 - retention: EstimateBytes sizes the store as SavedVariables writes it
@@ -2255,7 +2256,7 @@ Total.
 | test_loadouts.lua | 22 |
 | test_filters.lua | 12 |
 | test_bests.lua | 21 |
-| test_retention.lua | 15 |
+| test_retention.lua | 16 |
 | test_record.lua | 18 |
 | test_race_record.lua | 16 |
 | test_race_scoring.lua | 20 |
@@ -2329,4 +2330,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1915** |
+| **Total** | **1916** |

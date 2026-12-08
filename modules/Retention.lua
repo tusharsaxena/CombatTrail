@@ -182,8 +182,10 @@ function Retention.OnTimer()
     arm()
 end
 
---- The login (and stand-up) run, from NS.RegisterGameEvents: purge now and arm the daily timer.
+--- The login (and stand-up) run, from NS.RegisterGameEvents: purge now and arm the daily timer. In
+--- combat or a fight (a /reload in combat, a mid-pull /ct enable) it waits like the daily run.
 function Retention.Sync()
+    if busy() then return arm(Retention.RETRY) end
     Retention.Purge(time())
     arm()
 end

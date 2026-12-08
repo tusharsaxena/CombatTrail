@@ -94,8 +94,9 @@ Nested buckets are reported as their own lines; the outer bucket's figure includ
   `logPaint` is 2,736 bytes a repaint at the default five rows (R4-CT-07, 2026-11-26; 5,376 at the
   old default of ten, CSEQ-1: each row paints one label fewer with Amount gone; it was 6,992 at CLF-2,
   5,696 at eight rows); its ceiling is still 10,240.
-- The settle read, the record build and the purge run out of combat. A daily purge that falls due
-  in combat or while a fight is open waits (`Retention.RETRY`, 60 s) and is asked again.
+- The settle read, the record build and the purge run out of combat. A purge that falls due in
+  combat or while a fight is open, the daily one or the login and stand-up one (`Retention.Sync`: a
+  `/reload` in combat, a mid-pull `/ct enable`), waits (`Retention.RETRY`, 60 s) and is asked again.
 - When the HUD's beat and a slices boundary tick land in one frame they share one `Meter.ReadLive` of
   the session: both bracket their read with `Meter.ShareLive`, whichever runs first asks the client
   and the other is served it within that frame (`GetTime()`), so the client is asked once a frame.
