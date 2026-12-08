@@ -1954,7 +1954,7 @@ Total.
 - preview: a real fight's capture never takes a sample line
 - preview: the Results window's Combat Sequence section draws a sample fight's sequence
 
-### test_sim.lua (15)
+### test_sim.lua (17)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -1971,6 +1971,8 @@ Total.
 - sim: the session's own start (Sim.Open without arm) shows the step window
 - sim: the window's own Start, a typed start after a close and a restart show the step window
 - sim: the fight plays a sample Combat Sequence as it goes, and its end leaves the real ring alone
+- sim: the idle window's show and hide each repaint the settings once
+- sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
 
 ### test_race_preview.lua (8)
 
@@ -2321,7 +2323,7 @@ Total.
 | test_history_page.lua | 17 |
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 14 |
-| test_sim.lua | 15 |
+| test_sim.lua | 17 |
 | test_race_preview.lua | 8 |
 | test_sim_race.lua | 14 |
 | test_showcase.lua | 16 |
@@ -2340,4 +2342,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1922** |
+| **Total** | **1924** |
