@@ -291,10 +291,10 @@ test("detail: the buttons and their seams", function()
     assertTrue(pane.w.timeline:IsEnabled())
     pane.w.timeline:__fire("OnClick")
     assertTrue(opened == pane, "the timeline opens on the pane")
-    -- A sample fight is never shared.
+    -- A sample fight keeps Share: under test mode its line is printed, never sent (events-frames-taint-§11).
     NS.ResultsSource.Use({ fights = { rec(NS, { id = "sample" }) } })
     pane = detailOn(NS, "sample")
-    assertFalse(pane.w.share:IsEnabled(), "no Share on a sample fight")
+    assertTrue(pane.w.share:IsEnabled(), "Share on a sample fight prints its line")
 end)
 
 test("detail: the footer in DPS Race's order: Add Note, Share, Timeline, Compare, Delete at the right (C3)", function()

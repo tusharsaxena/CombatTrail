@@ -1717,12 +1717,15 @@ Total.
 - insights charts: every bar of data draws the skin's bar texture, under this addon's skin
 - insights charts: the damage tail after the buzzer draws in the chart's bar color, not a best's blue
 
-### test_share.lua (14)
+### test_share.lua (17)
 
 - share: line format and length <= 255
 - share: talents link appended when enabled
 - share: send goes out of combat only, and the menu grays the channels the player is not in
 - share: a line too long for one chat message is refused with one line, nothing sent
+- share: a sender that raises fails the send with one printed line, and the addon runs on
+- share: a send under the chat lockdown is refused with a printed reason
+- share: under test mode the line is printed and the sender is never called
 - share: the row menu's Share is live for a stored fight
 - share: the whisper box offers the target as the client addresses them (realm on Retail, full regional name on Forever)
 - share: forever: the line names the predominant talent tree (D5)
@@ -2293,7 +2296,7 @@ Total.
 | test_results_races.lua | 27 |
 | test_insights_data.lua | 14 |
 | test_insights.lua | 23 |
-| test_share.lua | 14 |
+| test_share.lua | 17 |
 | test_timeline.lua | 15 |
 | test_timeline_marks.lua | 11 |
 | test_compare.lua | 12 |
@@ -2326,4 +2329,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1912** |
+| **Total** | **1915** |

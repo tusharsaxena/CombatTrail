@@ -271,9 +271,10 @@ local function buildList()
     if Source.IsMock() then ui.list:SampleView(true) end
 end
 
--- A sample fight is never shared: its numbers are made up.
+-- A sample fight is never sent: its numbers are made up, so under test mode Share prints the line to the
+-- player's own chat instead (modules/Share.lua, events-frames-taint-§11).
 local function canShare()
-    return NS.Share ~= nil and type(NS.Share.FillMenu) == "function" and not Source.IsMock()
+    return NS.Share ~= nil and type(NS.Share.FillMenu) == "function"
 end
 
 local function buildDetail()

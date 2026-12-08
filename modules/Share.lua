@@ -212,7 +212,15 @@ local function refuseTooLong(record)
     return false
 end
 
---- Send `record`'s line to one channel. Refused in combat.
+-- Test mode (the sample history) never reaches a real channel: what would be sent is printed to the
+-- player's own chat instead (events-frames-taint-§11, preview-mode's no-send contract).
+local function testMode()
+    local Source = NS.ResultsSource
+    return Source ~= nil and Source.IsMock() == true
+end
+
+--- Send `record`'s line to one channel. Refused in combat; under test mode printed, never sent; a send
+--- the client refuses prints one line and answers false.
 --- @param record table
 --- @param channel string  "SAY" | "PARTY" | "RAID" | "GUILD" | "WHISPER"
 --- @param target string|nil  the whisper's recipient
@@ -220,6 +228,10 @@ end
 function Share.Send(record, channel, target)
     local messages = Share.Messages(record)
     if not messages then return refuseTooLong(record) end
+    if testMode() then
+        for _, text in ipairs(messages) do NS.Print(text) end
+        return true
+    end
     if fighting() then return refuseInCombat() end
     local send = NS.Compat.ChatSender()
     if type(send) ~= "function" then return false end
@@ -227,6 +239,7 @@ function Share.Send(record, channel, target)
         local ok, err = pcall(send, text, channel, nil, target)
         if not ok then
             if NS.Debug then NS.Debug("Share", "send to %s failed: %s", channel, tostring(err)) end
+            NS.Print(L["The fight could not be sent to chat."])
             return false
         end
     end

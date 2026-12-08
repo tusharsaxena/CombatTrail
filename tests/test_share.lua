@@ -144,6 +144,44 @@ test("share: a line too long for one chat message is refused with one line, noth
     assertEqual(#M.__printed(), 1, "one line says why")
 end)
 
+-- events-frames-taint-§11 Conformance: a sender stubbed to raise leaves the addon running and the send
+-- marked failed, with one line the player sees. red under: the failure only debug-logged
+test("share: a sender that raises fails the send with one printed line, and the addon runs on", function()
+    local NS, M = fresh(function(m)
+        m.C_ChatInfo.SendChatMessage = function() error("refused") end
+    end)
+    M.__resetPrinted()
+    assertFalse(NS.Share.Send(rec(NS), "GUILD"), "the send is marked failed")
+    assertEqual(#M.__printed(), 1, "one line says the send failed")
+    assertTrue(M.__printed()[1]:find("could not be sent", 1, true) ~= nil, M.__printed()[1])
+end)
+
+-- events-frames-taint-§11: the chat lockdown refuses the send out loud.
+test("share: a send under the chat lockdown is refused with a printed reason", function()
+    local NS, M = fresh(function(m)
+        m.C_ChatInfo.InChatMessagingLockdown = function() return true end
+    end)
+    M.__resetPrinted()
+    assertFalse(NS.Share.Send(rec(NS), "PARTY"), "refused")
+    assertEqual(#M.__sent, 0, "the sender is never called")
+    assertEqual(#M.__printed(), 1, "one line says why")
+end)
+
+-- events-frames-taint-§11 / preview-mode: under test mode (the sample history) the line is printed
+-- and the sender is never called. red under: Results disabling Share on a sample fight, Send sending
+test("share: under test mode the line is printed and the sender is never called", function()
+    local NS, M = fresh()
+    local r = rec(NS, { id = "sample" })
+    NS.ResultsSource.Use({ fights = { r } })
+    M.__resetPrinted()
+    assertTrue(NS.Share.Send(r, "GUILD"), "the line went to the player's own chat")
+    assertEqual(#M.__sent, 0, "the sender is never called")
+    local printed = M.__printed()
+    assertEqual(#printed, 1)
+    assertTrue(printed[1]:find(NS.Share.Messages(r)[1], 1, true) ~= nil, printed[1])
+    NS.ResultsSource.Restore()
+end)
+
 test("share: the row menu's Share is live for a stored fight", function()
     local NS = fresh()
     local r = rec(NS, { id = "a" })
