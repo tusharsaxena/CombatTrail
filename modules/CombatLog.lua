@@ -352,6 +352,15 @@ end
 -- else put on ("source" when who put it on cannot be read plain).
 -- `harmful` is the walk's filter; an added aura says it itself (isHarmful, else a plain isHelpful of
 -- false).
+-- Why a target's aura is no line, or nil when it is one: a buff ("buff"), or a debuff someone else
+-- put on ("other", or "source" when who put it on cannot be read plain).
+local function targetDrop(aura, harmful)
+    if not harmful then return "buff" end
+    if fromMe(aura) then return nil end
+    local sealed = Secrets.IsSealed(aura.isFromPlayerOrPlayerPet) or Secrets.IsSealed(aura.sourceUnit)
+    return sealed and "source" or "other"
+end
+
 local function mapped(unit, aura, harmful)
     if Secrets.IsSealed(aura) or not Secrets.CanAccessTable(aura) then return nil, "table" end
     local inst, id = Secrets.PlainNumber(aura.auraInstanceID), Secrets.PlainNumber(aura.spellId)
@@ -360,11 +369,8 @@ local function mapped(unit, aura, harmful)
     if harmful == nil then
         harmful = Secrets.PlainTruth(aura.isHarmful) or Secrets.PlainEquals(aura.isHelpful, false)
     end
-    if unit == "target" and not harmful then return nil, "buff" end
-    if unit == "target" and not fromMe(aura) then
-        local sealed = Secrets.IsSealed(aura.isFromPlayerOrPlayerPet) or Secrets.IsSealed(aura.sourceUnit)
-        return nil, sealed and "source" or "other"
-    end
+    local drop = unit == "target" and targetDrop(aura, harmful)
+    if drop then return nil, drop end
     return inst, harmful and -id or id
 end
 

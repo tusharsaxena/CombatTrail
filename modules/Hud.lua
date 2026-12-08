@@ -837,11 +837,7 @@ end
 local function footer(v)
     local snap = cur and cur.snapshot
     local who = type(snap) == "table" and snap.who or v.idle and NS.Identity.Who() or {}   -- idle: you now
-    local parts = {}
-    for _, s in ipairs({ Secrets.PlainString(who.specName), Secrets.PlainString(who.name) }) do
-        if s then parts[#parts + 1] = s end
-    end
-    ui.footLeft:SetText(table.concat(parts, " \194\183 "))
+    ui.footLeft:SetText(NS.Identity.WhoLine(who))
     local right = ""
     if v.key == "live" then right = cur and L["live"] or L["waiting for a fight"] end
     if v.key == "over" then

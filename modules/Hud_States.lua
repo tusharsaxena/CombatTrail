@@ -407,13 +407,27 @@ local function emptyNote(v) return v.idle and L["No fight yet"] or "" end
 -- frame and its time labels while the layout shows the chart. Each slot is kept whether or not the
 -- view has anything to draw in it, so nothing moves when a fight starts or ends (R6-CT-01). The
 -- heading stays over the pace line with the plot off, and goes with both off. Answers the y under it.
+-- Both slots off: the section's parts hidden, if built.
+local function hideProfile(body)
+    if body.parts.chart then body.parts.chart:SetShown(false) end
+    if body.parts.pace then body.parts.pace:SetShown(false) end
+end
+
+-- The pace bar's line under the heading at `top`, shown while the layout shows it and the HUD paces.
+local function placePace(body, pace, pv, paceOn, top, width)
+    pace:SetShown(paceOn)
+    if not paceOn then return end
+    NS.HudTips.Attach(pace.bar, body.key == "over" and "overPace" or "pace")
+    pace:Place(body.frame, -(top + SECTION_H), width)
+    pace:Set(pv.lo, pv.hi, pv.total)
+end
+
 local function placeProfile(body, v, y)
     local pv, view = v.paceView, v.chartView
     local paceSlot, chartSlot, paceOn, chartOn = profileSlots(v)
     body.paceShown, body.chartShown, body.chartSlot = paceOn, chartOn, chartSlot
     if not (paceSlot or chartSlot) then
-        if body.parts.chart then body.parts.chart:SetShown(false) end
-        if body.parts.pace then body.parts.pace:SetShown(false) end
+        hideProfile(body)
         return y
     end
     local chart, pace = profileParts(body)
@@ -436,12 +450,7 @@ local function placeProfile(body, v, y)
         chart:SetNote(paceOn and L["vs best pace"] or v.idle and L["No fight yet"] or L["no best yet"])
         h = SECTION_H + paceLine
     end
-    pace:SetShown(paceOn)
-    if paceOn then
-        NS.HudTips.Attach(pace.bar, body.key == "over" and "overPace" or "pace")
-        pace:Place(body.frame, -(top + SECTION_H), width)
-        pace:Set(pv.lo, pv.hi, pv.total)
-    end
+    placePace(body, pace, pv, paceOn, top, width)
     return top + h + GAP
 end
 

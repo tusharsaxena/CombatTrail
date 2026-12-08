@@ -581,16 +581,24 @@ end
 --- else the element's top-level window alone.
 --- @param element table
 --- @return table
+-- The HUD and the Race window frames while the Race window is attached to the HUD and both are shown,
+-- `outer` being one of them; else nil.
+local function attachedPair(outer)
+    local hud = NS.Hud and NS.Hud.Frame and NS.Hud.Frame()
+    local RW = NS.RaceWindow
+    local rw = RW and RW.Frame and RW.Frame()
+    if not (hud and rw and (outer == hud or outer == rw)) then return nil end
+    if not (RW.IsAttached and RW.IsAttached() and shown(rw) and shown(hud)) then return nil end
+    return hud, rw
+end
+
 function Style.TipGroup(element)
     local outer = Style.WindowOf(element)
     local LA = NS.LaneAnchor
     local lanes = LA and LA.TipGroup and LA.TipGroup(outer)
     if lanes then return lanes end
-    local hud = NS.Hud and NS.Hud.Frame and NS.Hud.Frame()
-    local RW = NS.RaceWindow
-    local rw = RW and RW.Frame and RW.Frame()
-    if not (hud and rw and (outer == hud or outer == rw)) then return outer end
-    if not (RW.IsAttached and RW.IsAttached() and shown(rw) and shown(hud)) then return outer end
+    local hud, rw = attachedPair(outer)
+    if not hud then return outer end
     local panels = { rw }
     local sim = _G[addonName .. "SimPanel"]
     local at = simAnchor(sim)

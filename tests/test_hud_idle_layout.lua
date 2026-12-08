@@ -43,31 +43,43 @@ end
 
 local function y(region) return region and region.__points and region.__points[1] and region.__points[1][5] end
 
--- Every placed part of the body on screen, tracked, then the HUD redrawn: each section's offset and
--- height, keyed by name, plus whether it shows.
-local function geometry(Hud, key)
-    local body = H.body(Hud, key)
+-- A region's offset while it shows (or while `kept`, its slot kept though hidden), else "hidden".
+local function yIf(region, kept)
+    if region and (region:IsShown() or kept) then return y(region) or "hidden" end
+    return "hidden"
+end
+
+-- Every placed part of the body tracked: the boxes' value anchors (placed again), the plot, the pace
+-- bar, the spell rows and the window.
+local function trackBody(Hud, body)
     local w, p = body.w, body.parts
-    -- Rebuild the box's value anchor too: tracked, then placed again.
     for _, k in ipairs({ w.damage, w.dps }) do track(k.frame); k.placed = nil end
     for _, part in ipairs({ p.chart and p.chart.plot, p.pace and p.pace.bar, p.spells and p.spells.frame }) do
         if part then track(part) end
     end
     track(Hud.Frame())
+end
+
+-- Every placed part of the body on screen, tracked, then the HUD redrawn: each section's offset and
+-- height, keyed by name, plus whether it shows.
+local function geometry(Hud, key)
+    local body = H.body(Hud, key)
+    local w, p = body.w, body.parts
+    trackBody(Hud, body)
     Hud.Apply()
     Hud.Refresh()
     local chart, spells = p.chart, p.spells
     local g = {
-        clock = y(w.clock), target = w.target:IsShown() and y(w.target) or "hidden",
+        clock = y(w.clock), target = yIf(w.target),
         box = y(w.damage.frame), boxH = w.damage.frame.__h, dpsBox = y(w.dps.frame), dpsBoxH = w.dps.frame.__h,
         stackTop = body.stackTop, height = body.height, window = Hud.Frame().__h,
-        profile = chart and chart.title:IsShown() and y(chart.title) or "hidden",
+        profile = yIf(chart and chart.title),
         -- the plot's and the axis's slots, drawn or not (R7-CT-01: the empty plot is hidden, its slot kept)
-        plot = chart and (chart.plot:IsShown() or body.chartSlot) and y(chart.plot) or "hidden",
-        axis = chart and (chart.axis[1]:IsShown() or body.chartSlot) and y(chart.axis[1]) or "hidden",
+        plot = yIf(chart and chart.plot, body.chartSlot),
+        axis = yIf(chart and chart.axis[1], body.chartSlot),
         plotShown = chart and chart.plot:IsShown(),
-        spells = spells and spells.title:IsShown() and y(spells.title) or "hidden",
-        rows = spells and spells.frame:IsShown() and y(spells.frame) or "hidden",
+        spells = yIf(spells and spells.title),
+        rows = yIf(spells and spells.frame),
         rowsH = spells and spells.frame:IsShown() and spells.frame.__h or "hidden",
     }
     return g, body

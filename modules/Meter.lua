@@ -668,22 +668,34 @@ end
 -- The pet's part split out of the player's live part; nil, "sealed" when anything it needs is secret
 -- or a row could not be read (the player's part is then left untouched: the merged figure); nil,
 -- "none" when every row is plain and none is the pet's (the player's part untouched, its own).
+-- The pet rows among `spells` summed into `sums`: "sealed" when a row could not be read or a pet row
+-- was not plain, else whether any row was the pet's.
+local function sumPetRows(spells)
+    local found = false
+    for i = 1, #spells do
+        local pets = livePetRow(spells[i])
+        if pets == nil or (pets and not addPetRow(spells[i])) then return "sealed" end
+        found = found or pets
+    end
+    return found
+end
+
+local function markPetRows(spells)
+    for i = 1, #spells do
+        if livePetRow(spells[i]) then spells[i].isPet = true end
+    end
+end
+
 local function liveFolded(player)
     if player.sealedRows then return nil, "sealed" end
     local total = Secrets.PlainNumber(player.total)
     local okRate, rate = plainOrAbsent(player.dps)
     if total == nil or not okRate then return nil, "sealed" end
     sums.total, sums.rate, sums.missing = 0, 0, rate == nil
-    local spells, found = player.spells, false
-    for i = 1, #spells do
-        local pets = livePetRow(spells[i])
-        if pets == nil or (pets and not addPetRow(spells[i])) then return nil, "sealed" end
-        found = found or pets
-    end
+    local found = sumPetRows(player.spells)
+    if found == "sealed" then return nil, "sealed" end
     if not found then return nil, "none" end
-    for i = 1, #spells do
-        if livePetRow(spells[i]) then spells[i].isPet = true end
-    end
+    markPetRows(player.spells)
     local petRate = (not sums.missing) and sums.rate or nil
     player.total = math.max(0, total - sums.total)
     player.dps = petRate and math.max(0, rate - petRate) or nil
@@ -713,6 +725,30 @@ end
 ---                       (on a folding client a plain read splits `pet` out of the player's rows,
 ---                       `folded`, and marks those rows `isPet`; a secret one leaves `pet` nil and
 ---                       `petDash` true while a pet is out)
+-- The pet's own live part on a client that keeps it separate, or nil.
+local function liveSeparatePet()
+    local pet = Meter.PET_SEPARATE and livePart(Meter.ResolvePet()) or nil
+    if not pet then return nil end
+    pet.source = nil
+    -- A pet source with no rows (a plain count of this file's own array) is a folded one: its total
+    -- would draw a confident 0 while the pet's damage sits in the owner's rows.
+    if #pet.spells == 0 then return nil end
+    return pet
+end
+
+-- A folding client: the pet's figure out of the player's rows when they are plain, pet out or not
+-- (one that died mid-fight keeps its rows there, liveFolded); a pet out with no row of its own yet
+-- reads a plain 0; a failed split with a pet out is a dash (`petDash`, plain: the HUD shows the Pet
+-- row with no figure and the main figures stay merged). Answers the pet part and petDash.
+local function liveFoldedPet(player, petOut)
+    local pet, why = liveFolded(player)
+    if pet == nil and why == "none" and petOut then
+        -- (liveFolded proved player.dps plain or absent before it said "none")
+        pet = { total = 0, dps = player.dps ~= nil and 0 or nil, spells = NO_SPELLS, folded = true }
+    end
+    return pet, pet == nil and petOut
+end
+
 function Meter.ReadLive(id)
     local now = GetTime()
     local share = shared and shared.open and shared.at == now and shared or nil
@@ -720,27 +756,13 @@ function Meter.ReadLive(id)
     local t0 = Perf.on and debugprofilestop()
     liveID = id
     local player = livePlayer()
-    local pet = Meter.PET_SEPARATE and livePart(Meter.ResolvePet()) or nil
-    if pet then pet.source = nil end
-    -- A pet source with no rows (a plain count of this file's own array) is a folded one: its total
-    -- would draw a confident 0 while the pet's damage sits in the owner's rows.
-    if pet and #pet.spells == 0 then pet = nil end
+    local pet = liveSeparatePet()
     liveID = nil
     -- `petOut`: whether a pet exists (plain), so the breakdown knows to draw the pet's name column.
     local petOut = Meter.ResolvePet() ~= nil
-    -- A folding client: the pet's figure out of the player's rows when they are plain, pet out or not
-    -- (one that died mid-fight keeps its rows there, liveFolded); a pet out with no row of its own yet
-    -- reads a plain 0; a failed split with a pet out is a dash (`petDash`, plain: the HUD shows the Pet
-    -- row with no figure and the main figures stay merged).
     local petDash = false
     if pet == nil and Meter.FOLDS_PET and player then
-        local why
-        pet, why = liveFolded(player)
-        if pet == nil and why == "none" and petOut then
-            -- (liveFolded proved player.dps plain or absent before it said "none")
-            pet = { total = 0, dps = player.dps ~= nil and 0 or nil, spells = NO_SPELLS, folded = true }
-        end
-        petDash = pet == nil and petOut
+        pet, petDash = liveFoldedPet(player, petOut)
     end
     if t0 then Perf.Note("meter", debugprofilestop() - t0) end
     -- Shared (Meter.ShareLive) within this frame only.

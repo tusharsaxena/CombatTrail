@@ -764,11 +764,7 @@ local function footer(v)
     local snap = type(fight) == "table" and fight.snapshot or nil
     local who = type(snap) == "table" and snap.who or (not racing() and NS.Identity.Who()) or ui.who or {}
     ui.who = who
-    local parts = {}
-    for _, s in ipairs({ Secrets.PlainString(who.specName), Secrets.PlainString(who.name) }) do
-        if s then parts[#parts + 1] = s end
-    end
-    ui.footLeft:SetText(table.concat(parts, " \194\183 "))
+    ui.footLeft:SetText(NS.Identity.WhoLine(who))
     ui.footRight:SetText(v.state == S().STOPPING and L["Result pending"] or "")
 end
 
@@ -1148,6 +1144,14 @@ local function detachedBySetting(path)
     if anchor and anchor[2] ~= UIParent then keepWhereItStands() end
 end
 
+-- Whether a change to settings path `path` is one the window draws from.
+local function drawsFrom(path)
+    if path == "profile" or path == "general.locked" then return true end
+    if path:find("^raceWindow%.") or path:find("^race%.") then return true end
+    local LI, Dummies = NS.LateIgnore, NS.Dummies
+    return (LI and path == LI.PATH) or (Dummies and path == Dummies.PATH) or false
+end
+
 local function onSettings(path)
     if type(path) ~= "string" or isDown() then return end
     detachedBySetting(path)
@@ -1156,10 +1160,7 @@ local function onSettings(path)
     if path == "race.defaultLength" or path == "profile" then pick.length = nil end
     -- Race mode back on with the window still wanted: the HUD opens first (W29 decision D3).
     if path == "race.enabled" then openHud(autoShown and "auto" or "player") end
-    local LI, Dummies = NS.LateIgnore, NS.Dummies
-    local mine = path == "profile" or path:find("^raceWindow%.") or path:find("^race%.") or path == "general.locked"
-        or (LI and path == LI.PATH) or (Dummies and path == Dummies.PATH)
-    if mine and (windowShown() or wanted) then RW.Refresh() end
+    if drawsFrom(path) and (windowShown() or wanted) then RW.Refresh() end
 end
 
 do
