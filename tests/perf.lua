@@ -22,8 +22,8 @@
 --   busyFight    a busy fight's beat: two casts, a buff on you gained and lost (update info) and a debuff
 --                of yours on the target gained and lost
 --   logPaint      (CL-11b) the DPS HUD's docked Combat Log drawer open: a busy beat, then one repaint
---                 tick (modules/Hud_Log.lua's HudLog.Paint), ten rows painted (the default since
---                 owner feedback item 16) and the scroll indicator's count moved on by the new lines
+--                 tick (modules/Hud_Log.lua's HudLog.Paint), five rows painted (the default
+--                 drawer.rows since R4-CT-07) and the scroll indicator's count moved on by the new lines
 --   logPaintIdle  one repaint tick with nothing new: no paint at all
 --   logPlaceIdle  (CL-REV) the drawer's place at a HUD beat that moved nothing (HudLog.Place, which
 --                 the HUD's render calls on every live beat): compared field by field, no allocation
@@ -45,6 +45,9 @@
 -- ceiling raised. Measured on both kit profiles: logAuraDiff 0.2 bytes per iteration off and on (1 note on),
 -- busyFight 0.2. logPaint keeps its 10,240 ceiling and fell from 6,992 to 5,376 bytes, each row painting
 -- one label fewer (no Amount).
+-- CT-19 (2026-12-08): logPaint 3,928 bytes at the default five rows (2,736 at R4-CT-07), the rise at
+-- 19b4d17 (R5-CT-04): a pet's row draws the paw and moves its name, so the busy beat's mix of the pet's
+-- casts and yours re-anchors the name and shows or hides the paw in the recorder. The ceiling holds.
 
 local root = (arg and arg[0] and arg[0]:match("^(.*)/tests/perf%.lua$")) or "."
 package.path = root .. "/tests/?.lua;" .. package.path
@@ -240,7 +243,7 @@ NS.Perf.on = false
 measure("logCast", N, logCast)
 measure("busyFight", N, busyFight)
 -- The DPS HUD's docked drawer open (CL-11b, modules/Hud_Log.lua): one repaint tick after a busy beat
--- (six new lines, ten rows painted), and one with nothing new, which repaints nothing at all.
+-- (six new lines, five rows painted), and one with nothing new, which repaints nothing at all.
 NS.Hud.Show()
 NS.HudLog.SetShown(true)
 local drawer = NS.HudLog.__ui()
