@@ -1,0 +1,1 @@
+M6 review r2: pass; luacheck 0/0 in 227 files; lua tests/run.lua 1929 passed, 0 failed, 1 skipped; KA0S_KIT_CLIENT=forever 1919 passed, 0 failed, 1 skipped; tools/seeds pytest 37 passed; payload and kit byte-identical to v1.129.0 after prune
