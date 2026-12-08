@@ -33,9 +33,8 @@ Retail a fourth:
 
 Core, meter, HUD and Results code is adapted from DPS Race @045f479 with every race concept removed;
 Race mode then ports DPS Race @f8078c7's race layer back on top of it. The lanes are new code grown
-from the owner's CastTrail. One codebase serves **Retail and WoW
-Forever** (`## Interface: 120105, 16001`); every client check goes through `NS.Compat`
-(clients-§3).
+from the owner's CastTrail. One codebase serves **Retail and WoW Forever** (`## Interface: 120105,
+16001`); every client check goes through `NS.Compat` (clients-§3).
 
 ### Per-client features (clients-§4)
 
@@ -347,6 +346,7 @@ Out of scope, named once as directories: `docs/superpowers/`, `docs/audits/`, `d
 | `slash-dispatch.md` | Present | `NS.COMMANDS` carries eight or more commands |
 | `midnight-quirks.md` | Present | Always, from v2.102.0 of the standard; from v2.117.0, Clients includes Retail (client-quirks-§1) |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1), from v2.117.0 of the standard |
+| `forever-probes.md` | Present | Clients includes Forever and one WoW Forever probe is unanswered (P1, the pet as its own meter source in combat), from v2.127.0 of the standard |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes three or more addon-specific shims |
 | `message-bus.md` | Present | Seventeen messages, more than ten |
 | `profiles.md` | Present | The Profiles page ships in the options UI |

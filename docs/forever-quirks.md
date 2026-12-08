@@ -342,7 +342,7 @@ one source, the player; the pet's GUID answers an empty source (total 0, no spel
 player's spell list holds no pet spells. *Cost:* the HUD's pet figure and the pet's spell rows are
 empty there. The pet's damage is most likely folded into the player's total (the owner's read of
 the probe); that it is not simply uncounted is not measured. *Do:* nothing yet; `Meter.PET_SEPARATE` stays true (a zero pet adds nothing). In combat is
-unmeasured: the probe's "pet is separate source" line in combat (SM-CT-P4 on Forever) settles it.
+unmeasured: the open probe P1 in `forever-probes.md` settles it.
 *Source:* this repo, `modules/Meter.lua`.
 
 **WoW Forever folds the pet into its owner's meter source and names it on each row.** *Client:*

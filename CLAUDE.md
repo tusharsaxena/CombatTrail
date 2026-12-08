@@ -34,7 +34,7 @@ Start here, then read the docs:
 - Then the topic docs the hub's Documentation map lists: `docs/scope.md`, `docs/schema.md`,
   `docs/settings-panel.md`, `docs/data-flow.md`, `docs/common-tasks.md`, `docs/slash-dispatch.md`,
   `docs/compat-layer.md`, `docs/profiles.md`, `docs/debug.md`, `docs/known-limitations.md`,
-  `docs/midnight-quirks.md`, `docs/forever-quirks.md` and `docs/performance.md`.
+  `docs/midnight-quirks.md`, `docs/forever-quirks.md`, `docs/forever-probes.md` and `docs/performance.md`.
 - **`docs/superpowers/specs/2026-11-10-combat-trail-design.md`** — the v0.1.0 design: Player and Pet
   cast lanes, the live DPS HUD and the fight history. Damage comes only from `C_DamageMeter`, and a
   secret value is only ever copied into a C-side widget, never inspected (spec §3).
