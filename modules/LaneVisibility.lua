@@ -51,7 +51,8 @@ local HIDES = { { "hideMounted", "mounted" }, { "hideVehicle", "inVehicle" },
 -- A beat after the hide-after window closes, so the re-decision lands outside it.
 local HIDE_SLACK = 0.1
 
-local frame             -- the event frame (nil until something registers)
+local frame             -- the unit-event frame (nil until a unit event registers)
+local aceTarget         -- the AceEvent target for the non-unit events (nil until one registers)
 local registered        -- the registered set as a string key ("" = nothing), nil = unknown
 local combat = false    -- between PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED
 local lastCombatEnd     -- GetTime() at the last PLAYER_REGEN_ENABLED
@@ -283,6 +284,15 @@ local function onEvent(_, event)
     LaneVisibility.Refresh()
 end
 
+-- The AceEvent target for the non-unit names (events-frames-taint-§1: a private frame is kept only for
+-- RegisterUnitEvent filtering). AceEvent hands a function handler (event, ...).
+local function ensureAceTarget()
+    if aceTarget then return aceTarget end
+    aceTarget = LibStub("AceEvent-3.0"):Embed({})
+    return aceTarget
+end
+local function hearAce(event, ...) onEvent(nil, event, ...) end
+
 local function ensureFrame()
     if frame then return frame end
     frame = CreateFrame("Frame")
@@ -298,14 +308,14 @@ function LaneVisibility.Sync()
     -- Whatever the combat flag held while its events were not heard is stale: read it fresh.
     combat = truth(UnitAffectingCombat, "player")
     if frame then frame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
     registered = key
     if #names == 0 then return end
-    local f = ensureFrame()
     for _, event in ipairs(names) do
         if want[event] == "unit" then
-            NS.SafeRegisterUnitEvent(f, event, NS.rejectedEvents, "player")
+            NS.SafeRegisterUnitEvent(ensureFrame(), event, NS.rejectedEvents, "player")
         else
-            NS.SafeRegisterEvent(f, event, nil, NS.rejectedEvents)
+            NS.SafeRegisterEvent(ensureAceTarget(), event, hearAce, NS.rejectedEvents)
         end
     end
 end
@@ -313,6 +323,7 @@ end
 --- The lifecycle's stand-down: no registration, no timer.
 function LaneVisibility.Suspend()
     if frame then frame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
     registered = ""
     cancelTimers()
     combat, lastCombatEnd = false, nil
@@ -328,6 +339,11 @@ end
 --- The event frame (nil until something registered), for the suites.
 function LaneVisibility.Frame()
     return frame
+end
+
+--- The AceEvent target of the non-unit events (nil until one registered), for the suites.
+function LaneVisibility.EventTarget()
+    return aceTarget
 end
 
 -- ── the bus ────────────────────────────────────────────────────────────────────────────────────

@@ -356,7 +356,8 @@ end
 --- PLAYER_REGEN_ENABLED asks for one only when a recon ran in combat, where a link may be sealed.
 Loadouts.RECON_EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_REGEN_ENABLED" }
 
-local eventFrame, reconTimer
+local eventFrame, reconTimer   -- the unit-event frame (UNIT_INVENTORY_CHANGED), the recon's AceTimer
+local aceTarget                -- the AceEvent target for RECON_EVENTS
 local owed   -- a recon ran in combat: read the gear again once combat ends
 
 local function cancelRecon()
@@ -394,6 +395,15 @@ local function onEvent(_, event)
     Loadouts.ScheduleRecon()
 end
 
+-- The AceEvent target for the non-unit names (events-frames-taint-§1: a private frame is kept only for
+-- RegisterUnitEvent filtering). AceEvent hands a function handler (event, ...).
+local function ensureAceTarget()
+    if aceTarget then return aceTarget end
+    aceTarget = LibStub("AceEvent-3.0"):Embed({})
+    return aceTarget
+end
+local function hearAce(event, ...) onEvent(nil, event, ...) end
+
 --- Register the recon's events and ask for one (at login and every stand-up, from
 --- NS.RegisterGameEvents). Cheap again when already registered.
 function Loadouts.Sync()
@@ -402,8 +412,10 @@ function Loadouts.Sync()
         eventFrame:SetScript("OnEvent", onEvent)
     end
     eventFrame:UnregisterAllEvents()
+    local target = ensureAceTarget()
+    target:UnregisterAllEvents()
     for _, event in ipairs(Loadouts.RECON_EVENTS) do
-        NS.SafeRegisterEvent(eventFrame, event, nil, NS.rejectedEvents)
+        NS.SafeRegisterEvent(target, event, hearAce, NS.rejectedEvents)
     end
     NS.SafeRegisterUnitEvent(eventFrame, "UNIT_INVENTORY_CHANGED", NS.rejectedEvents, "player")
     Loadouts.ScheduleRecon()
@@ -412,6 +424,7 @@ end
 --- The lifecycle's stand-down: no registration, no timer. The current set stays known.
 function Loadouts.Suspend()
     if eventFrame then eventFrame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
     cancelRecon()
 end
 

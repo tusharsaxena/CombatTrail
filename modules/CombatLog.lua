@@ -137,7 +137,8 @@ local order, orderN = {}, 0                  -- the last walk's new instances, i
 local partial = { player = false, target = false } -- [unit] = true: its map came from an incomplete silent walk
 local fades = {}                             -- a diff's lost instances, sorted (reused)
 local targetOf          -- the target's plain GUID when its map was last walked, or nil
-local frame             -- the event frame (nil until a fight first opens one)
+local frame             -- the unit-event frame (nil until a fight first opens one)
+local aceTarget         -- the AceEvent target of EVENTS (nil until a fight first opens one)
 local registered = false
 local refused = {}      -- [event] = true: the client refused it this session
 local sample            -- the sample seam's ring while it is up: { ring, seq, startT, from, targets }
@@ -619,6 +620,15 @@ local function wanted()
     return next(captures) ~= nil
 end
 
+-- The AceEvent target for the non-unit names (events-frames-taint-§1: a private frame is kept only for
+-- RegisterUnitEvent filtering). AceEvent hands a function handler (event, ...).
+local function ensureAceTarget()
+    if aceTarget then return aceTarget end
+    aceTarget = LibStub("AceEvent-3.0"):Embed({})
+    return aceTarget
+end
+local function hearAce(event, ...) onEvent(nil, event, ...) end
+
 local function register()
     if not frame then
         frame = CreateFrame("Frame")
@@ -632,7 +642,7 @@ local function register()
         end
     end
     for _, event in ipairs(EVENTS) do
-        if not refused[event] and not NS.SafeRegisterEvent(frame, event, nil, NS.rejectedEvents) then
+        if not refused[event] and not NS.SafeRegisterEvent(ensureAceTarget(), event, hearAce, NS.rejectedEvents) then
             refused[event] = true
             debug("%s refused by the client", event)
         end
@@ -659,6 +669,7 @@ function CombatLog.Sync()
     if want == registered then return end
     if want then return register() end
     if frame then frame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
     registered, curTarget = false, nil
     clearMaps()
 end
@@ -678,6 +689,11 @@ end
 --- The event frame (nil until a fight first opened one), for the suites and the perf runner.
 function CombatLog.EventFrame()
     return frame
+end
+
+--- The AceEvent target of the non-unit events (nil until a fight first opened one), for the suites.
+function CombatLog.EventTarget()
+    return aceTarget
 end
 
 -- ── a fight's capture ───────────────────────────────────────────────────────────────────────────
@@ -931,6 +947,7 @@ function CombatLog.Suspend()
     targets, targetAt, curTarget = {}, {}, nil
     viewStart, viewFrom = nil, nil
     if frame then frame:UnregisterAllEvents() end
+    if aceTarget then aceTarget:UnregisterAllEvents() end
     registered = false
     clearMaps()
     CombatLog.EndSample()

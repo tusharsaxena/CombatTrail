@@ -76,11 +76,10 @@ local function delays(inst)
 end
 
 local function probeRegs(inst)
-    local frame = inst.NS.Probe.Frame()
+    local frame, target = inst.NS.Probe.Frame(), inst.NS.Probe.EventTarget()
     local out = {}
-    if not frame then return out end
     for _, r in ipairs(inst.mocks.__registrations()) do
-        if r.target == frame then out[#out + 1] = r end
+        if (frame and r.target == frame) or (target and r.target == target) then out[#out + 1] = r end
     end
     return out
 end

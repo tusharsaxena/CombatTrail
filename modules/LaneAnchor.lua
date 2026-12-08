@@ -84,7 +84,7 @@ local state = { editMode = false, unlocked = false, worldSeen = false, callbacks
 local overlays = {}   -- [laneKey] = the edit overlay frame
 local notified = {}   -- [laneKey] = the reason last printed; .cycle = the cycle was printed
 local dragging = {}   -- [laneKey] = true while the player drags that lane
-local eventFrame      -- PLAYER_ENTERING_WORLD, until the world is first entered
+local eventTarget     -- the AceEvent target of PLAYER_ENTERING_WORLD, until the world is first entered
 
 local function cfgOf(laneKey)
     local db = NS.db
@@ -503,10 +503,10 @@ end
 
 -- The first PLAYER_ENTERING_WORLD: every unit-mode lane looks for its frame again, and from then on a
 -- missing one is said.
-local function onEvent(_, event)
+local function onEvent(event)
     if event ~= "PLAYER_ENTERING_WORLD" or NS.IsStoodDown() then return end
     state.worldSeen = true
-    eventFrame:UnregisterAllEvents()
+    eventTarget:UnregisterAllEvents()
     for _, laneKey in ipairs(LANES) do
         local cfg = cfgOf(laneKey)
         if laneOn(laneKey) and type(cfg.anchor) == "table" and cfg.anchor.mode == "unit" then
@@ -527,23 +527,21 @@ end
 function LaneAnchor.Sync()
     if not NS.db or not anyLaneOn() then
         unregisterCallbacks()
-        if eventFrame then eventFrame:UnregisterAllEvents() end
+        if eventTarget then eventTarget:UnregisterAllEvents() end
         return
     end
     registerCallbacks()
     if not state.worldSeen then
-        if not eventFrame then
-            eventFrame = CreateFrame("Frame")
-            eventFrame:SetScript("OnEvent", onEvent)
-        end
-        NS.SafeRegisterEvent(eventFrame, "PLAYER_ENTERING_WORLD", nil, NS.rejectedEvents)
+        -- An AceEvent target, not a private frame: no unit filtering is wanted (events-frames-taint-§1).
+        eventTarget = eventTarget or LibStub("AceEvent-3.0"):Embed({})
+        NS.SafeRegisterEvent(eventTarget, "PLAYER_ENTERING_WORLD", onEvent, NS.rejectedEvents)
     end
 end
 
 --- The lifecycle's stand-down: no callback, no event, no overlay, no unlock.
 function LaneAnchor.Suspend()
     unregisterCallbacks()
-    if eventFrame then eventFrame:UnregisterAllEvents() end
+    if eventTarget then eventTarget:UnregisterAllEvents() end
     state.editMode, state.unlocked = false, false
     for laneKey in pairs(dragging) do NS.LaneRender.Get(laneKey):StopMovingOrSizing() end
     dragging = {}

@@ -94,3 +94,25 @@ test("disabled: no authored file arms a bare C_Timer.After but the panel's drag 
     end
     assertEqual(table.concat(hits, ", "), "")
 end)
+
+-- ORDINARY EVENT TRAFFIC ON ACEEVENT TARGETS (events-frames-taint-§1). A private CreateFrame frame is
+-- kept only for its RegisterUnitEvent filtering; every non-unit name a module hears is registered on an
+-- AceEvent target (LibStub("AceEvent-3.0"):Embed({}), as modules/Watchers.lua does). Read live: arm
+-- every module that registers, then no CreateFrame frame may hold a raw (non-unit) registration.
+-- red under: any of LaneVisibility, Loadouts, LaneAnchor, Probe or CombatLog registering a non-unit
+-- event on its frame
+test("disabled: no authored frame carries a non-unit event registration", function()
+    local inst = T.load()
+    local NS, M = inst.NS, inst.mocks
+    NS.SetByPath("lanes.player.visibility.show", "combat")
+    NS.Probe.Arm(true)
+    M.__now = (M.__now or 0) + 1
+    M.InCombatLockdown = function() return true end
+    M.__fire("PLAYER_REGEN_DISABLED")
+    local raw = {}
+    for _, r in ipairs(M.__registrations()) do
+        if r.kind == "frame" then raw[#raw + 1] = r.event end
+    end
+    table.sort(raw)
+    assertEqual(table.concat(raw, ","), "")
+end)
