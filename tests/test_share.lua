@@ -54,11 +54,13 @@ test("share: line format and length <= 255", function()
     assertTrue(#line <= NS.Share.MAX_CHAT)
     -- A keystone names its level; the difficulty's short name otherwise.
     assertEqual(NS.Share.Against(rec(NS, { keystone = 12, difficultyID = 8 })), "Vorasius M+ 12")
-    -- A name that would run past one chat message drops the top spells, then is cut.
-    local long = rec(NS, { target = ("Very Long Name "):rep(30) })
-    local cut = NS.Share.Line(long, false)
-    assertTrue(#cut <= NS.Share.MAX_CHAT, "cut to one message: " .. #cut)
-    assertTrue(cut:find("top:", 1, true) == nil, "the top spells went first")
+    -- A name that would run past one chat message drops the top spells first.
+    local longer = rec(NS, { target = ("Long Name "):rep(18) })
+    local short = NS.Share.Line(longer, false)
+    assertTrue(#short <= NS.Share.MAX_CHAT, "one message: " .. #short)
+    assertTrue(short:find("top:", 1, true) == nil, "the top spells went first")
+    -- A line that still runs past one message with no spells is refused, never cut.
+    assertNil(NS.Share.Line(rec(NS, { target = ("Very Long Name "):rep(30) }), false), "refused, not cut")
     -- A chat escape never reaches the channel.
     assertTrue(NS.Share.Line(rec(NS, { target = "Evil|cffff0000Name" }), false):find("|", 1, true) == nil)
     assertNil(NS.Share.Line({ status = "lost" }, false), "nothing to share")
@@ -124,6 +126,22 @@ test("share: send goes out of combat only, and the menu grays the channels the p
     assertTrue(by.Guild.enabled)
     by["Whisper\226\128\166"].fn()
     assertEqual(M.__popups[#M.__popups].name, NS.Share.WHISPER_POPUP, "the whisper asks for a name")
+end)
+
+-- events-frames-taint-§11: a message past 255 bytes is refused, never truncated (a byte cut can split
+-- a multibyte character). red under: plainLine cutting the zero-spell line at MAX_CHAT bytes
+test("share: a line too long for one chat message is refused with one line, nothing sent", function()
+    local NS, M = fresh()
+    -- 300 bytes of a two-byte character (U+00E9) in the target's name.
+    local r = rec(NS, { target = ("\195\169"):rep(150) })
+    assertNil(NS.Share.Messages(r), "no messages for a line that cannot fit")
+    M.__resetPrinted()
+    assertFalse(NS.Share.Send(r, "SAY"), "refused")
+    assertEqual(#M.__sent, 0, "the sender is never called")
+    assertEqual(#M.__printed(), 1, "one line says why")
+    M.__resetPrinted()
+    assertFalse(NS.Share.Prompt(r), "the menu does not open")
+    assertEqual(#M.__printed(), 1, "one line says why")
 end)
 
 test("share: the row menu's Share is live for a stored fight", function()
