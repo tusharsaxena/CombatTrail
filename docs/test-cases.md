@@ -1873,7 +1873,7 @@ Total.
 - window chrome: with no library the HUD and Results titles carry the test word, no strip
 - window chrome: with no library the Race window's title carries the sample word, no strip
 
-### test_master.lua (7)
+### test_master.lua (8)
 
 - master: Master controls carries General visibility, Master scale and Master opacity
 - master: Master scale multiplies every window's own scale
@@ -1882,6 +1882,7 @@ Total.
 - master: Only in combat and Only out of combat follow PLAYER_REGEN_*
 - master: the combat events are registered only for a combat mode, and never while stood down
 - master: test mode shows the displays whatever General visibility says
+- master: a profile switch re-syncs the combat edges and re-applies the new profile's scale
 
 ### test_usage_edit.lua (4)
 
@@ -2306,7 +2307,7 @@ Total.
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 13 |
-| test_master.lua | 7 |
+| test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 17 |
@@ -2330,4 +2331,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1916** |
+| **Total** | **1917** |

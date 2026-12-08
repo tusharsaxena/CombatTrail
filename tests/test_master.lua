@@ -136,3 +136,30 @@ test("master: test mode shows the displays whatever General visibility says", fu
     NS.SetTestMode(false)
     assertFalse(NS.Master.Shows())
 end)
+
+-- red under: NS.OnProfileChanged not calling NS.Master.Changed (the edges stay unregistered, the
+-- gate stays shut in combat and the windows keep the old profile's scale until a reload)
+test("master: a profile switch re-syncs the combat edges and re-applies the new profile's scale", function()
+    local _, NS, M = fresh()
+    local w = everyWindow(NS)
+    local own = { hud = w.hud:GetScale(), log = w.log:GetScale(), results = w.results:GetScale(),
+                  lane = w.lane:GetScale() }
+    -- A copy of Default (the same windows wanted), then its own visibility and scale.
+    NS.db:SetProfile("Fight")
+    NS.db:CopyProfile("Default")
+    assertTrue(NS.SetByPath("general.visibility", "inCombat"))
+    assertTrue(NS.SetByPath("general.scale", 1.5))
+    NS.db:SetProfile("Default")
+    assertFalse(NS.Master.__registered("PLAYER_REGEN_DISABLED"), "always: nothing heard")
+    for name, f in pairs(w) do near(f:GetScale(), own[name], name .. " at the Default scale") end
+    NS.db:SetProfile("Fight")
+    assertTrue(NS.Master.__registered("PLAYER_REGEN_DISABLED"), "the new profile's combat mode")
+    assertTrue(NS.Master.__registered("PLAYER_REGEN_ENABLED"))
+    M.__inCombat = true
+    M.__fire("PLAYER_REGEN_DISABLED")
+    assertTrue(NS.Master.Shows(), "in combat: the gate opens")
+    assertTrue(w.hud:IsShown(), "in combat: the HUD shown")
+    assertTrue(w.lane:IsShown(), "in combat: the lane shown")
+    -- A window the gate held down takes its scale as it shows; the Results window is never gated.
+    for name, f in pairs(w) do near(f:GetScale(), own[name] * 1.5, name .. " at the new scale") end
+end)

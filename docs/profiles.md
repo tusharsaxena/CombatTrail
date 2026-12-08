@@ -40,7 +40,8 @@ current profile's settings (an open owner decision, recorded in the plan).
 The Profiles page is AceDBOptions' own table (settings/Profiles.lua). A switch, copy or reset replaces
 the whole profile, so `NS.OnProfileChanged` (core/Database.lua) runs one sequence for all three: the
 first-run skin picker is closed, the new profile's skin is applied first so every frame repaints once,
-the `disabled` hold is re-decided from the new `general.enabled`, the skin picker shows again on a
+the `disabled` hold is re-decided from the new `general.enabled`, `NS.Master.Changed` re-syncs the
+regen edges to the new `general.visibility` and re-applies its Master scale and opacity, the skin picker shows again on a
 profile that has not seen it, and `SETTINGS_CHANGED("profile", key)` tells every module to redraw
 from the new values (on Retail the race call-out re-applies its look from the new profile, `NS.Callout:Apply` in
 modules/Countdown.lua: the new profile's `callout` table, its defaults filled in by AceDB). One debug line records each act.

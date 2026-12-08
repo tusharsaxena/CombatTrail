@@ -328,6 +328,9 @@ function NS.OnProfileChanged(event, _db, key)
     -- was ever built, so the skin cannot depend on one.
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
     NS.SyncEnabledHold()
+    -- After the hold: the new profile's General visibility, Master scale and Master opacity (CT-7).
+    -- The combat edges follow its visibility and every window re-applies its scale and opacity.
+    if NS.Master and NS.Master.Changed then NS.Master.Changed() end
     -- The first-run skin picker: a new or reset profile starts from the defaults, `pickerSeen` false,
     -- so it shows again over the new profile's skin; one that has seen it stays down. After the
     -- hold, so a profile with the addon switched off shows nothing.

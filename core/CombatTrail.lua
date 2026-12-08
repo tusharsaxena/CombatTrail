@@ -336,8 +336,13 @@ function Master.Sync()
     if want then masterCombat = NS.Master.InCombatNow() end
     masterEvents = masterEvents or LibStub("AceEvent-3.0"):Embed({})
     for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
-        if want then masterEvents:RegisterEvent(event, onCombat) else masterEvents:UnregisterEvent(event) end
-        masterHeard[event] = want or nil
+        if want then
+            -- Through the per-name refusal record like every non-unit name (events-frames-taint-§1).
+            masterHeard[event] = NS.SafeRegisterEvent(masterEvents, event, onCombat, NS.rejectedEvents) or nil
+        else
+            masterEvents:UnregisterEvent(event)
+            masterHeard[event] = nil
+        end
     end
 end
 
@@ -350,7 +355,7 @@ end
 --- The stand-up: rebuilt from the current setting.
 Master.Resume = Master.Sync
 
---- The three rows' reaction (and a profile event): the events follow the visibility, every window
+--- The three rows' reaction, and a profile switch, copy or reset's (NS.OnProfileChanged): the events follow the visibility, every window
 --- re-applies its scale and opacity, and the displays re-decide.
 function Master.Changed()
     Master.Sync()
