@@ -84,11 +84,17 @@ local masterRows, masterTail = H.MasterControls({
           label = L["Lock the lanes"], default = G.lanesLocked,
           tooltip = L["Keep Edit Mode from showing the lanes' move boxes. /ct lanes lock and /ct lanes unlock set it; Locked above leaves the lanes alone."],
           onChange = function(v) NS.ApplyLanesLocked(v) end },
-        { path = "general.debug", type = "bool", sessionOnly = true, default = false,
-          label = L["Debug logging"],
-          tooltip = L["Write this session's developer log to the debug console. A reload turns it off."] },
     },
 })
+
+-- Debug logging is a developer knob, so it is never an extra (options-ui-§15): its switch is the
+-- debug surface's (`/ct debug on|off`, docs/debug.md). The row stays in the schema, drawn on no tab,
+-- so `/ct set general.debug` and `/ct list` still reach it and Reset all settings turns it off.
+masterRows[#masterRows + 1] = {
+    path = "general.debug", page = PAGE, group = H.MASTER_GROUP, type = "bool", sessionOnly = true,
+    default = false, skipRender = true, label = L["Debug logging"],
+    tooltip = L["Write this session's developer log to the debug console. A reload turns it off."],
+}
 
 -- Rows whose storage is not a profile path: the console (session), test mode and debug logging
 -- (session), and the minimap button (LibDBIcon's own `hide`, inverted -- launcher-§3).

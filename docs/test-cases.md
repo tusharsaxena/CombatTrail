@@ -48,12 +48,13 @@ Total.
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
 
-### test_settings.lua (19)
+### test_settings.lua (20)
 
 - settings: the pages register in the panel's order, General first and Profiles last
 - settings: every page is a subcategory under its player-facing name
 - settings: every page renders without printing
 - settings: the General page's tabs are Master controls, Look and skin and Keybindings
+- settings: Master controls carries at most two extras, and Debug logging is not one
 - settings: general.enabled round-trips through /ct set and /ct get
 - settings: general.locked round-trips through /ct set and /ct get
 - settings: general.testMode round-trips through /ct set and /ct get
@@ -2217,7 +2218,7 @@ Total.
 | test_load.lua | 23 |
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
-| test_settings.lua | 19 |
+| test_settings.lua | 20 |
 | test_disabled.lua | 16 |
 | test_surface_parity.lua | 15 |
 | test_slash.lua | 24 |
@@ -2314,4 +2315,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1904** |
+| **Total** | **1905** |

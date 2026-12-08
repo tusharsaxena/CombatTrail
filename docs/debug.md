@@ -7,7 +7,8 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
 
 - `/ct debug` opens and closes the console; `/ct debug on` and `/ct debug off` set the logging
   flag, which is session-only (`NS.State.debug`) and off after every reload. General → Master
-  controls carries the same two as *Debug console* and *Debug logging*.
+  controls carries the console as *Debug console*; the logging flag is a developer knob, drawn on no
+  tab (options-ui-§15), and keeps its schema path `general.debug` for `/ct set`.
 - Every line goes through the gated sink `NS.Debug(tag, fmt, ...)`, which costs nothing while the flag
   is off. The console's **Copy** lifts the whole buffer out.
 

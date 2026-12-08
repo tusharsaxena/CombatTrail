@@ -51,6 +51,26 @@ test("settings: the General page's tabs are Master controls, Look and skin and K
     assertEqual(table.concat(keys or {}, ","), "Master controls,Look and skin,Keybindings")
 end)
 
+-- options-ui-§15's extras bullet: at most two of the addon's own rows follow the canonical set, and a
+-- developer knob is never one. Debug logging keeps its path (`/ct set general.debug`, `/ct debug on`)
+-- but is drawn on no tab. red under: the general.debug row drawn among Master controls' extras
+test("settings: Master controls carries at most two extras, and Debug logging is not one", function()
+    local inst = T.load()
+    local NS = inst.NS
+    local CANONICAL = { enabled = true, visibility = true, scale = true, alpha = true, locked = true,
+                        debugConsole = true, ["minimap.shown"] = true, testMode = true, simMode = true }
+    local extras = {}
+    for _, row in ipairs(NS.SchemaForPage("general")) do
+        if row.group == NS.Helpers.MASTER_GROUP and not row.skipRender then
+            local leaf = row.path:gsub("^general%.", "")
+            if not CANONICAL[leaf] then extras[#extras + 1] = row.path end
+        end
+    end
+    assertTrue(#extras <= 2, "extras: " .. table.concat(extras, ", "))
+    for _, path in ipairs(extras) do assertTrue(path ~= "general.debug", "Debug logging drawn as an extra") end
+    assertTrue(NS.FindSchemaRow("general.debug") ~= nil, "the path stays for /ct set")
+end)
+
 -- Each general.* path with a value that is not its default. The session rows (test mode, sim mode,
 -- debug logging) store nothing in the profile; their round trip is their own get and set.
 local GENERAL = {

@@ -40,7 +40,10 @@ Tabs: *Master controls*, *Look and skin*, *Keybindings* (settings/General.lua).
 | Sim mode | `general.simMode` |
 | Show DPS HUD in combat | `general.hudInCombat` |
 | Lock the lanes | `general.lanesLocked` |
-| Debug logging | `general.debug` |
+
+*Debug logging* (`general.debug`) is a developer knob, so it is not one of the tab's extras
+(options-ui-§15): the row stays in the schema, drawn on no tab, and `/ct debug on|off` or
+`/ct set general.debug` sets it.
 
 ### Look and skin
 
