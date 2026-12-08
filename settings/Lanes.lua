@@ -549,7 +549,7 @@ local GENERAL_TAB = {
         H.RenderRows(ctx, drawn, nil, nil, { noHeadings = true })
         local lane = selected
         if NS.LaneRender and NS.LaneRender.IsLinked(lane) then
-            H.TextRow(ctx, L["Linked to the Player lane. Only where this lane sits and its label text are set here; untick Link to Player lane to give it its own look."])
+            H.TextRow(ctx, L["Linked to the Player lane. Only where this lane sits and its label text are set here; untick Link to Player lane to give it its own look."], { gapBelow = true })
         end
         H.InlineButtonPair(ctx,
             { text = L["Copy from %s"]:format(LANE_NAME[OTHER[lane]]),

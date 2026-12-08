@@ -201,6 +201,7 @@ local SUITES = {
     "test_usage_edit",
     "test_usage_buffs",
     "test_history_page",
+    "test_flush_notes",
     "test_preview",
     "test_sim",
     "test_race_preview",

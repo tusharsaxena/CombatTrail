@@ -24,6 +24,11 @@ Recording filters, and the New-best toast's *Toast a race's new best* row exist 
 The whole Race mode page is Retail's: on WoW Forever it is not registered, and none of its rows
 or stored keys exist (`settings/Race.lua`).
 
+A note a page draws itself (`H.TextRow`: the History tabs' opening lines and readouts, the linked Pet
+lane's line, the Race mode tabs' lines) passes `gapBelow = true` (LibKa0s-Options-1.0 OptionsWidgets
+minor 47, LibKa0s#127), so it keeps the row gap a schema row has above whatever follows it;
+`tests/test_flush_notes.lua` holds every tab of those three pages to it with the kit's `flushNotes`.
+
 ## General
 
 Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).

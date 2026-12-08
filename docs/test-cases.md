@@ -1931,6 +1931,12 @@ Total.
 - history page: /ct set reaches a history path
 - history page: the keep-bests tooltip names the board's spec, a talent tree on Forever (D5, D11)
 
+### test_flush_notes.lua (3)
+
+- flush notes: the History page's notes keep the row gap above the controls under them
+- flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
+- flush notes: the Race mode page's notes keep the row gap (Retail)
+
 ### test_preview.lua (14)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
@@ -2313,6 +2319,7 @@ Total.
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 17 |
+| test_flush_notes.lua | 3 |
 | test_preview.lua | 14 |
 | test_sim.lua | 15 |
 | test_race_preview.lua | 8 |
@@ -2333,4 +2340,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1919** |
+| **Total** | **1922** |
