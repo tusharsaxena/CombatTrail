@@ -22,6 +22,8 @@ a library-absent load and are documented by the library, not here.
 | `SpellHaste()` | The player's spell haste (the haste-adjusted ticks) | Read only out of combat |
 | `InPetBattle()` | Whether a pet battle is on | False where the client has none |
 | `InVehicle()` | Whether the player rides a vehicle | |
+| `InInstance()` | Whether the player is inside an instance (the sim refuses there, test-sim 2026-12-09 TS-3) | |
+| `InGroup()` | Whether the player is in a party or a raid (the sim refuses there, TS-3) | |
 | `InDelve()` | Whether a delve is in progress | Retail only: always false on WoW Forever |
 | `KeystoneLevel()` | The active Mythic+ keystone level | Retail only: always nil on WoW Forever |
 | `DelveTierText()` | The delve tier, from the scenario tracker's widgets | Retail only; not verified in game (smoke list) |

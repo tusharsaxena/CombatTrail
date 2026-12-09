@@ -82,6 +82,16 @@ the Race window and the HUD reaches further right (the Race window attached RIGH
 LEFT, the wider one attached TOP or BOTTOM), so it covers neither, and the Race window's show and hide dock a shown step window again
 (`Sim.Redock`; a hidden one stays hidden, a point dragged this session holds; callout plan row C12).
 
+**The refusals** (test-sim 2026-12-09 TS-3; preview-mode, *The in-game simulator*). Test mode and the
+sim each refuse in one line in combat, while a real fight is still being read and, on Retail, while a
+real race is armed or racing (`Preview.Refusal`). The sim also refuses while test mode is on (*Sim mode
+is not available in test mode.*), in an instance and in a group (`Preview.SimRefusal`, reading
+`NS.Compat.InInstance` and `InGroup` at call time), on every start route: `start <scenario>`, the bare
+scenario word, the step window's Start and the preview's own sim start. Test mode refuses while a sim
+runs (*Test mode is not available while a sim runs.*), so neither switches to the other in place; a
+refused start leaves its Master controls box unticked. A sim already playing is no refusal: a new
+scenario switches it in place.
+
 Both verbs draw one fixed showcase (modules/MockFights.lua, modules/MockRaces.lua), the same on every
 character, and the alerts a scenario earns (callout plan row C6). Bare `/ct test` stays the HUD's,
 the lanes' and the Results window's alone: no toast, no call-out. `/ct test race result` adds the

@@ -310,3 +310,63 @@ test("sim: the window's shown edge comes from the descriptor's panel.onShown, no
     assertFalse(session:IsPanelShown(), "the close mark hid the window")
     assertEqual(n[1], 1, "one repaint for the close mark")
 end)
+
+-- ── the refusals (test-sim 2026-12-09 TS-3; preview-mode, *The in-game simulator*, MUST refuse to
+-- start; LibKa0s-Sim-1.0's host contract H5) ──────────────────────────────────────────────────────
+-- Beside the preview's own (combat, a fight being read, a real race), the sim refuses while test mode
+-- is on, in an instance and in a group, each through NS.Compat read at call time; and test mode
+-- refuses while a sim session runs. Each refusal prints its one line and leaves nothing on.
+-- red under: Preview.Refusal alone as the sim's refusal (test mode switched to the sim in place).
+
+local function printedLine(M, line)
+    for _, l in ipairs(M.__printed()) do
+        if l:find(line, 1, true) then return true end
+    end
+    return false
+end
+
+local SIM_STARTS = {
+    { "the verb", function(NS) return NS.RunSimVerb("start newbest") end },
+    { "the bare scenario word", function(NS) return NS.RunSimVerb("behind") end },
+    { "the preview's sim start", function(NS) return NS.Preview.Start({ mode = "sim", scenario = "behind" }) end },
+}
+
+test("sim: refused in test mode, in an instance and in a group; test mode refused during a sim", function()
+    local NS, M = fresh()
+    -- Test mode on: every start route refuses, and test mode stays as it was.
+    assertTrue(NS.Preview.Start())
+    for _, s in ipairs(SIM_STARTS) do
+        M.__resetPrinted()
+        assertFalse(s[2](NS) == true, s[1] .. " refused in test mode")
+        assertTrue(printedLine(M, "Sim mode is not available in test mode."), s[1] .. ": its line")
+        assertEqual(NS.Preview.Mode(), "test", s[1] .. ": test mode stays")
+        assertFalse(NS.Sim.session:IsActive(), s[1] .. ": no session runs")
+    end
+    NS.Preview.Stop()
+    -- In an instance, then in a group.
+    for _, case in ipairs({ { "inInstance", "Sim mode is not available in an instance." },
+                            { "inGroup", "Sim mode is not available in a group." } }) do
+        M.__context[case[1]] = true
+        if case[1] == "inInstance" then M.__context.instanceType = "party" end
+        for _, s in ipairs(SIM_STARTS) do
+            M.__resetPrinted()
+            assertFalse(s[2](NS) == true, s[1] .. " refused (" .. case[1] .. ")")
+            assertTrue(printedLine(M, case[2]), s[1] .. ": " .. case[2])
+            assertFalse(NS.Preview.IsActive(), s[1] .. ": nothing on")
+            assertFalse(NS.Sim.session:IsActive(), s[1] .. ": no session runs")
+        end
+        M.__context[case[1]] = false
+        M.__context.instanceType = "none"
+    end
+    -- A sim running: test mode refuses, from its switch, and the sim plays on.
+    sim(NS, "newbest")
+    M.__resetPrinted()
+    NS.ToggleTestMode()
+    assertTrue(printedLine(M, "Test mode is not available while a sim runs."), "test mode's line")
+    assertEqual(NS.Preview.Mode(), "sim", "the sim plays on")
+    assertFalse(NS.IsTestMode(), "the Test mode row reads off")
+    assertFalse(NS.Preview.Start({ mode = "test" }), "the preview's test start refuses too")
+    NS.Preview.Stop()
+    assertTrue(NS.Preview.Start(), "free again once the sim stops")
+    NS.Preview.Stop()
+end)

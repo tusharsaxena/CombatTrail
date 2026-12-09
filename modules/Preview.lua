@@ -26,7 +26,9 @@ local _, NS = ...
 -- Session-only and on until turned off. It ENDS on combat (a real fight's FIGHT_STARTED, below), on
 -- a real race's arm (RACE_ARMED, Retail), on its own switch, on Reset all settings (the row's
 -- default), and silently on the stand-down. A start is refused in combat, while a real fight is still
--- being read and while a real race is armed or racing. It never writes a fight, a note, a loadout or a
+-- being read and while a real race is armed or racing; test mode is refused while a sim runs, and a
+-- sim while test mode is on, in an instance and in a group (Preview.SimRefusal, test-sim 2026-12-09
+-- TS-3), so neither switches to the other in place. It never writes a fight, a note, a loadout or a
 -- view: the sample lives only in memory.
 --
 -- RACE MODE (Retail, race plan Task E1). The sample history holds races beside the fights
@@ -306,6 +308,28 @@ function Preview.Refusal()
     return nil
 end
 
+--- The line refusing a sim start now, or nil (test-sim 2026-12-09 TS-3; preview-mode, *The in-game
+--- simulator*; the Sim document's H5): Refusal's, then while test mode is on, in an instance and in a
+--- group, each read through NS.Compat at call time. A sim already playing is no refusal: a start
+--- switches it in place. The sim's step session reads it as its refusal (modules/Sim.lua).
+--- @return string|nil
+function Preview.SimRefusal()
+    local line = Preview.Refusal()
+    if line then return line end
+    if Preview.Mode() == "test" then return L["Sim mode is not available in test mode."] end
+    if NS.Compat.InInstance() then return L["Sim mode is not available in an instance."] end
+    if NS.Compat.InGroup() then return L["Sim mode is not available in a group."] end
+    return nil
+end
+
+-- The line refusing a test start now: Refusal's, then while a sim runs (its session or its fight).
+local function testRefusal()
+    local line = Preview.Refusal()
+    if line then return line end
+    if NS.Sim and NS.Sim.Running() then return L["Test mode is not available while a sim runs."] end
+    return nil
+end
+
 -- Stop whichever run is on. `keepSession`: the sim's step session is the one starting this preview
 -- (its prepare), so it stays.
 local function stopRun(keepSession)
@@ -338,7 +362,10 @@ function Preview.Start(opts)
     if opts.mode == "sim" and not opts.session and NS.Sim and NS.Sim.session then
         return NS.Sim.Open(opts.scenario, opts.arm)
     end
-    local line = Preview.Refusal()
+    local line
+    if opts.mode ~= "sim" then line = testRefusal()
+    elseif opts.session then line = Preview.Refusal()   -- the session's prepare: it read SimRefusal
+    else line = Preview.SimRefusal() end
     if line then
         NS.Print(line)
         return false

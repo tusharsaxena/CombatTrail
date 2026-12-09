@@ -1164,6 +1164,10 @@ L["Test mode ended: you entered combat."] = "Test mode ended: you entered combat
 L["Test mode is not available in combat."] = "Test mode is not available in combat."
 L["Test mode is not available while a fight is being read."] =
     "Test mode is not available while a fight is being read."
+L["Test mode is not available while a sim runs."] = "Test mode is not available while a sim runs."
+L["Sim mode is not available in test mode."] = "Sim mode is not available in test mode."
+L["Sim mode is not available in an instance."] = "Sim mode is not available in an instance."
+L["Sim mode is not available in a group."] = "Sim mode is not available in a group."
 L["Combat Trail - SIM"] = "Combat Trail - SIM"
 L["Combat starts"] = "Combat starts"
 L["Fighting (%d s)"] = "Fighting (%d s)"

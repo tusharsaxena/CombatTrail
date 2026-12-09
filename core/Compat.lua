@@ -549,6 +549,25 @@ function Compat.InVehicle()
     return false
 end
 
+--- Whether the player is inside an instance (a dungeon, a raid, a battleground, an arena, a scenario):
+--- the sim refuses there (preview-mode, *The in-game simulator*; test-sim 2026-12-09 TS-3).
+--- @return boolean
+function Compat.InInstance()
+    local fn = IsInInstance
+    if type(fn) ~= "function" then return false end
+    local ok, inside = pcall(fn)
+    return ok and inside == true
+end
+
+--- Whether the player is in a party or a raid: the sim refuses there too (TS-3).
+--- @return boolean
+function Compat.InGroup()
+    local fn = IsInGroup
+    if type(fn) ~= "function" then return false end
+    local ok, grouped = pcall(fn)
+    return ok and grouped == true
+end
+
 --- Whether a delve is in progress. Delves are Retail-only (clients-§4): always false on WoW Forever.
 --- @return boolean
 function Compat.InDelve()

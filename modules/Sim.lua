@@ -334,7 +334,7 @@ local function newSession()
         prepare = prepare,
         play = playStep,
         gate = function() return Sim.Gate() end,
-        refusal = function() return NS.Preview.Refusal() end,
+        refusal = function() return NS.Preview.SimRefusal() end,
         usage = usageLines(),
         stepDelay = Sim.STEP_DELAY,
         print = function(line) if not quiet then NS.Print(line) end end,
@@ -388,7 +388,7 @@ end
 function Sim.Open(key, arm)
     local session = Sim.session
     local s = find(key) or find(Sim.DEFAULT)
-    local line = raceRefusal(s.key) or NS.Preview.Refusal()
+    local line = raceRefusal(s.key) or NS.Preview.SimRefusal()
     if line then
         NS.Print(line)
         return false
@@ -464,6 +464,14 @@ function Sim.RunVerb(line)
     if not Sim.session then return Sim.Start(word) end
     if Sim.IsScenario(word) then return Sim.Start(word) end
     return (Sim.session:RunVerb(line)) == true
+end
+
+--- Whether a sim runs: its step session is active or its fight is on the preview (test mode refuses
+--- meanwhile, test-sim 2026-12-09 TS-3). The idle step window alone is not a running sim.
+--- @return boolean
+function Sim.Running()
+    local session = Sim.session
+    return NS.Preview.Mode() == "sim" or (session ~= nil and session:IsActive() == true)
 end
 
 --- Whether Sim mode reads on (the launcher's entry and Master controls' box): the step window is
