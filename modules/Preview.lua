@@ -369,6 +369,20 @@ local function enter(opts)
     startTest()
 end
 
+-- A sim start (not the session's own prepare) while the library's step session is there: it goes
+-- through Sim.Open, whose prepare calls Start back with `session` set.
+local function delegatesToSession(opts)
+    return opts.mode == "sim" and not opts.session and NS.Sim and NS.Sim.session and true or false
+end
+
+-- The line refusing `opts`' start now, else nil: test mode's, the session's prepare (it already read
+-- SimRefusal, so only Refusal's), or a plain sim start's.
+local function startRefusal(opts)
+    if opts.mode ~= "sim" then return testRefusal() end
+    if opts.session then return Preview.Refusal() end
+    return Preview.SimRefusal()
+end
+
 --- Turn the preview on, or switch an active one to `opts`' mode in place. Refused (one line) in
 --- combat, while a real fight is read and during a real race; silent while stood down, where the caller's own hold-aware
 --- refusal has already spoken. A sim start with the library goes through the sim's step session
@@ -380,13 +394,8 @@ function Preview.Start(opts)
     if type(opts) ~= "table" then opts = queued or { mode = "test" } end
     queued = nil
     if NS.IsStoodDown() then return false end
-    if opts.mode == "sim" and not opts.session and NS.Sim and NS.Sim.session then
-        return NS.Sim.Open(opts.scenario, opts.arm)
-    end
-    local line
-    if opts.mode ~= "sim" then line = testRefusal()
-    elseif opts.session then line = Preview.Refusal()   -- the session's prepare: it read SimRefusal
-    else line = Preview.SimRefusal() end
+    if delegatesToSession(opts) then return NS.Sim.Open(opts.scenario, opts.arm) end
+    local line = startRefusal(opts)
     if line then
         NS.Print(line)
         return false

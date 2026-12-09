@@ -277,6 +277,26 @@ end
 -- checked in each client's SpellName (wow 12.1.7.71368, wowf 1.60.1.71346).
 local PLAYER_DEBUFF = 11196
 
+-- One sequence line's aura owner: the made-up debuff on the player is the player's, any other debuff
+-- the sequence's one target's, a buff the player's; a cast is not checked here.
+local function assertAuraOwner(e, K, U)
+    local debuff = e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF
+    if debuff and e.id == PLAYER_DEBUFF then
+        assertEqual(e.u, U.player, "the made-up debuff on the player is the player's (TS-7)")
+    elseif debuff then
+        assertEqual(e.u, U.target, "a debuff is the target's")
+        assertEqual(e.g, 1, "on the sequence's one target")
+    elseif e.k == K.BUFF_ON or e.k == K.BUFF_OFF then
+        assertEqual(e.u, U.player, "a buff is the player's")
+    end
+end
+
+-- The aura spell ids of the client's sample rotation, the made-up player debuff included.
+local function clientAuras(NS)
+    if NS.Compat.IsForever() then return { [3045] = true, [25295] = true, [PLAYER_DEBUFF] = true } end
+    return { [19574] = true, [359844] = true, [217200] = true, [466930] = true, [PLAYER_DEBUFF] = true }
+end
+
 test("preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs", function()
     local NS = fresh()
     local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
@@ -295,18 +315,10 @@ test("preview: a sample record carries a Combat Sequence: every plan cast, and m
         assertTrue(e.t >= last, "oldest first")
         assertTrue(e.t <= plan.length, "nothing past the fight")
         last = e.t
-        if (e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF) and e.id == PLAYER_DEBUFF then
-            assertEqual(e.u, U.player, "the made-up debuff on the player is the player's (TS-7)")
-        elseif e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF then
-            assertEqual(e.u, U.target, "a debuff is the target's")
-            assertEqual(e.g, 1, "on the sequence's one target")
-        elseif e.k == K.BUFF_ON or e.k == K.BUFF_OFF then
-            assertEqual(e.u, U.player, "a buff is the player's")
-        end
+        assertAuraOwner(e, K, U)
     end
     -- The auras are the client's own spells.
-    local want = NS.Compat.IsForever() and { [3045] = true, [25295] = true, [PLAYER_DEBUFF] = true }
-        or { [19574] = true, [359844] = true, [217200] = true, [466930] = true, [PLAYER_DEBUFF] = true }
+    local want = clientAuras(NS)
     for _, e in ipairs(log) do
         if e.k ~= K.CAST then assertTrue(want[e.id], "an aura of the client's rotation: " .. tostring(e.id)) end
     end
