@@ -96,4 +96,4 @@ changed.
 | TS-15 | SM-CT-M16 only (the refresh is deferred) | deferred; smoke row SM-CT-M16 added | (this commit) |
 | TS-16 | The Forever gear names' smoke row | done | (this commit) |
 | TS-17 | A note at the 200-character limit | done | (this commit) |
-| TS-18 | What the sim does not play, and why | pending | |
+| TS-18 | What the sim does not play, and why | done | (this commit) |

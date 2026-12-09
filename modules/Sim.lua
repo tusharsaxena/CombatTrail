@@ -4,6 +4,8 @@ local _, NS = ...
 -- the sim's fight beside the sample history, so the best, the pace and the compare have something
 -- to stand on. Adapted from DPS Race @045f479 (modules/Sim.lua) without its race: no arm, no
 -- buzzer, no countdown, no late cast; the fight is 15 s against the main sample hunter's board.
+-- What no scenario plays, and why, is listed in docs/slash-dispatch.md (*What the sim does not
+-- play, and why*, test-sim 2026-12-09 TS-18).
 --
 -- `/ct sim` is the library's sim grammar (LibKa0s-Sim-1.0 RunVerb): a bare line opens the step
 -- panel idle (the scenario dropdown and Start, the steps previewed, nothing run); Start (or `/ct
