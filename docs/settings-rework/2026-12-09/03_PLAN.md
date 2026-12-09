@@ -73,15 +73,15 @@ migration). Gaps G1 and G2 stay in the gaps file for P4. Nothing else was found 
 
 | # | Step | Status | Commit |
 |---|---|---|---|
-| 1 | Plan: this file (no branch: the run lead's fence) | done | the rework commit |
-| 2 | Rows: page, group, subgroup and order on General, Lanes, DPS HUD, Combat Sequence, History and Race mode; the extras removed; the two moved rows declared on their pages | done | the rework commit |
-| 3 | Hooks: Race mode's `afterGroup` stays keyed by `TAB.late` and fires after the list's skipRender row; `beforeGroup` stays on the first tab | done (no hook moved) | the rework commit |
-| 4 | Duplicates: the session *Unlock the lanes* row and its helper removed | done | the rework commit |
-| 5 | Words: locale keys added, renamed and removed in place (`locales/enUS.lua`, `locales/enUS_Race.lua`); the location strings in `core/CalloutSetup.lua` and `modules/RaceWindow_States.lua`; S3's Master tails; the Lanes and History Defaults tooltips; `notes.locked` | done | the rework commit |
-| 6 | Tests: the layout cases updated, six strip-order cases added, `docs/test-cases.md` regenerated (1934 Retail, 1924 WoW Forever) and the README badge | done | the rework commit |
-| 7 | Docs: `docs/settings-panel.md`, `docs/schema.md`, `docs/module-map.md`, `docs/testing.md`, `docs/smoke-tests.md` (new layout row SM-CT-S18; step paths in fifteen rows), the settings files' header comments | done | the rework commit |
-| 8 | Gate: luacheck 0/0; `lua tests/run.lua` 1934 passed, 0 failed, 1 skipped; `KA0S_KIT_CLIENT=forever` 1924 passed, 0 failed, 1 skipped; `pytest tools/seeds` | done | the rework commit |
-| 9 | Finish: one commit for the rework, then this ledger's hashes | done | the rework commit |
+| 1 | Plan: this file (no branch: the run lead's fence) | done | `641cbb2` |
+| 2 | Rows: page, group, subgroup and order on General, Lanes, DPS HUD, Combat Sequence, History and Race mode; the extras removed; the two moved rows declared on their pages | done | `641cbb2` |
+| 3 | Hooks: Race mode's `afterGroup` stays keyed by `TAB.late` and fires after the list's skipRender row; `beforeGroup` stays on the first tab | done (no hook moved) | `641cbb2` |
+| 4 | Duplicates: the session *Unlock the lanes* row and its helper removed | done | `641cbb2` |
+| 5 | Words: locale keys added, renamed and removed in place (`locales/enUS.lua`, `locales/enUS_Race.lua`); the location strings in `core/CalloutSetup.lua` and `modules/RaceWindow_States.lua`; S3's Master tails; the Lanes and History Defaults tooltips; `notes.locked` | done | `641cbb2` |
+| 6 | Tests: the layout cases updated, six strip-order cases added, `docs/test-cases.md` regenerated (1934 Retail, 1924 WoW Forever) and the README badge | done | `641cbb2` |
+| 7 | Docs: `docs/settings-panel.md`, `docs/schema.md`, `docs/module-map.md`, `docs/testing.md`, `docs/smoke-tests.md` (new layout row SM-CT-S18; step paths in fifteen rows), the settings files' header comments | done | `641cbb2` |
+| 8 | Gate: luacheck 0/0; `lua tests/run.lua` 1934 passed, 0 failed, 1 skipped; `KA0S_KIT_CLIENT=forever` 1924 passed, 0 failed, 1 skipped; `pytest tools/seeds` | done | `641cbb2` |
+| 9 | Finish: one commit for the rework (`641cbb2`), then this ledger's hashes | done | this ledger commit |
 
 Smoke rows owed: SM-CT-S18 (the layout row) needs the owner's sign-off. The fifteen rows whose step
 paths moved keep their sign-offs. Phase 2b fills no smoke Result.
