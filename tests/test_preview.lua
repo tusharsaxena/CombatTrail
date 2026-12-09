@@ -333,3 +333,41 @@ test("preview: the Results window's Combat Sequence section draws a sample fight
     assertTrue(#events(g.table) > 0, "rows, not 'No combat sequence was saved for this fight'")
     NS.ToggleTestMode()
 end)
+
+-- ── the lanes' marker (test-sim 2026-12-09 TS-1; preview-mode, *A test mode MUST say so on the
+-- display*, *Where the strip sits*; anti-pattern #97) ─────────────────────────────────────────────
+-- Each lane the player positions on its own (free, or on its unit frame) wears the library's strip on
+-- its top edge while test mode or a sim feeds it; a lane docked to the other lane rides under that
+-- lane's strip and wears none.
+-- red under: the lanes building no strip (LaneAnchor.Strip answers nil in test mode).
+
+test("preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none", function()
+    local NS, M = fresh()
+    local A = NS.LaneAnchor
+    assertEqual(NS.db.profile.lanes.pet.anchor.mode, "dock", "the Pet lane is docked by default")
+    assertTrue(NS.Preview.Start())
+    local strip = A.Strip("player", "test")
+    assertTrue(strip ~= nil and strip:IsShown(), "the Player lane wears the test strip")
+    assertEqual(strip:GetParent(), NS.LaneRender.Get("player"), "parented to the lane, so it moves and hides with it")
+    assertEqual(A.Strip("pet", "test"), nil, "the docked Pet lane wears none")
+    -- The Pet lane set free wears its own.
+    NS.SetByPath("lanes.pet.anchor.mode", "free")
+    local pet = A.Strip("pet", "test")
+    assertTrue(pet ~= nil and pet:IsShown(), "a free Pet lane wears its own strip")
+    NS.Preview.Stop()
+    assertFalse(strip:IsShown(), "test mode's end hides the Player lane's strip")
+    assertFalse(pet:IsShown(), "and the Pet lane's")
+    -- The sim wears the cyan one, never the test one.
+    assertTrue(NS.Sim.Start("newbest"))
+    M.__fireTimers()
+    local sim = A.Strip("player", "sim")
+    assertTrue(sim ~= nil and sim:IsShown(), "a sim puts its own strip on the lane")
+    assertFalse(strip:IsShown(), "and never the test strip")
+    NS.Preview.Stop()
+    assertFalse(sim:IsShown(), "the sim's stop hides it")
+    -- Docked again, the Pet lane's strip goes.
+    NS.SetByPath("lanes.pet.anchor.mode", "dock")
+    assertTrue(NS.Preview.Start())
+    assertFalse(pet:IsShown(), "a docked lane's strip stays hidden")
+    NS.Preview.Stop()
+end)

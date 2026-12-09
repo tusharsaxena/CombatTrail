@@ -109,11 +109,22 @@ end
 -- width (dock = "title"), on the window's top edge while the title bar is hidden, and places it again
 -- on every show, hide and resize of either. The host never anchors it; everything below the title bar
 -- moves down by `strip:BodyOffset()` (the strip's height while it shows, 0 while hidden).
+-- `dock` { target, clear?, gap? } is a HUD display's instead (dock = "hud", test-sim 2026-12-09 TS-1):
+-- the library docks the strip on that display's top edge, outside it, flipped under it near the
+-- screen's top, stacked beyond `clear` while that frame shows; it takes no mouse and no body moves.
 local function docked(opts, dock)
     if type(dock) == "table" and dock.titleBar then
         opts.dock, opts.titleBar, opts.window, opts.onOffset = "title", dock.titleBar, dock.window, dock.onOffset
+    elseif type(dock) == "table" and dock.target then
+        opts.dock, opts.target, opts.clear, opts.gap = "hud", dock.target, dock.clear, dock.gap
     end
     return opts
+end
+
+--- Dock `strip` again by `dock` (THE DOCK's shapes), replacing its dock: a HUD display's strip whose
+--- `clear` frame changed. A no-op with no library.
+function NS.DockStrip(strip, dock)
+    if W and type(W.DockTestStrip) == "function" and strip then W.DockTestStrip(strip, docked({}, dock)) end
 end
 
 -- Its right-click menu ends the preview (LibKa0s Widgets minor 21, onEnd): the test mode and the sim

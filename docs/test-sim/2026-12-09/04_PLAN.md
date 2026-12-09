@@ -76,7 +76,7 @@ changed.
 | Row | What | Status | Commit |
 |---|---|---|---|
 | — | Approval, this plan, and the sample-name gate skips the frozen re-look stores | done | (this commit) |
-| TS-1 | The lanes' test and sim strips | pending | |
+| TS-1 | The lanes' test and sim strips | done | (this commit) |
 | TS-2 | The detached Combat Sequence window's strips | pending | |
 | TS-3 | The sim's refusals; test mode refuses during a sim | pending | |
 | TS-4 | The Forever sample identity, First Surname | pending | |

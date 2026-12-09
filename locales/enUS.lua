@@ -28,6 +28,8 @@ L["The %s cannot find its unit frame (%s), so it sits at its own place."] =
     "The %s cannot find its unit frame (%s), so it sits at its own place."
 L["The %s cannot use the unit frame %s, so it sits at its own place."] =
     "The %s cannot use the unit frame %s, so it sits at its own place."
+-- The lanes' test strip (modules/LaneAnchor.lua, test-sim 2026-12-09 TS-1); the sim's is the window's
+L["Test mode: sample casts. Nothing here is saved."] = "Test mode: sample casts. Nothing here is saved."
 
 -- Key bindings (launcher-§6)
 L["Toggle DPS HUD"] = "Toggle DPS HUD"

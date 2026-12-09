@@ -701,6 +701,8 @@ function LaneRender.ApplyVisibility(laneKey)
         LaneRender.Clear(laneKey)
         st.frame:Hide()
     end
+    -- The test or sim strip on its edge follows (modules/LaneAnchor.lua, test-sim 2026-12-09 TS-1).
+    if NS.LaneAnchor then NS.LaneAnchor.ApplyStrip(laneKey) end
 end
 
 --- Every lane from the current settings (login, stand-up, a profile change).
