@@ -1199,6 +1199,8 @@ L["Beast Mastery"] = "Beast Mastery"
 L["Sample note: every cooldown in the opener"] = "Sample note: every cooldown in the opener"
 L["Sample note: tier 8 with the bountiful key"] = "Sample note: tier 8 with the bountiful key"
 L["Sample note: a clean dummy pull"] = "Sample note: a clean dummy pull"
+L["Sample note: an open-world pull, every cooldown lined up with the opener, the pet on the target from the first second, focus never capped, the trinket held for the second window, and no death to note."] =
+    "Sample note: an open-world pull, every cooldown lined up with the opener, the pet on the target from the first second, focus never capped, the trinket held for the second window, and no death to note."
 
 -- The training dummies (modules/Dummies.lua, race plan Task A2): the categories, the captures' line
 -- and `/ct dummy`

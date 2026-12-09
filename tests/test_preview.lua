@@ -154,6 +154,22 @@ end)
 
 -- ── the sample data ─────────────────────────────────────────────────────────────────────────────
 
+
+-- One sample note is at the note limit (test-sim 2026-12-09 TS-17): every other sample note is under 50
+-- characters, so the Results window's wrapping and truncation of a full note were never drawn. The
+-- newest open-world fight (both clients have it; the dummy board is Retail's) carries one of exactly
+-- Recorder.NOTE_MAX characters, which ClampNote leaves whole.
+-- red under: no sample note at NOTE_MAX.
+test("preview: one sample note is at the note limit", function()
+    local NS = fresh()
+    local at = {}
+    for _, r in ipairs(NS.MockFights.Dataset().fights) do
+        if type(r.note) == "string" and #r.note == NS.Recorder.NOTE_MAX then at[#at + 1] = r end
+    end
+    assertEqual(#at, 1, "one note at the limit")
+    assertEqual(at[1].identity.content, "world", "on the open-world fight both clients draw")
+    assertEqual(NS.Recorder.ClampNote(at[1].note), at[1].note, "the clamp leaves it whole")
+end)
 test("preview: the sample history spans the client's content kinds (clients-§4)", function()
     local NS = fresh()
     local data = NS.MockFights.Dataset()

@@ -205,7 +205,8 @@ end
 
 -- The history: { who, board, ago (hours), len (s), dps (thousands on Retail), chart?, note?,
 -- noMajor? (missed its long cooldowns), noPet?, dry? (no potion) }. A board this client lacks is
--- left out of its history.
+-- left out of its history. The newest open-world fight's note is exactly Recorder.NOTE_MAX characters,
+-- so a full note's wrapping is drawn on both clients (test-sim 2026-12-09 TS-17).
 local HISTORY = {
     { "me", "vorasius", 2, 252, 186.9, chart = true, note = "Sample note: every cooldown in the opener" },
     { "me", "vorasius", 50, 271, 182.9 },
@@ -238,7 +239,8 @@ local HISTORY = {
     { "me", "bg", 105, 71, 124.0 },
     { "me", "arena", 10, 92, 98.2 },
     { "me", "arena", 34, 105, 95.6 },
-    { "me", "world", 12, 41, 142.0 },
+    { "me", "world", 12, 41, 142.0,
+      note = "Sample note: an open-world pull, every cooldown lined up with the opener, the pet on the target from the first second, focus never capped, the trinket held for the second window, and no death to note." },
     { "me", "world", 60, 36, 139.5 },
     { "alt", "world", 84, 44, 131.8 },
     { "me", "dummy", 1, 90, 178.0, chart = true, note = "Sample note: a clean dummy pull" },
