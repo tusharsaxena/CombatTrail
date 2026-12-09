@@ -237,10 +237,8 @@ _G.CT_TEST = Kit.expose{
     libFiles         = LIB_FILES,
     loadedAddonFiles = ADDON_FILES,
     Loader           = Loader,
-    secret           = Kit.secret,
-    isSecret         = Kit.isSecret,
-    reveal           = Kit.reveal,
-    installSecretValue = Kit.installSecretValue,
+    -- T.secret, T.isSecret, T.reveal and T.installSecretValue are Kit.expose's own from kit revision 73
+    -- (LibKa0s v1.130.0), so the runner threads none of the simulator through by hand.
     mockMeter        = MockMeter,
 }
 
