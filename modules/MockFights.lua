@@ -288,6 +288,7 @@ local function either(r, spread) return (r() * 2 - 1) * spread end
 local function round1(v) return math.floor(v * 10 + 0.5) / 10 end
 
 local function rowOn(row, o)
+    if row.onPlayer then return false end   -- a sequence aura alone (TS-7): no cast, no damage
     if row.major and o.noMajor then return false end
     if (row.pet or row.echo) and o.noPet then return false end
     if row.use == "potion" and o.dry then return false end
@@ -489,7 +490,8 @@ end
 -- What a real fight's capture would have heard of the plan (modules/CombatLog.lua's saved line
 -- shape): each plan cast a CAST line (the player's or the pet's, an interrupted one marked), and the
 -- made-up auras of the rotation's `buff` and `debuff` rows: a buff on the player, a debuff the player
--- put on the target (the sequence's one target, `g` 1). A cast whose aura is still up refreshes it,
+-- put on the target (the sequence's one target, `g` 1); and its `onPlayer` rows, a debuff on the player
+-- (TS-7). A cast whose aura is still up refreshes it,
 -- which is no line (as UNIT_AURA's refresh is none); an aura that runs out inside the fight is its
 -- loss line, one that would outlast it has none. Pure: read from the plan alone, no generator.
 
@@ -537,6 +539,22 @@ local function byLine(a, b)
     return a.o < b.o
 end
 
+-- The rotation's made-up debuffs on the player (its `onPlayer` rows, test-sim 2026-12-09 TS-7): gained
+-- on their own clock, lost when they run out inside the fight; no cast puts them on.
+local function playerDebuffs(out, length)
+    local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
+    for _, row in ipairs(NS.MOCK_ROTATION) do
+        if row.onPlayer then
+            local t = row.from
+            while t < length do
+                line(out, t, K.DEBUFF_ON, U.player, row.id)
+                if t + row.onPlayer <= length then line(out, t + row.onPlayer, K.DEBUFF_OFF, U.player, row.id) end
+                t = t + row.every
+            end
+        end
+    end
+end
+
 --- The plan's Combat Sequence, oldest first, in the saved log's shape ({ t, k, u, id?, f?, g? }),
 --- every line of the plan (MockFights.Record keeps the newest a saved fight keeps). Made once per
 --- plan and kept on it (`plan.sequence`): read it, never change it.
@@ -553,6 +571,7 @@ function MockFights.SequenceOf(plan)
         local cur = up[id]
         if cur.till <= plan.length then auraLine(out, cur, false, cur.till) end
     end
+    playerDebuffs(out, plan.length)
     table.sort(out, byLine)
     for _, e in ipairs(out) do e.o = nil end
     plan.sequence = out

@@ -222,6 +222,10 @@ local function kinds(log)
     return n
 end
 
+-- The made-up debuff on the player (test-sim 2026-12-09 TS-7): Recently Bandaged on both clients,
+-- checked in each client's SpellName (wow 12.1.7.71368, wowf 1.60.1.71346).
+local PLAYER_DEBUFF = 11196
+
 test("preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs", function()
     local NS = fresh()
     local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
@@ -240,7 +244,9 @@ test("preview: a sample record carries a Combat Sequence: every plan cast, and m
         assertTrue(e.t >= last, "oldest first")
         assertTrue(e.t <= plan.length, "nothing past the fight")
         last = e.t
-        if e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF then
+        if (e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF) and e.id == PLAYER_DEBUFF then
+            assertEqual(e.u, U.player, "the made-up debuff on the player is the player's (TS-7)")
+        elseif e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF then
             assertEqual(e.u, U.target, "a debuff is the target's")
             assertEqual(e.g, 1, "on the sequence's one target")
         elseif e.k == K.BUFF_ON or e.k == K.BUFF_OFF then
@@ -248,12 +254,43 @@ test("preview: a sample record carries a Combat Sequence: every plan cast, and m
         end
     end
     -- The auras are the client's own spells.
-    local want = NS.Compat.IsForever() and { [3045] = true, [25295] = true }
-        or { [19574] = true, [359844] = true, [217200] = true, [466930] = true }
+    local want = NS.Compat.IsForever() and { [3045] = true, [25295] = true, [PLAYER_DEBUFF] = true }
+        or { [19574] = true, [359844] = true, [217200] = true, [466930] = true, [PLAYER_DEBUFF] = true }
     for _, e in ipairs(log) do
         if e.k ~= K.CAST then assertTrue(want[e.id], "an aura of the client's rotation: " .. tostring(e.id)) end
     end
     assertEqual(NS.MockFights.SequenceOf(plan), NS.MockFights.SequenceOf(plan), "pure: the same plan, the same lines")
+end)
+
+-- The Combat Sequence's *Debuffs on you* rows had nothing to draw in test mode (TS-7): each client's
+-- rotation now carries a made-up debuff on the player, which feeds the sequence only (no cast, no
+-- damage, no lane icon), gained and, inside a long enough fight, lost.
+-- red under: no player-debuff row in the rotation.
+test("preview: a sample sequence carries a debuff on the player, gained and lost", function()
+    local NS = fresh()
+    local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
+    local _, plan = NS.MockFights.Record({ id = "onme", length = 200, dps = 1000, board = "vorasius",
+                                           who = NS.MockFights.Character("me") })
+    local on, off = 0, 0
+    for _, e in ipairs(NS.MockFights.SequenceOf(plan)) do
+        if e.u == U.player and e.id == PLAYER_DEBUFF then
+            if e.k == K.DEBUFF_ON then on = on + 1 elseif e.k == K.DEBUFF_OFF then off = off + 1 end
+            assertEqual(NS.CombatLog.CategoryOf(e.k, e.u, e.id), "playerDebuffs", "drawn under Debuffs on you")
+        end
+    end
+    assertTrue(on > 0, "gained")
+    assertTrue(off > 0, "and lost")
+    for _, c in ipairs(plan.casts) do assertTrue(c.spellID ~= PLAYER_DEBUFF, "never a cast, so never a lane icon") end
+    for _, h in ipairs(plan.hits) do assertTrue(h.id ~= PLAYER_DEBUFF, "never damage") end
+    -- Test mode's held fight shows it gained in the drawer's sequence.
+    NS.ToggleTestMode()
+    local CL, seen = NS.CombatLog, false
+    for n = CL.First(), CL.Seq() do
+        local e = CL.Line(n)
+        if e and e.k == K.DEBUFF_ON and e.u == U.player and e.id == PLAYER_DEBUFF then seen = true end
+    end
+    assertTrue(seen, "test mode's held sequence carries it")
+    NS.ToggleTestMode()
 end)
 
 test("preview: a long sample fight keeps the newest lines a saved fight keeps, and counts the rest", function()

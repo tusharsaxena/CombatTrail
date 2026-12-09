@@ -1942,7 +1942,7 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (16)
+### test_preview.lua (17)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -1952,6 +1952,7 @@ Total.
 - preview: a sample fight is the same each time, and its parts agree
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
 - preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
+- preview: a sample sequence carries a debuff on the player, gained and lost
 - preview: a long sample fight keeps the newest lines a saved fight keeps, and counts the rest
 - preview: test mode's history has a sequence on every fight
 - preview: test mode shows the sample sequence in the HUD drawer, and none of it reaches the real ring
@@ -1994,12 +1995,13 @@ Total.
 - race preview: the sample history holds races beside the fights, every status, kind and length
 - race preview: on WoW Forever there is no sample race, no race word and no race in the history
 
-### test_sim_race.lua (14)
+### test_sim_race.lua (15)
 
 - sim race: race-newbest arms, races on its clock, buzzes, reads after the quiet; nothing on the bus
 - sim race: the running body's Current and Checkpoints come from the sample's plan, never the meter
 - sim race: race-behind reads behind the best on its board: no new best, no toast
 - sim race: incomplete and died end before the buzzer, with no buzzer, and read out of combat
+- sim race: race-died's sequence ends with the player's death
 - sim race: race-flagged's late cast flags the card; race-shared has no pace
 - sim race: race-sticky's wait says combat holds on, the hint shows after its delay
 - sim race: the gate holds the race, the read, then the card; Stop Now reads at the combat end
@@ -2341,10 +2343,10 @@ Total.
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 16 |
+| test_preview.lua | 17 |
 | test_sim.lua | 19 |
 | test_race_preview.lua | 8 |
-| test_sim_race.lua | 14 |
+| test_sim_race.lua | 15 |
 | test_showcase.lua | 18 |
 | test_sample_names.lua | 2 |
 | test_bindings.lua | 14 |
@@ -2362,4 +2364,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1940** |
+| **Total** | **1942** |

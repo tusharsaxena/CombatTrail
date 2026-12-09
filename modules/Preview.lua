@@ -164,6 +164,16 @@ function Preview.BeginSequence(fight, upto)
     Preview.FeedSequence(fight.plan, -math.huge, upto or 0)
 end
 
+--- One line into the sample sequence `t` seconds past its fight's start, beside the plan's (a sim's
+--- event the plan does not carry: race-died's death, test-sim 2026-12-09 TS-7). Nothing while no
+--- sample sequence is up.
+--- @return boolean added
+function Preview.SequenceLine(t, k, u, id)
+    local CL = NS.CombatLog
+    if not (seqStart and CL) then return false end
+    return CL.SampleAppend(seqStart + t, k, u, id)
+end
+
 --- The sample sequence dropped: the live views read the real ring again.
 function Preview.EndSequence()
     seqStart = nil

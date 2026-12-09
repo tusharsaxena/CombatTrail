@@ -82,7 +82,7 @@ changed.
 | TS-4 | The Forever sample identity, First Surname | done | (this commit) |
 | TS-5 | `seam:Unwrapped()` is empty after load | done | (this commit) |
 | TS-6 | The Forever boards are Forever content | done | (this commit) |
-| TS-7 | A debuff on the player; race-died ends with a death | pending | |
+| TS-7 | A debuff on the player; race-died ends with a death | done | (this commit) |
 | TS-8 | The sample fight's talents draw inline | pending | |
 | TS-9 | `/ct test race idle` | pending | |
 | TS-11 | Byte-identical saved tables; the sample view refusals | pending | |

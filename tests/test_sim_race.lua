@@ -213,6 +213,36 @@ test("sim race: incomplete and died end before the buzzer, with no buzzer, and r
     end
 end)
 
+
+-- race-died says "you die", so its Combat Sequence ends with the player's death (test-sim 2026-12-09
+-- TS-7): a DIES line at the early end, fed through the sample seam like every other sample line, and no
+-- cast of the player's after it. race-incomplete ends in no death.
+-- red under: no DIES line (the scenario's death never reaches the sequence).
+test("sim race: race-died's sequence ends with the player's death", function()
+    if forever() then return end
+    for _, key in ipairs({ "race-died", "race-incomplete" }) do
+        local S = fresh()
+        local NS = S.NS
+        local CL = NS.CombatLog
+        local K, U = CL.KIND, CL.UNIT
+        local t0 = sim(S, key)
+        playTo(S, t0, 12)
+        local deaths, castAfter = 0, false
+        for n = CL.First(), CL.Seq() do
+            local e = CL.Line(n)
+            if e and e.k == K.DIES then
+                deaths = deaths + 1
+                assertEqual(e.u, U.player, key .. ": the player's death")
+            elseif e and deaths > 0 and e.k == K.CAST and e.u == U.player then
+                castAfter = true
+            end
+        end
+        assertEqual(deaths, key == "race-died" and 1 or 0, key .. ": its deaths")
+        assertFalse(castAfter, key .. ": no cast of the player's after the death")
+        NS.Preview.Stop()
+        assertFalse(CL.SampleActive(), key .. ": the stop drops the sample")
+    end
+end)
 test("sim race: race-flagged's late cast flags the card; race-shared has no pace", function()
     if forever() then return end
     local S = fresh()

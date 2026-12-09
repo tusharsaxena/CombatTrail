@@ -127,7 +127,8 @@ test("showcase: every WoW Forever sample spell row is one the client names; Mult
     for _, row in ipairs(rows) do
         assertTrue(row.id ~= 25294, "Multi-Shot rank 5 is unknown to the Forever client")
         if row.id == 2643 then multi = row end
-        if not row.use and row.id ~= 2643 then
+        -- A made-up aura on the player is a sequence line, not a spell row (TS-7; SM-CT-M14 reads it).
+        if not row.use and not row.onPlayer and row.id ~= 2643 then
             assertTrue(FOREVER_SEEN[row.id] == true, "a spell seen drawing a name in game: " .. tostring(row.id))
         end
     end
