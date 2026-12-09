@@ -88,7 +88,7 @@ changed.
 | TS-6 | The Forever boards are Forever content | done | (this commit) |
 | TS-7 | A debuff on the player; race-died ends with a death | done | (this commit) |
 | TS-8 | The sample fight's talents draw inline | done | (this commit) |
-| TS-9 | `/ct test race idle` | pending | |
+| TS-9 | `/ct test race idle` | done | (this commit) |
 | TS-11 | Byte-identical saved tables; the sample view refusals | pending | |
 | TS-12 | The stand-down stops the session as `standDown` | pending | |
 | TS-13 | `/ct purge` refuses during a sim session | pending | |

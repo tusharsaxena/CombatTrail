@@ -1985,11 +1985,12 @@ Total.
 - sim: refused in test mode, in an instance and in a group; test mode refused during a sim
 - sim: the seam wraps every Compat member: Unwrapped() is empty after load
 
-### test_race_preview.lua (8)
+### test_race_preview.lua (9)
 
 - race preview: /ct test race holds the sample race running on the Race window and the HUD
 - race preview: each state word holds its body, and in test mode switches it in place
 - race preview: an unknown word prints the usage; Race mode off refuses the race word
+- race preview: the idle word holds the idle body with the sample board's best and Top races
 - race preview: arming a real race ends test mode and hands it the Race window
 - race preview: a start during a real race is refused
 - race preview: the sample card's acts never touch the real race
@@ -2346,7 +2347,7 @@ Total.
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 17 |
 | test_sim.lua | 19 |
-| test_race_preview.lua | 8 |
+| test_race_preview.lua | 9 |
 | test_sim_race.lua | 15 |
 | test_showcase.lua | 18 |
 | test_sample_names.lua | 2 |
@@ -2365,4 +2366,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1943** |
+| **Total** | **1944** |

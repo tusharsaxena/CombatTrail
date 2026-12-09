@@ -32,12 +32,13 @@ local _, NS = ...
 -- view: the sample lives only in memory.
 --
 -- RACE MODE (Retail, race plan Task E1). The sample history holds races beside the fights
--- (modules/MockRaces.lua), and `/ct test race [armed|running|result]` holds a sample race in that
+-- (modules/MockRaces.lua), and `/ct test race [idle|armed|running|result]` holds a sample race in that
 -- state (running when none is named; a state word in test mode switches it in place): the Race window
 -- draws it through modules/RaceSample.lua, the stand-in for NS.Race; running holds the HUD on the
 -- race's fight at RACE_STILL_AT race seconds, paced on its race board; result holds the HUD's over card
 -- and the Race window's result card on the sample race, which joins the sample history, and the
--- new-best toast's preview. Armed holds the HUD on test mode's own sample fight. With Race mode off
+-- new-best toast's preview. Armed and idle hold the HUD on test mode's own sample fight; idle holds the
+-- Race window's idle body on the sample's dummy board, its best and Top races the sample history's. With Race mode off
 -- the race word is refused with one line (the switch stops new races; a sample race is one).
 --
 -- THE ALERTS (callout plan row C6, owner 2026-11-14). Plain `/ct test` stays the HUD's alone. The
@@ -63,10 +64,11 @@ Preview.TEST_FACTOR = 1.03
 -- How often test mode's lanes move on, and how far back their first fill reaches (s).
 Preview.LANE_TICK = 0.25
 Preview.LANE_BACK = 15
--- Race mode's held sample race (Retail): the state words, the default, and the running body's held
+-- Race mode's held sample race (Retail): the state words (idle, test-sim 2026-12-09 TS-9: the Race
+-- window's idle body on the sample's dummy board), the default, and the running body's held
 -- moment (race seconds past the first hit, clear of the final countdown) at 3 percent over the best on
 -- its race board.
-Preview.RACE_STATES = { "armed", "running", "result" }
+Preview.RACE_STATES = { "idle", "armed", "running", "result" }
 Preview.RACE_DEFAULT = "running"
 Preview.RACE_STILL_AT = 18
 Preview.RACE_FACTOR = 1.03
@@ -424,7 +426,7 @@ function Preview.SetRace(word)
     return true
 end
 
---- `/ct test race [armed|running|result]` (Retail): test mode holding a sample race in that state
+--- `/ct test race [idle|armed|running|result]` (Retail): test mode holding a sample race in that state
 --- (running when none is named), through the Test mode row so the box follows; in test mode the word
 --- switches it in place. Refused with Race mode off, and with an unknown word (the usage line).
 --- @param word string|nil
@@ -433,7 +435,7 @@ function Preview.TestRace(word)
     if not NS.RaceSample then return false end
     word = (word == nil or word == "") and Preview.RACE_DEFAULT or tostring(word):lower()
     if not isRaceWord(word) then
-        NS.Print(L["Usage: %s test race [armed|running|result]"]:format(NS.SLASH_CMD))
+        NS.Print(L["Usage: %s test race [idle|armed|running|result]"]:format(NS.SLASH_CMD))
         return false
     end
     if not NS.RaceMode.On() then

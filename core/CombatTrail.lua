@@ -242,7 +242,7 @@ function NS.ToggleTestMode()
     return NS.SetByPath("general.testMode", not NS.IsTestMode())
 end
 
---- `/ct test race [armed|running|result]` (Race mode, Retail): test mode holding a sample race.
+--- `/ct test race [idle|armed|running|result]` (Race mode, Retail): test mode holding a sample race.
 function NS.TestRace(word)
     if refused() then return false end
     return NS.Preview.TestRace(word)

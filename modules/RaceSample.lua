@@ -1,7 +1,7 @@
 local _, NS = ...
 -- modules/RaceSample.lua — the sample race (race plan Task E1, R:test-sim#3): the stand-in for NS.Race
 -- the Race window (modules/RaceWindow.lua) and the countdown (modules/Countdown.lua) read while test
--- mode holds a sample race (`/ct test race [armed|running|result]`, modules/Preview.lua) or the sim
+-- mode holds a sample race (`/ct test race [idle|armed|running|result]`, modules/Preview.lua) or the sim
 -- plays a race scenario (modules/SimRace.lua). Ported from DPS Race @f8078c7 (modules/SampleRace.lua):
 -- it answers Race's query surface (State, Current, Fight, Result, Elapsed, EndsAt, TimeLeft, SinceBuzzer,
 -- LastDamage, StopRequested, DefaultLength) so every body is drawn by one path.
@@ -49,7 +49,8 @@ local function moving()
     return st == STATE().RUNNING or st == STATE().STOPPING
 end
 
---- Hold `sample` (MockRaces.Sample's) in `state` ("armed" | "running" | "result"), its clock still at
+--- Hold `sample` (MockRaces.Sample's) in `state` ("idle" | "armed" | "running" | "result"; idle, test-sim
+--- 2026-12-09 TS-9, draws the Race window's idle body on the sample's dummy board), its clock still at
 --- `at` seconds past the first hit (test mode).
 function RS.Hold(sample, state, at)
     held = { state = state, race = sample.race, fight = sample.fight, record = sample.record, at = at or 0,

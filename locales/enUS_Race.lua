@@ -402,9 +402,10 @@ L["Ignore for late casts"] = "Ignore for late casts"
 
 -- Test mode's sample race, the sim's race scenarios and the sample races (modules/Preview.lua,
 -- modules/SimRace.lua, modules/MockRaces.lua; race plan Task E1)
-L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [armed|running|result] holds a sample race"] =
-    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [armed|running|result] holds a sample race"
-L["Usage: %s test race [armed|running|result]"] = "Usage: %s test race [armed|running|result]"
+L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"] =
+    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"
+L["Usage: %s test race [idle|armed|running|result]"] = "Usage: %s test race [idle|armed|running|result]"
+L["This is a sample race: turn test mode off to race."] = "This is a sample race: turn test mode off to race."
 L["Race mode is off: turn it on on the Race mode page to race."] =
     "Race mode is off: turn it on on the Race mode page to race."
 L["Test mode is not available during a race."] = "Test mode is not available during a race."

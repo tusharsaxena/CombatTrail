@@ -60,6 +60,7 @@ local REFUSALS = {
     bad_length = "A race lasts from 0:10 to 15:00.",
     in_combat  = "Leave combat to arm a race.",
     settling   = "The last fight is still being read. Arm again in a moment.",
+    sample     = "This is a sample race: turn test mode off to race.",
 }
 
 --- The line that says why Race.Arm refused.

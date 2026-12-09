@@ -59,7 +59,7 @@ this page must agree with it (`tests/test_docs.lua` checks that every verb is he
 | `sequence` | `show`, `hide`, `toggle` or nothing (toggles), `detach`, `dock`: the Combat Sequence in its home, the DPS HUD's drawer or its own standalone window (`sequence.drawer.shown`, `sequence.home`, each a Combat Sequence page row written through `NS.SetByPath`); `/ct log` reaches it through the descriptor's `aliases` (`log = "sequence"`), and help lists `sequence` alone; opening it docked opens the HUD too; `pin` and `unpin` went with the attached state (owner feedback item 11); any other word prints the usage | no | `HudLog.OnVerb` |
 | `lock` | none | no | writes `general.locked` true; `NS.ApplyLocked`: the DPS HUD and the windows, never the lanes (owner feedback item 15) |
 | `unlock` | none | no | writes `general.locked` false; the HUD's and the windows' drag. The lanes stay as they are |
-| `test` | none; on Retail `race [armed\|running\|result]` (test mode holding a sample race in that state, running when none; Race mode off refuses it in one line) | no | `NS.ToggleTestMode`; `NS.TestRace` (modules/Preview.lua) |
+| `test` | none; on Retail `race [idle\|armed\|running\|result]` (test mode holding a sample race in that state, running when none; Race mode off refuses it in one line) | no | `NS.ToggleTestMode`; `NS.TestRace` (modules/Preview.lua) |
 | `sim` | nothing (the step panel), `start scenario`, a scenario, or `stop` | no | `NS.RunSimVerb` (modules/Sim.lua, the library's sim grammar) |
 | `purge` | none | no | `Retention.OnVerb` |
 | `probe` | nothing, `start`, `stop` | no | `Probe.OnVerb` |
