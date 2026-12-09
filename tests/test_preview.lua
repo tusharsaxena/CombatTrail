@@ -152,6 +152,41 @@ test("preview: Reset all settings and the stand-down end test mode", function()
     assertFalse(NS.Results.IsShown(), "nor the Results window it opened")
 end)
 
+-- The composed Test mode row declares default = false from LibKa0s OptionsComposeMaster minor 2, so the
+-- reset itself writes false through the row's set (options-ui-§15, G-11): the case above can pass on
+-- the skin picker's close alone, so this one watches the row's own set.
+-- red under: LibKa0s v1.129.0 (no default on the row, so the reset never reaches its set)
+test("preview: Reset all settings ends test mode through the Test mode row's own set", function()
+    local NS, M = fresh(function(m) m.StaticPopup_Show = function() end end)
+    assertTrue(NS.Preview.Start())
+    local real, writes = NS.SetTestMode, {}
+    NS.SetTestMode = function(on)
+        real(on)
+        writes[#writes + 1] = { on = on, after = NS.IsTestMode() }
+    end
+    M.StaticPopupDialogs["COMBATTRAIL_RESET_ALL"].OnAccept()
+    NS.SetTestMode = real
+    -- The reset profile's first-run skin picker may then turn its own preview on (a second write, true).
+    assertTrue(#writes >= 1, "the reset never reached the Test mode row")
+    assertEqual(writes[1].on, false, "its first write is the row's default")
+    assertFalse(writes[1].after, "and test mode was off once it had")
+end)
+
+-- The row's set takes a value (G-11): false ends test mode and nothing else. A sim is not test mode,
+-- so writing false to the Test mode row while a sim runs leaves the sim running.
+-- red under: NS.SetTestMode(false) calling Preview.Stop() whatever is running
+test("preview: the Test mode row set to false leaves a running sim alone and says nothing while off", function()
+    local NS, M = fresh()
+    M.__resetPrinted()
+    assertTrue(NS.SetByPath("general.testMode", false))
+    assertEqual(#M.__printed(), 0, "set(false) while off printed: " .. tostring(M.__printed()[1]))
+    assertTrue(NS.Sim.Start("newbest"))
+    assertFalse(NS.IsTestMode())
+    NS.SetByPath("general.testMode", false)
+    assertTrue(NS.Sim.IsOn(), "writing false to Test mode ended the sim")
+    assertEqual(NS.Preview.Mode(), "sim")
+end)
+
 -- ── the sample data ─────────────────────────────────────────────────────────────────────────────
 
 

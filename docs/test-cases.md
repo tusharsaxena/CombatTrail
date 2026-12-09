@@ -1956,12 +1956,14 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (18)
+### test_preview.lua (20)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
 - preview: refused in combat; a window the player opened stays
 - preview: Reset all settings and the stand-down end test mode
+- preview: Reset all settings ends test mode through the Test mode row's own set
+- preview: the Test mode row set to false leaves a running sim alone and says nothing while off
 - preview: one sample note is at the note limit
 - preview: the sample history spans the client's content kinds (clients-§4)
 - preview: a sample fight is the same each time, and its parts agree
@@ -2366,7 +2368,7 @@ Total.
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 18 |
+| test_preview.lua | 20 |
 | test_sim.lua | 21 |
 | test_race_preview.lua | 9 |
 | test_sim_race.lua | 16 |
@@ -2387,4 +2389,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1957** |
+| **Total** | **1959** |
