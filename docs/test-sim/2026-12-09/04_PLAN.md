@@ -63,10 +63,16 @@ changed.
   made-up *Single target* loadout on the Dark Ranger tree, whose Black Arrow is in the rotation) and
   no import string: a made-up string could not open a real tree, so *View Talents* stays grayed on a
   sample. `Loadouts.TalentsOf` mirrors `GearOf`.
-- **TS-9.** `RaceSample.Hold` takes `idle` as a held state on the sample's dummy board.
+- **TS-9.** `RaceSample.Hold` takes `idle` as a held state on the sample's dummy board. Arm Race is
+  grayed on it with its own line (*This is a sample race: turn test mode off to race.*), since an arm
+  from a sample would arm a real race.
 - **TS-14.** If the seed gives no interrupted cast inside test mode's held 15 s window, one cast of
-  the held fight's plan is marked interrupted by rule, not by chance.
+  the held fight's plan is marked interrupted by rule, not by chance. As run: the seed gave none on
+  Retail's held window nor on Forever's `newbest`, so `MockFights.Plan` takes a `cut` window and
+  marks the first damaging player cast inside it, after the seeded roll so nothing else shifts.
 - **TS-17.** The 200-character note goes on the newest dummy fight, which the Results list opens on.
+  As run: on the newest open-world fight instead, because WoW Forever has no dummy board and the row
+  is for both clients.
 
 ## Rows left for later
 
@@ -79,21 +85,21 @@ changed.
 
 | Row | What | Status | Commit |
 |---|---|---|---|
-| — | Approval, this plan, and the sample-name gate skips the frozen re-look stores | done | (this commit) |
-| TS-1 | The lanes' test and sim strips | done | (this commit) |
-| TS-2 | The detached Combat Sequence window's strips | done | (this commit) |
-| TS-3 | The sim's refusals; test mode refuses during a sim | done | (this commit) |
-| TS-4 | The Forever sample identity, First Surname | done | (this commit) |
-| TS-5 | `seam:Unwrapped()` is empty after load | done | (this commit) |
-| TS-6 | The Forever boards are Forever content | done | (this commit) |
-| TS-7 | A debuff on the player; race-died ends with a death | done | (this commit) |
-| TS-8 | The sample fight's talents draw inline | done | (this commit) |
-| TS-9 | `/ct test race idle` | done | (this commit) |
-| TS-11 | Byte-identical saved tables; the sample view refusals | done | (this commit) |
-| TS-12 | The stand-down stops the session as `standDown` | done | (this commit) |
-| TS-13 | `/ct purge` refuses during a sim session | done | (this commit) |
-| TS-14 | The held window shows an interrupted cast | done | (this commit) |
-| TS-15 | SM-CT-M16 only (the refresh is deferred) | deferred; smoke row SM-CT-M16 added | (this commit) |
-| TS-16 | The Forever gear names' smoke row | done | (this commit) |
-| TS-17 | A note at the 200-character limit | done | (this commit) |
-| TS-18 | What the sim does not play, and why | done | (this commit) |
+| — | Approval, this plan, and the sample-name gate skips the frozen re-look stores | done | bd3302c |
+| TS-1 | The lanes' test and sim strips | done | 6af0e9a |
+| TS-2 | The detached Combat Sequence window's strips | done | e01e4f1 |
+| TS-3 | The sim's refusals; test mode refuses during a sim | done | b3f7205 |
+| TS-4 | The Forever sample identity, First Surname | done | f821121 |
+| TS-5 | `seam:Unwrapped()` is empty after load | done | 4c982dd |
+| TS-6 | The Forever boards are Forever content | done | 40070cc |
+| TS-7 | A debuff on the player; race-died ends with a death | done | 2a20b4f |
+| TS-8 | The sample fight's talents draw inline | done | 0dd2597 |
+| TS-9 | `/ct test race idle` | done | 2a8895d |
+| TS-11 | Byte-identical saved tables; the sample view refusals | done | b6de073 |
+| TS-12 | The stand-down stops the session as `standDown` | done | 6c7e3df |
+| TS-13 | `/ct purge` refuses during a sim session | done | 280b6a2 |
+| TS-14 | The held window shows an interrupted cast | done | f92654b |
+| TS-15 | SM-CT-M16 only (the refresh is deferred) | deferred; smoke row SM-CT-M16 added | 40fa989 |
+| TS-16 | The Forever gear names' smoke row | done | 40fa989 |
+| TS-17 | A note at the 200-character limit | done | 2453633 |
+| TS-18 | What the sim does not play, and why | done | f4f1e61 |
