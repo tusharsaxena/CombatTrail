@@ -106,6 +106,19 @@ local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Countdown", fmt, ...) end
 end
 
+-- ── the samples' tag ────────────────────────────────────────────────────────────────────────────
+-- A call-out drawn from test or simulated data carries the mode's tag in its own text, since a word
+-- that fades within seconds cannot carry a strip (preview-mode, the toast and call-out bullet). The tag
+-- (Preview.ModeTag: SIM in a simulation, TEST otherwise) rides LibKa0s-Callout-1.0's `tag` (minor 8):
+-- a second, smaller line under the word, while the stock key keeps its voice line. A real race's
+-- call-out carries none.
+
+--- The tag for the race the countdown and the buzzer read: a sample's (RaceSample), else nil.
+local function raceTag()
+    if NS.RaceSample and NS.RaceSample.On() then return NS.Preview.ModeTag() end
+    return nil
+end
+
 -- ── settings ────────────────────────────────────────────────────────────────────────────────────
 
 local function numbersOn() return NS.GetSetting("race.centerCountdown") ~= false end
@@ -166,7 +179,7 @@ arm = function()
     if armedAt then CO:Cancel() end
     -- Armed only when the call-out took it: the stub, or a suspended instance, answers false, and
     -- Diagnose must not then report a countdown that nothing runs.
-    if CO:Countdown({ endsAt = at, from = from, finish = false, onTick = onTick }) then
+    if CO:Countdown({ endsAt = at, from = from, finish = false, onTick = onTick, tag = raceTag() }) then
         armedAt, armedFrom = at, from
         debug("counting down from %d, %.2fs left", from, left)
     else
@@ -181,9 +194,10 @@ end
 function Countdown.Buzzer()
     if NS.IsStoodDown() or NS.GetSetting("race.buzzer") == false then return false end
     takeDown()
-    local shown = CO:Show("STOP") ~= false
+    local tag = raceTag()
+    local shown = CO:Show("STOP", tag and { tag = tag } or nil) ~= false
     if shown then debug("buzzer: STOP") end
-    if shown and NS.RaceSample and NS.RaceSample.On() then sampleUp = true end
+    if shown and tag then sampleUp = true end
     return shown
 end
 
@@ -221,7 +235,7 @@ local function say(key, sample)
     if not (key and Countdown.RACE_WORDS[key]) or NS.IsStoodDown() then return false end
     if not (NS.RaceMode and NS.RaceMode.On()) then return false end
     takeDown()
-    local shown = CO:Show(key) ~= false
+    local shown = CO:Show(key, sample and { tag = NS.Preview.ModeTag() } or nil) ~= false
     if shown then
         if sample then sampleUp = true end
         debug("%s: %s", sample and "sample" or "race", key)

@@ -28,6 +28,8 @@ L["The %s cannot find its unit frame (%s), so it sits at its own place."] =
     "The %s cannot find its unit frame (%s), so it sits at its own place."
 L["The %s cannot use the unit frame %s, so it sits at its own place."] =
     "The %s cannot use the unit frame %s, so it sits at its own place."
+-- The lanes' test strip (modules/LaneAnchor.lua, test-sim 2026-12-09 TS-1); the sim's is the window's
+L["Test mode: sample casts. Nothing here is saved."] = "Test mode: sample casts. Nothing here is saved."
 
 -- Key bindings (launcher-§6)
 L["Toggle DPS HUD"] = "Toggle DPS HUD"
@@ -82,11 +84,13 @@ L["It multiplies each window's own scale."] =
     "It multiplies each window's own scale."
 L["It multiplies each window's own opacity."] =
     "It multiplies each window's own opacity."
+L["It leaves the lanes alone: Lock the lanes, on Lanes > General > Both lanes, locks them."] =
+    "It leaves the lanes alone: Lock the lanes, on Lanes > General > Both lanes, locks them."
 L["Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."] =
     "Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."
 L["Show DPS HUD in combat"] = "Show DPS HUD in combat"
-L["Open the DPS HUD whenever you enter combat. Off, it opens only when you show it."] =
-    "Open the DPS HUD whenever you enter combat. Off, it opens only when you show it."
+L["Let the DPS HUD open itself on each fight. Off, it opens only when you show it, or for a race. Needs Show the HUD: On each fight's first hit."] =
+    "Let the DPS HUD open itself on each fight. Off, it opens only when you show it, or for a race. Needs Show the HUD: On each fight's first hit."
 L["Debug logging"] = "Debug logging"
 L["Write this session's developer log to the debug console. A reload turns it off."] =
     "Write this session's developer log to the debug console. A reload turns it off."
@@ -143,8 +147,8 @@ L["Unlock the DPS HUD and the windows to move them"] = "Unlock the DPS HUD and t
 L["Lock or unlock the lanes alone: /ct lanes lock|unlock|toggle"] = "Lock or unlock the lanes alone: /ct lanes lock|unlock|toggle"
 L["Usage: /ct lanes lock|unlock|toggle"] = "Usage: /ct lanes lock|unlock|toggle"
 L["Lock the lanes"] = "Lock the lanes"
-L["Keep Edit Mode from showing the lanes' move boxes. /ct lanes lock and /ct lanes unlock set it; Locked above leaves the lanes alone."] =
-    "Keep Edit Mode from showing the lanes' move boxes. /ct lanes lock and /ct lanes unlock set it; Locked above leaves the lanes alone."
+L["Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."] =
+    "Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."
 L["Test mode: sample data in the lanes, the HUD and the Results window"] =
     "Test mode: sample data in the lanes, the HUD and the Results window"
 L["Sim mode: a made-up fight played in real time"] = "Sim mode: a made-up fight played in real time"
@@ -163,6 +167,7 @@ L["%s = %s"] = "%s = %s"
 -- The Lanes page (settings/Lanes.lua): its tabs, rows, acts and the `lane` verb
 L["Size and position"] = "Size and position"
 L["Icons"] = "Icons"
+L["Display"] = "Display"
 L["Background and border"] = "Background and border"
 L["Ticks and labels"] = "Ticks and labels"
 L["Visibility"] = "Visibility"
@@ -210,8 +215,8 @@ L["Direction"] = "Direction"
 L["Which edge the newest cast appears at, and which way the casts move away from it."] =
     "Which edge the newest cast appears at, and which way the casts move away from it."
 L["Scale"] = "Scale"
-L["The size of the whole lane, its icons, ticks and label included."] =
-    "The size of the whole lane, its icons, ticks and label included."
+L["The size of the whole lane, its icons, ticks and label included. Multiplied by Master scale on the General page > Master controls."] =
+    "The size of the whole lane, its icons, ticks and label included. Multiplied by Master scale on the General page > Master controls."
 L["Lane length (px)"] = "Lane length (px)"
 L["How long the lane is, in pixels, from the now edge to the far end."] =
     "How long the lane is, in pixels, from the now edge to the far end."
@@ -327,10 +332,11 @@ L["Hide after combat (seconds)"] = "Hide after combat (seconds)"
 L["How long the lane stays after combat ends, in seconds, when it shows in combat only."] =
     "How long the lane stays after combat ends, in seconds, when it shows in combat only."
 L["Opacity in combat"] = "Opacity in combat"
-L["How opaque the whole lane is while you are in combat."] =
-    "How opaque the whole lane is while you are in combat."
+L["How opaque the whole lane is while you are in combat. Multiplied by Master opacity on the General page > Master controls."] =
+    "How opaque the whole lane is while you are in combat. Multiplied by Master opacity on the General page > Master controls."
 L["Opacity out of combat"] = "Opacity out of combat"
-L["How opaque the whole lane is out of combat."] = "How opaque the whole lane is out of combat."
+L["How opaque the whole lane is out of combat. Multiplied by Master opacity on the General page > Master controls."] =
+    "How opaque the whole lane is out of combat. Multiplied by Master opacity on the General page > Master controls."
 L["Where"] = "Where"
 L["Show the lane here. Off, it hides here whatever the rules above say."] =
     "Show the lane here. Off, it hides here whatever the rules above say."
@@ -349,14 +355,12 @@ L["Reset the %s to its defaults? Every setting on its tabs goes back, and so doe
     "Reset the %s to its defaults? Every setting on its tabs goes back, and so does its ignore list. The other lane is not affected."
 L["The %s is switched off. Enable it to see the preview."] =
     "The %s is switched off. Enable it to see the preview."
-L["The %s is hidden by its Visibility tab right now. Unlock the lanes to see it."] =
-    "The %s is hidden by its Visibility tab right now. Unlock the lanes to see it."
+L["The %s is hidden by its Visibility tab right now. Untick Lock the lanes to see it."] =
+    "The %s is hidden by its Visibility tab right now. Untick Lock the lanes to see it."
 L["Usage: /ct lane player|pet on|off"] = "Usage: /ct lane player|pet on|off"
 L["The %s is on."] = "The %s is on."
 L["The %s is off."] = "The %s is off."
-L["Unlock the lanes"] = "Unlock the lanes"
-L["Show the lanes' move boxes so you can drag them, as /ct lanes unlock does. Both lanes unlock together."] =
-    "Show the lanes' move boxes so you can drag them, as /ct lanes unlock does. Both lanes unlock together."
+L["Both lanes"] = "Both lanes"
 L["Copy from %s"] = "Copy from %s"
 L["Give this lane every setting of the other lane, except where it sits, its label text, its switch and its ignore list."] =
     "Give this lane every setting of the other lane, except where it sits, its label text, its switch and its ignore list."
@@ -374,8 +378,8 @@ L["This lane ignores no spells."] = "This lane ignores no spells."
 L["Reset to starting spells"] = "Reset to starting spells"
 L["Put this lane's list back to the spells it ignores out of the box."] =
     "Put this lane's list back to the spells it ignores out of the box."
-L["Restore every setting of both lanes on this profile to its addon default, their ignore lists included."] =
-    "Restore every setting of both lanes on this profile to its addon default, their ignore lists included."
+L["Restore every setting of both lanes on this profile to its addon default, their ignore lists and Lock the lanes included."] =
+    "Restore every setting of both lanes on this profile to its addon default, their ignore lists and Lock the lanes included."
 L["The lane every tab below edits."] = "The lane every tab below edits."
 
 -- The DPS HUD page (settings/Hud.lua): its tabs, rows and the skin companions' words
@@ -462,7 +466,8 @@ L["HUD width (px)"] = "HUD width (px)"
 L["How wide the HUD is, in pixels. Dragging its bottom-right corner sets it too."] =
     "How wide the HUD is, in pixels. Dragging its bottom-right corner sets it too."
 L["HUD scale"] = "HUD scale"
-L["The size of the whole HUD, its text included."] = "The size of the whole HUD, its text included."
+L["The size of the whole HUD, its text included. Multiplied by Master scale on the General page > Master controls."] =
+    "The size of the whole HUD, its text included. Multiplied by Master scale on the General page > Master controls."
 L["Refresh"] = "Refresh"
 L["HUD refresh rate"] = "HUD refresh rate"
 L["%d a second"] = "%d a second"
@@ -509,8 +514,9 @@ L["Shortest cooldown (seconds)"] = "Shortest cooldown (seconds)"
 L["The shortest base cooldown, in seconds, that earns an icon. Needs Show cooldown icons."] =
     "The shortest base cooldown, in seconds, that earns an icon. Needs Show cooldown icons."
 L["Row height (px)"] = "Row height (px)"
-L["The height of each spell row, in pixels. How many rows show is Layout > Spell bars."] =
-    "The height of each spell row, in pixels. How many rows show is Layout > Spell bars."
+L["Height and icons"] = "Height and icons"
+L["The height of each spell row, in pixels. Spell bars, on DPS HUD > Layout > Size, sets how many rows show."] =
+    "The height of each spell row, in pixels. Spell bars, on DPS HUD > Layout > Size, sets how many rows show."
 L["Show spell icons"] = "Show spell icons"
 L["Draw each spell's icon at the start of its row."] = "Draw each spell's icon at the start of its row."
 L["Show pet paw"] = "Show pet paw"
@@ -547,7 +553,8 @@ L["Horizontal offset of the HUD from its point, in pixels. Dragging the title ba
 L["Vertical offset of the HUD from its point, in pixels. Dragging the title bar sets it too."] =
     "Vertical offset of the HUD from its point, in pixels. Dragging the title bar sets it too."
 L["HUD opacity"] = "HUD opacity"
-L["How opaque the whole HUD is."] = "How opaque the whole HUD is."
+L["How opaque the whole HUD is. Multiplied by Master opacity on the General page > Master controls."] =
+    "How opaque the whole HUD is. Multiplied by Master opacity on the General page > Master controls."
 
 -- The lanes' ignore lists (modules/LaneIgnore.lua) and the `ignore` verb
 L["Usage: /ct ignore add|remove <spell> [player|pet], /ct ignore list [player|pet] or /ct ignore reset [player|pet]"] =
@@ -600,6 +607,7 @@ L["Usage: /ct probe, /ct probe start or /ct probe stop"] = "Usage: /ct probe, /c
 
 -- `/ct purge` (modules/Retention.lua)
 L["No stored fight was old enough to remove."] = "No stored fight was old enough to remove."
+L["Purge is not available while a sim runs."] = "Purge is not available while a sim runs."
 L["Removed 1 stored fight."] = "Removed 1 stored fight."
 L["Removed %d stored fights."] = "Removed %d stored fights."
 
@@ -679,6 +687,11 @@ L["Fights are kept until you delete them"] = "Fights are kept until you delete t
 L["Sim: a made-up fight, not your data. /ct sim ends it."] =
     "Sim: a made-up fight, not your data. /ct sim ends it."
 L["Test mode: sample fights. Nothing here is saved."] = "Test mode: sample fights. Nothing here is saved."
+-- The mode's tag a sample's call-out (modules/Countdown.lua, under the word) and a sample's new-best
+-- toast (modules/BestToast.lua, on its title line) carry in their own text: neither can carry a strip
+-- (preview-mode, the toast and call-out bullet). One short word each, in capitals like the call-out's.
+L["TEST"] = "TEST"
+L["SIM"] = "SIM"
 L["Combat Trail \226\128\148 Results \194\183 Test"] = "Combat Trail \226\128\148 Results \194\183 Test"
 L["Usage: /ct results, or /ct results show, hide, toggle or insights"] =
     "Usage: /ct results, or /ct results show, hide, toggle or insights"
@@ -1086,14 +1099,13 @@ L["Maximum stored fights (0 = no limit)"] = "Maximum stored fights (0 = no limit
 L["The most fights kept. Past it the oldest go first, except a fight that holds a best while Never purge a fight that holds a best is on. 0 keeps any number."] =
     "The most fights kept. Past it the oldest go first, except a fight that holds a best while Never purge a fight that holds a best is on. 0 keeps any number."
 L["Window scale"] = "Window scale"
-L["The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it."] =
-    "The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it."
+L["The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."] =
+    "The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."
 L["The height of each row in the Results window's list of fights, in pixels."] =
     "The height of each row in the Results window's list of fights, in pixels."
 L["Close when combat starts"] = "Close when combat starts"
 L["Close the Results window, and the timeline, gear view and compare over it, when you enter combat. Open it again mid-fight and it stays open until the next pull."] =
     "Close the Results window, and the timeline, gear view and compare over it, when you enter combat. Open it again mid-fight and it stays open until the next pull."
-L["Sharing"] = "Sharing"
 L["Include talents link when sharing"] = "Include talents link when sharing"
 L["Add the fight's talents to the shared line as a link others can click to see the talent tree. When the line and the link would be too long for one chat message, the link follows as a second one."] =
     "Add the fight's talents to the shared line as a link others can click to see the talent tree. When the line and the link would be too long for one chat message, the link follows as a second one."
@@ -1146,8 +1158,8 @@ L["No training dummies of your own yet."] = "No training dummies of your own yet
 L["Reset list"] = "Reset list"
 L["Remove your own training dummies, and switch back on any built-in you switched off. Stored fights are not touched."] =
     "Remove your own training dummies, and switch back on any built-in you switched off. Stored fights are not touched."
-L["Restore every History setting on this profile to its addon default, your training dummies among them, and empty the account-wide hidden items. Stored fights are not touched."] =
-    "Restore every History setting on this profile to its addon default, your training dummies among them, and empty the account-wide hidden items. Stored fights are not touched."
+L["Restore every History setting on this profile to its addon default, your training dummies among them, and empty the account-wide hidden items and hidden buffs. Stored fights are not touched."] =
+    "Restore every History setting on this profile to its addon default, your training dummies among them, and empty the account-wide hidden items and hidden buffs. Stored fights are not touched."
 
 -- Test mode and the sim (modules/Preview.lua, modules/Sim.lua, modules/MockFights.lua). The sample
 -- history's difficulty and spec names stand in for the client's own; its boss, place and character
@@ -1158,6 +1170,12 @@ L["Test mode ended: you entered combat."] = "Test mode ended: you entered combat
 L["Test mode is not available in combat."] = "Test mode is not available in combat."
 L["Test mode is not available while a fight is being read."] =
     "Test mode is not available while a fight is being read."
+L["Test mode is not available while a sim runs."] = "Test mode is not available while a sim runs."
+L["Single target"] = "Single target"
+L["Dark Ranger"] = "Dark Ranger"
+L["Sim mode is not available in test mode."] = "Sim mode is not available in test mode."
+L["Sim mode is not available in an instance."] = "Sim mode is not available in an instance."
+L["Sim mode is not available in a group."] = "Sim mode is not available in a group."
 L["Combat Trail - SIM"] = "Combat Trail - SIM"
 L["Combat starts"] = "Combat starts"
 L["Fighting (%d s)"] = "Fighting (%d s)"
@@ -1186,6 +1204,8 @@ L["Beast Mastery"] = "Beast Mastery"
 L["Sample note: every cooldown in the opener"] = "Sample note: every cooldown in the opener"
 L["Sample note: tier 8 with the bountiful key"] = "Sample note: tier 8 with the bountiful key"
 L["Sample note: a clean dummy pull"] = "Sample note: a clean dummy pull"
+L["Sample note: an open-world pull, every cooldown lined up with the opener, the pet on the target from the first second, focus never capped, the trinket held for the second window, and no death to note."] =
+    "Sample note: an open-world pull, every cooldown lined up with the opener, the pet on the target from the first second, focus never capped, the trinket held for the second window, and no death to note."
 
 -- The training dummies (modules/Dummies.lua, race plan Task A2): the categories, the captures' line
 -- and `/ct dummy`
@@ -1251,8 +1271,8 @@ L["Toast scale"] = "Toast scale"
 L["The toast's size. It grows and shrinks about the place you dragged it to. 0.5 to 2.0."] =
     "The toast's size. It grows and shrinks about the place you dragged it to. 0.5 to 2.0."
 L["Test toast"] = "Test toast"
-L["Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position (General > Master controls) puts it back."] =
-    "Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position (General > Master controls) puts it back."
+L["Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position, on the General page > Master controls, puts it back."] =
+    "Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position, on the General page > Master controls, puts it back."
 L["New best:"] = "New best:"
 L["%s DPS, %s better than previous best (%s)"] = "%s DPS, %s better than previous best (%s)"
 L["Default"] = "Default"
@@ -1313,7 +1333,6 @@ L["Docked drawer"] = "Docked drawer"
 L["Detached window"] = "Detached window"
 L["Order and display"] = "Order and display"
 L["What to show"] = "What to show"
-L["Colors"] = "Colors"
 L["Storage"] = "Storage"
 L["Docked in the DPS HUD"] = "Docked in the DPS HUD"
 L["In its own window"] = "In its own window"
@@ -1330,14 +1349,13 @@ L["Record your casts, your pet's casts, the buffs you gain and lose, the debuffs
 L["Show the Combat Sequence"] = "Show the Combat Sequence"
 L["Open the Combat Sequence now, docked in the DPS HUD or in its own window. The HUD's Combat Sequence control and /ct sequence toggle it too."] =
     "Open the Combat Sequence now, docked in the DPS HUD or in its own window. The HUD's Combat Sequence control and /ct sequence toggle it too."
-L["Where it lives"] = "Where it lives"
+L["Where it shows"] = "Where it shows"
 L["Where the Combat Sequence lives"] = "Where the Combat Sequence lives"
 L["Docked: a drawer under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider companion window with an Info column. The drawer's detach mark and the window's dock mark switch it too."] =
     "Docked: a drawer under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider companion window with an Info column. The drawer's detach mark and the window's dock mark switch it too."
 L["Show the filter chips"] = "Show the filter chips"
 L["Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the drawer's heading shows and hides them too."] =
     "Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the drawer's heading shows and hides them too."
-L["Filter chips"] = "Filter chips"
 L["Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the window's title bar shows and hides them too."] =
     "Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the window's title bar shows and hides them too."
 L["Rows shown"] = "Rows shown"
@@ -1351,13 +1369,14 @@ L["How many events the window shows at a time. Needs Fill the window with rows o
     "How many events the window shows at a time. Needs Fill the window with rows off."
 L["Place"] = "Place"
 L["Lock the window"] = "Lock the window"
-L["Stop the window from being dragged or resized. General > Master controls' Lock frame locks it too."] =
-    "Stop the window from being dragged or resized. General > Master controls' Lock frame locks it too."
-L["Look"] = "Look"
-L["The size of the window, its text included."] = "The size of the window, its text included."
+L["Stop the window from being dragged or resized. Lock frame, on the General page > Master controls, locks it too."] =
+    "Stop the window from being dragged or resized. Lock frame, on the General page > Master controls, locks it too."
+L["Lock, scale and opacity"] = "Lock, scale and opacity"
+L["The size of the window, its text included. Multiplied by Master scale on the General page > Master controls."] =
+    "The size of the window, its text included. Multiplied by Master scale on the General page > Master controls."
 L["Window opacity"] = "Window opacity"
-L["How opaque the window is, its background and its text together, over the DPS HUD's own opacity."] =
-    "How opaque the window is, its background and its text together, over the DPS HUD's own opacity."
+L["How opaque the window is, its background and its text together. Multiplied by Master opacity on the General page > Master controls."] =
+    "How opaque the window is, its background and its text together. Multiplied by Master opacity on the General page > Master controls."
 L["Order"] = "Order"
 L["Sort order"] = "Sort order"
 L["Newest first puts the newest event at the top; oldest first puts it at the bottom. A click on the Time header flips it. Either way the sequence keeps the newest event in view until you scroll away."] =
@@ -1381,7 +1400,6 @@ L["Show Interrupted, for a cast that was cut short, in its own column, where the
 L["Show the Spell column"] = "Show the Spell column"
 L["Show the spell and its icon. Time and Event always show."] =
     "Show the spell and its icon. Time and Event always show."
-L["Events"] = "Events"
 L["Your casts"] = "Your casts"
 L["Show the spells you cast."] = "Show the spells you cast."
 L["Your pet's casts"] = "Your pet's casts"
@@ -1395,7 +1413,6 @@ L["Show the debuffs you put on your target, and when each one ends."] =
     "Show the debuffs you put on your target, and when each one ends."
 L["Deaths"] = "Deaths"
 L["Show your death."] = "Show your death."
-L["Filters"] = "Filters"
 L["Show auto attacks"] = "Show auto attacks"
 L["Show Auto Shot and Shoot among your casts. Off, they are hidden. A fight's saved sequence never keeps them."] =
     "Show Auto Shot and Shoot among your casts. Off, they are hidden. A fight's saved sequence never keeps them."
@@ -1406,6 +1423,7 @@ L["Tint the rows of debuffs going on and of long-cooldown casts. Off, every row 
 L["Save a sequence with each fight"] = "Save a sequence with each fight"
 L["Keep each stored fight's Combat Sequence, for the Combat Sequence section of its Results detail. Takes hold from the next fight."] =
     "Keep each stored fight's Combat Sequence, for the Combat Sequence section of its Results detail. Takes hold from the next fight."
+L["Limits"] = "Limits"
 L["Lines kept per fight"] = "Lines kept per fight"
 L["The most lines a fight's saved sequence keeps, the newest. More lines make the saved history larger."] =
     "The most lines a fight's saved sequence keeps, the newest. More lines make the saved history larger."

@@ -36,8 +36,11 @@ local DOT = " \194\183 "
 --- The view the idle body draws: { state = "noTarget" | "empty" | "best", record, who, kind, length }.
 --- @param target table|nil  Identity's target snapshot
 --- @param length number  the length Arm Race would arm
+--- @param who table|nil  the character the board is read for (Identity.Who() when nil; a sample's own)
+--- @param bestFor function|nil  the best's reader (Bests.For when nil; the sample history's,
+---   ResultsSource.BestFor, for the held sample idle body, test-sim 2026-12-09 TS-9)
 --- @return table
-function Best.View(target, length)
+function Best.View(target, length, who, bestFor)
     local v = { length = length }
     local id = type(target) == "table" and target.creatureID or nil
     local kind = NS.Dummies.CategoryOf(id)
@@ -45,10 +48,10 @@ function Best.View(target, length)
         v.state = "noTarget"
         return v
     end
-    local who = NS.Identity.Who()
+    who = who or NS.Identity.Who()
     v.who, v.kind = who, kind
     local probe = { who = who, identity = { targetCreatureID = id }, race = { kind = kind, length = length } }
-    v.record = NS.Bests.For(probe)
+    v.record = (bestFor or NS.Bests.For)(probe)
     v.state = v.record and "best" or "empty"
     return v
 end

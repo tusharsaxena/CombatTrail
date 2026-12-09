@@ -152,6 +152,18 @@ end)
 
 -- ── the fights (both clients) ──────────────────────────────────────────────────────────────────
 
+-- A real toast is the player's own data: no mode tag on its title, also while test mode is on.
+test("toast: a real new best's title line carries no mode tag", function()
+    local NS = fightsOn(fresh())
+    save(NS, rec(NS, { dps = 1000 }))
+    save(NS, rec(NS, { dps = 1500 }))
+    assertTrue(shownKey(NS) ~= nil, "the second fight toasts")
+    local title = T_(NS):Frame().combatTrail.title:GetText()
+    assertTrue(title:find(NS.L["TEST"], 1, true) == nil and title:find(NS.L["SIM"], 1, true) == nil,
+        "a real toast is tagged: " .. title)
+    assertEqual(payload(NS).title, NS.BestToast.Payload(rec(NS, { dps = 1500 }), 50, rec(NS)).title)
+end)
+
 test("toast: a new fight best raises the toast; a board's first fight does not", function()
     local NS = fightsOn(fresh())
     save(NS, rec(NS, { id = "first", dps = 1000 }))
@@ -285,6 +297,11 @@ test("toast: Test toast queues a sample, and a second click replaces it", functi
     local NS = fresh()
     assertTrue(NS.BestToast.Test())
     assertEqual(shownKey(NS), NS.BestToast.SAMPLE)
+    -- A toast carries no strip, so a sample says TEST in its own title line (preview-mode, the toast
+    -- and call-out bullet; test-sim B3). red under: BestToast.Test's payload with no tag
+    local title = T_(NS):Frame().combatTrail.title:GetText()
+    assertTrue(title:find(NS.L["TEST"], 1, true) ~= nil, "the title says TEST: " .. title)
+    assertTrue(title:find(NS.L["New best:"], 1, true) ~= nil, "and still New best:")
     assertTrue(payload(NS).detail:find("better than previous best", 1, true) ~= nil)
     assertTrue(NS.BestToast.Test())
     assertEqual(T_(NS):Stats().waiting, 0, "the second sample replaced the first")

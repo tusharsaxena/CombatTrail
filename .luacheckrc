@@ -27,7 +27,7 @@ read_globals = {
     -- multi-school mask's name, and the clock time a line was seen at
     "UnitCanAttack", "GetSchoolString", "date",
     -- the lanes' visibility context (modules/LaneVisibility.lua)
-    "IsMounted", "IsResting", "IsInInstance",
+    "IsMounted", "IsResting", "IsInInstance", "IsInGroup",
     -- Blizzard's Edit Mode callbacks, which show the lanes' edit overlay (modules/LaneAnchor.lua)
     "EventRegistry",
     -- a lane icon's spell tooltip (modules/LaneRender.lua)

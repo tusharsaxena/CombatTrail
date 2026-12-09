@@ -30,6 +30,8 @@ local _, NS = ...
 -- race-died) says FAILED as it ends, and a read that is a new best says NEW_BEST beside its toast
 -- (Countdown.SampleSay of Countdown.EndWord and ResultWord: a real race's rule, callout plan row C9). No scenario is canceled or runs out of time past its buzzer,
 -- so CANCELED and TIME_UP are never said. The preview's stop takes them down (modules/Preview.lua).
+-- race-died's early end also puts the player's death (a DIES line) on its sample Combat Sequence
+-- (Preview.SequenceLine, test-sim 2026-12-09 TS-7).
 --
 -- NOTHING REACHES THE BUS OR THE STORE, as every sample (modules/Preview.lua's header): the windows are
 -- called directly, the record lives in the sample history only, and NS.Race never moves. The one
@@ -162,6 +164,11 @@ local function stopRace(fight, early)
         combatAt = scen.endAt
         RS.Set({ state = ST().STOPPING })
         endCombat(fight, scen.endAt)
+        -- race-died's death closes its Combat Sequence (test-sim 2026-12-09 TS-7), through the sample seam.
+        if scen.died then
+            local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
+            NS.Preview.SequenceLine(scen.endAt + NS.MockFights.FIRST_HIT, K.DIES, U.player)
+        end
         readAt = scen.endAt + NS.RaceScoring.QUIET_BEFORE_READ
     else
         combatAt = length + combatEndOf(scen)

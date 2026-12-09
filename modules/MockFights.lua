@@ -9,7 +9,7 @@ local _, NS = ...
 -- hunters on the player's realm. Nothing is written to NS.db: the Results window reads the history
 -- through modules/Results_Source.lua's sample seam, the HUD hears the sample fight from
 -- modules/Preview.lua and modules/Sim.lua, never from the bus, and no talent loadout is interned
--- (a sample record carries none).
+-- (a sample record carries its talents inline, as it carries its gear: Loadouts.TalentsOf, TS-8).
 --
 -- ONE FIGHT, ONE PLAN. A sample fight is built the way a real one comes about: a PLAN of what
 -- happened (its casts and every damage hit, from the client's rotation in modules/MockRotations.lua,
@@ -63,6 +63,10 @@ local CLIENT = FOREVER and {
               crit = 24.31, hasteRating = 6480, haste = 21.60, masteryRating = 4380, mastery = 42.15,
               versRating = 2310, vers = 7.11 },
     gear = { [1] = "212000", [5] = "212002", [7] = "212004", [13] = "212454", [16] = "212395" },
+    -- Its talents inline too (Loadouts.TalentsOf, test-sim 2026-12-09 TS-8): a made-up loadout on the
+    -- Dark Ranger hero tree (Black Arrow is in the rotation), with no import string, since a made-up one
+    -- could not open a tree. WoW Forever's talents line reads `trees` above instead.
+    talents = { specID = 253, name = "Single target", heroName = "Dark Ranger" },
 }
 MockFights.SCALE = CLIENT.scale
 
@@ -102,21 +106,44 @@ local function samplePeople()
 end
 local HUNTER, CROWD = samplePeople()
 local ALT = CROWD.HUNTER or NAMELESS
+-- The name a person carries on this client (preview-mode, *Sample characters*, rule 3; forever-quirks-
+-- §4; test-sim 2026-12-09 TS-4): on WoW Forever the whole "First Surname" the client names a character
+-- by (the library's `fullName`), on Retail the one word beside its realm.
+local function nameOf(row) return FOREVER and row.fullName or row.name end
 --- The crowd's first `classFile`'s name, or the unknown name.
-local function crowdName(classFile) return (CROWD[classFile] or NAMELESS).name end
+local function crowdName(classFile) return nameOf(CROWD[classFile] or NAMELESS) end
 MockFights.REALM = HUNTER.realm
 local CHARS = {
-    me = { name = HUNTER.name, ilvl = FOREVER and 66.2 or 721.4, pet = HUNTER.pet },
-    alt = { name = ALT.name, ilvl = FOREVER and 63.0 or 716.0, pet = ALT.pet },
+    me = { name = nameOf(HUNTER), ilvl = FOREVER and 66.2 or 721.4, pet = HUNTER.pet },
+    alt = { name = nameOf(ALT), ilvl = FOREVER and 63.0 or 716.0, pet = ALT.pet },
 }
 
 -- ── the boards ──────────────────────────────────────────────────────────────────────────────────
 -- What a fight was against, as a fight's snapshot and encounter carry it (modules/Identity.lua reads
--- them into the identity, so a sample's board key is a real one's). Names are made up.
+-- them into the identity, so a sample's board key is a real one's). The content is real and the
+-- client's own (test-sim 2026-12-09 TS-6; clients-§5, picked once at FILE SCOPE): Midnight's on
+-- Retail; on WoW Forever Molten Core, Stratholme and Winterspring, each map and encounter ID checked in
+-- the `wowf` DB2 (Map, DungeonEncounter, 1.60.1.71346) and each creature in ForeverDB (v2026.11.27.57).
+-- The board KEYS are the same on both clients (Preview.BOARD and the sim's scenarios name them), so
+-- on WoW Forever "vorasius" is Lucifron's board, "averzian" Magmadar's and "salhadaar" Ragnaros's.
+
+local CONTENT = FOREVER and {
+    raid = { "Molten Core", 409 },
+    bosses = { vorasius = { 663, "Lucifron", 12118 }, averzian = { 664, "Magmadar", 11982 },
+               salhadaar = { 672, "Ragnaros", 11502 } },
+    dungeon = { "Stratholme", 329, 484, "Baron Rivendare", 10440 },
+    world = { "Winterspring", "Winterfall Ursa", 7438 },
+} or {
+    raid = { "The Voidspire", 2912 },
+    bosses = { vorasius = { 3176, "Vorasius", 240432 }, averzian = { 3177, "Imperator Averzian", 240435 },
+               salhadaar = { 3179, "Fallen-King Salhadaar", 240437 } },
+    dungeon = { "Murder Row", 2813, 3101, "Gutterlord Vex", 241102 },
+    world = { "Eversong Woods", "Gorehide Alpha", 247010 },
+}
 
 local function raid(encounterID, name, creatureID, diff)
     return {
-        where = { instanceType = "raid", instanceName = "The Voidspire", instanceID = 2912,
+        where = { instanceType = "raid", instanceName = CONTENT.raid[1], instanceID = CONTENT.raid[2],
                   difficultyID = diff[1], difficultyName = L[diff[2]] },
         encounter = { id = encounterID, name = name, difficultyID = diff[1] },
         target = { name = name, creatureID = creatureID },
@@ -128,26 +155,32 @@ local function keystone()
              difficultyName = L["Mythic Keystone"], keystoneLevel = 12 }
 end
 
+local function boss(key, diff)
+    local e = CONTENT.bosses[key]
+    return raid(e[1], e[2], e[3], diff)
+end
+
 local function boards()
+    local d, w = CONTENT.dungeon, CONTENT.world
     local out = {
-        vorasius = raid(3176, "Vorasius", 240432, CLIENT.raid),
-        averzian = raid(3177, "Imperator Averzian", 240435, CLIENT.raid),
+        vorasius = boss("vorasius", CLIENT.raid),
+        averzian = boss("averzian", CLIENT.raid),
         -- The sim's "first" scenario fights here: no history row names it.
-        salhadaar = raid(3179, "Fallen-King Salhadaar", 240437, CLIENT.raid),
+        salhadaar = boss("salhadaar", CLIENT.raid),
         dungeon = {
-            where = { instanceType = "party", instanceName = "Murder Row", instanceID = 2813, difficultyID = 1,
+            where = { instanceType = "party", instanceName = d[1], instanceID = d[2], difficultyID = 1,
                       difficultyName = L["Normal"] },
-            encounter = { id = 3101, name = "Gutterlord Vex", difficultyID = 1 },
-            target = { name = "Gutterlord Vex", creatureID = 241102 },
+            encounter = { id = d[3], name = d[4], difficultyID = 1 },
+            target = { name = d[4], creatureID = d[5] },
         },
         bg = { where = { instanceType = "pvp", instanceName = "Warsong Gulch", instanceID = 489, difficultyID = 0,
                          maxPlayers = 10, pvpBracket = "10" },
                target = { name = crowdName("SHAMAN") } },
-        world = { where = { instanceType = "none", instanceName = "Eversong Woods", difficultyID = 0 },
-                  target = { name = "Gorehide Alpha", creatureID = 247010 } },
+        world = { where = { instanceType = "none", instanceName = w[1], difficultyID = 0 },
+                  target = { name = w[2], creatureID = w[3] } },
     }
     if not NS.Compat.ForClient(RETAIL) then return out end
-    out.vorasiusM = raid(3176, "Vorasius", 240432, { 16, "Mythic" })
+    out.vorasiusM = boss("vorasius", { 16, "Mythic" })
     out.gale = { where = keystone(), encounter = { id = 3056, name = "Restless Gale", difficultyID = 8 },
                  target = { name = "Restless Gale", creatureID = 231606 } }
     out.ravager = { where = keystone(), target = { name = "Spire Ravager", creatureID = 245017 } }
@@ -172,7 +205,8 @@ end
 
 -- The history: { who, board, ago (hours), len (s), dps (thousands on Retail), chart?, note?,
 -- noMajor? (missed its long cooldowns), noPet?, dry? (no potion) }. A board this client lacks is
--- left out of its history.
+-- left out of its history. The newest open-world fight's note is exactly Recorder.NOTE_MAX characters,
+-- so a full note's wrapping is drawn on both clients (test-sim 2026-12-09 TS-17).
 local HISTORY = {
     { "me", "vorasius", 2, 252, 186.9, chart = true, note = "Sample note: every cooldown in the opener" },
     { "me", "vorasius", 50, 271, 182.9 },
@@ -205,7 +239,8 @@ local HISTORY = {
     { "me", "bg", 105, 71, 124.0 },
     { "me", "arena", 10, 92, 98.2 },
     { "me", "arena", 34, 105, 95.6 },
-    { "me", "world", 12, 41, 142.0 },
+    { "me", "world", 12, 41, 142.0,
+      note = "Sample note: an open-world pull, every cooldown lined up with the opener, the pet on the target from the first second, focus never capped, the trinket held for the second window, and no death to note." },
     { "me", "world", 60, 36, 139.5 },
     { "alt", "world", 84, 44, 131.8 },
     { "me", "dummy", 1, 90, 178.0, chart = true, note = "Sample note: a clean dummy pull" },
@@ -259,6 +294,7 @@ local function either(r, spread) return (r() * 2 - 1) * spread end
 local function round1(v) return math.floor(v * 10 + 0.5) / 10 end
 
 local function rowOn(row, o)
+    if row.onPlayer then return false end   -- a sequence aura alone (TS-7): no cast, no damage
     if row.major and o.noMajor then return false end
     if (row.pet or row.echo) and o.noPet then return false end
     if row.use == "potion" and o.dry then return false end
@@ -285,10 +321,22 @@ local function castHits(plan, row, t, size, r)
     for i = 1, row.ticks do addHit(plan, t + i * row.gap, id, size, pet, r) end
 end
 
+-- Whether the plan's one ruled interruption falls on this cast (test-sim 2026-12-09 TS-14): the first
+-- cast of the player's that deals damage inside `plan.cut`'s window, in rotation order, so the lanes'
+-- interrupted mark is on screen in test mode's held window and in a sim by rule, not by the seed's
+-- 2 percent. The seeded roll is drawn first either way, so the rest of the plan does not shift for it.
+local function ruledCut(plan, row, t)
+    local w = plan.cut
+    if not w or w.done or row.none or row.pet or t <= w[1] or t > w[2] then return false end
+    w.done = true
+    return true
+end
+
 -- One cast of `row` at `t`: the lanes' casts, the usage's uses and the damage.
 local function castOnce(plan, row, t, size, r)
     if row.passive then return castHits(plan, row, t, size, r) end
     local cut = not row.none and r() < INTERRUPT
+    if not cut then cut = ruledCut(plan, row, t) end
     addCast(plan, t, row.id, row.pet, cut)
     if cut then return end
     if row.echo then addCast(plan, t + ECHO, row.echo, true, false) end
@@ -331,10 +379,12 @@ local function settle(plan, damage)
 end
 
 --- The plan of one fight: what was cast and every damage hit, `damage` in all over `length` s.
---- @param o table  { id, length, damage, noMajor?, noPet?, dry? }
+--- `cut` { from, to } rules one interrupted cast inside that window (TS-14, ruledCut).
+--- @param o table  { id, length, damage, noMajor?, noPet?, dry?, cut? }
 --- @return table plan  { id, length, casts, cooldowns, hits, uses }
 function MockFights.Plan(o)
-    local plan = { id = o.id, length = o.length, casts = {}, cooldowns = {}, hits = {}, uses = {} }
+    local plan = { id = o.id, length = o.length, casts = {}, cooldowns = {}, hits = {}, uses = {},
+                   cut = type(o.cut) == "table" and { o.cut[1], o.cut[2] } or nil }
     local r = seeded(o.id)
     for _, row in ipairs(NS.MOCK_ROTATION) do
         if rowOn(row, o) then playRow(plan, row, r) end
@@ -460,7 +510,8 @@ end
 -- What a real fight's capture would have heard of the plan (modules/CombatLog.lua's saved line
 -- shape): each plan cast a CAST line (the player's or the pet's, an interrupted one marked), and the
 -- made-up auras of the rotation's `buff` and `debuff` rows: a buff on the player, a debuff the player
--- put on the target (the sequence's one target, `g` 1). A cast whose aura is still up refreshes it,
+-- put on the target (the sequence's one target, `g` 1); and its `onPlayer` rows, a debuff on the player
+-- (TS-7). A cast whose aura is still up refreshes it,
 -- which is no line (as UNIT_AURA's refresh is none); an aura that runs out inside the fight is its
 -- loss line, one that would outlast it has none. Pure: read from the plan alone, no generator.
 
@@ -508,6 +559,22 @@ local function byLine(a, b)
     return a.o < b.o
 end
 
+-- The rotation's made-up debuffs on the player (its `onPlayer` rows, test-sim 2026-12-09 TS-7): gained
+-- on their own clock, lost when they run out inside the fight; no cast puts them on.
+local function playerDebuffs(out, length)
+    local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
+    for _, row in ipairs(NS.MOCK_ROTATION) do
+        if row.onPlayer then
+            local t = row.from
+            while t < length do
+                line(out, t, K.DEBUFF_ON, U.player, row.id)
+                if t + row.onPlayer <= length then line(out, t + row.onPlayer, K.DEBUFF_OFF, U.player, row.id) end
+                t = t + row.every
+            end
+        end
+    end
+end
+
 --- The plan's Combat Sequence, oldest first, in the saved log's shape ({ t, k, u, id?, f?, g? }),
 --- every line of the plan (MockFights.Record keeps the newest a saved fight keeps). Made once per
 --- plan and kept on it (`plan.sequence`): read it, never change it.
@@ -524,6 +591,7 @@ function MockFights.SequenceOf(plan)
         local cur = up[id]
         if cur.till <= plan.length then auraLine(out, cur, false, cur.till) end
     end
+    playerDebuffs(out, plan.length)
     table.sort(out, byLine)
     for _, e in ipairs(out) do e.o = nil end
     plan.sequence = out
@@ -603,6 +671,8 @@ function MockFights.Record(o, plan)
         dps = round1(merged / o.length), meterDps = round1(merged / math.ceil(o.length)),
         spells = NS.CastCodec.EncodeSpells(final.merged.spells), casts = NS.CastCodec.Encode(plan.casts),
         cooldowns = plan.cooldowns, gear = copy(CLIENT.gear), stats = copy(CLIENT.stats), usage = usageOf(plan),
+        talents = CLIENT.talents and { specID = CLIENT.talents.specID, name = L[CLIENT.talents.name],
+                                       heroName = L[CLIENT.talents.heroName] } or nil,
         targets = targetsOf(ident, merged),
         logTargets = { { name = ident and ident.targetName or nil } },
         note = o.note, client = NS.Compat.ClientKey(), build = buildOf(), version = NS.version,
@@ -652,7 +722,7 @@ end
 --- A sample fight against `data` (the sample history) on board `o.board`: its DPS set `o.factor`
 --- against the main hunter's best there (a board with none fights at the main hunter's best DPS of
 --- the history's first row).
---- @param o table  { id, board, length, factor? }
+--- @param o table  { id, board, length, factor?, cut? (Plan's) }
 --- @param data table  MockFights.Dataset's
 --- @return table sample  { fight, plan, who, ident, best|nil, dps }
 function MockFights.Sample(o, data)
@@ -663,7 +733,7 @@ function MockFights.Sample(o, data)
     local best = key and NS.Bests.Compute(data and data.fights or {})[key] or nil
     local dps = HISTORY[1][5] * CLIENT.scale
     if best and o.factor then dps = best.dps * o.factor end
-    local plan = MockFights.Plan({ id = o.id, length = o.length, damage = dps * o.length })
+    local plan = MockFights.Plan({ id = o.id, length = o.length, damage = dps * o.length, cut = o.cut })
     local fight = MockFights.Fight({ id = o.id, board = o.board, who = who, plan = plan })
     return { fight = fight, plan = plan, who = who, ident = ident, best = best, dps = dps, board = o.board }
 end

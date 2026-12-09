@@ -18,7 +18,11 @@ local _, NS = ...
 -- slot (an on-use trinket or a potion: the Usage section's sample), buff (a cast that puts a buff on
 -- the player for this many seconds) or debuff (one that puts a debuff on the target for this many
 -- seconds): the sample Combat Sequence's made-up aura lines (MockFights.SequenceOf, owner feedback
--- round 4, R4-CT-01), never read for damage }.
+-- round 4, R4-CT-01), never read for damage }. A row with `onPlayer` (seconds) is no cast at all: a
+-- debuff the player gains at `from` and every `every` seconds after, lost `onPlayer` seconds later,
+-- for the sequence's *Debuffs on you* rows alone (test-sim 2026-12-09 TS-7): no cast, no damage, no
+-- lane icon. Recently Bandaged (11196) on both clients, checked in each client's SpellName (wow
+-- 12.1.7.71368, wowf 1.60.1.71346).
 --
 -- The spell and item IDs are the clients' own as far as they are known. On WoW Forever (1.60.1 build
 -- 70938, /ct test and /ct sim, 2026-11-14) these drew their names in game: Bestial Wrath 19574, Rapid
@@ -46,6 +50,7 @@ NS.MockRotations = {
         { id = 6603, hit = 0.3, from = 1.1, every = 2, passive = true, pet = true },       -- Auto Attack
         { id = 443124, from = 0.5, every = 120, cd = 120000, none = true, use = "gear", item = 212454, slot = 13 },
         { id = 431932, from = 1.0, every = 300, cd = 300000, none = true, use = "potion", item = 212265 },
+        { id = 11196, from = 6.0, every = 70, onPlayer = 60 },                             -- Recently Bandaged
     },
     Forever = {
         { id = 19574, from = 0.4, every = 120, cd = 120000, none = true, major = true },   -- Bestial Wrath
@@ -60,6 +65,7 @@ NS.MockRotations = {
         { id = 6603, hit = 0.5, from = 1.1, every = 2, passive = true, pet = true },       -- Auto Attack
         { id = 24352, from = 0.5, every = 120, cd = 120000, none = true, use = "gear", item = 19991, slot = 13 },
         { id = 17531, from = 1.0, every = 120, cd = 120000, none = true, use = "potion", item = 13444 },
+        { id = 11196, from = 6.0, every = 70, onPlayer = 60 },                             -- Recently Bandaged
     },
 }
 

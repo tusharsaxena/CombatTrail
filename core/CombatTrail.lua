@@ -231,9 +231,11 @@ function NS.IsTestMode()
 end
 
 --- The Test mode row's own set: start or stop test mode (a start takes the options queued for it:
---- `/ct test race`'s, modules/Preview.lua TestRace).
+--- `/ct test race`'s, modules/Preview.lua TestRace). It takes a value: false ends test mode and nothing
+--- else, so Reset all settings (the row's default, LibKa0s OptionsComposeMaster minor 2) or a
+--- `/ct set general.testMode false` leaves a running sim alone, and says nothing while test mode is off.
 function NS.SetTestMode(on)
-    if on then NS.Preview.Start() else NS.Preview.Stop() end
+    if on then NS.Preview.Start() elseif NS.IsTestMode() then NS.Preview.Stop() end
 end
 
 --- `/ct test` and the launcher's Test mode entry: through the row's write seam, so the box follows.
@@ -242,7 +244,7 @@ function NS.ToggleTestMode()
     return NS.SetByPath("general.testMode", not NS.IsTestMode())
 end
 
---- `/ct test race [armed|running|result]` (Race mode, Retail): test mode holding a sample race.
+--- `/ct test race [idle|armed|running|result]` (Race mode, Retail): test mode holding a sample race.
 function NS.TestRace(word)
     if refused() then return false end
     return NS.Preview.TestRace(word)

@@ -48,9 +48,26 @@ local function toastKey(NS)
     return key
 end
 
+-- The shown toast's title line, as drawn on the shell's frame (modules/BestToast.lua's build).
+local function toastTitle(NS)
+    local w = NS.BestToast.Instance():Frame().combatTrail
+    return w and w.title:GetText() or ""
+end
+
+local function has(text, word)
+    return type(text) == "string" and text:find(word, 1, true) ~= nil
+end
+
 local function said(NS)
     local st = NS.Callout:Stats()
     return st.shown and st.key or nil
+end
+
+-- The mode tag the call-out draws under its word (LibKa0s Callout minor 8): a sample's call-out says
+-- TEST or SIM in its own text (preview-mode, the toast and call-out bullet; test-sim C5).
+local function tag(NS)
+    local st = NS.Callout:Stats()
+    return st.shown and st.tag or nil
 end
 
 -- One client frame: every armed OnUpdate runs (the call-out's frame clock).
@@ -127,7 +144,8 @@ test("showcase: every WoW Forever sample spell row is one the client names; Mult
     for _, row in ipairs(rows) do
         assertTrue(row.id ~= 25294, "Multi-Shot rank 5 is unknown to the Forever client")
         if row.id == 2643 then multi = row end
-        if not row.use and row.id ~= 2643 then
+        -- A made-up aura on the player is a sequence line, not a spell row (TS-7; SM-CT-M14 reads it).
+        if not row.use and not row.onPlayer and row.id ~= 2643 then
             assertTrue(FOREVER_SEEN[row.id] == true, "a spell seen drawing a name in game: " .. tostring(row.id))
         end
     end
@@ -157,9 +175,18 @@ end)
 -- The sample characters (LibKa0s#87, preview-mode *Sample characters*): the main hunter is the
 -- library's protagonist for the running client, Sim.Sample()[1], and every name the showcase ships
 -- follows the convention: one capitalized word starting Sample or Mock, on a fixed sample realm.
-local function conventional(name)
+local function conventionalWord(name)
     return type(name) == "string" and #name >= 2 and #name <= 12 and name:match("^%u%l+$") ~= nil
         and (name:find("^Sample") ~= nil or name:find("^Mock") ~= nil)
+end
+
+-- A pet is one word on both clients; a character on WoW Forever is two, "First Surname" (TS-4).
+local function conventional(name, person)
+    if person and forever() and type(name) == "string" then
+        local first, surname = name:match("^(%S+) (%S+)$")
+        return conventionalWord(first) and conventionalWord(surname)
+    end
+    return conventionalWord(name)
 end
 
 test("showcase: the main hunter is the library's sample protagonist, Sim.Sample()[1]", function()
@@ -168,7 +195,8 @@ test("showcase: the main hunter is the library's sample protagonist, Sim.Sample(
     local row = NS.SimLib.Sample()[1]
     assertEqual(row.classFile, "HUNTER", "the shared protagonist is a hunter")
     local me = NS.MockFights.Character("me")
-    assertEqual(me.name, row.name, "the name is the shared set's")
+    -- WoW Forever names a character by "First Surname" (TS-4, the case below).
+    assertEqual(me.name, forever() and row.fullName or row.name, "the name is the shared set's")
     assertEqual(me.realm, row.realm, "the realm is the shared set's")
     assertEqual(me.petName, row.pet, "the pet is the shared set's")
     assertEqual(me.petName, "Mockfang")
@@ -180,12 +208,12 @@ test("showcase: every sample name follows the convention (Sample or Mock, a fixe
     local NS = S.NS
     for _, key in ipairs({ "me", "alt" }) do
         local who = NS.MockFights.Character(key)
-        assertTrue(conventional(who.name), key .. "'s name: " .. tostring(who.name))
+        assertTrue(conventional(who.name, true), key .. "'s name: " .. tostring(who.name))
         assertTrue(conventional(who.petName), key .. "'s pet: " .. tostring(who.petName))
         assertTrue(who.realm == "Samplerealm" or who.realm == "Mockrealm", key .. "'s realm: " .. tostring(who.realm))
     end
     for _, r in ipairs(NS.MockFights.Dataset().fights) do
-        assertTrue(conventional(r.who.name), r.id .. ": " .. tostring(r.who.name))
+        assertTrue(conventional(r.who.name, true), r.id .. ": " .. tostring(r.who.name))
         assertTrue(conventional(r.who.petName), r.id .. "'s pet: " .. tostring(r.who.petName))
     end
 end)
@@ -208,10 +236,11 @@ test("showcase: the alt hunter and the player targets are the library's seeded c
     local crowd = NS.SimLib.SampleCrowd(NS.Compat.ClientKey(), MF.CROWD_SIZE, MF.CROWD_SEED)
     local hunter = firstOf(crowd, "HUNTER")
     local alt = MF.Character("alt")
-    assertEqual(alt.name, hunter.name, "the alt is the crowd's first hunter")
+    local named = forever() and "fullName" or "name"   -- TS-4: "First Surname" on WoW Forever
+    assertEqual(alt.name, hunter[named], "the alt is the crowd's first hunter")
     assertEqual(alt.petName, hunter.pet, "with its pet")
     assertTrue(alt.name ~= MF.Character("me").name, "two characters")
-    assertEqual(MF.Board("bg").target.name, firstOf(crowd, "SHAMAN").name, "the battleground's shaman")
+    assertEqual(MF.Board("bg").target.name, firstOf(crowd, "SHAMAN")[named], "the battleground's shaman")
     if NS.Compat.IsForever() then
         assertEqual(MF.Board("arena"), nil, "no arena on WoW Forever")
     else
@@ -221,6 +250,80 @@ test("showcase: the alt hunter and the player targets are the library's seeded c
     assertEqual(firstOf(again, "HUNTER").name, hunter.name, "seeded: the same crowd every time")
 end)
 
+
+-- The identity's shape is the client's (test-sim 2026-12-09 TS-4; preview-mode, *Sample characters*,
+-- rule 3; forever-quirks-§4): on Retail a one-word name on a realm, on WoW Forever the whole "First
+-- Surname" a Forever client names a character by (the library's `fullName`), its realm a key the views
+-- never draw. That holds for the protagonist, the alt and the player targets alike.
+-- red under: the one-word name on WoW Forever.
+test("showcase: on WoW Forever every sample person is First Surname, as the client names one", function()
+    local S = fresh()
+    local NS, MF = S.NS, S.NS.MockFights
+    local client = NS.Compat.ClientKey()
+    local crowd = NS.SimLib.SampleCrowd(client, MF.CROWD_SIZE, MF.CROWD_SEED)
+    local want = forever() and "fullName" or "name"
+    assertEqual(MF.Character("me").name, NS.SimLib.Sample(client)[1][want], "the protagonist")
+    assertEqual(MF.Character("alt").name, firstOf(crowd, "HUNTER")[want], "the alt")
+    assertEqual(MF.Board("bg").target.name, firstOf(crowd, "SHAMAN")[want], "the battleground's player target")
+    for _, r in ipairs(MF.Dataset().fights) do
+        local spaced = r.who.name:find(" ", 1, true) ~= nil
+        assertEqual(spaced, forever(), r.id .. ": " .. r.who.name)
+    end
+end)
+
+-- The WoW Forever history fights Forever's own content (test-sim 2026-12-09 TS-6; preview-mode, *Kept
+-- current at every release*, currency): a 40-player raid, a 5-player dungeon, a battleground and a
+-- world zone the client has, each map and encounter ID checked in the `wowf` DB2 (Map,
+-- DungeonEncounter, 1.60.1.71346) and each creature in ForeverDB. Retail keeps its Midnight boards.
+-- red under: the shared Retail boards (The Voidspire, Murder Row, Eversong Woods) on WoW Forever.
+local FOREVER_CONTENT = {
+    ["Molten Core"] = 409, ["Stratholme"] = 329, ["Warsong Gulch"] = 489, ["Winterspring"] = false,
+}
+test("showcase: on WoW Forever every sample board is Forever content", function()
+    local S = fresh()
+    local MF = S.NS.MockFights
+    if not forever() then
+        assertEqual(MF.Board("vorasius").where.instanceName, "The Voidspire", "Retail keeps its raid")
+        return
+    end
+    local bosses = {}
+    for _, key in ipairs({ "vorasius", "averzian", "salhadaar", "dungeon", "bg", "world" }) do
+        local b = MF.Board(key)
+        local id = FOREVER_CONTENT[b.where.instanceName]
+        assertTrue(id ~= nil, key .. ": Forever content, not " .. tostring(b.where.instanceName))
+        if id then assertEqual(b.where.instanceID, id, key .. ": the client's map ID") end
+        if b.encounter then bosses[#bosses + 1] = b.encounter.name end
+    end
+    assertEqual(table.concat(bosses, ", "), "Lucifron, Magmadar, Ragnaros, Baron Rivendare", "the Forever bosses")
+    -- The sim's `first` board stays without a history row.
+    for _, h in ipairs(MF.HISTORY) do assertTrue(h[2] ~= "salhadaar", "no history row names the first board") end
+end)
+
+-- The lanes' interrupted mark is on screen in test mode and in a sim (test-sim 2026-12-09 TS-14): the
+-- plan's 2 percent chance per cast is seeded, so whether test mode's first fill (the LANE_BACK seconds
+-- up to the held moment) or a 15 s scenario shows one is a fact of the seed, pinned here on each
+-- client rather than trusted.
+-- red under: a seed that gives the window no interrupted cast and no rule that marks one.
+test("showcase: test mode's held lane window and each 15 s scenario show an interrupted cast", function()
+    local S = fresh()
+    local NS, P = S.NS, S.NS.Preview
+    local function cutIn(plan, from, to)
+        for _, c in ipairs(plan.casts) do
+            if c.interrupted and c.t > from and c.t <= to then return true end
+        end
+        return false
+    end
+    assertTrue(NS.Preview.Start(), "test mode")
+    local held = P.STILL_AT + NS.MockFights.FIRST_HIT
+    local plan = NS.Hud.View().fight.plan
+    assertTrue(cutIn(plan, held - P.LANE_BACK, held), "the held window shows an interrupted cast")
+    NS.Preview.Stop()
+    for _, key in ipairs({ "newbest", "behind", "first" }) do
+        sim(S, key)
+        assertTrue(cutIn(NS.Sim.Sample().plan, 0, NS.Sim.LENGTH), key .. ": its 15 s show an interrupted cast")
+        NS.Preview.Stop()
+    end
+end)
 test("showcase: library absent, no sample person is named, and nothing raises", function()
     -- No name list of the addon's own, not even as a fallback (anti-pattern #128): with no
     -- LibKa0s-Sim-1.0 the hunters and the targets carry the unknown name the Results window shows.
@@ -308,7 +411,11 @@ test("showcase: test race result: the new-best toast and NEW_BEST; both go when 
     local NS = S.NS
     assertTrue(NS.Preview.TestRace("result"))
     assertEqual(toastKey(NS), NS.TOAST_PREVIEW, "the toast's preview")
+    -- red under: BestToast.ShowPreview's payload with no tag on its title line
+    assertTrue(has(toastTitle(NS), NS.L["TEST"]), "the toast's title says TEST: " .. toastTitle(NS))
     assertEqual(said(NS), "NEW_BEST", "the call-out says NEW_BEST")
+    -- red under: Countdown.SampleSay showing the stock word with no tag
+    assertEqual(tag(NS), NS.L["TEST"], "under it, test mode's tag")
     assertTrue(NS.Preview.SetRace("armed"))
     assertNil(toastKey(NS), "a switch takes the toast down")
     assertNil(said(NS), "and the call-out")
@@ -327,11 +434,16 @@ test("showcase: sim race-newbest: countdown to the sample's endsAt, STOP, then N
     sim(S, "race-newbest")
     play(S, NS.MockFights.FIRST_HIT + 25.5)
     assertEqual(NS.Callout:Stats().endsAt, NS.RaceSample.EndsAt(), "counted to the sample's endsAt")
+    -- red under: the sample race's countdown, STOP and NEW_BEST handed to the call-out with no tag
+    assertEqual(tag(NS), NS.L["SIM"], "the sample's numbers carry the sim's tag")
     play(S, 4.8)
     assertEqual(said(NS), "STOP", "STOP at the buzzer")
+    assertEqual(tag(NS), NS.L["SIM"], "and so does its STOP")
     playUntil(S, function() return NS.RaceWindow.View().key == "result" end, 12)
     assertEqual(toastKey(NS), "sim-race-newbest", "the new-best toast")
+    assertTrue(has(toastTitle(NS), NS.L["SIM"]), "the toast's title says SIM: " .. toastTitle(NS))
     assertEqual(said(NS), "NEW_BEST", "and NEW_BEST")
+    assertEqual(tag(NS), NS.L["SIM"], "and its NEW_BEST")
     untouched(S)
     NS.Preview.Stop()
     assertNil(toastKey(NS), "the stop takes the sim's toast down")
@@ -347,6 +459,7 @@ test("showcase: sim race-incomplete and race-died say FAILED as they end; race-b
         sim(S, key)
         play(S, NS.MockFights.FIRST_HIT + (key == "race-died" and 6 or 9) + 0.2)
         assertEqual(said(NS), "FAILED", key .. ": FAILED as it ends")
+        assertEqual(tag(NS), NS.L["SIM"], key .. ": with the sim's tag")
         play(S, 10)
         assertNil(toastKey(NS), key .. ": no toast")
         NS.Preview.Stop()
@@ -385,7 +498,13 @@ test("showcase: sim newbest toasts the fight (toast.fights) and says NEW_BEST on
     sim(S, "newbest")
     playUntil(S, function() return NS.Hud.State() == "over" end, NS.Sim.LENGTH + NS.Sim.SETTLE + 0.5, 0.25)
     assertEqual(toastKey(NS), "sim-newbest", "the new-best toast")
-    if NS.Callout then assertEqual(said(NS), "NEW_BEST", "the call-out says NEW_BEST") end
+    -- red under: a sample record's toast offered with no tag (both clients)
+    assertTrue(has(toastTitle(NS), NS.L["SIM"]), "the toast's title says SIM: " .. toastTitle(NS))
+    assertTrue(not has(toastTitle(NS), NS.L["TEST"]), "and not TEST")
+    if NS.Callout then
+        assertEqual(said(NS), "NEW_BEST", "the call-out says NEW_BEST")
+        assertEqual(tag(NS), NS.L["SIM"], "with the sim's tag")
+    end
     untouched(S)
     NS.Preview.Stop()
     assertNil(toastKey(NS), "the stop takes the toast down")

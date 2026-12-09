@@ -59,7 +59,7 @@ this page must agree with it (`tests/test_docs.lua` checks that every verb is he
 | `sequence` | `show`, `hide`, `toggle` or nothing (toggles), `detach`, `dock`: the Combat Sequence in its home, the DPS HUD's drawer or its own standalone window (`sequence.drawer.shown`, `sequence.home`, each a Combat Sequence page row written through `NS.SetByPath`); `/ct log` reaches it through the descriptor's `aliases` (`log = "sequence"`), and help lists `sequence` alone; opening it docked opens the HUD too; `pin` and `unpin` went with the attached state (owner feedback item 11); any other word prints the usage | no | `HudLog.OnVerb` |
 | `lock` | none | no | writes `general.locked` true; `NS.ApplyLocked`: the DPS HUD and the windows, never the lanes (owner feedback item 15) |
 | `unlock` | none | no | writes `general.locked` false; the HUD's and the windows' drag. The lanes stay as they are |
-| `test` | none; on Retail `race [armed\|running\|result]` (test mode holding a sample race in that state, running when none; Race mode off refuses it in one line) | no | `NS.ToggleTestMode`; `NS.TestRace` (modules/Preview.lua) |
+| `test` | none; on Retail `race [idle\|armed\|running\|result]` (test mode holding a sample race in that state, running when none; Race mode off refuses it in one line) | no | `NS.ToggleTestMode`; `NS.TestRace` (modules/Preview.lua) |
 | `sim` | nothing (the step panel), `start scenario`, a scenario, or `stop` | no | `NS.RunSimVerb` (modules/Sim.lua, the library's sim grammar) |
 | `purge` | none | no | `Retention.OnVerb` |
 | `probe` | nothing, `start`, `stop` | no | `Probe.OnVerb` |
@@ -82,6 +82,36 @@ the Race window and the HUD reaches further right (the Race window attached RIGH
 LEFT, the wider one attached TOP or BOTTOM), so it covers neither, and the Race window's show and hide dock a shown step window again
 (`Sim.Redock`; a hidden one stays hidden, a point dragged this session holds; callout plan row C12).
 
+**The refusals** (test-sim 2026-12-09 TS-3; preview-mode, *The in-game simulator*). Test mode and the
+sim each refuse in one line in combat, while a real fight is still being read and, on Retail, while a
+real race is armed or racing (`Preview.Refusal`). The sim also refuses while test mode is on (*Sim mode
+is not available in test mode.*), in an instance and in a group (`Preview.SimRefusal`, reading
+`NS.Compat.InInstance` and `InGroup` at call time), on every start route: `start <scenario>`, the bare
+scenario word, the step window's Start and the preview's own sim start. Test mode refuses while a sim
+runs (*Test mode is not available while a sim runs.*), so neither switches to the other in place; a
+refused start leaves its Master controls box unticked. A sim already playing is no refusal: a new
+scenario switches it in place. While a sim runs `/ct purge` refuses in one line (*Purge is not
+available while a sim runs.*) and the daily purge waits for it to end (TS-13).
+
+**What the sim does not play, and why** (test-sim 2026-12-09 TS-18; preview-mode, *Kept current at
+every release*: an event the player can meet has a scenario, or this list says why it has none).
+
+- *The HUD opens on the pull and fades N s after.* The sim opens the HUD itself and holds it, so its
+  steps stay readable beside it; the fade would start only after the card, the moment the Results
+  window opens. Covered by the HUD state cases (`tests/test_hud_states.lua`).
+- *Not saved: filtered out* and *Not saved: no readable character*. The first depends on the
+  player's own content filters, which the sim never writes; the second is a live-only fault. Covered
+  by the recorder cases (`tests/test_record.lua`).
+- *The pet is summoned or dismissed mid-fight.* The sample is a hunter whose pet is always out.
+  Covered by the lanes and meter cases.
+- *A training dummy is targeted: auto-show and auto-arm.* A scenario would have to answer the target
+  reads (`UnitGUID("target")`) through the seam, and the seam wraps nothing by design
+  (core/SimSetup.lua).
+- *A race resumed after `/reload`.* A reload ends every session-only store, the sim's included, so
+  it cannot be a scenario.
+- *On Retail, the call-out's CANCELED and TIME_UP, and a race restart.* Deferred (TS-10): a
+  `race-canceled` and a `race-restart` scenario cost more than the rare state they would show, and
+  TIME_UP needs a race that never reads, which a sample may not reach.
 Both verbs draw one fixed showcase (modules/MockFights.lua, modules/MockRaces.lua), the same on every
 character, and the alerts a scenario earns (callout plan row C6). Bare `/ct test` stays the HUD's,
 the lanes' and the Results window's alone: no toast, no call-out. `/ct test race result` adds the

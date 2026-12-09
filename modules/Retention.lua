@@ -167,9 +167,17 @@ local function arm(delay)
     end
 end
 
--- In combat, or while a fight is open or settling, the purge waits (docs/performance.md).
+-- A sim runs (its session or its fight): a destructive command waits for it or refuses (the Sim
+-- document's H5, test-sim 2026-12-09 TS-13). The purge touches only the real store, never the sample,
+-- but nothing destructive runs under a session.
+local function simRunning()
+    return NS.Sim ~= nil and type(NS.Sim.Running) == "function" and NS.Sim.Running() == true
+end
+
+-- In combat, while a fight is open or settling, or while a sim runs, the purge waits (docs/performance.md).
 local function busy()
     if InCombatLockdown and InCombatLockdown() then return true end
+    if simRunning() then return true end
     return NS.Fight ~= nil and NS.Fight.Current() ~= nil
 end
 
@@ -200,8 +208,13 @@ function Retention.Timer()
     return timer
 end
 
---- `/ct purge`: purge now and say how many fights went, in one line.
+--- `/ct purge`: purge now and say how many fights went, in one line; refused, in one line, while a
+--- sim runs (TS-13).
 function Retention.OnVerb()
+    if simRunning() then
+        NS.Print(L["Purge is not available while a sim runs."])
+        return 0
+    end
     local removed = Retention.Purge(time())
     if removed == 0 then
         NS.Print(L["No stored fight was old enough to remove."])

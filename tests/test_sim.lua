@@ -310,3 +310,148 @@ test("sim: the window's shown edge comes from the descriptor's panel.onShown, no
     assertFalse(session:IsPanelShown(), "the close mark hid the window")
     assertEqual(n[1], 1, "one repaint for the close mark")
 end)
+
+-- ── the refusals (test-sim 2026-12-09 TS-3; preview-mode, *The in-game simulator*, MUST refuse to
+-- start; LibKa0s-Sim-1.0's host contract H5) ──────────────────────────────────────────────────────
+-- Beside the preview's own (combat, a fight being read, a real race), the sim refuses while test mode
+-- is on, in an instance and in a group, each through NS.Compat read at call time; and test mode
+-- refuses while a sim session runs. Each refusal prints its one line and leaves nothing on.
+-- red under: Preview.Refusal alone as the sim's refusal (test mode switched to the sim in place).
+
+local function printedLine(M, line)
+    for _, l in ipairs(M.__printed()) do
+        if l:find(line, 1, true) then return true end
+    end
+    return false
+end
+
+local SIM_STARTS = {
+    { "the verb", function(NS) return NS.RunSimVerb("start newbest") end },
+    { "the bare scenario word", function(NS) return NS.RunSimVerb("behind") end },
+    { "the preview's sim start", function(NS) return NS.Preview.Start({ mode = "sim", scenario = "behind" }) end },
+}
+
+test("sim: refused in test mode, in an instance and in a group; test mode refused during a sim", function()
+    local NS, M = fresh()
+    -- Test mode on: every start route refuses, and test mode stays as it was.
+    assertTrue(NS.Preview.Start())
+    for _, s in ipairs(SIM_STARTS) do
+        M.__resetPrinted()
+        assertFalse(s[2](NS) == true, s[1] .. " refused in test mode")
+        assertTrue(printedLine(M, "Sim mode is not available in test mode."), s[1] .. ": its line")
+        assertEqual(NS.Preview.Mode(), "test", s[1] .. ": test mode stays")
+        assertFalse(NS.Sim.session:IsActive(), s[1] .. ": no session runs")
+    end
+    NS.Preview.Stop()
+    -- In an instance, then in a group.
+    for _, case in ipairs({ { "inInstance", "Sim mode is not available in an instance." },
+                            { "inGroup", "Sim mode is not available in a group." } }) do
+        M.__context[case[1]] = true
+        if case[1] == "inInstance" then M.__context.instanceType = "party" end
+        for _, s in ipairs(SIM_STARTS) do
+            M.__resetPrinted()
+            assertFalse(s[2](NS) == true, s[1] .. " refused (" .. case[1] .. ")")
+            assertTrue(printedLine(M, case[2]), s[1] .. ": " .. case[2])
+            assertFalse(NS.Preview.IsActive(), s[1] .. ": nothing on")
+            assertFalse(NS.Sim.session:IsActive(), s[1] .. ": no session runs")
+        end
+        M.__context[case[1]] = false
+        M.__context.instanceType = "none"
+    end
+    -- A sim running: test mode refuses, from its switch, and the sim plays on.
+    sim(NS, "newbest")
+    M.__resetPrinted()
+    NS.ToggleTestMode()
+    assertTrue(printedLine(M, "Test mode is not available while a sim runs."), "test mode's line")
+    assertEqual(NS.Preview.Mode(), "sim", "the sim plays on")
+    assertFalse(NS.IsTestMode(), "the Test mode row reads off")
+    assertFalse(NS.Preview.Start({ mode = "test" }), "the preview's test start refuses too")
+    NS.Preview.Stop()
+    assertTrue(NS.Preview.Start(), "free again once the sim stops")
+    NS.Preview.Stop()
+end)
+
+-- ── the seam's reach (test-sim 2026-12-09 TS-5; preview-mode, *The in-game simulator*, the seam's
+-- assertion; LibKa0s-Sim-1.0's host contract H2) ─────────────────────────────────────────────────
+-- core/SimSetup.lua declares every NS.Compat function pure when it builds the seam, so a member added
+-- to NS.Compat after it (a later file's) is neither wrapped nor declared, and the sim would reach the
+-- live client through it. After the whole addon loads with the library, the list is empty.
+-- red under: a Compat member added after core/SimSetup.lua (planted below, then removed).
+
+test("sim: the seam wraps every Compat member: Unwrapped() is empty after load", function()
+    local NS = fresh()
+    assertTrue(NS.SimLib ~= nil, "the library is present")
+    assertEqual(table.concat(NS.SimSeam.Unwrapped(), ", "), "", "every Compat member is wrapped or pure")
+    NS.Compat.PlantedAfterSetup = function() return true end
+    assertEqual(table.concat(NS.SimSeam.Unwrapped(), ", "), "PlantedAfterSetup", "a late member is caught")
+    NS.Compat.PlantedAfterSetup = nil
+    assertEqual(#NS.SimSeam.Unwrapped(), 0, "and the list is empty again")
+end)
+
+-- ── nothing written, byte for byte (test-sim 2026-12-09 TS-11; the Sim document's H4) ─────────────
+-- A whole scenario, from its start to the Results window and its stop, leaves the saved variables
+-- exactly as they were: the whole of CombatTrailDB serialized with its keys sorted, before and after.
+-- red under: any write a sim makes (a fight, a note, a view, a best, a stored setting).
+
+local function serialize(v, out)
+    out = out or {}
+    local t = type(v)
+    if t ~= "table" then
+        out[#out + 1] = t == "string" and ("%q"):format(v) or tostring(v)
+        return out
+    end
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    out[#out + 1] = "{"
+    for _, k in ipairs(keys) do
+        out[#out + 1] = tostring(k) .. "="
+        serialize(v[k], out)
+        out[#out + 1] = ","
+    end
+    out[#out + 1] = "}"
+    return out
+end
+
+local function savedBytes()
+    return table.concat(serialize(_G.CombatTrailDB))
+end
+
+test("sim: a whole newbest session leaves CombatTrailDB byte for byte as it was", function()
+    local NS, M = fresh()
+    assertEqual(type(_G.CombatTrailDB), "table", "the saved variables exist")
+    assertTrue(rawequal(NS.db.sv, _G.CombatTrailDB), "the table AceDB writes is the one compared")
+    local before = savedBytes()
+    assertTrue(NS.Sim.Start("newbest"))
+    play(M, NS.Sim.STEP_DELAY * 6 + NS.Sim.LENGTH + NS.Sim.SETTLE + NS.Sim.RESULT_HOLD + 2)
+    assertEqual(NS.Sim.Diagnose().phase, "results", "the session played to its end")
+    NS.RunSimVerb("stop")
+    NS.Preview.Stop()
+    assertEqual(savedBytes(), before, "nothing the sim did reached the saved variables")
+end)
+
+-- The stand-down stops a running session with reason "standDown" (test-sim 2026-12-09 TS-12; the Sim
+-- document's H6), so the library's own stand-down path runs and a stop listener can tell it from the
+-- player's Stop.
+-- red under: the stand-down stopping the session as "stop" (Sim.Cancel with no reason).
+test("sim: the stand-down stops a running session with reason standDown", function()
+    local NS, M = fresh()
+    local session = NS.Sim.session
+    local reasons = {}
+    local real = session.Stop
+    session.Stop = function(self, reason, ...)
+        reasons[#reasons + 1] = reason
+        return real(self, reason, ...)
+    end
+    assertTrue(NS.Sim.Start("newbest"))
+    play(M, 3)
+    assertTrue(session:IsActive(), "the session runs")
+    reasons = {}
+    NS.SetByPath("general.enabled", false)
+    assertFalse(session:IsActive(), "the stand-down stopped it")
+    assertFalse(NS.Preview.IsActive(), "and the preview with it")
+    assertEqual(reasons[1], "standDown", "with the stand-down's own reason")
+    NS.SetByPath("general.enabled", true)
+    assertFalse(NS.Preview.IsActive(), "the stand-up brings nothing back")
+    session.Stop = real
+end)

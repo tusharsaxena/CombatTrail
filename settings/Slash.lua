@@ -69,7 +69,7 @@ NS.COMMANDS = {
     { "unlock",      L["Unlock the DPS HUD and the windows to move them"],
                                                                    feature(function() doLock(false) end) },
     { "test",        NS.Compat.ForClient(RETAIL)
-                         and L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [armed|running|result] holds a sample race"]
+                         and L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"]
                          or L["Test mode: sample data in the lanes, the HUD and the Results window"],
                                                                    feature(function(rest) doTest(rest) end) },
     { "sim",         L["Sim mode: a made-up fight played in real time"],

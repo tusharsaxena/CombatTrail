@@ -4,6 +4,8 @@ local _, NS = ...
 -- the sim's fight beside the sample history, so the best, the pace and the compare have something
 -- to stand on. Adapted from DPS Race @045f479 (modules/Sim.lua) without its race: no arm, no
 -- buzzer, no countdown, no late cast; the fight is 15 s against the main sample hunter's board.
+-- What no scenario plays, and why, is listed in docs/slash-dispatch.md (*What the sim does not
+-- play, and why*, test-sim 2026-12-09 TS-18).
 --
 -- `/ct sim` is the library's sim grammar (LibKa0s-Sim-1.0 RunVerb): a bare line opens the step
 -- panel idle (the scenario dropdown and Start, the steps previewed, nothing run); Start (or `/ct
@@ -198,8 +200,10 @@ local function launch(key)
         fighting, ended, carded = false, false, false
         return NS.SimRace.Launch(s)
     end
-    sample = NS.MockFights.Sample({ id = "sim-" .. s.key, board = s.board or Sim.BOARD,
-                                    length = s.length or Sim.LENGTH, factor = s.factor }, NS.Preview.Dataset())
+    local length = s.length or Sim.LENGTH
+    -- One interrupted cast in the fight by rule (MockFights' ruledCut, test-sim 2026-12-09 TS-14).
+    sample = NS.MockFights.Sample({ id = "sim-" .. s.key, board = s.board or Sim.BOARD, length = length,
+                                    factor = s.factor, cut = { 0, length } }, NS.Preview.Dataset())
     record, overAt, lastAt, phase = nil, nil, 0, "parked"
     fighting, ended, carded = false, false, false
     if not Sim.session then Sim.Unpark() end
@@ -334,7 +338,7 @@ local function newSession()
         prepare = prepare,
         play = playStep,
         gate = function() return Sim.Gate() end,
-        refusal = function() return NS.Preview.Refusal() end,
+        refusal = function() return NS.Preview.SimRefusal() end,
         usage = usageLines(),
         stepDelay = Sim.STEP_DELAY,
         print = function(line) if not quiet then NS.Print(line) end end,
@@ -388,7 +392,7 @@ end
 function Sim.Open(key, arm)
     local session = Sim.session
     local s = find(key) or find(Sim.DEFAULT)
-    local line = raceRefusal(s.key) or NS.Preview.Refusal()
+    local line = raceRefusal(s.key) or NS.Preview.SimRefusal()
     if line then
         NS.Print(line)
         return false
@@ -405,11 +409,13 @@ function Sim.Enter(key)
 end
 
 --- Stop the script where it is (the preview's stop and switch). `keepSession` (the session's own
---- prepare switching the preview to it) leaves the session alone.
-function Sim.Cancel(keepSession)
+--- prepare switching the preview to it) leaves the session alone. `reason` is the session's stop
+--- reason: "stop" when nil, the stand-down's "standDown" (Preview.Suspend; the Sim document's H6,
+--- test-sim 2026-12-09 TS-12).
+function Sim.Cancel(keepSession, reason)
     cancelTimer()
     if NS.SimRace then NS.SimRace.Cancel() end
-    if not keepSession then stopSession("stop") end
+    if not keepSession then stopSession(reason or "stop") end
     if sample then NS.Slices.Forget(sample.fight.id) end
     sample, scenario, phase, overAt, record = nil, nil, nil, nil, nil
     fighting, ended, carded = false, false, false
@@ -464,6 +470,14 @@ function Sim.RunVerb(line)
     if not Sim.session then return Sim.Start(word) end
     if Sim.IsScenario(word) then return Sim.Start(word) end
     return (Sim.session:RunVerb(line)) == true
+end
+
+--- Whether a sim runs: its step session is active or its fight is on the preview (test mode refuses
+--- meanwhile, test-sim 2026-12-09 TS-3). The idle step window alone is not a running sim.
+--- @return boolean
+function Sim.Running()
+    local session = Sim.session
+    return NS.Preview.Mode() == "sim" or (session ~= nil and session:IsActive() == true)
 end
 
 --- Whether Sim mode reads on (the launcher's entry and Master controls' box): the step window is

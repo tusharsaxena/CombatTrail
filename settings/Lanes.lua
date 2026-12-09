@@ -16,8 +16,15 @@ local _, NS = ...
 -- (modules/LaneRender.lua LINK_OWN). The schema keeps every row, so the CLI, Reset lane and the
 -- Defaults still reach them.
 --
--- THE ACTS on the lane (unlock, copy from the other lane, reset, preview) sit on the General tab,
--- the page's first (options-ui-§14's escape). The ignore list is no schema row: the Ignored spells
+-- BOTH LANES: the General tab opens on the lanes' own lock, `general.lanesLocked` (Lock the lanes,
+-- under *Both lanes*). It is one row for both lanes, so it carries no `lane` stamp: every lane's view
+-- draws it (NS.SchemaForPage keeps an unstamped row, LanesPage.ShownRows keeps it while the Pet lane is
+-- linked) and the page's Defaults resets it, while Copy from and Reset lane, which walk one lane's
+-- stamped rows (LanesPage.Rows), leave it alone. Its path stays under `general.` (settings rework
+-- 2026-12-09 moved it here from Master controls), and `/ct lanes lock|unlock` writes the same row.
+--
+-- THE ACTS on the lane (copy from the other lane, reset, preview) sit on the General tab, the page's
+-- first (options-ui-§14's escape). The ignore list is no schema row: the Ignored spells
 -- tab draws it through modules/LaneIgnore.lua, and the page's Defaults and Reset lane put it back to
 -- its starting spells there.
 --
@@ -31,7 +38,8 @@ local _, NS = ...
 -- `extra` (options-ui-§16, skinning-§6), each on by default as defaults/Profile.lua stores it.
 --
 -- WRITES: every row writes through the seam (NS.SetByPath), whose SETTINGS_CHANGED the lane modules
--- already redraw from, so no row carries an onChange.
+-- already redraw from, so no lane row carries an onChange. Lock the lanes carries NS.ApplyLanesLocked,
+-- which shows or hides the move boxes at once.
 
 local L = NS.L
 local H = NS.Helpers
@@ -201,7 +209,7 @@ local function laneRows(lane)
     row("direction", { type = "string", label = L["Direction"], values = DIRECTIONS, validate = DIRECTION_OK,
         tooltip = L["Which edge the newest cast appears at, and which way the casts move away from it."] })
     row("scale", { type = "number", label = L["Scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
-        tooltip = L["The size of the whole lane, its icons, ticks and label included."] })
+        tooltip = L["The size of the whole lane, its icons, ticks and label included. Multiplied by Master scale on the General page > Master controls."] })
     row("width", { type = "number", label = L["Lane length (px)"], min = 100, max = 1200, step = 10, startsLine = true,
         tooltip = L["How long the lane is, in pixels, from the now edge to the far end."] })
     row("seconds", { type = "number", label = L["Seconds shown"], min = 3, max = 30, step = 1,
@@ -240,7 +248,7 @@ local function laneRows(lane)
             .. " " .. L["Two lanes at the same level that overlap mix their icons. Give one a higher level to draw it whole over the other."] })
 
     -- Icons
-    at(TAB.icons, L["Icons"])
+    at(TAB.icons, L["Display"])
     row("zoom", { type = "number", label = L["Icon zoom"], min = 0, max = 0.4, step = 0.01, isPercent = true,
         tooltip = L["How much of each icon's edge is cropped away."] })
     row("fade", { type = "number", label = L["Fade portion"], min = 0, max = 1, step = 0.05, isPercent = true,
@@ -340,9 +348,9 @@ local function laneRows(lane)
     row("visibility.hideAfter", { type = "number", label = L["Hide after combat (seconds)"], min = 0, max = 60, step = 1,
         tooltip = L["How long the lane stays after combat ends, in seconds, when it shows in combat only."] })
     row("visibility.alphaCombat", { type = "number", label = L["Opacity in combat"], min = 0, max = 1, step = 0.05,
-        isPercent = true, startsLine = true, tooltip = L["How opaque the whole lane is while you are in combat."] })
+        isPercent = true, startsLine = true, tooltip = L["How opaque the whole lane is while you are in combat. Multiplied by Master opacity on the General page > Master controls."] })
     row("visibility.alphaOOC", { type = "number", label = L["Opacity out of combat"], min = 0, max = 1, step = 0.05,
-        isPercent = true, tooltip = L["How opaque the whole lane is out of combat."] })
+        isPercent = true, tooltip = L["How opaque the whole lane is out of combat. Multiplied by Master opacity on the General page > Master controls."] })
 
     at(TAB.vis, L["Where"])
     for _, w in ipairs(WHERE) do
@@ -372,6 +380,16 @@ local function laneRows(lane)
     end
     return out
 end
+
+-- Both lanes: the lanes' own lock, drawn first on the General tab of either lane (BOTH LANES,
+-- above). `order = 0` sorts it ahead of every lane row, which number from 1 (laneRows).
+NS.RegisterSchemaRows({ {
+    path = "general.lanesLocked", page = PAGE, group = TAB.general, subgroup = L["Both lanes"],
+    type = "bool", order = 0, startsLine = true, label = L["Lock the lanes"],
+    default = NS.defaults.profile.general.lanesLocked,
+    tooltip = L["Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."],
+    onChange = function(v) NS.ApplyLanesLocked(v) end,
+} })
 
 for _, lane in ipairs(LANES) do NS.RegisterSchemaRows(laneRows(lane)) end
 
@@ -480,11 +498,16 @@ StaticPopupDialogs["COMBATTRAIL_RESET_LANE"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function(_, lane) LanesPage.AcceptReset(lane) end,
+    -- Refused in combat here as on the press (options-ui-§2): the popup can be accepted mid-pull.
+    OnAccept     = function(_, lane)
+        if NS.Helpers.RefuseInCombat("reset", "lanes." .. tostring(lane)) then return end
+        LanesPage.AcceptReset(lane)
+    end,
 }
 
---- Reset lane asks first, naming the lane.
+--- Reset lane asks first, naming the lane, and not in combat (the library's refusal, options-ui-§2).
 function LanesPage.ConfirmReset(lane)
+    if NS.Helpers.RefuseInCombat("reset", "lanes." .. tostring(lane)) then return nil end
     return StaticPopup_Show("COMBATTRAIL_RESET_LANE", LANE_NAME[lane], nil, lane)
 end
 
@@ -507,7 +530,7 @@ function LanesPage.Preview(lane)
     end
     local n = #(R.__icons(lane) or {})
     if n == 0 then
-        NS.Print(L["The %s is hidden by its Visibility tab right now. Unlock the lanes to see it."]:format(LANE_NAME[lane]))
+        NS.Print(L["The %s is hidden by its Visibility tab right now. Untick Lock the lanes to see it."]:format(LANE_NAME[lane]))
     end
     return n
 end
@@ -532,21 +555,12 @@ end
 
 -- ── the page ───────────────────────────────────────────────────────────────────────────────────
 
--- The General tab: the lane's rows, then its acts (options-ui-§14's General escape).
-local UNLOCK_ROW = {
-    type = "bool", page = PAGE, group = TAB.general, subgroup = L["Lane"], label = L["Unlock the lanes"],
-    tooltip = L["Show the lanes' move boxes so you can drag them, as /ct lanes unlock does. Both lanes unlock together."],
-    get = function() return NS.LaneAnchor ~= nil and NS.LaneAnchor.IsUnlocked() end,
-    set = function(on) if NS.LaneAnchor then NS.LaneAnchor.SetUnlocked(on and true or false) end end,
-}
-
+-- The General tab: Both lanes (the lanes' own lock), then the lane's rows under Lane, the linked hint
+-- directly under Link to Player lane, then the lane's acts (options-ui-§14's General escape).
 local GENERAL_TAB = {
     key = TAB.general, label = TAB.general,
     render = function(ctx, rows)
-        local drawn = {}
-        for _, r in ipairs(rows or {}) do drawn[#drawn + 1] = r end
-        drawn[#drawn + 1] = UNLOCK_ROW
-        H.RenderRows(ctx, drawn, nil, nil, { noHeadings = true })
+        H.RenderRows(ctx, rows or {}, nil, nil, { noHeadings = true })
         local lane = selected
         if NS.LaneRender and NS.LaneRender.IsLinked(lane) then
             H.TextRow(ctx, L["Linked to the Player lane. Only where this lane sits and its label text are set here; untick Link to Player lane to give it its own look."], { gapBelow = true })
@@ -601,7 +615,7 @@ NS.RegisterTabbedPage({
     key             = PAGE,
     title           = L["Lanes"],
     panelName       = "CombatTrailLanesPanel",
-    defaultsTooltip = L["Restore every setting of both lanes on this profile to its addon default, their ignore lists included."],
+    defaultsTooltip = L["Restore every setting of both lanes on this profile to its addon default, their ignore lists and Lock the lanes included."],
     tabs            = LanesPage.HOST_TABS,
     unit            = function() return selected end,
     banner          = function(ctx)

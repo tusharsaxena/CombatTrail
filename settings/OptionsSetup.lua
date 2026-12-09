@@ -147,6 +147,9 @@ if not lib then
     }) do
         Helpers[name] = function() end
     end
+    -- The combat refusal for a host's own confirmation (Options minor 41, options-ui-§2): without the
+    -- library there is no settings page and no lock, so nothing is refused.
+    Helpers.RefuseInCombat    = function() return false end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}

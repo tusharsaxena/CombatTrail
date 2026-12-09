@@ -33,16 +33,50 @@ local function leaves(t, prefix, out)
     return out
 end
 
-test("log page: eight tabs, Combat Sequence first and Results last", function()
+-- The settings rework of 2026-12-09: the first tab is General (options-ui-§13, key kept), the one-row
+-- Colors tab folded into Order and display, and the last tab reads Results window, as History's does.
+-- red under: the Colors tab back, or the first tab named after the page again
+test("log page: seven tabs, General first and Results window last", function()
     local inst, ctx = shownPage()
     local NS = inst.NS
-    assertEqual(table.concat(NS.LOG_TAB_ORDER, ","), "sequence,drawer,window,display,show,colors,store,results")
+    assertEqual(table.concat(NS.LOG_TAB_ORDER, ","), "sequence,drawer,window,display,show,store,results")
     local want = {}
     for i, key in ipairs(NS.LOG_TAB_ORDER) do want[i] = NS.LOG_TABS[key] end
     local _, keys = NS.Helpers.RenderTabbedSchema(ctx, "sequence")
     assertEqual(table.concat(keys or {}, ","), table.concat(want, ","))
     assertEqual(table.concat(want, ","),
-        "Combat Sequence,Docked drawer,Detached window,Order and display,What to show,Colors,Storage,Results")
+        "General,Docked drawer,Detached window,Order and display,What to show,Storage,Results window")
+end)
+
+-- Each tab's subsections in strip order ("-" is a row with no heading: a leading master switch, or a
+-- one-subject tab). No subsection repeats its tab (options-ui-§7), and each subgroup's rows are
+-- contiguous, so no heading draws twice. red under: Where it shows renamed Showing it or split from
+-- Where the Combat Sequence lives; Row washes back on a tab of its own; Storage's heading back over
+-- Save a sequence with each fight
+test("log page: each tab's subsections, in order", function()
+    local NS = T.load().NS
+    local seen, order = {}, {}
+    for _, r in ipairs(NS.SchemaForPage("sequence")) do
+        local tab, sub = r.group, r.subgroup or "-"
+        order[tab] = order[tab] or {}
+        local list = order[tab]
+        if list[#list] ~= sub then
+            assertNil(seen[tab .. "/" .. sub], tab .. " > " .. sub .. " comes back after another subsection")
+            seen[tab .. "/" .. sub] = true
+            list[#list + 1] = sub
+        end
+    end
+    local TAB = NS.LOG_TABS
+    local want = {
+        sequence = "-,Where it shows", drawer = "-", window = "Rows,Lock, scale and opacity",
+        display = "Order,Size,Columns,Color-blind safety", show = "-", store = "-,Limits,Saved",
+        results = "Combat Sequence section,Chips each fight opens on",
+    }
+    for _, key in ipairs(NS.LOG_TAB_ORDER) do
+        assertEqual(table.concat(order[TAB[key]] or {}, ","), want[key], TAB[key])
+    end
+    assertEqual(NS.FindSchemaRow("sequence.view.washes").group, TAB.display, "Row washes on Order and display")
+    assertEqual(NS.FindSchemaRow("sequence.home").subgroup, "Where it shows")
 end)
 
 test("log page: the page key is sequence, under the Combat Sequence title and its own panel name", function()
@@ -71,7 +105,8 @@ test("log page: no row for a key the Combat Sequence retired, and the six catego
     end
     local first = NS.FindSchemaRow("sequence.enabled")
     assertEqual(first.label, "Enable the Combat Sequence")
-    assertEqual(first.group, "Combat Sequence", "the first tab")
+    assertEqual(first.group, "General", "the first tab")
+    assertNil(first.subgroup, "the master switch leads its tab unheaded")
 end)
 
 test("log page: every sequence.* default but the window's geometry has a control", function()

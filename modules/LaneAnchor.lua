@@ -44,6 +44,9 @@ local _, NS = ...
 -- WRITES go through the settings seam when a schema row holds the path (settings/Lanes.lua, plan
 -- Task 1.4), and otherwise straight to the profile with the same SETTINGS_CHANGED announcement.
 --
+-- THE SAMPLE MARKER (test-sim 2026-12-09 TS-1): while test mode or a sim feeds the lanes, each lane
+-- placed on its own wears the library's test or sim strip on its top edge (ApplyStrip, below).
+--
 -- Stand-down (core/LifecycleSetup.lua) calls Suspend: the Edit Mode callbacks and the event frame's
 -- registration go, every overlay hides, and the unlock is dropped. Resume rebuilds from the CURRENT
 -- settings, locked.
@@ -452,6 +455,62 @@ function Lanes.ResetPosition()
         for key in pairs(d) do keys[#keys + 1] = key end
         table.sort(keys)
         for _, key in ipairs(keys) do write(laneKey, "anchor." .. key, d[key]) end
+    end
+end
+
+-- ── the sample marker (test-sim 2026-12-09 TS-1) ───────────────────────────────────────────────
+-- While test mode or a sim feeds the lanes, each lane the player positions on its own (free, or on its
+-- unit frame) wears the library's strip on its top edge, outside it (dock = "hud"; preview-mode, *Where
+-- the strip sits*): the amber test strip, or the cyan sim strip while a sim runs, never both. A lane
+-- docked to the other lane rides under that lane's strip and wears none. The strip is the lane's child,
+-- so it moves, scales and hides with it, and takes no mouse; when the other lane is docked onto this
+-- one it is the strip's `clear` frame, so a lane docked above is never covered. Built on first need.
+
+local STRIP_TEXT = { test = "Test mode: sample casts. Nothing here is saved.",
+                     sim = "Sim: a made-up fight, not your data. /ct sim ends it." }
+local strips = { player = {}, pet = {} }   -- [laneKey][mode] = strip, or false with no library
+
+-- The other lane while it is docked onto `laneKey`'s, else nil.
+local function dockedOnto(laneKey)
+    local other = laneKey == "player" and "pet" or "player"
+    local host, reason = LaneAnchor.ResolveHost(other)
+    local own = NS.LaneRender.Find(laneKey)
+    if reason == "dock" and own and host == own then return NS.LaneRender.Find(other) end
+    return nil
+end
+
+local function stripDock(laneKey)
+    return { target = NS.LaneRender.Get(laneKey), clear = dockedOnto(laneKey) }
+end
+
+local function buildStrip(laneKey, mode)
+    local make = mode == "sim" and NS.MakeSimStrip or NS.MakeTestStrip
+    local strip = make and make(NS.LaneRender.Get(laneKey), L[STRIP_TEXT[mode]], stripDock(laneKey)) or nil
+    strips[laneKey][mode] = strip or false
+    return strip
+end
+
+--- The lane's strip for `mode` ("test" | "sim") once built, else nil: for the suites and the overlay.
+function LaneAnchor.Strip(laneKey, mode)
+    return strips[laneKey] and strips[laneKey][mode] or nil
+end
+
+--- Show the lane's strip for the preview's mode, docked again on its lane, and hide the other; both
+--- hidden while the preview is off or the lane is docked. modules/LaneRender.lua's ApplyVisibility calls
+--- it, so every start, stop and anchor change reaches it.
+function LaneAnchor.ApplyStrip(laneKey)
+    local P = NS.Preview
+    local mode = P and P.Mode() or nil
+    local _, reason = LaneAnchor.ResolveHost(laneKey)
+    local want = reason ~= "dock" and mode or nil
+    if want and strips[laneKey][want] == nil then buildStrip(laneKey, want) end
+    for m, strip in pairs(strips[laneKey]) do
+        if strip and m == want then
+            NS.DockStrip(strip, stripDock(laneKey))
+            strip:Show()
+        elseif strip then
+            strip:Hide()
+        end
     end
 end
 

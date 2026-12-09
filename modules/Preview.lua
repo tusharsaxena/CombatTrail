@@ -26,16 +26,19 @@ local _, NS = ...
 -- Session-only and on until turned off. It ENDS on combat (a real fight's FIGHT_STARTED, below), on
 -- a real race's arm (RACE_ARMED, Retail), on its own switch, on Reset all settings (the row's
 -- default), and silently on the stand-down. A start is refused in combat, while a real fight is still
--- being read and while a real race is armed or racing. It never writes a fight, a note, a loadout or a
+-- being read and while a real race is armed or racing; test mode is refused while a sim runs, and a
+-- sim while test mode is on, in an instance and in a group (Preview.SimRefusal, test-sim 2026-12-09
+-- TS-3), so neither switches to the other in place. It never writes a fight, a note, a loadout or a
 -- view: the sample lives only in memory.
 --
 -- RACE MODE (Retail, race plan Task E1). The sample history holds races beside the fights
--- (modules/MockRaces.lua), and `/ct test race [armed|running|result]` holds a sample race in that
+-- (modules/MockRaces.lua), and `/ct test race [idle|armed|running|result]` holds a sample race in that
 -- state (running when none is named; a state word in test mode switches it in place): the Race window
 -- draws it through modules/RaceSample.lua, the stand-in for NS.Race; running holds the HUD on the
 -- race's fight at RACE_STILL_AT race seconds, paced on its race board; result holds the HUD's over card
 -- and the Race window's result card on the sample race, which joins the sample history, and the
--- new-best toast's preview. Armed holds the HUD on test mode's own sample fight. With Race mode off
+-- new-best toast's preview. Armed and idle hold the HUD on test mode's own sample fight; idle holds the
+-- Race window's idle body on the sample's dummy board, its best and Top races the sample history's. With Race mode off
 -- the race word is refused with one line (the switch stops new races; a sample race is one).
 --
 -- THE ALERTS (callout plan row C6, owner 2026-11-14). Plain `/ct test` stays the HUD's alone. The
@@ -61,10 +64,11 @@ Preview.TEST_FACTOR = 1.03
 -- How often test mode's lanes move on, and how far back their first fill reaches (s).
 Preview.LANE_TICK = 0.25
 Preview.LANE_BACK = 15
--- Race mode's held sample race (Retail): the state words, the default, and the running body's held
+-- Race mode's held sample race (Retail): the state words (idle, test-sim 2026-12-09 TS-9: the Race
+-- window's idle body on the sample's dummy board), the default, and the running body's held
 -- moment (race seconds past the first hit, clear of the final countdown) at 3 percent over the best on
 -- its race board.
-Preview.RACE_STATES = { "armed", "running", "result" }
+Preview.RACE_STATES = { "idle", "armed", "running", "result" }
 Preview.RACE_DEFAULT = "running"
 Preview.RACE_STILL_AT = 18
 Preview.RACE_FACTOR = 1.03
@@ -86,6 +90,11 @@ function Preview.IsActive() return Preview.active end
 
 --- The mode on: "test", "sim", or nil when off.
 function Preview.Mode() return Preview.active and mode or nil end
+
+--- The mode's tag a sample's call-out and new-best toast carry in their own text, since neither can
+--- carry a strip (preview-mode, the toast and call-out bullet): SIM in a simulation, TEST otherwise.
+--- @return string
+function Preview.ModeTag() return mode == "sim" and Preview.active and L["SIM"] or L["TEST"] end
 
 --- The sample history the Results window reads while the preview is on (nil when off).
 function Preview.Dataset() return Preview.active and dataset or nil end
@@ -162,6 +171,16 @@ function Preview.BeginSequence(fight, upto)
     Preview.FeedSequence(fight.plan, -math.huge, upto or 0)
 end
 
+--- One line into the sample sequence `t` seconds past its fight's start, beside the plan's (a sim's
+--- event the plan does not carry: race-died's death, test-sim 2026-12-09 TS-7). Nothing while no
+--- sample sequence is up.
+--- @return boolean added
+function Preview.SequenceLine(t, k, u, id)
+    local CL = NS.CombatLog
+    if not (seqStart and CL) then return false end
+    return CL.SampleAppend(seqStart + t, k, u, id)
+end
+
 --- The sample sequence dropped: the live views read the real ring again.
 function Preview.EndSequence()
     seqStart = nil
@@ -225,9 +244,12 @@ end
 
 -- The held HUD: the sample fight STILL_AT seconds past its first hit, beating the history's best on
 -- its board (the most a live body draws: the chart, the pace bar and the spell rows).
+-- Its plan rules one interrupted cast into the lanes' first fill (MockFights' ruledCut, TS-14).
 local function holdFight()
+    local at = Preview.STILL_AT + NS.MockFights.FIRST_HIT
     holdLive(NS.MockFights.Sample({ id = "test", board = Preview.BOARD, length = Preview.TEST_LENGTH,
-                                    factor = Preview.TEST_FACTOR }, dataset), Preview.STILL_AT)
+                                    factor = Preview.TEST_FACTOR, cut = { at - Preview.LANE_BACK, at } }, dataset),
+             Preview.STILL_AT)
 end
 
 local function startTest()
@@ -306,10 +328,33 @@ function Preview.Refusal()
     return nil
 end
 
+--- The line refusing a sim start now, or nil (test-sim 2026-12-09 TS-3; preview-mode, *The in-game
+--- simulator*; the Sim document's H5): Refusal's, then while test mode is on, in an instance and in a
+--- group, each read through NS.Compat at call time. A sim already playing is no refusal: a start
+--- switches it in place. The sim's step session reads it as its refusal (modules/Sim.lua).
+--- @return string|nil
+function Preview.SimRefusal()
+    local line = Preview.Refusal()
+    if line then return line end
+    if Preview.Mode() == "test" then return L["Sim mode is not available in test mode."] end
+    if NS.Compat.InInstance() then return L["Sim mode is not available in an instance."] end
+    if NS.Compat.InGroup() then return L["Sim mode is not available in a group."] end
+    return nil
+end
+
+-- The line refusing a test start now: Refusal's, then while a sim runs (its session or its fight).
+local function testRefusal()
+    local line = Preview.Refusal()
+    if line then return line end
+    if NS.Sim and NS.Sim.Running() then return L["Test mode is not available while a sim runs."] end
+    return nil
+end
+
 -- Stop whichever run is on. `keepSession`: the sim's step session is the one starting this preview
--- (its prepare), so it stays.
-local function stopRun(keepSession)
-    if NS.Sim then NS.Sim.Cancel(keepSession) end
+-- (its prepare), so it stays. `reason`: the session's stop reason ("stop" when nil; the stand-down's
+-- "standDown", test-sim 2026-12-09 TS-12).
+local function stopRun(keepSession, reason)
+    if NS.Sim then NS.Sim.Cancel(keepSession, reason) end
     stopTest()
     endAlerts()
     Preview.EndSequence()
@@ -324,6 +369,20 @@ local function enter(opts)
     startTest()
 end
 
+-- A sim start (not the session's own prepare) while the library's step session is there: it goes
+-- through Sim.Open, whose prepare calls Start back with `session` set.
+local function delegatesToSession(opts)
+    return opts.mode == "sim" and not opts.session and NS.Sim and NS.Sim.session and true or false
+end
+
+-- The line refusing `opts`' start now, else nil: test mode's, the session's prepare (it already read
+-- SimRefusal, so only Refusal's), or a plain sim start's.
+local function startRefusal(opts)
+    if opts.mode ~= "sim" then return testRefusal() end
+    if opts.session then return Preview.Refusal() end
+    return Preview.SimRefusal()
+end
+
 --- Turn the preview on, or switch an active one to `opts`' mode in place. Refused (one line) in
 --- combat, while a real fight is read and during a real race; silent while stood down, where the caller's own hold-aware
 --- refusal has already spoken. A sim start with the library goes through the sim's step session
@@ -335,10 +394,8 @@ function Preview.Start(opts)
     if type(opts) ~= "table" then opts = queued or { mode = "test" } end
     queued = nil
     if NS.IsStoodDown() then return false end
-    if opts.mode == "sim" and not opts.session and NS.Sim and NS.Sim.session then
-        return NS.Sim.Open(opts.scenario, opts.arm)
-    end
-    local line = Preview.Refusal()
+    if delegatesToSession(opts) then return NS.Sim.Open(opts.scenario, opts.arm) end
+    local line = startRefusal(opts)
     if line then
         NS.Print(line)
         return false
@@ -387,7 +444,7 @@ function Preview.SetRace(word)
     return true
 end
 
---- `/ct test race [armed|running|result]` (Retail): test mode holding a sample race in that state
+--- `/ct test race [idle|armed|running|result]` (Retail): test mode holding a sample race in that state
 --- (running when none is named), through the Test mode row so the box follows; in test mode the word
 --- switches it in place. Refused with Race mode off, and with an unknown word (the usage line).
 --- @param word string|nil
@@ -396,7 +453,7 @@ function Preview.TestRace(word)
     if not NS.RaceSample then return false end
     word = (word == nil or word == "") and Preview.RACE_DEFAULT or tostring(word):lower()
     if not isRaceWord(word) then
-        NS.Print(L["Usage: %s test race [armed|running|result]"]:format(NS.SLASH_CMD))
+        NS.Print(L["Usage: %s test race [idle|armed|running|result]"]:format(NS.SLASH_CMD))
         return false
     end
     if not NS.RaceMode.On() then
@@ -443,7 +500,7 @@ end
 function Preview.Suspend()
     local was = Preview.active
     Preview.active = false
-    stopRun()
+    stopRun(false, "standDown")
     if resultsOpened and NS.Results then NS.Results.wanted = false end
     mode, dataset, opened, resultsOpened = nil, nil, false, false
     NS.ResultsSource.Restore()

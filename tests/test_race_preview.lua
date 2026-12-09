@@ -1,6 +1,6 @@
 -- tests/test_race_preview.lua — Race mode's test mode (race plan Task E1, R:test-sim#1-#4, #8, #12):
 -- DPS Race's preview cases (@f8078c7 tests/test_preview.lua, test_sample_parity.lua) on Combat Trail's
--- test mode. `/ct test race [armed|running|result]` holds a sample race (modules/RaceSample.lua) on the
+-- test mode. `/ct test race [idle|armed|running|result]` holds a sample race (modules/RaceSample.lua) on the
 -- Race window, the HUD and the lanes; the sample history holds races beside the fights
 -- (modules/MockRaces.lua); a real race's arm ends it, a real race refuses it, and nothing of it reaches
 -- the store or NS.Race. On WoW Forever every race part is absent (clients-§4): its last case.
@@ -127,7 +127,7 @@ test("race preview: an unknown word prints the usage; Race mode off refuses the 
     local NS = S.NS
     local lines = prints(S)
     slash(S, "test race banana")
-    assertTrue(has(lines, "test race [armed|running|result]"), "the usage line")
+    assertTrue(has(lines, "test race [idle|armed|running|result]"), "the usage line, idle first (TS-9)")
     assertFalse(NS.Preview.IsActive())
     assert(NS.SetByPath("race.enabled", false))
     slash(S, "test race")
@@ -138,6 +138,39 @@ test("race preview: an unknown word prints the usage; Race mode off refuses the 
     NS.Preview.Stop()
 end)
 
+
+-- The idle body (test-sim 2026-12-09 TS-9): live, it draws the player's own race history, which is
+-- empty until they race, so `/ct test race idle` holds it on the sample's dummy board: the target card,
+-- Your best and Top races read from the sample history (never the store), the length the sample's, and
+-- Arm Race grayed with its line, since an arm from a sample would arm a real race.
+-- red under: the word refused (the usage line).
+test("race preview: the idle word holds the idle body with the sample board's best and Top races", function()
+    if forever() then return end
+    local S = fresh()
+    local NS = S.NS
+    local lines = prints(S)
+    slash(S, "test race idle")
+    assertFalse(has(lines, "Usage"), "the word is known")
+    assertEqual(NS.Preview.RaceState(), "idle")
+    assertEqual(current(S), "idle", "the Race window's idle body")
+    local v = NS.RaceWindow.View()
+    assertEqual(v.length, NS.MockRaces.LENGTH, "the sample race's length")
+    assertTrue(v.target ~= nil and NS.Dummies.CategoryOf(v.target.creatureID) ~= nil, "the sample's dummy is the target")
+    assertEqual(v.best.state, "best", "Your best on the sample board")
+    assertTrue(v.best.record ~= nil and v.best.record.sample == true, "read from the sample history")
+    assertTrue(v.board ~= nil and #v.board > 0, "Top races from the sample races")
+    assertEqual(v.blocker, "sample", "Arm Race grayed on a sample")
+    NS.RaceWindow.Act.arm()
+    assertEqual(NS.Race.State(), "idle", "Arm on a sample arms nothing")
+    -- In test mode the word switches in place, both ways.
+    slash(S, "test race running")
+    assertEqual(current(S), "running")
+    slash(S, "test race idle")
+    assertEqual(current(S), "idle")
+    untouched(S)
+    NS.Preview.Stop()
+    assertFalse(NS.RaceSample.On(), "the stop lets the sample go")
+end)
 test("race preview: arming a real race ends test mode and hands it the Race window", function()
     if forever() then return end
     local S = fresh()

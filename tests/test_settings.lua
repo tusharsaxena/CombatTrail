@@ -56,10 +56,15 @@ test("settings: the General page's tabs are Master controls, Skin (key Appearanc
     assertEqual(NS.SkinPickerSpec().tab, "Appearance", "the picker's gear opens the Skin tab")
 end)
 
--- options-ui-§15's extras bullet: at most two of the addon's own rows follow the canonical set, and a
--- developer knob is never one. Debug logging keeps its path (`/ct set general.debug`, `/ct debug on`)
--- but is drawn on no tab. red under: the general.debug row drawn among Master controls' extras
-test("settings: Master controls carries at most two extras, and Debug logging is not one", function()
+-- options-ui-§15's extras bullet: an extra MUST be addon-wide, and a developer knob is never one. The
+-- settings rework of 2026-12-09 took both of this addon's extras off Master controls, paths kept: Lock
+-- the lanes leads the Lanes page's General tab under Both lanes (one row for both lanes, so no lane
+-- stamp), and Show DPS HUD in combat sits on DPS HUD > Behavior directly after Show the HUD, beside the
+-- other inputs of the HUD's auto-open decision. Debug logging keeps its path (`/ct set general.debug`,
+-- `/ct debug on`) but is drawn on no tab.
+-- red under: either row put back in MasterControls' extra; Both lanes declared after Lane (an order
+-- past the lane rows'); Show DPS HUD in combat declared anywhere but directly after Show the HUD
+test("settings: Master controls carries no extras; the lanes' lock and the HUD's in-combat row are drawn on their own pages", function()
     local inst = T.load()
     local NS = inst.NS
     local CANONICAL = { enabled = true, visibility = true, scale = true, alpha = true, locked = true,
@@ -71,9 +76,31 @@ test("settings: Master controls carries at most two extras, and Debug logging is
             if not CANONICAL[leaf] then extras[#extras + 1] = row.path end
         end
     end
-    assertTrue(#extras <= 2, "extras: " .. table.concat(extras, ", "))
-    for _, path in ipairs(extras) do assertTrue(path ~= "general.debug", "Debug logging drawn as an extra") end
+    assertEqual(#extras, 0, "extras: " .. table.concat(extras, ", "))
     assertTrue(NS.FindSchemaRow("general.debug") ~= nil, "the path stays for /ct set")
+    assertTrue(NS.FindSchemaRow("general.debug").skipRender, "Debug logging is drawn on no tab")
+
+    local lock = NS.FindSchemaRow("general.lanesLocked")
+    assertEqual(lock.page, "lanes", "Lock the lanes is stamped to the page that draws it")
+    assertEqual(lock.group, NS.LANES_TABS.general)
+    assertEqual(lock.subgroup, NS.L["Both lanes"])
+    assertEqual(lock.lane, nil, "one row for both lanes")
+    for _, laneKey in ipairs({ "player", "pet" }) do
+        local rows = NS.SchemaForPage("lanes", laneKey)
+        assertEqual(rows[1].path, "general.lanesLocked", "drawn first on the " .. laneKey .. " lane's General tab")
+        assertEqual(rows[2].path, "lanes." .. laneKey .. ".enabled", "Lane follows Both lanes")
+    end
+
+    local inCombat = NS.FindSchemaRow("general.hudInCombat")
+    assertEqual(inCombat.page, "hud", "Show DPS HUD in combat is stamped to the page that draws it")
+    assertEqual(inCombat.group, NS.HUD_TABS.behavior)
+    assertEqual(inCombat.subgroup, NS.L["When it shows"])
+    local hud = NS.SchemaForPage("hud")
+    for i, row in ipairs(hud) do
+        if row.path == "hud.show" then
+            assertEqual(hud[i + 1].path, "general.hudInCombat", "drawn directly after Show the HUD")
+        end
+    end
 end)
 
 -- Each general.* path with a value that is not its default. The session rows (test mode, sim mode,

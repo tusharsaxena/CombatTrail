@@ -518,16 +518,38 @@ local function targetNow()
     return type(snap) == "table" and snap.target or nil
 end
 
--- Top races under Your best (Task W7): the top races on the board Your best is read from, the store's.
-local function idleBoard(v)
+local function fightTarget(fight)
+    local snap = type(fight) == "table" and fight.snapshot or nil
+    return type(snap) == "table" and snap.target or nil
+end
+
+-- Top races under Your best (Task W7): the top races on the board Your best is read from, the store's
+-- (`list`: the sample history's for a held sample).
+local function idleBoard(v, list)
     local bv = v.best
     if bv.state ~= "best" then return end
     local probe = { who = bv.who, race = { kind = bv.kind, length = bv.length } }
-    v.board = NS.RaceWindowBoard.Rows(nil, NS.Bests.Ranked(probe, NS.Recorder.List()))
+    v.board = NS.RaceWindowBoard.Rows(nil, NS.Bests.Ranked(probe, list or NS.Recorder.List()))
     v.boardNote = NS.RaceWindowBoard.Note(bv.kind, bv.length)
 end
 
+-- The held sample's idle body (`/ct test race idle`, test-sim 2026-12-09 TS-9): the sample's dummy as
+-- the target, its race's length, its hunter's best and Top races from the sample history, never the
+-- store; Arm Race grayed (an arm from a sample would arm a real race).
+local function sampleIdleView(v)
+    local R = src()
+    local fight = R.Fight()
+    local snap = type(fight) == "table" and fight.snapshot or {}
+    v.target = fightTarget(fight)
+    v.length = v.race and v.race.length or R.DefaultLength()
+    v.editing = false
+    v.blocker = "sample"
+    v.best = NS.RaceWindowBest.View(v.target, v.length, snap.who, NS.ResultsSource.BestFor)
+    idleBoard(v, NS.ResultsSource.All())
+end
+
 local function idleView(v)
+    if sampled() then return sampleIdleView(v) end
     v.target = targetNow()
     v.length = currentLength()
     v.editing = pick.editing
@@ -535,11 +557,6 @@ local function idleView(v)
     v.warning = targetWarning(v.target)
     v.best = NS.RaceWindowBest.View(v.target, v.length)
     idleBoard(v)
-end
-
-local function fightTarget(fight)
-    local snap = type(fight) == "table" and fight.snapshot or nil
-    return type(snap) == "table" and snap.target or nil
 end
 
 local function armedView(v)
@@ -1183,6 +1200,7 @@ end
 -- ── the acts the buttons run ────────────────────────────────────────────────────────────────────
 
 function Act.arm()
+    if sampled() then return false, "sample" end   -- a held sample's idle body (TS-9) arms nothing
     local ok, reason, detail = NS.Race.Arm(currentLength())
     if not ok then NS.Print(NS.RaceVerb.ArmRefusal(reason, detail)) end
     RW.Refresh()

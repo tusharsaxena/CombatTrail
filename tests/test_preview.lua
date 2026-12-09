@@ -152,8 +152,59 @@ test("preview: Reset all settings and the stand-down end test mode", function()
     assertFalse(NS.Results.IsShown(), "nor the Results window it opened")
 end)
 
+-- The composed Test mode row declares default = false from LibKa0s OptionsComposeMaster minor 2, so the
+-- reset itself writes false through the row's set (options-ui-§15, G-11): the case above can pass on
+-- the skin picker's close alone, so this one watches the row's own set.
+-- red under: LibKa0s v1.129.0 (no default on the row, so the reset never reaches its set)
+test("preview: Reset all settings ends test mode through the Test mode row's own set", function()
+    local NS, M = fresh(function(m) m.StaticPopup_Show = function() end end)
+    assertTrue(NS.Preview.Start())
+    local real, writes = NS.SetTestMode, {}
+    NS.SetTestMode = function(on)
+        real(on)
+        writes[#writes + 1] = { on = on, after = NS.IsTestMode() }
+    end
+    M.StaticPopupDialogs["COMBATTRAIL_RESET_ALL"].OnAccept()
+    NS.SetTestMode = real
+    -- The reset profile's first-run skin picker may then turn its own preview on (a second write, true).
+    assertTrue(#writes >= 1, "the reset never reached the Test mode row")
+    assertEqual(writes[1].on, false, "its first write is the row's default")
+    assertFalse(writes[1].after, "and test mode was off once it had")
+end)
+
+-- The row's set takes a value (G-11): false ends test mode and nothing else. A sim is not test mode,
+-- so writing false to the Test mode row while a sim runs leaves the sim running.
+-- red under: NS.SetTestMode(false) calling Preview.Stop() whatever is running
+test("preview: the Test mode row set to false leaves a running sim alone and says nothing while off", function()
+    local NS, M = fresh()
+    M.__resetPrinted()
+    assertTrue(NS.SetByPath("general.testMode", false))
+    assertEqual(#M.__printed(), 0, "set(false) while off printed: " .. tostring(M.__printed()[1]))
+    assertTrue(NS.Sim.Start("newbest"))
+    assertFalse(NS.IsTestMode())
+    NS.SetByPath("general.testMode", false)
+    assertTrue(NS.Sim.IsOn(), "writing false to Test mode ended the sim")
+    assertEqual(NS.Preview.Mode(), "sim")
+end)
+
 -- ── the sample data ─────────────────────────────────────────────────────────────────────────────
 
+
+-- One sample note is at the note limit (test-sim 2026-12-09 TS-17): every other sample note is under 50
+-- characters, so the Results window's wrapping and truncation of a full note were never drawn. The
+-- newest open-world fight (both clients have it; the dummy board is Retail's) carries one of exactly
+-- Recorder.NOTE_MAX characters, which ClampNote leaves whole.
+-- red under: no sample note at NOTE_MAX.
+test("preview: one sample note is at the note limit", function()
+    local NS = fresh()
+    local at = {}
+    for _, r in ipairs(NS.MockFights.Dataset().fights) do
+        if type(r.note) == "string" and #r.note == NS.Recorder.NOTE_MAX then at[#at + 1] = r end
+    end
+    assertEqual(#at, 1, "one note at the limit")
+    assertEqual(at[1].identity.content, "world", "on the open-world fight both clients draw")
+    assertEqual(NS.Recorder.ClampNote(at[1].note), at[1].note, "the clamp leaves it whole")
+end)
 test("preview: the sample history spans the client's content kinds (clients-§4)", function()
     local NS = fresh()
     local data = NS.MockFights.Dataset()
@@ -173,7 +224,9 @@ test("preview: the sample history spans the client's content kinds (clients-§4)
     end
     local chars = {}
     for _, r in ipairs(data.fights) do chars[r.who.name] = true end
-    assertTrue(chars.Samplehunter and chars.Mockarrow, "two characters")
+    local MF = NS.MockFights
+    assertTrue(chars[MF.Character("me").name] and chars[MF.Character("alt").name], "two characters")
+    assertTrue(MF.Character("me").name ~= MF.Character("alt").name, "two, not one")
     assertTrue(next(data.slices) ~= nil, "some fights carry a chart")
 end)
 
@@ -220,6 +273,30 @@ local function kinds(log)
     return n
 end
 
+-- The made-up debuff on the player (test-sim 2026-12-09 TS-7): Recently Bandaged on both clients,
+-- checked in each client's SpellName (wow 12.1.7.71368, wowf 1.60.1.71346).
+local PLAYER_DEBUFF = 11196
+
+-- One sequence line's aura owner: the made-up debuff on the player is the player's, any other debuff
+-- the sequence's one target's, a buff the player's; a cast is not checked here.
+local function assertAuraOwner(e, K, U)
+    local debuff = e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF
+    if debuff and e.id == PLAYER_DEBUFF then
+        assertEqual(e.u, U.player, "the made-up debuff on the player is the player's (TS-7)")
+    elseif debuff then
+        assertEqual(e.u, U.target, "a debuff is the target's")
+        assertEqual(e.g, 1, "on the sequence's one target")
+    elseif e.k == K.BUFF_ON or e.k == K.BUFF_OFF then
+        assertEqual(e.u, U.player, "a buff is the player's")
+    end
+end
+
+-- The aura spell ids of the client's sample rotation, the made-up player debuff included.
+local function clientAuras(NS)
+    if NS.Compat.IsForever() then return { [3045] = true, [25295] = true, [PLAYER_DEBUFF] = true } end
+    return { [19574] = true, [359844] = true, [217200] = true, [466930] = true, [PLAYER_DEBUFF] = true }
+end
+
 test("preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs", function()
     local NS = fresh()
     local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
@@ -232,26 +309,51 @@ test("preview: a sample record carries a Combat Sequence: every plan cast, and m
     assertEqual(n[K.CAST], #plan.casts, "one CAST line per plan cast")
     assertTrue((n[K.BUFF_ON] or 0) > 0 and (n[K.DEBUFF_ON] or 0) > 0, "buffs and debuffs gained")
     assertTrue((n[K.DEBUFF_OFF] or 0) > 0, "and a debuff lost")
-    assertEqual(targets[1].name, "Vorasius", "the board's target is the sequence's target")
+    assertEqual(targets[1].name, NS.MockFights.Board("vorasius").target.name, "the board's target is the sequence's target")
     local last = -math.huge
     for _, e in ipairs(log) do
         assertTrue(e.t >= last, "oldest first")
         assertTrue(e.t <= plan.length, "nothing past the fight")
         last = e.t
-        if e.k == K.DEBUFF_ON or e.k == K.DEBUFF_OFF then
-            assertEqual(e.u, U.target, "a debuff is the target's")
-            assertEqual(e.g, 1, "on the sequence's one target")
-        elseif e.k == K.BUFF_ON or e.k == K.BUFF_OFF then
-            assertEqual(e.u, U.player, "a buff is the player's")
-        end
+        assertAuraOwner(e, K, U)
     end
     -- The auras are the client's own spells.
-    local want = NS.Compat.IsForever() and { [3045] = true, [25295] = true }
-        or { [19574] = true, [359844] = true, [217200] = true, [466930] = true }
+    local want = clientAuras(NS)
     for _, e in ipairs(log) do
         if e.k ~= K.CAST then assertTrue(want[e.id], "an aura of the client's rotation: " .. tostring(e.id)) end
     end
     assertEqual(NS.MockFights.SequenceOf(plan), NS.MockFights.SequenceOf(plan), "pure: the same plan, the same lines")
+end)
+
+-- The Combat Sequence's *Debuffs on you* rows had nothing to draw in test mode (TS-7): each client's
+-- rotation now carries a made-up debuff on the player, which feeds the sequence only (no cast, no
+-- damage, no lane icon), gained and, inside a long enough fight, lost.
+-- red under: no player-debuff row in the rotation.
+test("preview: a sample sequence carries a debuff on the player, gained and lost", function()
+    local NS = fresh()
+    local K, U = NS.CombatLog.KIND, NS.CombatLog.UNIT
+    local _, plan = NS.MockFights.Record({ id = "onme", length = 200, dps = 1000, board = "vorasius",
+                                           who = NS.MockFights.Character("me") })
+    local on, off = 0, 0
+    for _, e in ipairs(NS.MockFights.SequenceOf(plan)) do
+        if e.u == U.player and e.id == PLAYER_DEBUFF then
+            if e.k == K.DEBUFF_ON then on = on + 1 elseif e.k == K.DEBUFF_OFF then off = off + 1 end
+            assertEqual(NS.CombatLog.CategoryOf(e.k, e.u, e.id), "playerDebuffs", "drawn under Debuffs on you")
+        end
+    end
+    assertTrue(on > 0, "gained")
+    assertTrue(off > 0, "and lost")
+    for _, c in ipairs(plan.casts) do assertTrue(c.spellID ~= PLAYER_DEBUFF, "never a cast, so never a lane icon") end
+    for _, h in ipairs(plan.hits) do assertTrue(h.id ~= PLAYER_DEBUFF, "never damage") end
+    -- Test mode's held fight shows it gained in the drawer's sequence.
+    NS.ToggleTestMode()
+    local CL, seen = NS.CombatLog, false
+    for n = CL.First(), CL.Seq() do
+        local e = CL.Line(n)
+        if e and e.k == K.DEBUFF_ON and e.u == U.player and e.id == PLAYER_DEBUFF then seen = true end
+    end
+    assertTrue(seen, "test mode's held sequence carries it")
+    NS.ToggleTestMode()
 end)
 
 test("preview: a long sample fight keeps the newest lines a saved fight keeps, and counts the rest", function()
@@ -332,4 +434,72 @@ test("preview: the Results window's Combat Sequence section draws a sample fight
     local g = NS.Results.__ui().detail.log
     assertTrue(#events(g.table) > 0, "rows, not 'No combat sequence was saved for this fight'")
     NS.ToggleTestMode()
+end)
+
+-- ── the lanes' marker (test-sim 2026-12-09 TS-1; preview-mode, *A test mode MUST say so on the
+-- display*, *Where the strip sits*; anti-pattern #97) ─────────────────────────────────────────────
+-- Each lane the player positions on its own (free, or on its unit frame) wears the library's strip on
+-- its top edge while test mode or a sim feeds it; a lane docked to the other lane rides under that
+-- lane's strip and wears none.
+-- red under: the lanes building no strip (LaneAnchor.Strip answers nil in test mode).
+
+test("preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none", function()
+    local NS, M = fresh()
+    local A = NS.LaneAnchor
+    assertEqual(NS.db.profile.lanes.pet.anchor.mode, "dock", "the Pet lane is docked by default")
+    assertTrue(NS.Preview.Start())
+    local strip = A.Strip("player", "test")
+    assertTrue(strip ~= nil and strip:IsShown(), "the Player lane wears the test strip")
+    assertEqual(strip:GetParent(), NS.LaneRender.Get("player"), "parented to the lane, so it moves and hides with it")
+    assertEqual(A.Strip("pet", "test"), nil, "the docked Pet lane wears none")
+    -- The Pet lane set free wears its own.
+    NS.SetByPath("lanes.pet.anchor.mode", "free")
+    local pet = A.Strip("pet", "test")
+    assertTrue(pet ~= nil and pet:IsShown(), "a free Pet lane wears its own strip")
+    NS.Preview.Stop()
+    assertFalse(strip:IsShown(), "test mode's end hides the Player lane's strip")
+    assertFalse(pet:IsShown(), "and the Pet lane's")
+    -- The sim wears the cyan one, never the test one.
+    assertTrue(NS.Sim.Start("newbest"))
+    M.__fireTimers()
+    local sim = A.Strip("player", "sim")
+    assertTrue(sim ~= nil and sim:IsShown(), "a sim puts its own strip on the lane")
+    assertFalse(strip:IsShown(), "and never the test strip")
+    NS.Preview.Stop()
+    assertFalse(sim:IsShown(), "the sim's stop hides it")
+    -- Docked again, the Pet lane's strip goes.
+    NS.SetByPath("lanes.pet.anchor.mode", "dock")
+    assertTrue(NS.Preview.Start())
+    assertFalse(pet:IsShown(), "a docked lane's strip stays hidden")
+    NS.Preview.Stop()
+end)
+
+-- The detached Combat Sequence window draws the sample sequence too, so it says so under its title bar
+-- (test-sim 2026-12-09 TS-2; preview-mode, *Where the strip sits*, the window bullet).
+-- red under: the window building no strip (its testStrip and simStrip never made).
+
+test("preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim", function()
+    local NS, M = fresh()
+    NS.SetByPath("sequence.home", "detached")
+    NS.SetByPath("sequence.drawer.shown", true)
+    local ui = NS.LogWindow.__ui()
+    assertTrue(ui == nil or ui.testStrip == nil or not ui.testStrip:IsShown(), "no strip on the player's own log")
+    NS.ToggleTestMode()
+    M.__fireTimers()
+    ui = NS.LogWindow.__ui()
+    assertTrue(ui ~= nil and ui.frame:IsShown(), "the detached window is up")
+    assertTrue(ui.testStrip ~= nil and ui.testStrip:IsShown(), "it wears the test strip")
+    assertTrue(ui.simStrip == nil or not ui.simStrip:IsShown(), "and not the sim's")
+    NS.ToggleTestMode()
+    assertFalse(ui.testStrip:IsShown(), "test mode's end takes it down")
+    assertTrue(NS.Sim.Start("newbest"))
+    for _ = 1, 12 do
+        M.__now = M.__now + 0.5
+        M.__fireTimers()
+    end
+    assertTrue(NS.CombatLog.SampleActive(), "the sim's sequence is up")
+    assertTrue(ui.simStrip ~= nil and ui.simStrip:IsShown(), "a sim wears the cyan strip")
+    assertFalse(ui.testStrip:IsShown(), "never the test one")
+    NS.Preview.Stop()
+    assertFalse(ui.simStrip:IsShown(), "the sim's stop takes it down")
 end)

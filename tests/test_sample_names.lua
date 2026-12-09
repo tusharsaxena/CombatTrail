@@ -10,14 +10,16 @@
 --
 -- THE GATE. A Sample*/Mock* name (`Sample` or `Mock` then lowercase letters, the convention's name
 -- shape, `Samplerealm` and `Mockrealm` among them) may live only under tests/. libs/ is the
--- library's own, and the frozen bundles under docs/ are history. It scans every tracked text file,
+-- library's own, and the frozen bundles under docs/ are history (the test-sim and settings-rework
+-- re-looks among them: they quote the library's names as evidence). It scans every tracked text file,
 -- code and docs alike, and fails rather than passes when it cannot look.
 
 local T = _G.CT_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local SKIPPED = { "tests/", "libs/", "docs/audits/", "docs/reviews/", "docs/automated-tests/",
-                  "docs/perf-analysis/", "docs/revendor/", "docs/superpowers/" }
+                  "docs/perf-analysis/", "docs/revendor/", "docs/superpowers/", "docs/settings-rework/",
+                  "docs/test-sim/" }
 local TEXT = { lua = true, toc = true, xml = true, md = true, txt = true, json = true }
 
 --- Every Sample*/Mock* name in `text`, in order.

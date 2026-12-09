@@ -3,7 +3,8 @@ local _, NS = ...
 -- fight was fought with. Adapted from DPS Race @045f479 (modules/Results_Loadout.lua) for Combat
 -- Trail's record: the gear is an equipment set of trimmed item strings, stored once and referenced by
 -- key (record.gearSet, read through Loadouts.GearOf, which also takes a sample's inline gear), and the
--- talents are stored once and referenced by key (record.loadout, Loadouts.Get).
+-- talents are stored once and referenced by key (record.loadout, read through Loadouts.TalentsOf, which
+-- also takes a sample's inline talents).
 --
 -- THE GEAR is a row of item icons in the character frame's order, wrapping across the pane, each
 -- with its quality edge and item level (mockup §5's gear row); hovering one shows the client's own
@@ -77,11 +78,10 @@ function Loadout.ItemID(item)
     return type(item) == "string" and tonumber(item:match("^(%d+)")) or nil
 end
 
---- The record's talent loadout ({ importString, specID, name, heroSpecID, heroName }), or nil.
+--- The record's talent loadout ({ importString, specID, name, heroSpecID, heroName }), or nil: the
+--- stored one, else a sample's inline copy (Loadouts.TalentsOf, test-sim 2026-12-09 TS-8).
 function Loadout.TalentsOf(record)
-    local key = type(record) == "table" and record.loadout or nil
-    if key == nil then return nil end
-    return NS.Loadouts.Get(key)
+    return NS.Loadouts.TalentsOf(record)
 end
 
 --- The talentbuild link's data, "talentbuild:<specID>:<level>:<importString>", or nil without a

@@ -54,7 +54,7 @@ Total.
 - settings: every page is a subcategory under its player-facing name
 - settings: every page renders without printing
 - settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings
-- settings: Master controls carries at most two extras, and Debug logging is not one
+- settings: Master controls carries no extras; the lanes' lock and the HUD's in-combat row are drawn on their own pages
 - settings: general.enabled round-trips through /ct set and /ct get
 - settings: general.locked round-trips through /ct set and /ct get
 - settings: general.testMode round-trips through /ct set and /ct get
@@ -70,6 +70,17 @@ Total.
 - settings: the schema validates against the defaults
 - settings: Reset all settings puts every general row back
 - settings: library absent, the pages register nothing and the switch still writes
+
+### test_flow_report.lua (1)
+
+- flow report: every tab of every settings page renders with no options-ui-§7 report
+
+### test_confirm_combat.lua (4)
+
+- confirm combat: in combat each press opens no popup, and the library's notice prints once
+- confirm combat: an accept that arrives in combat writes nothing
+- confirm combat: out of combat each accept runs as before
+- confirm combat: a /ct resetall popup accepted in combat still resets
 
 ### test_disabled.lua (18)
 
@@ -303,11 +314,12 @@ Total.
 - lane visibility: a lane set to never or switched off needs no event
 - lane visibility: stand-down drops every registration and the hide-after timer
 
-### test_lanes_page.lua (25)
+### test_lanes_page.lua (26)
 
 - lanes page: all seven tabs exist, General first and Ignored spells last
 - lanes page: every lane setting has a row for each lane
 - lanes page: switching dropdown rebinds every control to lanes.pet.*
+- lanes page: the General tab draws Both lanes first, then Lane, then the acts, and one lock
 - lanes page: a pick keeps the open tab
 - lanes page: copy from player copies everything but anchor and label
 - lanes page: reset lane restores defaults for that lane only
@@ -735,7 +747,7 @@ Total.
 - bests: Before is the best on the board fought before; Delta the verdict against it
 - bests: Delta works for fights too, and defaults its list to the store
 
-### test_retention.lua (16)
+### test_retention.lua (17)
 
 - retention: only the newest log.store.fights fights keep their log, bests included
 - retention: purge removes >7 days except bests
@@ -753,6 +765,7 @@ Total.
 - retention: the stand-down cancels the daily timer, the stand-up arms it again
 - retention: /ct purge purges now and says how many went
 - retention: EstimateBytes sizes the store as SavedVariables writes it
+- retention: the purge refuses while a sim session runs; the daily run waits for it
 
 ### test_record.lua (18)
 
@@ -932,13 +945,14 @@ Total.
 - resume: a stood-down login resumes nothing until the addon is enabled
 - resume: nothing is resumed on WoW Forever
 
-### test_race_settings.lua (25)
+### test_race_settings.lua (26)
 
 - race mode: the page, its rows and the verb are present on Retail, each declared retail
 - race mode: every control and verb is absent on WoW Forever
 - race mode: the library-absent dispatcher lists and runs the verb on its own client only
 - race mode: the stored paths, types, defaults and ranges are the pinned set
-- race mode: the page's tabs are Race, Callout, Late-cast ignore list and Race window, and it renders quietly
+- race mode: the page's tabs are General, End of the race, Callout, Scoring rules and Race window, and it renders quietly
+- race mode: each tab's subsections, in order
 - race mode: the DPS HUD row sits under auto-show, live whatever auto-show says (W29 decision D4)
 - race mode: Match the DPS HUD's height sits on the Race window tab, under the side
 - race mode: a new default length forgets the last one armed
@@ -1178,7 +1192,7 @@ Total.
 - callout settings: /ct set, get and reset reach a call-out row
 - callout settings: the glow's rows are reached by /ct set, get and reset
 - callout settings: the Race mode page's Defaults and a profile reset put the call-out back
-- callout settings: the Race mode page draws one Callout tab after Race
+- callout settings: the Race mode page draws one Callout tab after End of the race
 - callout settings: the one tab is the library's side layout on the host's route: Preview, Look and Sound
 - callout settings: the migration rewrites a stored glow choice, drops the texts and mutes, keeps a voice
 - callout settings: a fresh profile is untouched by the migration and speaks with Arena John
@@ -1190,12 +1204,13 @@ Total.
 - callout strip: the settings mark opens the Race mode page on its Callout tab
 - callout strip: a right-click on the strip or any mark opens what the gear opens (SRC-CTR-01)
 
-### test_toast.lua (21)
+### test_toast.lua (22)
 
 - toast: a complete race that beats its board's best toasts once, whatever the windows show
 - toast: none for an incomplete or lost race, a race that is no best, or with races off
 - toast: a race's payload names the spec and class, its dummy kind and length, the DPS and the gain
 - toast: a flagged race may toast, its flags on the last line as the Race window words them
+- toast: a real new best's title line carries no mode tag
 - toast: a new fight best raises the toast; a board's first fight does not
 - toast: each toggle silences its kind
 - toast: a kind switched off drops its own toasts, waiting or shown, and keeps the other kind's
@@ -1327,7 +1342,7 @@ Total.
 - palette: the live HUD draws the palette with no setting touched
 - appearance: a backdrop's class color wins over its skin companion (box and window)
 
-### test_hud_page.lua (14)
+### test_hud_page.lua (15)
 
 - hud page: six tabs, Behavior first and Window last
 - hud page: every hud.* default has a control
@@ -1343,6 +1358,7 @@ Total.
 - hud page: the value checks refuse what the HUD cannot draw
 - hud page: /ct set reaches a hud path, and hud.show always opens the HUD
 - hud page: the page's Defaults puts every hud row back
+- hud page: Behavior and Spell rows draw their subsections in order, Show DPS HUD in combat after Show the HUD
 
 ### test_hud_layout.lua (9)
 
@@ -1504,9 +1520,10 @@ Total.
 - log window: with the Combat Log off it never shows
 - log window: on WoW Forever there is no Race window, and it stands at its own place the same way
 
-### test_log_page.lua (16)
+### test_log_page.lua (17)
 
-- log page: eight tabs, Combat Sequence first and Results last
+- log page: seven tabs, General first and Results window last
+- log page: each tab's subsections, in order
 - log page: the page key is sequence, under the Combat Sequence title and its own panel name
 - log page: no row for a key the Combat Sequence retired, and the six categories' labels
 - log page: every sequence.* default but the window's geometry has a control
@@ -1533,7 +1550,7 @@ Total.
 - results sizing: a 30-frame drag rebinds no row until the release, then stores the size
 - results sizing: a drag keeps the minimum and shrinks the list without a rebind
 
-### test_results_table.lua (43)
+### test_results_table.lua (44)
 
 - results: default view: current character, last 7 days, grouped by date and character
 - results: the date range and the character filter
@@ -1578,8 +1595,9 @@ Total.
 - results: under the date groupings Delta still measures each fight against its encounter
 - results: the bar holds Save, Reset and Clear, right to left Clear last
 - results: the Character menu's selected row stands off the plain rows and the class color, every skin
+- results: Save view and Reset view each refuse with their line while test mode's sample shows
 
-### test_results_detail.lua (20)
+### test_results_detail.lua (21)
 
 - detail: the header meta is three lines: where and who, what, the stamp (plan A2)
 - detail: an open-world fight names its zone, not the continent, and the target's level
@@ -1589,6 +1607,7 @@ Total.
 - detail: pet spells tagged
 - detail: gear in the character frame's order, talents with View Talents and no Copy (C3)
 - detail: forever: the talents line names the class and its points per tree (C3)
+- detail: a sample fight's loadout draws its talents, and nothing reaches db.global.loadouts
 - detail: usage rows, and Edit for a fight with a usage record
 - detail: the buttons and their seams
 - detail: the footer in DPS Race's order: Add Note, Share, Timeline, Compare, Delete at the right (C3)
@@ -1911,7 +1930,7 @@ Total.
 - usage buffs: Compare matches a buff across two fights by its spell
 - usage buffs: a CT_SCHEMA 4 record's v 1 usage still renders, its plain food left out
 
-### test_history_page.lua (17)
+### test_history_page.lua (18)
 
 - history page: six tabs, Recording filters first and New-best toast last
 - history page: every history.* key, the Results window's settings and the hidden list have a row
@@ -1930,6 +1949,7 @@ Total.
 - history page: the page's Defaults puts every row back and leaves the fights
 - history page: /ct set reaches a history path
 - history page: the keep-bests tooltip names the board's spec, a talent tree on Forever (D5, D11)
+- history page: the Results window tab is Size, Behavior and Ability timeline, and Defaults names the hidden buffs
 
 ### test_flush_notes.lua (3)
 
@@ -1937,24 +1957,30 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (14)
+### test_preview.lua (20)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
 - preview: refused in combat; a window the player opened stays
 - preview: Reset all settings and the stand-down end test mode
+- preview: Reset all settings ends test mode through the Test mode row's own set
+- preview: the Test mode row set to false leaves a running sim alone and says nothing while off
+- preview: one sample note is at the note limit
 - preview: the sample history spans the client's content kinds (clients-§4)
 - preview: a sample fight is the same each time, and its parts agree
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
 - preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
+- preview: a sample sequence carries a debuff on the player, gained and lost
 - preview: a long sample fight keeps the newest lines a saved fight keeps, and counts the rest
 - preview: test mode's history has a sequence on every fight
 - preview: test mode shows the sample sequence in the HUD drawer, and none of it reaches the real ring
 - preview: test mode shows the sample sequence in the detached window too
 - preview: a real fight's capture never takes a sample line
 - preview: the Results window's Combat Sequence section draws a sample fight's sequence
+- preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
+- preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
 
-### test_sim.lua (17)
+### test_sim.lua (21)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -1973,24 +1999,31 @@ Total.
 - sim: the fight plays a sample Combat Sequence as it goes, and its end leaves the real ring alone
 - sim: the idle window's show and hide each repaint the settings once
 - sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
+- sim: refused in test mode, in an instance and in a group; test mode refused during a sim
+- sim: the seam wraps every Compat member: Unwrapped() is empty after load
+- sim: a whole newbest session leaves CombatTrailDB byte for byte as it was
+- sim: the stand-down stops a running session with reason standDown
 
-### test_race_preview.lua (8)
+### test_race_preview.lua (9)
 
 - race preview: /ct test race holds the sample race running on the Race window and the HUD
 - race preview: each state word holds its body, and in test mode switches it in place
 - race preview: an unknown word prints the usage; Race mode off refuses the race word
+- race preview: the idle word holds the idle body with the sample board's best and Top races
 - race preview: arming a real race ends test mode and hands it the Race window
 - race preview: a start during a real race is refused
 - race preview: the sample card's acts never touch the real race
 - race preview: the sample history holds races beside the fights, every status, kind and length
 - race preview: on WoW Forever there is no sample race, no race word and no race in the history
 
-### test_sim_race.lua (14)
+### test_sim_race.lua (16)
 
 - sim race: race-newbest arms, races on its clock, buzzes, reads after the quiet; nothing on the bus
 - sim race: the running body's Current and Checkpoints come from the sample's plan, never the meter
 - sim race: race-behind reads behind the best on its board: no new best, no toast
 - sim race: incomplete and died end before the buzzer, with no buzzer, and read out of combat
+- sim race: race-died's sequence ends with the player's death
+- sim race: a whole race-newbest session leaves CombatTrailDB byte for byte as it was
 - sim race: race-flagged's late cast flags the card; race-shared has no pace
 - sim race: race-sticky's wait says combat holds on, the hint shows after its delay
 - sim race: the gate holds the race, the read, then the card; Stop Now reads at the combat end
@@ -2002,7 +2035,7 @@ Total.
 - sim race: the Race window's show and hide never show a hidden sim window, nor move a dragged one
 - sim race: WoW Forever has no race scenario
 
-### test_showcase.lua (16)
+### test_showcase.lua (19)
 
 - showcase: every sample record adds up: rows to the damage, player plus pet, DPS over its length
 - showcase: every WoW Forever sample spell row is one the client names; Multi-Shot is rank 1
@@ -2010,6 +2043,9 @@ Total.
 - showcase: the main hunter is the library's sample protagonist, Sim.Sample()[1]
 - showcase: every sample name follows the convention (Sample or Mock, a fixed sample realm)
 - showcase: the alt hunter and the player targets are the library's seeded crowd
+- showcase: on WoW Forever every sample person is First Surname, as the client names one
+- showcase: on WoW Forever every sample board is Forever content
+- showcase: test mode's held lane window and each 15 s scenario show an interrupted cast
 - showcase: library absent, no sample person is named, and nothing raises
 - showcase: test mode's HUD agrees with itself: live DPS over the clock, the pet named, cooldown marks, the pace
 - showcase: /ct test stays the HUD's alone: no toast, no call-out
@@ -2096,7 +2132,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -2112,6 +2148,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -2252,6 +2289,8 @@ Total.
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 20 |
+| test_flow_report.lua | 1 |
+| test_confirm_combat.lua | 4 |
 | test_disabled.lua | 18 |
 | test_surface_parity.lua | 15 |
 | test_slash.lua | 24 |
@@ -2260,7 +2299,7 @@ Total.
 | test_lane_render.lua | 41 |
 | test_lane_anchor.lua | 34 |
 | test_lane_visibility.lua | 30 |
-| test_lanes_page.lua | 25 |
+| test_lanes_page.lua | 26 |
 | test_probe.lua | 35 |
 | test_meter.lua | 50 |
 | test_format.lua | 25 |
@@ -2275,7 +2314,7 @@ Total.
 | test_loadouts.lua | 22 |
 | test_filters.lua | 12 |
 | test_bests.lua | 21 |
-| test_retention.lua | 16 |
+| test_retention.lua | 17 |
 | test_record.lua | 18 |
 | test_race_record.lua | 16 |
 | test_race_scoring.lua | 20 |
@@ -2283,7 +2322,7 @@ Total.
 | test_buff_seeds.lua | 5 |
 | test_race.lua | 60 |
 | test_race_resume.lua | 26 |
-| test_race_settings.lua | 25 |
+| test_race_settings.lua | 26 |
 | test_report_verbs.lua | 12 |
 | test_autoarm.lua | 41 |
 | test_race_window.lua | 54 |
@@ -2291,14 +2330,14 @@ Total.
 | test_race_clock.lua | 13 |
 | test_countdown.lua | 43 |
 | test_callout_settings.lua | 19 |
-| test_toast.lua | 21 |
+| test_toast.lua | 22 |
 | test_slices.lua | 19 |
 | test_hud_states.lua | 32 |
 | test_hud_pace.lua | 12 |
 | test_hud_chart.lua | 7 |
 | test_hud_breakdown.lua | 16 |
 | test_hud_appearance.lua | 9 |
-| test_hud_page.lua | 14 |
+| test_hud_page.lua | 15 |
 | test_hud_layout.lua | 9 |
 | test_hud_sizing.lua | 17 |
 | test_hud_static.lua | 20 |
@@ -2306,10 +2345,10 @@ Total.
 | test_hud_race_button.lua | 31 |
 | test_log_table.lua | 36 |
 | test_log_window.lua | 19 |
-| test_log_page.lua | 16 |
+| test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
-| test_results_table.lua | 43 |
-| test_results_detail.lua | 20 |
+| test_results_table.lua | 44 |
+| test_results_detail.lua | 21 |
 | test_results_log.lua | 19 |
 | test_target_level.lua | 12 |
 | test_results_sections.lua | 5 |
@@ -2328,13 +2367,13 @@ Total.
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
-| test_history_page.lua | 17 |
+| test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 14 |
-| test_sim.lua | 17 |
-| test_race_preview.lua | 8 |
-| test_sim_race.lua | 14 |
-| test_showcase.lua | 16 |
+| test_preview.lua | 20 |
+| test_sim.lua | 21 |
+| test_race_preview.lua | 9 |
+| test_sim_race.lua | 16 |
+| test_showcase.lua | 19 |
 | test_sample_names.lua | 2 |
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
@@ -2342,7 +2381,7 @@ Total.
 | test_skin_escape.lua | 5 |
 | test_docs.lua | 15 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | test_client_globals.lua | 3 |
@@ -2351,4 +2390,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1929** |
+| **Total** | **1960** |

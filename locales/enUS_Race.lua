@@ -72,6 +72,7 @@ L["Race mode: /ct race arm [length], cancel, show, hide, toggle or ignore"] =
 
 -- The Race mode page (settings/Race.lua)
 L["Race"] = "Race"
+L["End of the race"] = "End of the race"
 L["Late-cast ignore list"] = "Late-cast ignore list"
 L["Race window"] = "Race window"
 L["Elapsed and time left"] = "Elapsed and time left"
@@ -80,6 +81,7 @@ L["Elapsed"] = "Elapsed"
 L["Race mode"] = "Race mode"
 L["Time a fight on a training dummy against a set length, and keep your best on each dummy and length. Off, no new race starts: the Race window stays hidden and nothing is shown or armed by itself. Your saved races stay in your history."] =
     "Time a fight on a training dummy against a set length, and keep your best on each dummy and length. Off, no new race starts: the Race window stays hidden and nothing is shown or armed by itself. Your saved races stay in your history."
+L["Starting a race"] = "Starting a race"
 L["Default race length"] = "Default race length"
 L["The race length the Race window offers until you pick another. The last length you arm is remembered until you change this."] =
     "The race length the Race window offers until you pick another. The last length you arm is remembered until you change this."
@@ -100,8 +102,8 @@ L["What the Race window's clock shows while a race runs: the time elapsed and th
 L["Countdown"] = "Countdown"
 L["Center-screen countdown"] = "Center-screen countdown"
 -- The call-out strip's close (core/CalloutSetup.lua, SD-CT-100).
-L["Center-screen countdown off. Turn it back on in Race mode > Race > Countdown."] =
-    "Center-screen countdown off. Turn it back on in Race mode > Race > Countdown."
+L["Center-screen countdown off. Turn it back on in Race mode > End of the race > Countdown."] =
+    "Center-screen countdown off. Turn it back on in Race mode > End of the race > Countdown."
 L["Large numbers in the middle of the screen for the last seconds of the race, one a second down to 1, like a pull timer. Only you see them."] =
     "Large numbers in the middle of the screen for the last seconds of the race, one a second down to 1, like a pull timer. Only you see them."
 L["Center countdown from (seconds)"] = "Center countdown from (seconds)"
@@ -115,6 +117,7 @@ L["Sticky-combat hint after (seconds)"] = "Sticky-combat hint after (seconds)"
 L["How long combat may hold after the buzzer before the Race window suggests ways to drop it. 5 to 60 seconds."] =
     "How long combat may hold after the buzzer before the Race window suggests ways to drop it. 5 to 60 seconds."
 L["Scoring rules"] = "Scoring rules"
+L["When a race is flagged"] = "When a race is flagged"
 L["Late-cast grace (seconds)"] = "Late-cast grace (seconds)"
 L["A cast that starts later than this after the buzzer flags the race. 0 to 5 seconds. Applies to new races. Saved races keep the value they were raced with."] =
     "A cast that starts later than this after the buzzer flags the race. 0 to 5 seconds. Applies to new races. Saved races keep the value they were raced with."
@@ -178,8 +181,8 @@ L["Nothing counts until your damage lands, so pre-cast and pre-pot as you would 
     "Nothing counts until your damage lands, so pre-cast and pre-pot as you would on a pull."
 L["Drop the race. The pull goes on as a plain dummy fight, saved under your recording filters."] =
     "Drop the race. The pull goes on as a plain dummy fight, saved under your recording filters."
-L["The race's clock. Race mode > Race clock picks what shows here."] =
-    "The race's clock. Race mode > Race clock picks what shows here."
+L["Race clock, on Race mode > Race window > Clock, picks what shows here."] =
+    "Race clock, on Race mode > Race window > Clock, picks what shows here."
 L["How long this race has run."] = "How long this race has run."
 L["How long until the buzzer."] = "How long until the buzzer."
 L["How much of the race is left: the bar empties to the buzzer, a mark at each quarter. It and the countdown turn from green to yellow after half the race, and red for the last 10 seconds."] =
@@ -399,9 +402,10 @@ L["Ignore for late casts"] = "Ignore for late casts"
 
 -- Test mode's sample race, the sim's race scenarios and the sample races (modules/Preview.lua,
 -- modules/SimRace.lua, modules/MockRaces.lua; race plan Task E1)
-L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [armed|running|result] holds a sample race"] =
-    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [armed|running|result] holds a sample race"
-L["Usage: %s test race [armed|running|result]"] = "Usage: %s test race [armed|running|result]"
+L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"] =
+    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"
+L["Usage: %s test race [idle|armed|running|result]"] = "Usage: %s test race [idle|armed|running|result]"
+L["This is a sample race: turn test mode off to race."] = "This is a sample race: turn test mode off to race."
 L["Race mode is off: turn it on on the Race mode page to race."] =
     "Race mode is off: turn it on on the Race mode page to race."
 L["Test mode is not available during a race."] = "Test mode is not available during a race."

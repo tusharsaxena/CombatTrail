@@ -52,7 +52,7 @@ end
 test("docs: README opens on its H1 and keeps the canonical section order", function()
     local s = mustRead("README.md")
     assertEqual(lines(s)[1], "# Ka0s Combat Trail")
-    local want = { "## Usage", "## How ", "## FAQ", "## Troubleshooting", "## Reporting a bug",
+    local want = { "## Screenshots", "## Usage", "## How ", "## FAQ", "## Troubleshooting", "## Reporting a bug",
                    "## Issues and feature requests", "## Version History", "## Credits" }
     local got = h2s(s)
     assertEqual(#got, #want, "README sections: " .. table.concat(got, ", "))
@@ -222,7 +222,8 @@ end)
 -- The frozen and generated stores the register names once, as directories (documentation-§3).
 local FROZEN = { "^docs/superpowers/", "^docs/audits/", "^docs/reviews/", "^docs/revendor/",
                  "^docs/investigations/", "^docs/automated%-tests/[^/]+/", "^docs/perf%-analysis/[^/]+/",
-                 "^docs/seed%-research/[^/]+/" }
+                 "^docs/seed%-research/[^/]+/", "^docs/settings%-rework/[^/]+/",
+                 "^docs/test%-sim/[^/]+/" }
 
 --- Docs the register names that a LATER task writes: `path -> the task`. The test refuses a row
 --- here once its file exists, so the allowance cannot outlive its reason.

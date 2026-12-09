@@ -23,6 +23,12 @@ NS.LANDING = {
 -- ── The global reset ────────────────────────────────────────────────────────────────────────────
 -- options-ui-§12's one wording, verbatim. The fight history is account-wide (db.global), so a profile
 -- reset never reaches it; the profile is all the popup speaks of.
+-- Opened from the settings page, it refuses in combat on the press and again on the accept, through the
+-- library's refusal (options-ui-§2, LibKa0s Options minor 41): the popup sits above the page's combat
+-- cover and can be accepted mid-pull. `/ct resetall` opens the same popup and keeps the slash verb's
+-- own rule, so the popup carries where it was opened.
+local FROM_PANEL = "panel"
+
 StaticPopupDialogs["COMBATTRAIL_RESET_ALL"] = {
     text         = L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."],
     button1      = L["Yes"],
@@ -30,15 +36,19 @@ StaticPopupDialogs["COMBATTRAIL_RESET_ALL"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function()
+    OnAccept     = function(_, data)
+        if data == FROM_PANEL and NS.Helpers.RefuseInCombat("reset", "all") then return end
         NS.Helpers.RestoreAllDefaults()
         NS.Print(L["All settings reset to defaults."])
     end,
 }
 
---- `Reset all settings` and `/ct resetall` both ask first, through this one popup.
-function NS.ShowResetAll()
-    return StaticPopup_Show("COMBATTRAIL_RESET_ALL")
+--- `Reset all settings` and `/ct resetall` both ask first, through this one popup. `fromPanel` is the
+--- settings page's button, refused in combat; the slash verb passes nothing.
+--- @param fromPanel boolean|nil
+function NS.ShowResetAll(fromPanel)
+    if fromPanel and NS.Helpers.RefuseInCombat("reset", "all") then return nil end
+    return StaticPopup_Show("COMBATTRAIL_RESET_ALL", nil, nil, fromPanel and FROM_PANEL or nil)
 end
 
 -- ── Master controls ─────────────────────────────────────────────────────────────────────────────
@@ -72,24 +82,16 @@ local masterRows, masterTail = H.MasterControls({
         scale = L["It multiplies each window's own scale."],
         alpha = L["It multiplies each window's own opacity."],
         testMode = L["It fills the lanes, the HUD and the Results window with sample data."],
+        locked = L["It leaves the lanes alone: Lock the lanes, on Lanes > General > Both lanes, locks them."],
     },
     resetPositionTooltip = NS.Compat.ForClient({ "retail" })
         and L["Move the lanes, the DPS HUD, the Race window, the Results window and the new-best toast back to where they started."]
         or L["Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."],
     onResetPosition  = function() NS.ResetPositions() end,
-    onResetAll       = function() NS.ShowResetAll() end,
-    -- The addon's own rows on this tab, after the canonical block (options-ui-§16: never interleaved).
-    extra            = {
-        { path = "general.hudInCombat", type = "bool", startsLine = true,
-          label = L["Show DPS HUD in combat"], default = G.hudInCombat,
-          tooltip = L["Open the DPS HUD whenever you enter combat. Off, it opens only when you show it."],
-          onChange = function(v) NS.OnHudInCombatChanged(v) end },
-        -- The lanes' own lock (owner feedback item 15): Locked above is the DPS HUD's and the windows'.
-        { path = "general.lanesLocked", type = "bool", startsLine = true,
-          label = L["Lock the lanes"], default = G.lanesLocked,
-          tooltip = L["Keep Edit Mode from showing the lanes' move boxes. /ct lanes lock and /ct lanes unlock set it; Locked above leaves the lanes alone."],
-          onChange = function(v) NS.ApplyLanesLocked(v) end },
-    },
+    onResetAll       = function() NS.ShowResetAll(true) end,
+    -- No `extra` rows (options-ui-§15: an extra is addon-wide). The lanes' own lock is the Lanes page's
+    -- (settings/Lanes.lua, General > Both lanes) and Show DPS HUD in combat the DPS HUD page's
+    -- (settings/Hud.lua, Behavior > When it shows): settings rework 2026-12-09, paths unchanged.
 })
 
 -- Debug logging is a developer knob, so it is never an extra (options-ui-§15): its switch is the

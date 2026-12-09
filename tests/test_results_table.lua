@@ -1017,3 +1017,24 @@ test("results: the Character menu's selected row stands off the plain rows and t
     end
     Skin:SetChoice("CombatTrail", "ka0s", "ka0s")
 end)
+
+-- Over test mode's sample history both of the view's writes refuse, each with its one line, and the
+-- saved view stays as it was (test-sim 2026-12-09 TS-11; the sample source's refusals, R14).
+-- red under: a write that goes through over the samples (sampleRefusal answering false).
+test("results: Save view and Reset view each refuse with their line while test mode's sample shows", function()
+    local NS, M = fresh()
+    local saved = { character = "current", days = 7, sort = "date" }
+    NS.db.profile.results.view = saved
+    NS.ToggleTestMode()
+    assertTrue(NS.ResultsSource.IsMock(), "the sample history shows")
+    local _, view = open(NS)
+    for _, act in ipairs({ "SaveView", "ResetView" }) do
+        M.__resetPrinted()
+        assertFalse(view[act](view), act .. " refuses")
+        local lines = M.__printed()
+        assertEqual(#lines, 1, act .. ": one line")
+        assertTrue(lines[1]:find("Not saved: the Results window is showing sample fights.", 1, true) ~= nil, lines[1])
+        assertEqual(NS.db.profile.results.view, saved, act .. ": the saved view is untouched")
+    end
+    NS.ToggleTestMode()
+end)

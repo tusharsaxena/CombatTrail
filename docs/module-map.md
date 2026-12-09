@@ -149,12 +149,12 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `settings/Schema.lua` | The schema array and the one write seam |
 | `settings/Slash.lua` | `NS.COMMANDS` and the slash descriptor |
 | `settings/OptionsSetup.lua` | The LibKa0s-Options descriptor (`NS.Helpers`), the panel's color codec (`NS.ColorEncode`, `NS.ColorDecode`) and `NS.RegisterTabbedPage` |
-| `settings/General.lua` | The General page: Master controls (Locked, and the lanes' own *Lock the lanes*), Skin (key `Appearance`), Keybindings |
-| `settings/Lanes.lua` | The Lanes page and the `/ct lane` verb |
-| `settings/Hud.lua` | The DPS HUD page |
-| `settings/Log.lua` | The Combat Sequence page (key `sequence`, panel `CombatTrailSequencePanel`): eight tabs over every `sequence.*` key a player chooses (#11, CL-11c2, CSEQ-2) |
+| `settings/General.lua` | The General page: Master controls (the canonical set, no extras), Skin (key `Appearance`), Keybindings |
+| `settings/Lanes.lua` | The Lanes page (its General tab opens on the lanes' own *Lock the lanes*, `general.lanesLocked`) and the `/ct lane` verb |
+| `settings/Hud.lua` | The DPS HUD page (with *Show DPS HUD in combat*, `general.hudInCombat`, on Behavior) |
+| `settings/Log.lua` | The Combat Sequence page (key `sequence`, panel `CombatTrailSequencePanel`): seven tabs over every `sequence.*` key a player chooses, General first and Results window last (#11, CL-11c2, CSEQ-2) |
 | `settings/History.lua` | The History page |
-| `settings/Race.lua` | The Race mode page: the switch, the Race tab, the race call-out's rows (its `SchemaRows` with `texts = false`, seeded into the defaults) and its one Callout tab (the library's settings section), the late-cast ignore list, the Race window's place and height, and its size rows the grip writes (Retail only) |
+| `settings/Race.lua` | The Race mode page: the General tab with the switch, End of the race, the race call-out's rows (its `SchemaRows` with `texts = false`, seeded into the defaults) and its one Callout tab (the library's settings section), Scoring rules with the late-cast ignore list, the Race window's clock, place and height, and its size rows the grip writes (Retail only) |
 | `settings/Profiles.lua` | The Profiles page |
 
 ## Not shipped

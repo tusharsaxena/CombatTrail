@@ -30,7 +30,7 @@ local _, NS = ...
 -- paced and draws no chart, live or on the card, as in DPS Race.
 --
 -- WHEN IT OPENS (`hud.show`). "auto" (default): on the first hit of every fight (FIGHT_TICK after the
--- fight's firstHitT is set; the Master controls' `general.hudInCombat` off turns this off), and
+-- fight's firstHitT is set; Show DPS HUD in combat, `general.hudInCombat`, off turns this off), and
 -- `hud.instancesOnly` keeps it shut outside an instance; both apply to "auto" only. It fades
 -- `hud.fadeAfter` seconds after the fight ends (0 keeps the card up), held while the pointer is over
 -- it (`hud.holdOnMouse`) and never while pinned (Hud.Pin). "always": up at login and after a

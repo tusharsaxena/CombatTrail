@@ -1,13 +1,16 @@
 local _, NS = ...
 -- settings/Log.lua — the Combat Sequence page (CombatTrail #11, plan item CL-11c2; the spec's addendum,
--- *Settings*; the Combat Log until CSEQ-2, page key `sequence`): eight tabs over every `sequence.*` key a
--- player chooses, in strip order Combat Sequence (the master switch, the sequence open now, where it lives; the open
--- at each fight's start is the DPS HUD's, LG22, R4-CT-08), Docked drawer (its
--- filter chips, its rows), Detached window (its rows, its lock, scale and opacity; a standalone
--- window, owner feedback item 11, so no attach, side, HUD-height match or pin), Order and display (the sort, the display throttle, the rows' text size and height, the
--- time, the columns), What to show (the live views' categories, the auto attacks),
--- Colors (row washes; the who colors went, LG27, R4-CT-08), Storage (a sequence with each fight, the lines kept,
--- the categories saved) and Results (the Combat Sequence section's chips, the jump to the Timeline). The keys are
+-- *Settings*; the Combat Log until CSEQ-2, page key `sequence`): seven tabs over every `sequence.*` key a
+-- player chooses, in strip order General (internal key `sequence`: the master switch unheaded, then
+-- Where it shows, the sequence open now and where it lives; the open at each fight's start is the DPS
+-- HUD's, LG22, R4-CT-08), Docked drawer (its filter chips, its rows), Detached window (Rows: its filter
+-- chips and rows; Lock, scale and opacity; a standalone window, owner feedback item 11, so no attach,
+-- side, HUD-height match or pin), Order and display (the sort and the display throttle, the rows' text
+-- size and height, the time and the columns, and Color-blind safety's row washes; the who colors went,
+-- LG27, R4-CT-08), What to show (the live views' categories, the auto attacks), Storage (a sequence with
+-- each fight unheaded, the limits, the categories saved) and Results window (internal key `results`:
+-- the Combat Sequence section's chips, the jump to the Timeline; the same window History > Results
+-- window sets). Settings rework 2026-12-09 folded the one-row Colors tab into Order and display. The keys are
 -- modules/CombatLog.lua's, modules/LogTable.lua's, modules/LogTable_View.lua's, modules/Hud_Log.lua's,
 -- modules/LogWindow.lua's and modules/Results_Log.lua's (defaults/Profile.lua).
 --
@@ -24,12 +27,12 @@ local PAGE = "sequence"
 local D = NS.defaults.profile.sequence
 local LOG = NS.Constants.LOG
 
---- The eight tabs, by key, in strip order.
-NS.LOG_TAB_ORDER = { "sequence", "drawer", "window", "display", "show", "colors", "store", "results" }
+--- The seven tabs, by key, in strip order.
+NS.LOG_TAB_ORDER = { "sequence", "drawer", "window", "display", "show", "store", "results" }
 NS.LOG_TABS = {
-    sequence = L["Combat Sequence"], drawer = L["Docked drawer"], window = L["Detached window"],
-    display = L["Order and display"], show = L["What to show"], colors = L["Colors"], store = L["Storage"],
-    results = L["Results"],
+    sequence = L["General"], drawer = L["Docked drawer"], window = L["Detached window"],
+    display = L["Order and display"], show = L["What to show"], store = L["Storage"],
+    results = L["Results window"],
 }
 local TAB = NS.LOG_TABS
 
@@ -81,18 +84,18 @@ end
 
 local function on(path) return NS.GetSetting(path) ~= false end
 
--- Combat Sequence
-at(TAB.sequence, L["Combat Sequence"])
+-- General: the master switch unheaded (options-ui-§7), then Where it shows
+at(TAB.sequence, nil)
 row("enabled", { type = "bool", label = L["Enable the Combat Sequence"], startsLine = true,
     tooltip = L["Record your casts, your pet's casts, the buffs you gain and lose, the debuffs on you and your target, and your death during each fight, in order, and show them in the DPS HUD's Combat Sequence section or its own window. Off, nothing is recorded and the HUD's Combat Sequence control is hidden."] })
-row("drawer.shown", { type = "bool", label = L["Show the Combat Sequence"],
+at(TAB.sequence, L["Where it shows"])
+row("drawer.shown", { type = "bool", label = L["Show the Combat Sequence"], startsLine = true,
     tooltip = L["Open the Combat Sequence now, docked in the DPS HUD or in its own window. The HUD's Combat Sequence control and /ct sequence toggle it too."] })
-at(TAB.sequence, L["Where it lives"])
 row("home", { type = "string", label = L["Where the Combat Sequence lives"], values = HOMES, validate = HOME_OK, startsLine = true,
     tooltip = L["Docked: a drawer under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider companion window with an Info column. The drawer's detach mark and the window's dock mark switch it too."] })
 
--- Docked drawer
-at(TAB.drawer, L["Docked drawer"])
+-- Docked drawer: one subject, so no subsection
+at(TAB.drawer, nil)
 row("drawer.chips", { type = "bool", label = L["Show the filter chips"], startsLine = true,
     tooltip = L["Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the drawer's heading shows and hides them too."] })
 row("drawer.rows", { type = "number", label = L["Rows shown"], min = NS.HudLog.MIN_ROWS, max = NS.HudLog.MAX_ROWS,
@@ -100,24 +103,22 @@ row("drawer.rows", { type = "number", label = L["Rows shown"], min = NS.HudLog.M
     tooltip = L["How many events the drawer shows at a time; older ones scroll with the mouse wheel. The DPS HUD keeps one height with the drawer in it, and dragging its corner sets these rows too."] })
 
 -- Detached window
-at(TAB.window, L["Filter chips"])
+at(TAB.window, L["Rows"])
 row("window.chips", { type = "bool", label = L["Show the filter chips"], startsLine = true,
     tooltip = L["Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the window's title bar shows and hides them too."] })
-at(TAB.window, L["Rows"])
 row("window.fill", { type = "bool", label = L["Fill the window with rows"], startsLine = true,
     tooltip = L["Show as many events as the window's height holds. Off, the window shows Rows shown and is as tall as they need."] })
 row("window.rows", { type = "number", label = L["Rows shown"], min = NS.LogWindow.MIN_ROWS, max = NS.LogWindow.MAX_ROWS,
     step = 1, disabledIf = function() return on("sequence.window.fill") end,
     tooltip = L["How many events the window shows at a time. Needs Fill the window with rows off."] })
-at(TAB.window, L["Place"])
+at(TAB.window, L["Lock, scale and opacity"])
 row("window.locked", { type = "bool", label = L["Lock the window"], startsLine = true,
-    tooltip = L["Stop the window from being dragged or resized. General > Master controls' Lock frame locks it too."] })
-at(TAB.window, L["Look"])
+    tooltip = L["Stop the window from being dragged or resized. Lock frame, on the General page > Master controls, locks it too."] })
 row("window.scale", { type = "number", label = L["Window scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
     startsLine = true,
-    tooltip = L["The size of the window, its text included."] })
+    tooltip = L["The size of the window, its text included. Multiplied by Master scale on the General page > Master controls."] })
 row("window.alpha", { type = "number", label = L["Window opacity"], min = 0.1, max = 1, step = 0.05, isPercent = true,
-    tooltip = L["How opaque the window is, its background and its text together, over the DPS HUD's own opacity."] })
+    tooltip = L["How opaque the window is, its background and its text together. Multiplied by Master opacity on the General page > Master controls."] })
 
 -- Order and display
 at(TAB.display, L["Order"])
@@ -136,17 +137,19 @@ row("view.fontSize", { type = "number", label = L["Text size"], min = NS.LogTabl
 row("view.rowHeight", { type = "number", label = L["Row height (px)"], min = NS.LogTable.ROW_H_MIN,
     max = NS.LogTable.ROW_H_MAX, step = 1,
     tooltip = L["The height of each event's row, in pixels. Taller rows make the drawer and the window taller."] })
-at(TAB.display, L["Time"])
+at(TAB.display, L["Columns"])
 row("view.timeFormat", { type = "string", label = L["Time"], values = TIMES, validate = TIME_OK, startsLine = true,
     tooltip = L["From the pull: seconds since the fight started. Clock time: the time of day."] })
-at(TAB.display, L["Columns"])
 row("view.columns.info", { type = "bool", label = L["Show the Info column"], startsLine = true,
     tooltip = L["Show Interrupted, for a cast that was cut short, in its own column, where there is room: the detached window and the Results fight detail."] })
 row("view.columns.spell", { type = "bool", label = L["Show the Spell column"], startsLine = true,
     tooltip = L["Show the spell and its icon. Time and Event always show."] })
+at(TAB.display, L["Color-blind safety"])
+row("view.washes", { type = "bool", label = L["Row washes"], startsLine = true,
+    tooltip = L["Tint the rows of debuffs going on and of long-cooldown casts. Off, every row has the plain stripe."] })
 
--- What to show
-at(TAB.show, L["Events"])
+-- What to show: one subject, so no subsection
+at(TAB.show, nil)
 row("show.casts", { type = "bool", label = L["Your casts"], startsLine = true,
     tooltip = L["Show the spells you cast."] })
 row("show.petCasts", { type = "bool", label = L["Your pet's casts"],
@@ -159,19 +162,14 @@ row("show.targetDebuffs", { type = "bool", label = L["Your debuffs on your targe
     tooltip = auraTip(L["Show the debuffs you put on your target, and when each one ends."], "targetDebuffs") })
 row("show.deaths", { type = "bool", label = L["Deaths"],
     tooltip = L["Show your death."] })
-at(TAB.show, L["Filters"])
 row("show.autoAttacks", { type = "bool", label = L["Show auto attacks"], startsLine = true,
     tooltip = L["Show Auto Shot and Shoot among your casts. Off, they are hidden. A fight's saved sequence never keeps them."] })
 
--- Colors
-at(TAB.colors, L["Color-blind safety"])
-row("view.washes", { type = "bool", label = L["Row washes"], startsLine = true,
-    tooltip = L["Tint the rows of debuffs going on and of long-cooldown casts. Off, every row has the plain stripe."] })
-
--- Storage
-at(TAB.store, L["Storage"])
+-- Storage: the tab's master switch unheaded (options-ui-§7), then the limits and the categories saved
+at(TAB.store, nil)
 row("store.enabled", { type = "bool", label = L["Save a sequence with each fight"], startsLine = true,
     tooltip = L["Keep each stored fight's Combat Sequence, for the Combat Sequence section of its Results detail. Takes hold from the next fight."] })
+at(TAB.store, L["Limits"])
 row("store.lines", { type = "number", label = L["Lines kept per fight"], min = LOG.MIN_PER_FIGHT, max = LOG.MAX_LINES,
     step = 50, startsLine = true,
     tooltip = L["The most lines a fight's saved sequence keeps, the newest. More lines make the saved history larger."] })
@@ -189,7 +187,7 @@ for i, c in ipairs(SAVED) do
         tooltip = auraTip(L["Save these lines with each fight. Separate from What to show, which only filters the live views."], c[1]) })
 end
 
--- Results
+-- Results window
 at(TAB.results, L["Combat Sequence section"])
 row("results.jumpToCast", { type = "bool", label = L["Jump to the Timeline on clicking a cast"], startsLine = true,
     tooltip = L["A click on a CAST row in a fight's Combat Sequence section opens the ability timeline at that cast."] })
