@@ -371,3 +371,33 @@ test("preview: test mode puts a strip on each free lane, and the sim its cyan on
     assertFalse(pet:IsShown(), "a docked lane's strip stays hidden")
     NS.Preview.Stop()
 end)
+
+-- The detached Combat Sequence window draws the sample sequence too, so it says so under its title bar
+-- (test-sim 2026-12-09 TS-2; preview-mode, *Where the strip sits*, the window bullet).
+-- red under: the window building no strip (its testStrip and simStrip never made).
+
+test("preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim", function()
+    local NS, M = fresh()
+    NS.SetByPath("sequence.home", "detached")
+    NS.SetByPath("sequence.drawer.shown", true)
+    local ui = NS.LogWindow.__ui()
+    assertTrue(ui == nil or ui.testStrip == nil or not ui.testStrip:IsShown(), "no strip on the player's own log")
+    NS.ToggleTestMode()
+    M.__fireTimers()
+    ui = NS.LogWindow.__ui()
+    assertTrue(ui ~= nil and ui.frame:IsShown(), "the detached window is up")
+    assertTrue(ui.testStrip ~= nil and ui.testStrip:IsShown(), "it wears the test strip")
+    assertTrue(ui.simStrip == nil or not ui.simStrip:IsShown(), "and not the sim's")
+    NS.ToggleTestMode()
+    assertFalse(ui.testStrip:IsShown(), "test mode's end takes it down")
+    assertTrue(NS.Sim.Start("newbest"))
+    for _ = 1, 12 do
+        M.__now = M.__now + 0.5
+        M.__fireTimers()
+    end
+    assertTrue(NS.CombatLog.SampleActive(), "the sim's sequence is up")
+    assertTrue(ui.simStrip ~= nil and ui.simStrip:IsShown(), "a sim wears the cyan strip")
+    assertFalse(ui.testStrip:IsShown(), "never the test one")
+    NS.Preview.Stop()
+    assertFalse(ui.simStrip:IsShown(), "the sim's stop takes it down")
+end)

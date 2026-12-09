@@ -77,7 +77,7 @@ changed.
 |---|---|---|---|
 | — | Approval, this plan, and the sample-name gate skips the frozen re-look stores | done | (this commit) |
 | TS-1 | The lanes' test and sim strips | done | (this commit) |
-| TS-2 | The detached Combat Sequence window's strips | pending | |
+| TS-2 | The detached Combat Sequence window's strips | done | (this commit) |
 | TS-3 | The sim's refusals; test mode refuses during a sim | pending | |
 | TS-4 | The Forever sample identity, First Surname | pending | |
 | TS-5 | `seam:Unwrapped()` is empty after load | pending | |

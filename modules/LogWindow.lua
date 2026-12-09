@@ -53,6 +53,9 @@ local _, NS = ...
 --
 -- SECRETS. Nothing here reads a frame's geometry back but the drag's own anchor (stored plain), and
 -- the table's lines hold plain numbers only.
+--
+-- THE SAMPLE MARKER (test-sim 2026-12-09 TS-2): while the sample seam is up the window wears the
+-- library's test or sim strip under its title band (applyStrip, below).
 
 local LW = {}
 NS.LogWindow = LW
@@ -128,7 +131,13 @@ function LW.Frame() return ui and ui.frame or nil end
 
 -- ── the size ────────────────────────────────────────────────────────────────────────────────────
 
-local function contentTop() return setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD end
+-- The docked strip's BodyOffset while it shows (test mode, the sim): the content moves down by it.
+local function stripDrop()
+    local strip = ui and ui.stripMode and ui[ui.stripMode .. "Strip"]
+    return strip and strip:BodyOffset() or 0
+end
+
+local function contentTop() return (setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD) + stripDrop() end
 local function contentBottom() return setting("hud.window.footer") ~= false and NS.FOOTER_HEIGHT + 8 or PAD end
 
 --- Whether the chips show under the status line (`sequence.window.chips`, the title bar's eye): only
@@ -480,6 +489,44 @@ end
 --- Whether the repaint timer runs (the suites).
 function LW.Ticking() return timer ~= nil end
 
+-- ── the sample marker (test-sim 2026-12-09 TS-2) ───────────────────────────────────────────────
+-- While the window reads the sample ring (CombatLog's sample seam, test mode or a sim) it says so, as
+-- the HUD and the Results window do: the library's strip docked directly under the title band (dock =
+-- "title"; preview-mode, *Where the strip sits*), on the window's top edge while the title bar is
+-- hidden; the content moves down by its BodyOffset. A running sim wears the cyan sim strip, test mode
+-- the amber test strip, never both. Built on first need; none with no Widgets library.
+
+local STRIP_TEXT = { test = "Test mode: sample data. Nothing here is saved.",
+                     sim = "Sim: a made-up fight, not your data. /ct sim ends it." }
+
+local function stripFor(mode)
+    local key = mode .. "Strip"
+    if ui[key] == nil then
+        local make = mode == "sim" and NS.MakeSimStrip or NS.MakeTestStrip
+        ui[key] = make and make(ui.frame, L[STRIP_TEXT[mode]], { titleBar = Style.Band(ui.frame), window = ui.frame })
+            or false
+    end
+    return ui[key] or nil
+end
+
+-- The strip for what the window reads now shown, the other hidden; a change re-lays the content.
+local function applyStrip()
+    if not ui then return end
+    local P = NS.Preview
+    local want = CL.SampleActive() and (P and P.Mode() == "sim" and "sim" or "test") or nil
+    if want then stripFor(want) end
+    for _, m in ipairs({ "test", "sim" }) do
+        local strip = ui[m .. "Strip"]
+        if strip then strip:SetShown(m == want) end
+    end
+    if ui.stripMode == want then return end
+    ui.stripMode, ui.stamp = want, nil
+    if windowShown() then
+        applyWindow()
+        layout()
+    end
+end
+
 -- ── showing and hiding ──────────────────────────────────────────────────────────────────────────
 
 local function hideWindow()
@@ -505,6 +552,7 @@ function LW.Refresh()
         hideWindow()
     else
         ensureWindow()
+        applyStrip()
         applyWindow()
         applyPlacement()
         layout()
@@ -578,6 +626,7 @@ function LW.__feed() return feed end
 -- The sample seam swapped what the ring reads (test mode, the sim): the feed starts over on it.
 CL.Watch("window", function()
     feed, dirty, seeded = nil, true, false
+    applyStrip()
     LW.Paint()
 end)
 

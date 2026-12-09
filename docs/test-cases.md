@@ -1942,7 +1942,7 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (15)
+### test_preview.lua (16)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -1959,6 +1959,7 @@ Total.
 - preview: a real fight's capture never takes a sample line
 - preview: the Results window's Combat Sequence section draws a sample fight's sequence
 - preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
+- preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
 
 ### test_sim.lua (17)
 
@@ -2336,7 +2337,7 @@ Total.
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 15 |
+| test_preview.lua | 16 |
 | test_sim.lua | 17 |
 | test_race_preview.lua | 8 |
 | test_sim_race.lua | 14 |
@@ -2357,4 +2358,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1935** |
+| **Total** | **1936** |
