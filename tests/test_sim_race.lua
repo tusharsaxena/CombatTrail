@@ -243,6 +243,41 @@ test("sim race: race-died's sequence ends with the player's death", function()
         assertFalse(CL.SampleActive(), key .. ": the stop drops the sample")
     end
 end)
+
+-- A whole race-newbest session leaves the saved variables byte for byte as they were (test-sim
+-- 2026-12-09 TS-11; the Sim document's H4): the whole of CombatTrailDB, keys sorted, before and after.
+-- red under: any write a sim race makes (a race, a pending slot, a best, a stored setting).
+local function bytes(v, out)
+    out = out or {}
+    if type(v) ~= "table" then
+        out[#out + 1] = type(v) == "string" and ("%q"):format(v) or tostring(v)
+        return out
+    end
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    out[#out + 1] = "{"
+    for _, k in ipairs(keys) do
+        out[#out + 1] = tostring(k) .. "="
+        bytes(v[k], out)
+        out[#out + 1] = ","
+    end
+    out[#out + 1] = "}"
+    return out
+end
+
+test("sim race: a whole race-newbest session leaves CombatTrailDB byte for byte as it was", function()
+    if forever() then return end
+    local S = fresh()
+    local NS = S.NS
+    assertTrue(rawequal(NS.db.sv, _G.CombatTrailDB), "the table AceDB writes is the one compared")
+    local before = table.concat(bytes(_G.CombatTrailDB))
+    local t0 = sim(S, "race-newbest")
+    playTo(S, t0, NS.MockRaces.LENGTH + 30)
+    assertEqual(current(S), "result", "the race played to its card")
+    NS.Preview.Stop()
+    assertEqual(table.concat(bytes(_G.CombatTrailDB)), before, "nothing the sim race did reached the saved variables")
+end)
 test("sim race: race-flagged's late cast flags the card; race-shared has no pace", function()
     if forever() then return end
     local S = fresh()

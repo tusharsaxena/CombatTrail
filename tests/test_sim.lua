@@ -387,3 +387,45 @@ test("sim: the seam wraps every Compat member: Unwrapped() is empty after load",
     NS.Compat.PlantedAfterSetup = nil
     assertEqual(#NS.SimSeam.Unwrapped(), 0, "and the list is empty again")
 end)
+
+-- ── nothing written, byte for byte (test-sim 2026-12-09 TS-11; the Sim document's H4) ─────────────
+-- A whole scenario, from its start to the Results window and its stop, leaves the saved variables
+-- exactly as they were: the whole of CombatTrailDB serialized with its keys sorted, before and after.
+-- red under: any write a sim makes (a fight, a note, a view, a best, a stored setting).
+
+local function serialize(v, out)
+    out = out or {}
+    local t = type(v)
+    if t ~= "table" then
+        out[#out + 1] = t == "string" and ("%q"):format(v) or tostring(v)
+        return out
+    end
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    out[#out + 1] = "{"
+    for _, k in ipairs(keys) do
+        out[#out + 1] = tostring(k) .. "="
+        serialize(v[k], out)
+        out[#out + 1] = ","
+    end
+    out[#out + 1] = "}"
+    return out
+end
+
+local function savedBytes()
+    return table.concat(serialize(_G.CombatTrailDB))
+end
+
+test("sim: a whole newbest session leaves CombatTrailDB byte for byte as it was", function()
+    local NS, M = fresh()
+    assertEqual(type(_G.CombatTrailDB), "table", "the saved variables exist")
+    assertTrue(rawequal(NS.db.sv, _G.CombatTrailDB), "the table AceDB writes is the one compared")
+    local before = savedBytes()
+    assertTrue(NS.Sim.Start("newbest"))
+    play(M, NS.Sim.STEP_DELAY * 6 + NS.Sim.LENGTH + NS.Sim.SETTLE + NS.Sim.RESULT_HOLD + 2)
+    assertEqual(NS.Sim.Diagnose().phase, "results", "the session played to its end")
+    NS.RunSimVerb("stop")
+    NS.Preview.Stop()
+    assertEqual(savedBytes(), before, "nothing the sim did reached the saved variables")
+end)

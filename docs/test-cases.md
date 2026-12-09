@@ -1537,7 +1537,7 @@ Total.
 - results sizing: a 30-frame drag rebinds no row until the release, then stores the size
 - results sizing: a drag keeps the minimum and shrinks the list without a rebind
 
-### test_results_table.lua (43)
+### test_results_table.lua (44)
 
 - results: default view: current character, last 7 days, grouped by date and character
 - results: the date range and the character filter
@@ -1582,6 +1582,7 @@ Total.
 - results: under the date groupings Delta still measures each fight against its encounter
 - results: the bar holds Save, Reset and Clear, right to left Clear last
 - results: the Character menu's selected row stands off the plain rows and the class color, every skin
+- results: Save view and Reset view each refuse with their line while test mode's sample shows
 
 ### test_results_detail.lua (21)
 
@@ -1963,7 +1964,7 @@ Total.
 - preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
 - preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
 
-### test_sim.lua (19)
+### test_sim.lua (20)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -1984,6 +1985,7 @@ Total.
 - sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
 - sim: refused in test mode, in an instance and in a group; test mode refused during a sim
 - sim: the seam wraps every Compat member: Unwrapped() is empty after load
+- sim: a whole newbest session leaves CombatTrailDB byte for byte as it was
 
 ### test_race_preview.lua (9)
 
@@ -1997,13 +1999,14 @@ Total.
 - race preview: the sample history holds races beside the fights, every status, kind and length
 - race preview: on WoW Forever there is no sample race, no race word and no race in the history
 
-### test_sim_race.lua (15)
+### test_sim_race.lua (16)
 
 - sim race: race-newbest arms, races on its clock, buzzes, reads after the quiet; nothing on the bus
 - sim race: the running body's Current and Checkpoints come from the sample's plan, never the meter
 - sim race: race-behind reads behind the best on its board: no new best, no toast
 - sim race: incomplete and died end before the buzzer, with no buzzer, and read out of combat
 - sim race: race-died's sequence ends with the player's death
+- sim race: a whole race-newbest session leaves CombatTrailDB byte for byte as it was
 - sim race: race-flagged's late cast flags the card; race-shared has no pace
 - sim race: race-sticky's wait says combat holds on, the hint shows after its delay
 - sim race: the gate holds the race, the read, then the card; Stop Now reads at the combat end
@@ -2323,7 +2326,7 @@ Total.
 | test_log_window.lua | 19 |
 | test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
-| test_results_table.lua | 43 |
+| test_results_table.lua | 44 |
 | test_results_detail.lua | 21 |
 | test_results_log.lua | 19 |
 | test_target_level.lua | 12 |
@@ -2346,9 +2349,9 @@ Total.
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 17 |
-| test_sim.lua | 19 |
+| test_sim.lua | 20 |
 | test_race_preview.lua | 9 |
-| test_sim_race.lua | 15 |
+| test_sim_race.lua | 16 |
 | test_showcase.lua | 18 |
 | test_sample_names.lua | 2 |
 | test_bindings.lua | 14 |
@@ -2366,4 +2369,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1944** |
+| **Total** | **1947** |
