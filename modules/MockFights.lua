@@ -319,10 +319,22 @@ local function castHits(plan, row, t, size, r)
     for i = 1, row.ticks do addHit(plan, t + i * row.gap, id, size, pet, r) end
 end
 
+-- Whether the plan's one ruled interruption falls on this cast (test-sim 2026-12-09 TS-14): the first
+-- cast of the player's that deals damage inside `plan.cut`'s window, in rotation order, so the lanes'
+-- interrupted mark is on screen in test mode's held window and in a sim by rule, not by the seed's
+-- 2 percent. The seeded roll is drawn first either way, so the rest of the plan does not shift for it.
+local function ruledCut(plan, row, t)
+    local w = plan.cut
+    if not w or w.done or row.none or row.pet or t <= w[1] or t > w[2] then return false end
+    w.done = true
+    return true
+end
+
 -- One cast of `row` at `t`: the lanes' casts, the usage's uses and the damage.
 local function castOnce(plan, row, t, size, r)
     if row.passive then return castHits(plan, row, t, size, r) end
     local cut = not row.none and r() < INTERRUPT
+    if not cut then cut = ruledCut(plan, row, t) end
     addCast(plan, t, row.id, row.pet, cut)
     if cut then return end
     if row.echo then addCast(plan, t + ECHO, row.echo, true, false) end
@@ -365,10 +377,12 @@ local function settle(plan, damage)
 end
 
 --- The plan of one fight: what was cast and every damage hit, `damage` in all over `length` s.
---- @param o table  { id, length, damage, noMajor?, noPet?, dry? }
+--- `cut` { from, to } rules one interrupted cast inside that window (TS-14, ruledCut).
+--- @param o table  { id, length, damage, noMajor?, noPet?, dry?, cut? }
 --- @return table plan  { id, length, casts, cooldowns, hits, uses }
 function MockFights.Plan(o)
-    local plan = { id = o.id, length = o.length, casts = {}, cooldowns = {}, hits = {}, uses = {} }
+    local plan = { id = o.id, length = o.length, casts = {}, cooldowns = {}, hits = {}, uses = {},
+                   cut = type(o.cut) == "table" and { o.cut[1], o.cut[2] } or nil }
     local r = seeded(o.id)
     for _, row in ipairs(NS.MOCK_ROTATION) do
         if rowOn(row, o) then playRow(plan, row, r) end
@@ -706,7 +720,7 @@ end
 --- A sample fight against `data` (the sample history) on board `o.board`: its DPS set `o.factor`
 --- against the main hunter's best there (a board with none fights at the main hunter's best DPS of
 --- the history's first row).
---- @param o table  { id, board, length, factor? }
+--- @param o table  { id, board, length, factor?, cut? (Plan's) }
 --- @param data table  MockFights.Dataset's
 --- @return table sample  { fight, plan, who, ident, best|nil, dps }
 function MockFights.Sample(o, data)
@@ -717,7 +731,7 @@ function MockFights.Sample(o, data)
     local best = key and NS.Bests.Compute(data and data.fights or {})[key] or nil
     local dps = HISTORY[1][5] * CLIENT.scale
     if best and o.factor then dps = best.dps * o.factor end
-    local plan = MockFights.Plan({ id = o.id, length = o.length, damage = dps * o.length })
+    local plan = MockFights.Plan({ id = o.id, length = o.length, damage = dps * o.length, cut = o.cut })
     local fight = MockFights.Fight({ id = o.id, board = o.board, who = who, plan = plan })
     return { fight = fight, plan = plan, who = who, ident = ident, best = best, dps = dps, board = o.board }
 end

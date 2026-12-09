@@ -281,6 +281,32 @@ test("showcase: on WoW Forever every sample board is Forever content", function(
     -- The sim's `first` board stays without a history row.
     for _, h in ipairs(MF.HISTORY) do assertTrue(h[2] ~= "salhadaar", "no history row names the first board") end
 end)
+
+-- The lanes' interrupted mark is on screen in test mode and in a sim (test-sim 2026-12-09 TS-14): the
+-- plan's 2 percent chance per cast is seeded, so whether test mode's first fill (the LANE_BACK seconds
+-- up to the held moment) or a 15 s scenario shows one is a fact of the seed, pinned here on each
+-- client rather than trusted.
+-- red under: a seed that gives the window no interrupted cast and no rule that marks one.
+test("showcase: test mode's held lane window and each 15 s scenario show an interrupted cast", function()
+    local S = fresh()
+    local NS, P = S.NS, S.NS.Preview
+    local function cutIn(plan, from, to)
+        for _, c in ipairs(plan.casts) do
+            if c.interrupted and c.t > from and c.t <= to then return true end
+        end
+        return false
+    end
+    assertTrue(NS.Preview.Start(), "test mode")
+    local held = P.STILL_AT + NS.MockFights.FIRST_HIT
+    local plan = NS.Hud.View().fight.plan
+    assertTrue(cutIn(plan, held - P.LANE_BACK, held), "the held window shows an interrupted cast")
+    NS.Preview.Stop()
+    for _, key in ipairs({ "newbest", "behind", "first" }) do
+        sim(S, key)
+        assertTrue(cutIn(NS.Sim.Sample().plan, 0, NS.Sim.LENGTH), key .. ": its 15 s show an interrupted cast")
+        NS.Preview.Stop()
+    end
+end)
 test("showcase: library absent, no sample person is named, and nothing raises", function()
     -- No name list of the addon's own, not even as a fallback (anti-pattern #128): with no
     -- LibKa0s-Sim-1.0 the hunters and the targets carry the unknown name the Results window shows.

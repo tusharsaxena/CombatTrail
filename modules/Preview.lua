@@ -239,9 +239,12 @@ end
 
 -- The held HUD: the sample fight STILL_AT seconds past its first hit, beating the history's best on
 -- its board (the most a live body draws: the chart, the pace bar and the spell rows).
+-- Its plan rules one interrupted cast into the lanes' first fill (MockFights' ruledCut, TS-14).
 local function holdFight()
+    local at = Preview.STILL_AT + NS.MockFights.FIRST_HIT
     holdLive(NS.MockFights.Sample({ id = "test", board = Preview.BOARD, length = Preview.TEST_LENGTH,
-                                    factor = Preview.TEST_FACTOR }, dataset), Preview.STILL_AT)
+                                    factor = Preview.TEST_FACTOR, cut = { at - Preview.LANE_BACK, at } }, dataset),
+             Preview.STILL_AT)
 end
 
 local function startTest()

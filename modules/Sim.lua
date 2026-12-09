@@ -198,8 +198,10 @@ local function launch(key)
         fighting, ended, carded = false, false, false
         return NS.SimRace.Launch(s)
     end
-    sample = NS.MockFights.Sample({ id = "sim-" .. s.key, board = s.board or Sim.BOARD,
-                                    length = s.length or Sim.LENGTH, factor = s.factor }, NS.Preview.Dataset())
+    local length = s.length or Sim.LENGTH
+    -- One interrupted cast in the fight by rule (MockFights' ruledCut, test-sim 2026-12-09 TS-14).
+    sample = NS.MockFights.Sample({ id = "sim-" .. s.key, board = s.board or Sim.BOARD, length = length,
+                                    factor = s.factor, cut = { 0, length } }, NS.Preview.Dataset())
     record, overAt, lastAt, phase = nil, nil, 0, "parked"
     fighting, ended, carded = false, false, false
     if not Sim.session then Sim.Unpark() end
