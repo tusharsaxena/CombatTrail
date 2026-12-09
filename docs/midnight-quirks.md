@@ -2,7 +2,7 @@
 
 The client behaviors this addon works around (documentation-§3, Tier 2). The first part of this file is the collection's client-quirks catalog, vendored whole from the Ka0s WoW Addon Standard (client-quirks-§1) and replaced wholesale by `/dev-copilot:wow-revendor-standards`; never edit inside its markers. A correction belongs in this addon's own section, which follows it. Its WoW Forever findings are in `docs/forever-quirks.md` (forever-quirks-§1).
 
-<!-- BEGIN VENDORED: quirks catalog v2.127.0 (source: WowAddonStandards) -->
+<!-- BEGIN VENDORED: quirks catalog v2.129.0 (source: WowAddonStandards) -->
 > Part of the **[Ka0s WoW Addon Standard](https://github.com/tusharsaxena/WowAddonStandards/blob/master/standards/STANDARDS.md)** — the split standard. This section is vendored whole into the `docs/midnight-quirks.md` of every addon that ships on Retail (§1), so its links are absolute. Cross-references use the `filename-§N` form (see the index's section map).
 
 ## Client quirks

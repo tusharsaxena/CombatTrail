@@ -103,3 +103,6 @@ changed.
 | TS-16 | The Forever gear names' smoke row | done | 40fa989 |
 | TS-17 | A note at the 200-character limit | done | 2453633 |
 | TS-18 | What the sim does not play, and why | done | f4f1e61 |
+| G-1 | C5 and B3, a marker on the call-out and on a sample's toast. Closed by the polish run's GAPS G-16 (preview-mode v2.129.0: a toast or call-out carries the mode's tag in its own text; Callout minor 8's `opts.tag`), adopted at the LibKa0s v1.130.0 re-vendor (B-3, B-4) | done | 63fb791, 3a140a7 |
+| G-48 | The late row on the simulator's refusal under the unlock-is-preview exception (preview-mode v2.129.0). Nothing owed: Combat Trail has an explicit test mode (`general.testMode`), so the exception does not apply, and the sim keeps refusing while test mode is on (TS-3) | nothing owed | — |
+| G-22, G-23 | Kit 73: `Kit.expose` carries the secret simulator, so the runner's hand-threaded members went (B-5); the prose gate skips `docs/test-sim/` and `docs/settings-rework/`, which the Documentation map already names (`docs/ARCHITECTURE.md:328`) | done | 19e4ba0, 3050751 |
