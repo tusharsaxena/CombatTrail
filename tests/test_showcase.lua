@@ -252,6 +252,34 @@ test("showcase: on WoW Forever every sample person is First Surname, as the clie
         assertEqual(spaced, forever(), r.id .. ": " .. r.who.name)
     end
 end)
+
+-- The WoW Forever history fights Forever's own content (test-sim 2026-12-09 TS-6; preview-mode, *Kept
+-- current at every release*, currency): a 40-player raid, a 5-player dungeon, a battleground and a
+-- world zone the client has, each map and encounter ID checked in the `wowf` DB2 (Map,
+-- DungeonEncounter, 1.60.1.71346) and each creature in ForeverDB. Retail keeps its Midnight boards.
+-- red under: the shared Retail boards (The Voidspire, Murder Row, Eversong Woods) on WoW Forever.
+local FOREVER_CONTENT = {
+    ["Molten Core"] = 409, ["Stratholme"] = 329, ["Warsong Gulch"] = 489, ["Winterspring"] = false,
+}
+test("showcase: on WoW Forever every sample board is Forever content", function()
+    local S = fresh()
+    local MF = S.NS.MockFights
+    if not forever() then
+        assertEqual(MF.Board("vorasius").where.instanceName, "The Voidspire", "Retail keeps its raid")
+        return
+    end
+    local bosses = {}
+    for _, key in ipairs({ "vorasius", "averzian", "salhadaar", "dungeon", "bg", "world" }) do
+        local b = MF.Board(key)
+        local id = FOREVER_CONTENT[b.where.instanceName]
+        assertTrue(id ~= nil, key .. ": Forever content, not " .. tostring(b.where.instanceName))
+        if id then assertEqual(b.where.instanceID, id, key .. ": the client's map ID") end
+        if b.encounter then bosses[#bosses + 1] = b.encounter.name end
+    end
+    assertEqual(table.concat(bosses, ", "), "Lucifron, Magmadar, Ragnaros, Baron Rivendare", "the Forever bosses")
+    -- The sim's `first` board stays without a history row.
+    for _, h in ipairs(MF.HISTORY) do assertTrue(h[2] ~= "salhadaar", "no history row names the first board") end
+end)
 test("showcase: library absent, no sample person is named, and nothing raises", function()
     -- No name list of the addon's own, not even as a fallback (anti-pattern #128): with no
     -- LibKa0s-Sim-1.0 the hunters and the targets carry the unknown name the Results window shows.

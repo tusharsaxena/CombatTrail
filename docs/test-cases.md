@@ -2011,7 +2011,7 @@ Total.
 - sim race: the Race window's show and hide never show a hidden sim window, nor move a dragged one
 - sim race: WoW Forever has no race scenario
 
-### test_showcase.lua (17)
+### test_showcase.lua (18)
 
 - showcase: every sample record adds up: rows to the damage, player plus pet, DPS over its length
 - showcase: every WoW Forever sample spell row is one the client names; Multi-Shot is rank 1
@@ -2020,6 +2020,7 @@ Total.
 - showcase: every sample name follows the convention (Sample or Mock, a fixed sample realm)
 - showcase: the alt hunter and the player targets are the library's seeded crowd
 - showcase: on WoW Forever every sample person is First Surname, as the client names one
+- showcase: on WoW Forever every sample board is Forever content
 - showcase: library absent, no sample person is named, and nothing raises
 - showcase: test mode's HUD agrees with itself: live DPS over the clock, the pet named, cooldown marks, the pace
 - showcase: /ct test stays the HUD's alone: no toast, no call-out
@@ -2344,7 +2345,7 @@ Total.
 | test_sim.lua | 19 |
 | test_race_preview.lua | 8 |
 | test_sim_race.lua | 14 |
-| test_showcase.lua | 17 |
+| test_showcase.lua | 18 |
 | test_sample_names.lua | 2 |
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
@@ -2361,4 +2362,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1939** |
+| **Total** | **1940** |

@@ -116,11 +116,30 @@ local CHARS = {
 
 -- ── the boards ──────────────────────────────────────────────────────────────────────────────────
 -- What a fight was against, as a fight's snapshot and encounter carry it (modules/Identity.lua reads
--- them into the identity, so a sample's board key is a real one's). Names are made up.
+-- them into the identity, so a sample's board key is a real one's). The content is real and the
+-- client's own (test-sim 2026-12-09 TS-6; clients-§5, picked once at FILE SCOPE): Midnight's on
+-- Retail; on WoW Forever Molten Core, Stratholme and Winterspring, each map and encounter ID checked in
+-- the `wowf` DB2 (Map, DungeonEncounter, 1.60.1.71346) and each creature in ForeverDB (v2026.11.27.57).
+-- The board KEYS are the same on both clients (Preview.BOARD and the sim's scenarios name them), so
+-- on WoW Forever "vorasius" is Lucifron's board, "averzian" Magmadar's and "salhadaar" Ragnaros's.
+
+local CONTENT = FOREVER and {
+    raid = { "Molten Core", 409 },
+    bosses = { vorasius = { 663, "Lucifron", 12118 }, averzian = { 664, "Magmadar", 11982 },
+               salhadaar = { 672, "Ragnaros", 11502 } },
+    dungeon = { "Stratholme", 329, 484, "Baron Rivendare", 10440 },
+    world = { "Winterspring", "Winterfall Ursa", 7438 },
+} or {
+    raid = { "The Voidspire", 2912 },
+    bosses = { vorasius = { 3176, "Vorasius", 240432 }, averzian = { 3177, "Imperator Averzian", 240435 },
+               salhadaar = { 3179, "Fallen-King Salhadaar", 240437 } },
+    dungeon = { "Murder Row", 2813, 3101, "Gutterlord Vex", 241102 },
+    world = { "Eversong Woods", "Gorehide Alpha", 247010 },
+}
 
 local function raid(encounterID, name, creatureID, diff)
     return {
-        where = { instanceType = "raid", instanceName = "The Voidspire", instanceID = 2912,
+        where = { instanceType = "raid", instanceName = CONTENT.raid[1], instanceID = CONTENT.raid[2],
                   difficultyID = diff[1], difficultyName = L[diff[2]] },
         encounter = { id = encounterID, name = name, difficultyID = diff[1] },
         target = { name = name, creatureID = creatureID },
@@ -132,26 +151,32 @@ local function keystone()
              difficultyName = L["Mythic Keystone"], keystoneLevel = 12 }
 end
 
+local function boss(key, diff)
+    local e = CONTENT.bosses[key]
+    return raid(e[1], e[2], e[3], diff)
+end
+
 local function boards()
+    local d, w = CONTENT.dungeon, CONTENT.world
     local out = {
-        vorasius = raid(3176, "Vorasius", 240432, CLIENT.raid),
-        averzian = raid(3177, "Imperator Averzian", 240435, CLIENT.raid),
+        vorasius = boss("vorasius", CLIENT.raid),
+        averzian = boss("averzian", CLIENT.raid),
         -- The sim's "first" scenario fights here: no history row names it.
-        salhadaar = raid(3179, "Fallen-King Salhadaar", 240437, CLIENT.raid),
+        salhadaar = boss("salhadaar", CLIENT.raid),
         dungeon = {
-            where = { instanceType = "party", instanceName = "Murder Row", instanceID = 2813, difficultyID = 1,
+            where = { instanceType = "party", instanceName = d[1], instanceID = d[2], difficultyID = 1,
                       difficultyName = L["Normal"] },
-            encounter = { id = 3101, name = "Gutterlord Vex", difficultyID = 1 },
-            target = { name = "Gutterlord Vex", creatureID = 241102 },
+            encounter = { id = d[3], name = d[4], difficultyID = 1 },
+            target = { name = d[4], creatureID = d[5] },
         },
         bg = { where = { instanceType = "pvp", instanceName = "Warsong Gulch", instanceID = 489, difficultyID = 0,
                          maxPlayers = 10, pvpBracket = "10" },
                target = { name = crowdName("SHAMAN") } },
-        world = { where = { instanceType = "none", instanceName = "Eversong Woods", difficultyID = 0 },
-                  target = { name = "Gorehide Alpha", creatureID = 247010 } },
+        world = { where = { instanceType = "none", instanceName = w[1], difficultyID = 0 },
+                  target = { name = w[2], creatureID = w[3] } },
     }
     if not NS.Compat.ForClient(RETAIL) then return out end
-    out.vorasiusM = raid(3176, "Vorasius", 240432, { 16, "Mythic" })
+    out.vorasiusM = boss("vorasius", { 16, "Mythic" })
     out.gale = { where = keystone(), encounter = { id = 3056, name = "Restless Gale", difficultyID = 8 },
                  target = { name = "Restless Gale", creatureID = 231606 } }
     out.ravager = { where = keystone(), target = { name = "Spire Ravager", creatureID = 245017 } }

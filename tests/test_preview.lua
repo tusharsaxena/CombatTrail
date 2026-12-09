@@ -234,7 +234,7 @@ test("preview: a sample record carries a Combat Sequence: every plan cast, and m
     assertEqual(n[K.CAST], #plan.casts, "one CAST line per plan cast")
     assertTrue((n[K.BUFF_ON] or 0) > 0 and (n[K.DEBUFF_ON] or 0) > 0, "buffs and debuffs gained")
     assertTrue((n[K.DEBUFF_OFF] or 0) > 0, "and a debuff lost")
-    assertEqual(targets[1].name, "Vorasius", "the board's target is the sequence's target")
+    assertEqual(targets[1].name, NS.MockFights.Board("vorasius").target.name, "the board's target is the sequence's target")
     local last = -math.huge
     for _, e in ipairs(log) do
         assertTrue(e.t >= last, "oldest first")
