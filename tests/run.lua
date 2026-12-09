@@ -124,6 +124,7 @@ local SUITES = {
     "test_loadorder",
     "test_vendor_sync",
     "test_settings",
+    "test_flow_report",
     "test_disabled",
     "test_surface_parity",
     "test_slash",

@@ -71,6 +71,10 @@ Total.
 - settings: Reset all settings puts every general row back
 - settings: library absent, the pages register nothing and the switch still writes
 
+### test_flow_report.lua (1)
+
+- flow report: every tab of every settings page renders with no options-ui-§7 report
+
 ### test_disabled.lua (18)
 
 - disabled 1: enabled, the addon registers something and shows something
@@ -2118,7 +2122,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -2134,6 +2138,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -2274,6 +2279,7 @@ Total.
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 20 |
+| test_flow_report.lua | 1 |
 | test_disabled.lua | 18 |
 | test_surface_parity.lua | 15 |
 | test_slash.lua | 24 |
@@ -2364,7 +2370,7 @@ Total.
 | test_skin_escape.lua | 5 |
 | test_docs.lua | 15 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_lizard_sighted.lua | 8 |
 | test_client_globals.lua | 3 |
@@ -2373,4 +2379,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1951** |
+| **Total** | **1953** |

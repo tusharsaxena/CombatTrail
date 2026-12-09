@@ -72,13 +72,17 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 - `tests/test_surface_parity.lua` is the stub-surface parity suite (testing-§8): per adopted LibKa0s
   module, the members this addon reaches (each list named by the grep that produced it) present with
   the same type on the live load and on the library-absent load (`T.load({ libFiles = {} })`).
+- `tests/test_flow_report.lua` opens every tab of every settings page with a recording
+  `geterrorhandler` installed. It fails if the flow engine reports a row with no subgroup that draws
+  under the previous subsection's heading (LibKa0s OptionsFlow minor 4, options-ui-§7). The kit's
+  mocks install no handler, so without this suite that report would be silent headless.
 
 ## Where the counts live
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 1951 cases at the test and sim re-look (2026-12-09, LibKa0s v1.129.0, kit
-  revision 72), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1941,
+  listed under the Retail profile: 1953 cases at the LibKa0s v1.130.0 re-vendor (2026-12-09, kit
+  revision 73), plus one declared skip. `KA0S_KIT_CLIENT=forever lua tests/run.lua` runs 1943,
   without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
