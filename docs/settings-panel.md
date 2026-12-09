@@ -102,6 +102,10 @@ never reaches them; the same bindings show under Options → Keybindings → Ka0
 Master controls also carries *Reset position* (the lanes, the HUD and the Results window back to their
 starting places, and with them the detached Race window's place on Retail, the new-best toast's
 dragged place and the detached Combat Sequence window's place: `NS.ResetPositions`, core/CombatTrail.lua) and *Reset all settings*, which asks first.
+Its accept writes *Test mode*'s default, false, through the row's own set (LibKa0s
+OptionsComposeMaster minor 2), so it ends test mode; that set, `NS.SetTestMode`, stops test mode alone,
+so the reset (or `/ct set general.testMode false`) leaves a running sim alone and says nothing while
+test mode is off (`tests/test_preview.lua`).
 Race mode adds one key binding on Retail, *Toggle Race window*, after *Toggle Results window* (the
 owner's decision of 2026-11-13, superseding ruling X18; its row is built under `ForClient` and its
 binding lives in Retail's `Bindings_Mainline.xml`, a documented deviation). WoW Forever's tab keeps
