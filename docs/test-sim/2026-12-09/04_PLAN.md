@@ -93,7 +93,7 @@ changed.
 | TS-12 | The stand-down stops the session as `standDown` | done | (this commit) |
 | TS-13 | `/ct purge` refuses during a sim session | done | (this commit) |
 | TS-14 | The held window shows an interrupted cast | done | (this commit) |
-| TS-15 | SM-CT-M16 only (the refresh is deferred) | pending | |
-| TS-16 | The Forever gear names' smoke row | pending | |
+| TS-15 | SM-CT-M16 only (the refresh is deferred) | deferred; smoke row SM-CT-M16 added | (this commit) |
+| TS-16 | The Forever gear names' smoke row | done | (this commit) |
 | TS-17 | A note at the 200-character limit | pending | |
 | TS-18 | What the sim does not play, and why | pending | |
