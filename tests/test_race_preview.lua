@@ -1,6 +1,6 @@
 -- tests/test_race_preview.lua — Race mode's test mode (race plan Task E1, R:test-sim#1-#4, #8, #12):
 -- DPS Race's preview cases (@f8078c7 tests/test_preview.lua, test_sample_parity.lua) on Combat Trail's
--- test mode. `/ct test race [armed|running|result]` holds a sample race (modules/RaceSample.lua) on the
+-- test mode. `/ct test race [idle|armed|running|result]` holds a sample race (modules/RaceSample.lua) on the
 -- Race window, the HUD and the lanes; the sample history holds races beside the fights
 -- (modules/MockRaces.lua); a real race's arm ends it, a real race refuses it, and nothing of it reaches
 -- the store or NS.Race. On WoW Forever every race part is absent (clients-§4): its last case.
