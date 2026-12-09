@@ -91,6 +91,11 @@ function Preview.IsActive() return Preview.active end
 --- The mode on: "test", "sim", or nil when off.
 function Preview.Mode() return Preview.active and mode or nil end
 
+--- The mode's tag a sample's call-out and new-best toast carry in their own text, since neither can
+--- carry a strip (preview-mode, the toast and call-out bullet): SIM in a simulation, TEST otherwise.
+--- @return string
+function Preview.ModeTag() return mode == "sim" and Preview.active and L["SIM"] or L["TEST"] end
+
 --- The sample history the Results window reads while the preview is on (nil when off).
 function Preview.Dataset() return Preview.active and dataset or nil end
 

@@ -652,7 +652,7 @@ none on WoW Forever, whose seed is empty), then *Reset list* last.
 ### New-best toast
 
 On both clients (race plan Task C2, ruling X19: the section sits on a page both clients have, with only
-the races row Retail's). The rows, then *Test toast* last (a sample toast run as a real one; drag it to
+the races row Retail's). The rows, then *Test toast* last (a sample toast run as a real one, its title line led by *TEST*; drag it to
 place it while it shows, and *Reset position*, on the General page > Master controls, puts it back). Duration and sound
 are read as each toast shows; the scale re-anchors a shown toast. A race or fight toggle switched off takes
 that kind's toasts down, waiting or shown, and leaves the other kind's. A new profile toasts a race's

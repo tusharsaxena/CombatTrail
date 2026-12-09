@@ -1204,12 +1204,13 @@ Total.
 - callout strip: the settings mark opens the Race mode page on its Callout tab
 - callout strip: a right-click on the strip or any mark opens what the gear opens (SRC-CTR-01)
 
-### test_toast.lua (21)
+### test_toast.lua (22)
 
 - toast: a complete race that beats its board's best toasts once, whatever the windows show
 - toast: none for an incomplete or lost race, a race that is no best, or with races off
 - toast: a race's payload names the spec and class, its dummy kind and length, the DPS and the gain
 - toast: a flagged race may toast, its flags on the last line as the Race window words them
+- toast: a real new best's title line carries no mode tag
 - toast: a new fight best raises the toast; a board's first fight does not
 - toast: each toggle silences its kind
 - toast: a kind switched off drops its own toasts, waiting or shown, and keeps the other kind's
@@ -2329,7 +2330,7 @@ Total.
 | test_race_clock.lua | 13 |
 | test_countdown.lua | 43 |
 | test_callout_settings.lua | 19 |
-| test_toast.lua | 21 |
+| test_toast.lua | 22 |
 | test_slices.lua | 19 |
 | test_hud_states.lua | 32 |
 | test_hud_pace.lua | 12 |
@@ -2389,4 +2390,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1959** |
+| **Total** | **1960** |

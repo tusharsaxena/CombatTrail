@@ -68,7 +68,6 @@ if not NS.Compat.ForClient({ "retail" }) then return end
 
 local Countdown = {}
 NS.Countdown = Countdown
-local L = NS.L
 
 -- The numbers' window bounds (race.finalCountdown's range): up to 20, the longest countdown
 -- LibKa0s-Callout-1.0 runs (its MAX_FROM). Numbers above the call-out's `speakFrom` are shown, not said.
@@ -110,19 +109,13 @@ end
 -- ── the samples' tag ────────────────────────────────────────────────────────────────────────────
 -- A call-out drawn from test or simulated data carries the mode's tag in its own text, since a word
 -- that fades within seconds cannot carry a strip (preview-mode, the toast and call-out bullet). The tag
--- rides LibKa0s-Callout-1.0's `tag` (minor 8): a second, smaller line under the word, while the stock
--- key keeps its voice line. A real race's call-out carries none.
-
---- The tag for a sample's call-out now: SIM in a simulation, TEST otherwise.
---- @return string
-function Countdown.SampleTag()
-    local P = NS.Preview
-    return (P and P.Mode() == "sim") and L["SIM"] or L["TEST"]
-end
+-- (Preview.ModeTag: SIM in a simulation, TEST otherwise) rides LibKa0s-Callout-1.0's `tag` (minor 8):
+-- a second, smaller line under the word, while the stock key keeps its voice line. A real race's
+-- call-out carries none.
 
 --- The tag for the race the countdown and the buzzer read: a sample's (RaceSample), else nil.
 local function raceTag()
-    if NS.RaceSample and NS.RaceSample.On() then return Countdown.SampleTag() end
+    if NS.RaceSample and NS.RaceSample.On() then return NS.Preview.ModeTag() end
     return nil
 end
 
@@ -242,7 +235,7 @@ local function say(key, sample)
     if not (key and Countdown.RACE_WORDS[key]) or NS.IsStoodDown() then return false end
     if not (NS.RaceMode and NS.RaceMode.On()) then return false end
     takeDown()
-    local shown = CO:Show(key, sample and { tag = Countdown.SampleTag() } or nil) ~= false
+    local shown = CO:Show(key, sample and { tag = NS.Preview.ModeTag() } or nil) ~= false
     if shown then
         if sample then sampleUp = true end
         debug("%s: %s", sample and "sample" or "race", key)

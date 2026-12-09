@@ -48,6 +48,16 @@ local function toastKey(NS)
     return key
 end
 
+-- The shown toast's title line, as drawn on the shell's frame (modules/BestToast.lua's build).
+local function toastTitle(NS)
+    local w = NS.BestToast.Instance():Frame().combatTrail
+    return w and w.title:GetText() or ""
+end
+
+local function has(text, word)
+    return type(text) == "string" and text:find(word, 1, true) ~= nil
+end
+
 local function said(NS)
     local st = NS.Callout:Stats()
     return st.shown and st.key or nil
@@ -401,6 +411,8 @@ test("showcase: test race result: the new-best toast and NEW_BEST; both go when 
     local NS = S.NS
     assertTrue(NS.Preview.TestRace("result"))
     assertEqual(toastKey(NS), NS.TOAST_PREVIEW, "the toast's preview")
+    -- red under: BestToast.ShowPreview's payload with no tag on its title line
+    assertTrue(has(toastTitle(NS), NS.L["TEST"]), "the toast's title says TEST: " .. toastTitle(NS))
     assertEqual(said(NS), "NEW_BEST", "the call-out says NEW_BEST")
     -- red under: Countdown.SampleSay showing the stock word with no tag
     assertEqual(tag(NS), NS.L["TEST"], "under it, test mode's tag")
@@ -429,6 +441,7 @@ test("showcase: sim race-newbest: countdown to the sample's endsAt, STOP, then N
     assertEqual(tag(NS), NS.L["SIM"], "and so does its STOP")
     playUntil(S, function() return NS.RaceWindow.View().key == "result" end, 12)
     assertEqual(toastKey(NS), "sim-race-newbest", "the new-best toast")
+    assertTrue(has(toastTitle(NS), NS.L["SIM"]), "the toast's title says SIM: " .. toastTitle(NS))
     assertEqual(said(NS), "NEW_BEST", "and NEW_BEST")
     assertEqual(tag(NS), NS.L["SIM"], "and its NEW_BEST")
     untouched(S)
@@ -485,7 +498,13 @@ test("showcase: sim newbest toasts the fight (toast.fights) and says NEW_BEST on
     sim(S, "newbest")
     playUntil(S, function() return NS.Hud.State() == "over" end, NS.Sim.LENGTH + NS.Sim.SETTLE + 0.5, 0.25)
     assertEqual(toastKey(NS), "sim-newbest", "the new-best toast")
-    if NS.Callout then assertEqual(said(NS), "NEW_BEST", "the call-out says NEW_BEST") end
+    -- red under: a sample record's toast offered with no tag (both clients)
+    assertTrue(has(toastTitle(NS), NS.L["SIM"]), "the toast's title says SIM: " .. toastTitle(NS))
+    assertTrue(not has(toastTitle(NS), NS.L["TEST"]), "and not TEST")
+    if NS.Callout then
+        assertEqual(said(NS), "NEW_BEST", "the call-out says NEW_BEST")
+        assertEqual(tag(NS), NS.L["SIM"], "with the sim's tag")
+    end
     untouched(S)
     NS.Preview.Stop()
     assertNil(toastKey(NS), "the stop takes the toast down")

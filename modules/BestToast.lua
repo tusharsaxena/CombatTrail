@@ -19,7 +19,10 @@ local _, NS = ...
 -- scenarios' save) is offered as a real one is, judged against the sample history (Bests reads it
 -- while the preview is on), and remembered as a sample's. EndSample, the preview's stop and switch,
 -- takes every sample toast down, waiting or on screen; a real one stays. Nothing here writes a record
--- or a best.
+-- or a best. A sample's toast (and *Test toast*'s) leads its title line with the mode's tag, TEST, or
+-- SIM in a simulation: a toast carries no strip, because the stack's head frame changes as toasts come
+-- and go, so it says so in its own text (preview-mode, the toast and call-out bullet). A real toast
+-- carries none.
 --
 -- THE SHELL is LibKa0s-Toast-1.0 through core/ToastSetup.lua: one at a time, the countdown
 -- (`toast.duration`) paused under the pointer, the close mark and a right-click, the scale
@@ -123,10 +126,12 @@ local function detailText(record, pct, prev)
     return L["%s DPS"]:format(dps), C.text
 end
 
---- "New best:" in the best blue, as an escaped string.
-local function titleText()
+--- "New best:" in the best blue, as an escaped string; with `tag` (a sample's), led by the tag in amber.
+local function titleText(tag)
     local Tbl = NS.ResultsTable
-    return ("|c%s%s|r"):format(Tbl.Hex(Tbl.COLORS.blue), L["New best:"])
+    local title = ("|c%s%s|r"):format(Tbl.Hex(Tbl.COLORS.blue), L["New best:"])
+    if not tag then return title end
+    return ("|c%s%s|r%s%s"):format(Tbl.Hex(Tbl.COLORS.amber), tag, MIDDOT, title)
 end
 
 --- The spec and the class ("Beast Mastery Hunter") in the class color, as an escaped string: the words
@@ -155,16 +160,17 @@ end
 --- @param record table  a stored race (complete) or fight
 --- @param pct number|nil  Bests.Delta's percentage
 --- @param prev table|nil  the previous best (Bests.Delta's third return)
+--- @param tag string|nil  a sample's mode tag (Preview.ModeTag), drawn first on the title line
 --- @return table payload  { recordID, title, who, class, specIcon, chips = { { text, color } x2 },
 ---                          detail, detailColor, flags }
-function BestToast.Payload(record, pct, prev)
+function BestToast.Payload(record, pct, prev, tag)
     local Tbl = NS.ResultsTable
     local detail, detailColor = detailText(record, pct, prev)
     local who = field(record, "who")
     local _, specIcon = Tbl.SpecInfo(who.specID, who.specName, who.specIcon)
     return {
         recordID    = record.id,
-        title       = titleText(),
+        title       = titleText(tag),
         who         = whoText(who),
         class       = who.class,
         specIcon    = specIcon,
@@ -390,7 +396,8 @@ local function offer(record, kind)
     local earns, pct, prev = BestToast.Earns(record)
     if not earns then return false end
     debug("new best %s: %+.1f%%", tostring(record.id), pct)
-    local shown = toast:Show(BestToast.Payload(record, pct, prev), { key = record.id }) == true
+    local tag = record.sample and NS.Preview.ModeTag() or nil
+    local shown = toast:Show(BestToast.Payload(record, pct, prev, tag), { key = record.id }) == true
     if shown and record.id ~= nil then
         kindOf[record.id] = kind
         if record.sample then samples[record.id] = true end
@@ -439,7 +446,7 @@ function BestToast.Test()
     local record = { id = BestToast.SAMPLE, who = who, duration = 120, dps = math.floor(dps * 1.042),
                      identity = { content = "dummy", targetName = L["Training Dummy"] } }
     toast:Remove(BestToast.SAMPLE)
-    return toast:Show(BestToast.Payload(record, 4.2, { dps = dps }), { key = BestToast.SAMPLE }) == true
+    return toast:Show(BestToast.Payload(record, 4.2, { dps = dps }, L["TEST"]), { key = BestToast.SAMPLE }) == true
 end
 
 --- Test mode's held sample race (`/ct test race result`, modules/Preview.lua): its toast as the shell's
@@ -451,7 +458,7 @@ function BestToast.ShowPreview(record)
     if not racesOn() or not isRace(record) or record.race.status ~= "complete" then return false end
     local earns, pct, prev = BestToast.Earns(record)
     if not earns then return false end
-    toast:Preview(BestToast.Payload(record, pct, prev))
+    toast:Preview(BestToast.Payload(record, pct, prev, NS.Preview.ModeTag()))
     return true
 end
 
