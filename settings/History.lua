@@ -248,11 +248,17 @@ StaticPopupDialogs[HistoryPage.POPUP] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function() NS.Retention.OnVerb() end,
+    -- Refused in combat here as on the press (options-ui-§2): the popup can be accepted mid-pull.
+    OnAccept     = function()
+        if NS.Helpers.RefuseInCombat("purge", "history") then return end
+        NS.Retention.OnVerb()
+    end,
 }
 
---- Purge history…: asks first, through the one popup. The answer runs `/ct purge`'s purge.
+--- Purge history…: asks first, through the one popup, and not in combat (the library's refusal,
+--- options-ui-§2). The answer runs `/ct purge`'s purge.
 function HistoryPage.ConfirmPurge()
+    if NS.Helpers.RefuseInCombat("purge", "history") then return nil end
     return StaticPopup_Show(HistoryPage.POPUP)
 end
 

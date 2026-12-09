@@ -498,11 +498,16 @@ StaticPopupDialogs["COMBATTRAIL_RESET_LANE"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function(_, lane) LanesPage.AcceptReset(lane) end,
+    -- Refused in combat here as on the press (options-ui-§2): the popup can be accepted mid-pull.
+    OnAccept     = function(_, lane)
+        if NS.Helpers.RefuseInCombat("reset", "lanes." .. tostring(lane)) then return end
+        LanesPage.AcceptReset(lane)
+    end,
 }
 
---- Reset lane asks first, naming the lane.
+--- Reset lane asks first, naming the lane, and not in combat (the library's refusal, options-ui-§2).
 function LanesPage.ConfirmReset(lane)
+    if NS.Helpers.RefuseInCombat("reset", "lanes." .. tostring(lane)) then return nil end
     return StaticPopup_Show("COMBATTRAIL_RESET_LANE", LANE_NAME[lane], nil, lane)
 end
 

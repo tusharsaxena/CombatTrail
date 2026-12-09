@@ -75,6 +75,13 @@ Total.
 
 - flow report: every tab of every settings page renders with no options-ui-§7 report
 
+### test_confirm_combat.lua (4)
+
+- confirm combat: in combat each press opens no popup, and the library's notice prints once
+- confirm combat: an accept that arrives in combat writes nothing
+- confirm combat: out of combat each accept runs as before
+- confirm combat: a /ct resetall popup accepted in combat still resets
+
 ### test_disabled.lua (18)
 
 - disabled 1: enabled, the addon registers something and shows something
@@ -2280,6 +2287,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 20 |
 | test_flow_report.lua | 1 |
+| test_confirm_combat.lua | 4 |
 | test_disabled.lua | 18 |
 | test_surface_parity.lua | 15 |
 | test_slash.lua | 24 |
@@ -2379,4 +2387,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1953** |
+| **Total** | **1957** |

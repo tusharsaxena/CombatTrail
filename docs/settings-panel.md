@@ -29,6 +29,14 @@ lane's line, the Race mode tabs' lines) passes `gapBelow = true` (LibKa0s-Option
 minor 47, LibKa0s#127), so it keeps the row gap a schema row has above whatever follows it;
 `tests/test_flush_notes.lua` holds every tab of those three pages to it with the kit's `flushNotes`.
 
+The three confirmations the pages open themselves, *Reset all settings*, *Purge history…* and *Reset
+lane…*, refuse in combat twice: on the press, before the popup opens, and again on the popup's
+accept, because the popup sits above the page's combat cover and can be answered mid-pull. Both checks
+go through the library's `O.RefuseInCombat` (LibKa0s-Options-1.0 minor 41, options-ui-§2), so the
+player sees the library's one gray notice per combat and nothing is written. `/ct resetall` opens the
+same popup and keeps the slash verb's own rule, so its accept still resets in combat
+(`tests/test_confirm_combat.lua`).
+
 ## General
 
 Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).
