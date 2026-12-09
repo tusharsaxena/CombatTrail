@@ -328,3 +328,27 @@ test("retention: EstimateBytes sizes the store as SavedVariables writes it", fun
     assertTrue(after > before)
     assertFalse(after - before > 2048, "a bare record is small: " .. (after - before))
 end)
+
+-- A purge while a sim runs (test-sim 2026-12-09 TS-13; the Sim document's H5, destructive commands):
+-- `/ct purge` refuses with one line and removes nothing, and the daily run waits for the session to
+-- end, asked again shortly, as it waits out combat.
+-- red under: Retention.OnVerb and the daily run purging with no sim check.
+test("retention: the purge refuses while a sim session runs; the daily run waits for it", function()
+    local NS, M = fresh()
+    NS.Recorder.Save(rec({ t = 1000 }))
+    assertTrue(NS.Sim.Start("newbest"))
+    assertTrue(NS.Sim.Running(), "a sim runs")
+    M.__resetPrinted()
+    NS.Slash:OnSlash("purge")
+    assertEqual(count(NS), 1, "nothing removed")
+    local lines = M.__printed()
+    assertEqual(#lines, 1, "one line")
+    assertTrue(tostring(lines[1]):find("Purge is not available while a sim runs.", 1, true) ~= nil, tostring(lines[1]))
+    NS.Retention.OnTimer()
+    assertEqual(count(NS), 1, "the daily run waits too")
+    assertEqual(NS.Retention.Timer().delay, NS.Retention.RETRY, "asked again shortly")
+    NS.Preview.Stop()
+    assertFalse(NS.Sim.Running())
+    NS.Retention.OnTimer()
+    assertEqual(count(NS), 0, "purged once the sim is over")
+end)

@@ -90,7 +90,8 @@ is not available in test mode.*), in an instance and in a group (`Preview.SimRef
 scenario word, the step window's Start and the preview's own sim start. Test mode refuses while a sim
 runs (*Test mode is not available while a sim runs.*), so neither switches to the other in place; a
 refused start leaves its Master controls box unticked. A sim already playing is no refusal: a new
-scenario switches it in place.
+scenario switches it in place. While a sim runs `/ct purge` refuses in one line (*Purge is not
+available while a sim runs.*) and the daily purge waits for it to end (TS-13).
 
 Both verbs draw one fixed showcase (modules/MockFights.lua, modules/MockRaces.lua), the same on every
 character, and the alerts a scenario earns (callout plan row C6). Bare `/ct test` stays the HUD's,

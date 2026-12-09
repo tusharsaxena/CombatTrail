@@ -607,6 +607,7 @@ L["Usage: /ct probe, /ct probe start or /ct probe stop"] = "Usage: /ct probe, /c
 
 -- `/ct purge` (modules/Retention.lua)
 L["No stored fight was old enough to remove."] = "No stored fight was old enough to remove."
+L["Purge is not available while a sim runs."] = "Purge is not available while a sim runs."
 L["Removed 1 stored fight."] = "Removed 1 stored fight."
 L["Removed %d stored fights."] = "Removed %d stored fights."
 

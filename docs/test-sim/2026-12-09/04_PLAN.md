@@ -91,7 +91,7 @@ changed.
 | TS-9 | `/ct test race idle` | done | (this commit) |
 | TS-11 | Byte-identical saved tables; the sample view refusals | done | (this commit) |
 | TS-12 | The stand-down stops the session as `standDown` | done | (this commit) |
-| TS-13 | `/ct purge` refuses during a sim session | pending | |
+| TS-13 | `/ct purge` refuses during a sim session | done | (this commit) |
 | TS-14 | The held window shows an interrupted cast | pending | |
 | TS-15 | SM-CT-M16 only (the refresh is deferred) | pending | |
 | TS-16 | The Forever gear names' smoke row | pending | |
