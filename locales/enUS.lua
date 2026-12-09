@@ -687,6 +687,11 @@ L["Fights are kept until you delete them"] = "Fights are kept until you delete t
 L["Sim: a made-up fight, not your data. /ct sim ends it."] =
     "Sim: a made-up fight, not your data. /ct sim ends it."
 L["Test mode: sample fights. Nothing here is saved."] = "Test mode: sample fights. Nothing here is saved."
+-- The mode's tag a sample's call-out (modules/Countdown.lua, under the word) and a sample's new-best
+-- toast (modules/BestToast.lua, on its title line) carry in their own text: neither can carry a strip
+-- (preview-mode, the toast and call-out bullet). One short word each, in capitals like the call-out's.
+L["TEST"] = "TEST"
+L["SIM"] = "SIM"
 L["Combat Trail \226\128\148 Results \194\183 Test"] = "Combat Trail \226\128\148 Results \194\183 Test"
 L["Usage: /ct results, or /ct results show, hide, toggle or insights"] =
     "Usage: /ct results, or /ct results show, hide, toggle or insights"

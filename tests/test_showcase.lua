@@ -53,6 +53,13 @@ local function said(NS)
     return st.shown and st.key or nil
 end
 
+-- The mode tag the call-out draws under its word (LibKa0s Callout minor 8): a sample's call-out says
+-- TEST or SIM in its own text (preview-mode, the toast and call-out bullet; test-sim C5).
+local function tag(NS)
+    local st = NS.Callout:Stats()
+    return st.shown and st.tag or nil
+end
+
 -- One client frame: every armed OnUpdate runs (the call-out's frame clock).
 local function frame(S)
     for _, h in ipairs(S.M.__timers()) do
@@ -395,6 +402,8 @@ test("showcase: test race result: the new-best toast and NEW_BEST; both go when 
     assertTrue(NS.Preview.TestRace("result"))
     assertEqual(toastKey(NS), NS.TOAST_PREVIEW, "the toast's preview")
     assertEqual(said(NS), "NEW_BEST", "the call-out says NEW_BEST")
+    -- red under: Countdown.SampleSay showing the stock word with no tag
+    assertEqual(tag(NS), NS.L["TEST"], "under it, test mode's tag")
     assertTrue(NS.Preview.SetRace("armed"))
     assertNil(toastKey(NS), "a switch takes the toast down")
     assertNil(said(NS), "and the call-out")
@@ -413,11 +422,15 @@ test("showcase: sim race-newbest: countdown to the sample's endsAt, STOP, then N
     sim(S, "race-newbest")
     play(S, NS.MockFights.FIRST_HIT + 25.5)
     assertEqual(NS.Callout:Stats().endsAt, NS.RaceSample.EndsAt(), "counted to the sample's endsAt")
+    -- red under: the sample race's countdown, STOP and NEW_BEST handed to the call-out with no tag
+    assertEqual(tag(NS), NS.L["SIM"], "the sample's numbers carry the sim's tag")
     play(S, 4.8)
     assertEqual(said(NS), "STOP", "STOP at the buzzer")
+    assertEqual(tag(NS), NS.L["SIM"], "and so does its STOP")
     playUntil(S, function() return NS.RaceWindow.View().key == "result" end, 12)
     assertEqual(toastKey(NS), "sim-race-newbest", "the new-best toast")
     assertEqual(said(NS), "NEW_BEST", "and NEW_BEST")
+    assertEqual(tag(NS), NS.L["SIM"], "and its NEW_BEST")
     untouched(S)
     NS.Preview.Stop()
     assertNil(toastKey(NS), "the stop takes the sim's toast down")
@@ -433,6 +446,7 @@ test("showcase: sim race-incomplete and race-died say FAILED as they end; race-b
         sim(S, key)
         play(S, NS.MockFights.FIRST_HIT + (key == "race-died" and 6 or 9) + 0.2)
         assertEqual(said(NS), "FAILED", key .. ": FAILED as it ends")
+        assertEqual(tag(NS), NS.L["SIM"], key .. ": with the sim's tag")
         play(S, 10)
         assertNil(toastKey(NS), key .. ": no toast")
         NS.Preview.Stop()
