@@ -1,0 +1,15 @@
+Ka0s Combat Trail — offline perf  (v0.1.0, label 'release-gate')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+logAuraCaptureOff            4000     0.01759       0.00         0.2
+logAuraCaptureOn             4000     0.01230       2.00         0.2
+logAuraDiffCaptureOff        4000     0.00731       0.00         0.2
+logAuraDiffCaptureOn         4000     0.00607       1.00         0.2
+logCast                      4000     0.00139       0.00         0.0
+busyFight                    4000     0.03162       0.00         0.2
+logPaint                     4000     0.13803       0.00      3928.2
+logPaintIdle                 4000     0.00353       0.00         0.0
+logPlaceIdle                 4000     0.01265       0.00         0.2
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261209-220337/perf.json

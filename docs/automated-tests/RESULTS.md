@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-220337`](20261209-220337/) | `a51983c` | clean | 0.1.0 | 0/0 | 229 | 1960/1/1961 | pass | 69622 | 8206 | 7.7 | 2.7 | 15 | 0 | **green** |
 | [`20261209-193206`](20261209-193206/) | `179ef2c` | clean | 0.1.0 | 0/0 | 229 | 1960/1/1961 | pass | 69612 | 8202 | 7.8 | 2.7 | 17 | 2 | **green** |
 | [`20261208-105055`](20261208-105055/) | `88bcdd8` | clean | 0.1.0 | 0/0 | 223 | 1902/1/1903 | pass | 68088 | 8039 | 7.7 | 2.7 | 15 | 0 | **green** |
 | [`20261110-130352`](20261110-130352/) | `d8ce97c` | clean | 0.1.0 | 0/0 | 131 | 726/1/727 | skip | 29566 | 3736 | 7.1 | 2.7 | 15 | 0 | **green** |
@@ -40,10 +41,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **1961 cases** — 1960 passed, 0 failed, 1 skipped. The generated inventory
-[`20261209-193206/test-cases.md`](20261209-193206/test-cases.md) is the authority on which cases existed at this run;
+[`20261209-220337/test-cases.md`](20261209-220337/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1903 → 1961** since the previous run.
+Unchanged from the previous run at 1961 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -60,27 +61,27 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **9 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-193206/perf.json`](20261209-193206/perf.json).
+[`20261209-220337/perf.json`](20261209-220337/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `logAuraCaptureOff` | 4000 | 0.00995 | 0.00 | 0.2 |
-| `logAuraCaptureOn` | 4000 | 0.01168 | 2.00 | 0.2 |
-| `logAuraDiffCaptureOff` | 4000 | 0.00438 | 0.00 | 0.2 |
-| `logAuraDiffCaptureOn` | 4000 | 0.00470 | 1.00 | 0.2 |
-| `logCast` | 4000 | 0.00158 | 0.00 | 0.0 |
-| `busyFight` | 4000 | 0.02493 | 0.00 | 0.2 |
-| `logPaint` | 4000 | 0.11424 | 0.00 | 3928.2 |
-| `logPaintIdle` | 4000 | 0.00235 | 0.00 | 0.0 |
-| `logPlaceIdle` | 4000 | 0.01034 | 0.00 | 0.2 |
+| `logAuraCaptureOff` | 4000 | 0.01759 | 0.00 | 0.2 |
+| `logAuraCaptureOn` | 4000 | 0.01230 | 2.00 | 0.2 |
+| `logAuraDiffCaptureOff` | 4000 | 0.00731 | 0.00 | 0.2 |
+| `logAuraDiffCaptureOn` | 4000 | 0.00607 | 1.00 | 0.2 |
+| `logCast` | 4000 | 0.00139 | 0.00 | 0.0 |
+| `busyFight` | 4000 | 0.03162 | 0.00 | 0.2 |
+| `logPaint` | 4000 | 0.13803 | 0.00 | 3928.2 |
+| `logPaintIdle` | 4000 | 0.00353 | 0.00 | 0.0 |
+| `logPlaceIdle` | 4000 | 0.01265 | 0.00 | 0.2 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-193206`](20261209-193206/) — **this run's measurement, not its diff.** Max CCN **17** across 8202
-functions, **2** of them warned on; 14 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-220337`](20261209-220337/) — **this run's measurement, not its diff.** Max CCN **15** across 8206
+functions, **0** of them warned on; 14 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -92,8 +93,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `Preview.Start` | 17 | `modules/Preview.lua` | **Peel next, before the next tag** (new this run; last changed at b3f7205, TS-3): guarding, not tangle, a run of refusal checks and the three-way refusal pick; hoist that pick into a named local so the function reads as stand-down, delegate, refuse, start |
-| `(anonymous)` | 17 | `tests/test_preview.lua` | **Peel next, before the next tag** (new this run; the Combat Sequence sample-record case at lines 280-314, last grown at 2a20b4f, TS-7): dense `and`/`or` in the per-kind assertions, not tangle; hoist the per-line kind check into a named helper |
+
+None.
 
 ### Files by `layout-§1` band
 
