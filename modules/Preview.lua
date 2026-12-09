@@ -343,9 +343,10 @@ local function testRefusal()
 end
 
 -- Stop whichever run is on. `keepSession`: the sim's step session is the one starting this preview
--- (its prepare), so it stays.
-local function stopRun(keepSession)
-    if NS.Sim then NS.Sim.Cancel(keepSession) end
+-- (its prepare), so it stays. `reason`: the session's stop reason ("stop" when nil; the stand-down's
+-- "standDown", test-sim 2026-12-09 TS-12).
+local function stopRun(keepSession, reason)
+    if NS.Sim then NS.Sim.Cancel(keepSession, reason) end
     stopTest()
     endAlerts()
     Preview.EndSequence()
@@ -482,7 +483,7 @@ end
 function Preview.Suspend()
     local was = Preview.active
     Preview.active = false
-    stopRun()
+    stopRun(false, "standDown")
     if resultsOpened and NS.Results then NS.Results.wanted = false end
     mode, dataset, opened, resultsOpened = nil, nil, false, false
     NS.ResultsSource.Restore()

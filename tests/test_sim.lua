@@ -429,3 +429,29 @@ test("sim: a whole newbest session leaves CombatTrailDB byte for byte as it was"
     NS.Preview.Stop()
     assertEqual(savedBytes(), before, "nothing the sim did reached the saved variables")
 end)
+
+-- The stand-down stops a running session with reason "standDown" (test-sim 2026-12-09 TS-12; the Sim
+-- document's H6), so the library's own stand-down path runs and a stop listener can tell it from the
+-- player's Stop.
+-- red under: the stand-down stopping the session as "stop" (Sim.Cancel with no reason).
+test("sim: the stand-down stops a running session with reason standDown", function()
+    local NS, M = fresh()
+    local session = NS.Sim.session
+    local reasons = {}
+    local real = session.Stop
+    session.Stop = function(self, reason, ...)
+        reasons[#reasons + 1] = reason
+        return real(self, reason, ...)
+    end
+    assertTrue(NS.Sim.Start("newbest"))
+    play(M, 3)
+    assertTrue(session:IsActive(), "the session runs")
+    reasons = {}
+    NS.SetByPath("general.enabled", false)
+    assertFalse(session:IsActive(), "the stand-down stopped it")
+    assertFalse(NS.Preview.IsActive(), "and the preview with it")
+    assertEqual(reasons[1], "standDown", "with the stand-down's own reason")
+    NS.SetByPath("general.enabled", true)
+    assertFalse(NS.Preview.IsActive(), "the stand-up brings nothing back")
+    session.Stop = real
+end)

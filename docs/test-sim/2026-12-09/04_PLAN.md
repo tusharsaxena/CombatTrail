@@ -90,7 +90,7 @@ changed.
 | TS-8 | The sample fight's talents draw inline | done | (this commit) |
 | TS-9 | `/ct test race idle` | done | (this commit) |
 | TS-11 | Byte-identical saved tables; the sample view refusals | done | (this commit) |
-| TS-12 | The stand-down stops the session as `standDown` | pending | |
+| TS-12 | The stand-down stops the session as `standDown` | done | (this commit) |
 | TS-13 | `/ct purge` refuses during a sim session | pending | |
 | TS-14 | The held window shows an interrupted cast | pending | |
 | TS-15 | SM-CT-M16 only (the refresh is deferred) | pending | |

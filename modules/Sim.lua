@@ -405,11 +405,13 @@ function Sim.Enter(key)
 end
 
 --- Stop the script where it is (the preview's stop and switch). `keepSession` (the session's own
---- prepare switching the preview to it) leaves the session alone.
-function Sim.Cancel(keepSession)
+--- prepare switching the preview to it) leaves the session alone. `reason` is the session's stop
+--- reason: "stop" when nil, the stand-down's "standDown" (Preview.Suspend; the Sim document's H6,
+--- test-sim 2026-12-09 TS-12).
+function Sim.Cancel(keepSession, reason)
     cancelTimer()
     if NS.SimRace then NS.SimRace.Cancel() end
-    if not keepSession then stopSession("stop") end
+    if not keepSession then stopSession(reason or "stop") end
     if sample then NS.Slices.Forget(sample.fight.id) end
     sample, scenario, phase, overAt, record = nil, nil, nil, nil, nil
     fighting, ended, carded = false, false, false
