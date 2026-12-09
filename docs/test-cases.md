@@ -1961,7 +1961,7 @@ Total.
 - preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
 - preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
 
-### test_sim.lua (18)
+### test_sim.lua (19)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -1981,6 +1981,7 @@ Total.
 - sim: the idle window's show and hide each repaint the settings once
 - sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
 - sim: refused in test mode, in an instance and in a group; test mode refused during a sim
+- sim: the seam wraps every Compat member: Unwrapped() is empty after load
 
 ### test_race_preview.lua (8)
 
@@ -2340,7 +2341,7 @@ Total.
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 16 |
-| test_sim.lua | 18 |
+| test_sim.lua | 19 |
 | test_race_preview.lua | 8 |
 | test_sim_race.lua | 14 |
 | test_showcase.lua | 17 |
@@ -2360,4 +2361,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1938** |
+| **Total** | **1939** |

@@ -370,3 +370,20 @@ test("sim: refused in test mode, in an instance and in a group; test mode refuse
     assertTrue(NS.Preview.Start(), "free again once the sim stops")
     NS.Preview.Stop()
 end)
+
+-- ── the seam's reach (test-sim 2026-12-09 TS-5; preview-mode, *The in-game simulator*, the seam's
+-- assertion; LibKa0s-Sim-1.0's host contract H2) ─────────────────────────────────────────────────
+-- core/SimSetup.lua declares every NS.Compat function pure when it builds the seam, so a member added
+-- to NS.Compat after it (a later file's) is neither wrapped nor declared, and the sim would reach the
+-- live client through it. After the whole addon loads with the library, the list is empty.
+-- red under: a Compat member added after core/SimSetup.lua (planted below, then removed).
+
+test("sim: the seam wraps every Compat member: Unwrapped() is empty after load", function()
+    local NS = fresh()
+    assertTrue(NS.SimLib ~= nil, "the library is present")
+    assertEqual(table.concat(NS.SimSeam.Unwrapped(), ", "), "", "every Compat member is wrapped or pure")
+    NS.Compat.PlantedAfterSetup = function() return true end
+    assertEqual(table.concat(NS.SimSeam.Unwrapped(), ", "), "PlantedAfterSetup", "a late member is caught")
+    NS.Compat.PlantedAfterSetup = nil
+    assertEqual(#NS.SimSeam.Unwrapped(), 0, "and the list is empty again")
+end)
