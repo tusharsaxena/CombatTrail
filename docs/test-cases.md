@@ -1583,7 +1583,7 @@ Total.
 - results: the bar holds Save, Reset and Clear, right to left Clear last
 - results: the Character menu's selected row stands off the plain rows and the class color, every skin
 
-### test_results_detail.lua (20)
+### test_results_detail.lua (21)
 
 - detail: the header meta is three lines: where and who, what, the stamp (plan A2)
 - detail: an open-world fight names its zone, not the continent, and the target's level
@@ -1593,6 +1593,7 @@ Total.
 - detail: pet spells tagged
 - detail: gear in the character frame's order, talents with View Talents and no Copy (C3)
 - detail: forever: the talents line names the class and its points per tree (C3)
+- detail: a sample fight's loadout draws its talents, and nothing reaches db.global.loadouts
 - detail: usage rows, and Edit for a fight with a usage record
 - detail: the buttons and their seams
 - detail: the footer in DPS Race's order: Add Note, Share, Timeline, Compare, Delete at the right (C3)
@@ -2322,7 +2323,7 @@ Total.
 | test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
 | test_results_table.lua | 43 |
-| test_results_detail.lua | 20 |
+| test_results_detail.lua | 21 |
 | test_results_log.lua | 19 |
 | test_target_level.lua | 12 |
 | test_results_sections.lua | 5 |
@@ -2364,4 +2365,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1942** |
+| **Total** | **1943** |

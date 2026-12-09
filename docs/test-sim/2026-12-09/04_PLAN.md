@@ -57,8 +57,12 @@ changed.
   is a DIES line at `race-died`'s end, fed through the sample seam; the optional history death is not
   taken, because a sample history fight that ends in a death would draw beside the pace of a best
   that did not.
-- **TS-8, the Forever talents.** The tree points are already on `who.trees`, so the inline copy on
-  Forever is those points; Retail carries a loadout string. `Loadouts.TalentsOf` mirrors `GearOf`.
+- **TS-8, the talents.** WoW Forever's line already drew in test mode: it reads the points per tree
+  from `who.trees`, which the samples carry, so the matrix's Forever cell was a `K` that is in fact
+  a `T`, and only Retail needed data. Retail's sample carries `{ specID, name, heroName }` inline (a
+  made-up *Single target* loadout on the Dark Ranger tree, whose Black Arrow is in the rotation) and
+  no import string: a made-up string could not open a real tree, so *View Talents* stays grayed on a
+  sample. `Loadouts.TalentsOf` mirrors `GearOf`.
 - **TS-9.** `RaceSample.Hold` takes `idle` as a held state on the sample's dummy board.
 - **TS-14.** If the seed gives no interrupted cast inside test mode's held 15 s window, one cast of
   the held fight's plan is marked interrupted by rule, not by chance.
@@ -83,7 +87,7 @@ changed.
 | TS-5 | `seam:Unwrapped()` is empty after load | done | (this commit) |
 | TS-6 | The Forever boards are Forever content | done | (this commit) |
 | TS-7 | A debuff on the player; race-died ends with a death | done | (this commit) |
-| TS-8 | The sample fight's talents draw inline | pending | |
+| TS-8 | The sample fight's talents draw inline | done | (this commit) |
 | TS-9 | `/ct test race idle` | pending | |
 | TS-11 | Byte-identical saved tables; the sample view refusals | pending | |
 | TS-12 | The stand-down stops the session as `standDown` | pending | |

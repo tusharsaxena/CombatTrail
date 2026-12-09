@@ -197,6 +197,18 @@ function Loadouts.Get(key)
     return type(e) == "table" and e or nil
 end
 
+--- A record's talent loadout: the stored one under `record.loadout`, else the talents it carries inline
+--- (`record.talents`, the sample fights, modules/MockFights.lua: a sample interns nothing; test-sim
+--- 2026-12-09 TS-8), as GearOf reads the gear; nil when it has neither.
+--- @param record table|nil
+--- @return table|nil loadout  { importString?, specID?, name?, heroSpecID?, heroName? }
+function Loadouts.TalentsOf(record)
+    if type(record) ~= "table" then return nil end
+    local stored = record.loadout ~= nil and Loadouts.Get(record.loadout) or nil
+    if stored then return stored end
+    return type(record.talents) == "table" and record.talents or nil
+end
+
 --- How many loadouts the store holds.
 function Loadouts.Count()
     local n = 0

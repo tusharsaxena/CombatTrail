@@ -1165,6 +1165,8 @@ L["Test mode is not available in combat."] = "Test mode is not available in comb
 L["Test mode is not available while a fight is being read."] =
     "Test mode is not available while a fight is being read."
 L["Test mode is not available while a sim runs."] = "Test mode is not available while a sim runs."
+L["Single target"] = "Single target"
+L["Dark Ranger"] = "Dark Ranger"
 L["Sim mode is not available in test mode."] = "Sim mode is not available in test mode."
 L["Sim mode is not available in an instance."] = "Sim mode is not available in an instance."
 L["Sim mode is not available in a group."] = "Sim mode is not available in a group."

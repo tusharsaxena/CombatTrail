@@ -9,7 +9,7 @@ local _, NS = ...
 -- hunters on the player's realm. Nothing is written to NS.db: the Results window reads the history
 -- through modules/Results_Source.lua's sample seam, the HUD hears the sample fight from
 -- modules/Preview.lua and modules/Sim.lua, never from the bus, and no talent loadout is interned
--- (a sample record carries none).
+-- (a sample record carries its talents inline, as it carries its gear: Loadouts.TalentsOf, TS-8).
 --
 -- ONE FIGHT, ONE PLAN. A sample fight is built the way a real one comes about: a PLAN of what
 -- happened (its casts and every damage hit, from the client's rotation in modules/MockRotations.lua,
@@ -63,6 +63,10 @@ local CLIENT = FOREVER and {
               crit = 24.31, hasteRating = 6480, haste = 21.60, masteryRating = 4380, mastery = 42.15,
               versRating = 2310, vers = 7.11 },
     gear = { [1] = "212000", [5] = "212002", [7] = "212004", [13] = "212454", [16] = "212395" },
+    -- Its talents inline too (Loadouts.TalentsOf, test-sim 2026-12-09 TS-8): a made-up loadout on the
+    -- Dark Ranger hero tree (Black Arrow is in the rotation), with no import string, since a made-up one
+    -- could not open a tree. WoW Forever's talents line reads `trees` above instead.
+    talents = { specID = 253, name = "Single target", heroName = "Dark Ranger" },
 }
 MockFights.SCALE = CLIENT.scale
 
@@ -651,6 +655,8 @@ function MockFights.Record(o, plan)
         dps = round1(merged / o.length), meterDps = round1(merged / math.ceil(o.length)),
         spells = NS.CastCodec.EncodeSpells(final.merged.spells), casts = NS.CastCodec.Encode(plan.casts),
         cooldowns = plan.cooldowns, gear = copy(CLIENT.gear), stats = copy(CLIENT.stats), usage = usageOf(plan),
+        talents = CLIENT.talents and { specID = CLIENT.talents.specID, name = L[CLIENT.talents.name],
+                                       heroName = L[CLIENT.talents.heroName] } or nil,
         targets = targetsOf(ident, merged),
         logTargets = { { name = ident and ident.targetName or nil } },
         note = o.note, client = NS.Compat.ClientKey(), build = buildOf(), version = NS.version,

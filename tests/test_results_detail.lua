@@ -236,6 +236,29 @@ test("detail: forever: the talents line names the class and its points per tree 
     T.Loader.MockClient.apply(m)
 end)
 
+
+-- A sample fight's talents (test-sim 2026-12-09 TS-8): a sample record interns no loadout (that would
+-- write db.global.loadouts), so it carries its talents inline and Loadouts.TalentsOf reads the store's
+-- key first and then the inline copy, as GearOf does for the gear. On Retail the line names the made-up
+-- loadout and its hero tree; on WoW Forever the points per tree, from who.trees. No import string is
+-- made up, so View Talents stays grayed on a sample.
+-- red under: no inline talents (the line reads "Not recorded" on Retail).
+test("detail: a sample fight's loadout draws its talents, and nothing reaches db.global.loadouts", function()
+    local NS = fresh()
+    NS.ToggleTestMode()
+    local id = NS.ResultsSource.All()[1].id
+    local pane = detailOn(NS, id)
+    local text = pane.lo.talents:GetText()
+    assertTrue(text ~= "Talents: Not recorded", "the talents draw: " .. tostring(text))
+    if NS.Compat.IsForever() then
+        assertTrue(text:find("(31/20/0)", 1, true) ~= nil, "the points per tree: " .. text)
+    else
+        assertEqual(text, "Talents: Single target \194\183 Dark Ranger", "the loadout and its hero tree")
+    end
+    assertFalse(pane.lo.view:IsEnabled(), "no made-up import string, so no tree to open")
+    assertEqual(next(NS.db.global.loadouts or {}), nil, "nothing interned")
+    NS.ToggleTestMode()
+end)
 test("detail: usage rows, and Edit for a fight with a usage record", function()
     local NS = fresh()
     local U = NS.ResultsUsage
