@@ -54,7 +54,7 @@ Total.
 - settings: every page is a subcategory under its player-facing name
 - settings: every page renders without printing
 - settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings
-- settings: Master controls carries at most two extras, and Debug logging is not one
+- settings: Master controls carries no extras; the lanes' lock and the HUD's in-combat row are drawn on their own pages
 - settings: general.enabled round-trips through /ct set and /ct get
 - settings: general.locked round-trips through /ct set and /ct get
 - settings: general.testMode round-trips through /ct set and /ct get
@@ -303,11 +303,12 @@ Total.
 - lane visibility: a lane set to never or switched off needs no event
 - lane visibility: stand-down drops every registration and the hide-after timer
 
-### test_lanes_page.lua (25)
+### test_lanes_page.lua (26)
 
 - lanes page: all seven tabs exist, General first and Ignored spells last
 - lanes page: every lane setting has a row for each lane
 - lanes page: switching dropdown rebinds every control to lanes.pet.*
+- lanes page: the General tab draws Both lanes first, then Lane, then the acts, and one lock
 - lanes page: a pick keeps the open tab
 - lanes page: copy from player copies everything but anchor and label
 - lanes page: reset lane restores defaults for that lane only
@@ -932,13 +933,14 @@ Total.
 - resume: a stood-down login resumes nothing until the addon is enabled
 - resume: nothing is resumed on WoW Forever
 
-### test_race_settings.lua (25)
+### test_race_settings.lua (26)
 
 - race mode: the page, its rows and the verb are present on Retail, each declared retail
 - race mode: every control and verb is absent on WoW Forever
 - race mode: the library-absent dispatcher lists and runs the verb on its own client only
 - race mode: the stored paths, types, defaults and ranges are the pinned set
-- race mode: the page's tabs are Race, Callout, Late-cast ignore list and Race window, and it renders quietly
+- race mode: the page's tabs are General, End of the race, Callout, Scoring rules and Race window, and it renders quietly
+- race mode: each tab's subsections, in order
 - race mode: the DPS HUD row sits under auto-show, live whatever auto-show says (W29 decision D4)
 - race mode: Match the DPS HUD's height sits on the Race window tab, under the side
 - race mode: a new default length forgets the last one armed
@@ -1178,7 +1180,7 @@ Total.
 - callout settings: /ct set, get and reset reach a call-out row
 - callout settings: the glow's rows are reached by /ct set, get and reset
 - callout settings: the Race mode page's Defaults and a profile reset put the call-out back
-- callout settings: the Race mode page draws one Callout tab after Race
+- callout settings: the Race mode page draws one Callout tab after End of the race
 - callout settings: the one tab is the library's side layout on the host's route: Preview, Look and Sound
 - callout settings: the migration rewrites a stored glow choice, drops the texts and mutes, keeps a voice
 - callout settings: a fresh profile is untouched by the migration and speaks with Arena John
@@ -1327,7 +1329,7 @@ Total.
 - palette: the live HUD draws the palette with no setting touched
 - appearance: a backdrop's class color wins over its skin companion (box and window)
 
-### test_hud_page.lua (14)
+### test_hud_page.lua (15)
 
 - hud page: six tabs, Behavior first and Window last
 - hud page: every hud.* default has a control
@@ -1343,6 +1345,7 @@ Total.
 - hud page: the value checks refuse what the HUD cannot draw
 - hud page: /ct set reaches a hud path, and hud.show always opens the HUD
 - hud page: the page's Defaults puts every hud row back
+- hud page: Behavior and Spell rows draw their subsections in order, Show DPS HUD in combat after Show the HUD
 
 ### test_hud_layout.lua (9)
 
@@ -1504,9 +1507,10 @@ Total.
 - log window: with the Combat Log off it never shows
 - log window: on WoW Forever there is no Race window, and it stands at its own place the same way
 
-### test_log_page.lua (16)
+### test_log_page.lua (17)
 
-- log page: eight tabs, Combat Sequence first and Results last
+- log page: seven tabs, General first and Results window last
+- log page: each tab's subsections, in order
 - log page: the page key is sequence, under the Combat Sequence title and its own panel name
 - log page: no row for a key the Combat Sequence retired, and the six categories' labels
 - log page: every sequence.* default but the window's geometry has a control
@@ -1911,7 +1915,7 @@ Total.
 - usage buffs: Compare matches a buff across two fights by its spell
 - usage buffs: a CT_SCHEMA 4 record's v 1 usage still renders, its plain food left out
 
-### test_history_page.lua (17)
+### test_history_page.lua (18)
 
 - history page: six tabs, Recording filters first and New-best toast last
 - history page: every history.* key, the Results window's settings and the hidden list have a row
@@ -1930,6 +1934,7 @@ Total.
 - history page: the page's Defaults puts every row back and leaves the fights
 - history page: /ct set reaches a history path
 - history page: the keep-bests tooltip names the board's spec, a talent tree on Forever (D5, D11)
+- history page: the Results window tab is Size, Behavior and Ability timeline, and Defaults names the hidden buffs
 
 ### test_flush_notes.lua (3)
 
@@ -2260,7 +2265,7 @@ Total.
 | test_lane_render.lua | 41 |
 | test_lane_anchor.lua | 34 |
 | test_lane_visibility.lua | 30 |
-| test_lanes_page.lua | 25 |
+| test_lanes_page.lua | 26 |
 | test_probe.lua | 35 |
 | test_meter.lua | 50 |
 | test_format.lua | 25 |
@@ -2283,7 +2288,7 @@ Total.
 | test_buff_seeds.lua | 5 |
 | test_race.lua | 60 |
 | test_race_resume.lua | 26 |
-| test_race_settings.lua | 25 |
+| test_race_settings.lua | 26 |
 | test_report_verbs.lua | 12 |
 | test_autoarm.lua | 41 |
 | test_race_window.lua | 54 |
@@ -2298,7 +2303,7 @@ Total.
 | test_hud_chart.lua | 7 |
 | test_hud_breakdown.lua | 16 |
 | test_hud_appearance.lua | 9 |
-| test_hud_page.lua | 14 |
+| test_hud_page.lua | 15 |
 | test_hud_layout.lua | 9 |
 | test_hud_sizing.lua | 17 |
 | test_hud_static.lua | 20 |
@@ -2306,7 +2311,7 @@ Total.
 | test_hud_race_button.lua | 31 |
 | test_log_table.lua | 36 |
 | test_log_window.lua | 19 |
-| test_log_page.lua | 16 |
+| test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
 | test_results_table.lua | 43 |
 | test_results_detail.lua | 20 |
@@ -2328,7 +2333,7 @@ Total.
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
-| test_history_page.lua | 17 |
+| test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 14 |
 | test_sim.lua | 17 |
@@ -2351,4 +2356,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1929** |
+| **Total** | **1934** |

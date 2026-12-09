@@ -369,3 +369,21 @@ test("history page: the keep-bests tooltip names the board's spec, a talent tree
         assertTrue(tip:find("one character and spec", 1, true) ~= nil, tip)
     end
 end)
+
+-- The Results window tab's subsections (settings rework 2026-12-09): the one-row Sharing merges into
+-- Behavior; Ability timeline keeps its heading, which names what the row's label does not. The page's
+-- Defaults tooltip names everything it empties, the hidden buffs included. red under: Sharing back as a
+-- subsection of its own, or the hidden buffs dropped from the Defaults tooltip
+test("history page: the Results window tab is Size, Behavior and Ability timeline, and Defaults names the hidden buffs", function()
+    local inst = T.load()
+    local NS = inst.NS
+    local subs = {}
+    for _, r in ipairs(NS.SchemaForPage("history")) do
+        if r.group == NS.HISTORY_TABS.results and subs[#subs] ~= r.subgroup then subs[#subs + 1] = r.subgroup end
+    end
+    assertEqual(table.concat(subs, ","), "Size,Behavior,Ability timeline")
+    assertEqual(NS.FindSchemaRow("results.shareTalents").subgroup, "Behavior")
+    local tip = inst.mocks.__subcategories["History"].defaultsTooltip
+    assertEqual(type(tip), "string", "no Defaults tooltip on the History page")
+    assertTrue(tip:find("hidden items and hidden buffs", 1, true) ~= nil, tip)
+end)

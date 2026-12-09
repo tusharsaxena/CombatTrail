@@ -72,24 +72,16 @@ local masterRows, masterTail = H.MasterControls({
         scale = L["It multiplies each window's own scale."],
         alpha = L["It multiplies each window's own opacity."],
         testMode = L["It fills the lanes, the HUD and the Results window with sample data."],
+        locked = L["It leaves the lanes alone: Lock the lanes, on Lanes > General > Both lanes, locks them."],
     },
     resetPositionTooltip = NS.Compat.ForClient({ "retail" })
         and L["Move the lanes, the DPS HUD, the Race window, the Results window and the new-best toast back to where they started."]
         or L["Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."],
     onResetPosition  = function() NS.ResetPositions() end,
     onResetAll       = function() NS.ShowResetAll() end,
-    -- The addon's own rows on this tab, after the canonical block (options-ui-§16: never interleaved).
-    extra            = {
-        { path = "general.hudInCombat", type = "bool", startsLine = true,
-          label = L["Show DPS HUD in combat"], default = G.hudInCombat,
-          tooltip = L["Open the DPS HUD whenever you enter combat. Off, it opens only when you show it."],
-          onChange = function(v) NS.OnHudInCombatChanged(v) end },
-        -- The lanes' own lock (owner feedback item 15): Locked above is the DPS HUD's and the windows'.
-        { path = "general.lanesLocked", type = "bool", startsLine = true,
-          label = L["Lock the lanes"], default = G.lanesLocked,
-          tooltip = L["Keep Edit Mode from showing the lanes' move boxes. /ct lanes lock and /ct lanes unlock set it; Locked above leaves the lanes alone."],
-          onChange = function(v) NS.ApplyLanesLocked(v) end },
-    },
+    -- No `extra` rows (options-ui-§15: an extra is addon-wide). The lanes' own lock is the Lanes page's
+    -- (settings/Lanes.lua, General > Both lanes) and Show DPS HUD in combat the DPS HUD page's
+    -- (settings/Hud.lua, Behavior > When it shows): settings rework 2026-12-09, paths unchanged.
 })
 
 -- Debug logging is a developer knob, so it is never an extra (options-ui-§15): its switch is the

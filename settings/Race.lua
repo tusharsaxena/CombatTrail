@@ -1,18 +1,20 @@
 local _, NS = ...
--- settings/Race.lua — the Race mode page (Race mode spec §8, plan Task B3), Retail only: three tabs in
--- strip order. Race holds the switch first (`race.enabled`: off stops new races, NS.RaceMode.On()),
--- then DPS Race's Race section in the order of a race: the length a race arms at, auto-show (and the
--- DPS HUD opening with it, drawn disabled while auto-show is off: disabledIf) and auto-arm near a
--- training dummy (modules/AutoArm.lua), the race clock's mode, the countdown (when the call-out
--- counts, and from what second; its look and voice are the call-out's own settings), the
--- buzzer's STOP with the sticky-combat hint's delay, and the scoring rules a new race freezes into its part
--- (grace, restart gap). Late-cast ignore list holds the list (modules/LateIgnore.lua), read when a
--- race's flags are, drawn as the library's spell ID list. Race window holds where the window stands:
--- attached beside the DPS HUD, and on which side (Task C1 reads both), and whether, on the left or
--- right, it takes the HUD's height (race window redesign plan Task W4); its width and height, written
--- by its grip, are rows the tab does not draw (skipRender). The Race window's look is the
--- DPS HUD page's appearance blocks (spec §8), so it has no styling rows here; its lock is Master
--- controls' Lock frame (general.locked), as every placed frame's is.
+-- settings/Race.lua — the Race mode page (Race mode spec §8, plan Task B3), Retail only: five tabs in
+-- strip order (settings rework 2026-12-09 split the old Race tab). General (internal key `race`) holds
+-- the page's history note, then the switch unheaded (`race.enabled`: off stops new races,
+-- NS.RaceMode.On()), then Starting a race (the length a race arms at, auto-arm on a training dummy)
+-- and Near a training dummy (auto-show, and the DPS HUD opening with it; modules/AutoArm.lua). End of
+-- the race (key `finish`) holds the countdown (when the call-out counts, and from what second; its
+-- look and voice are the call-out's own settings) and At the buzzer (STOP, the sticky-combat hint's
+-- delay). Callout is the library's tab (below). Scoring rules (key `late`) holds When a race is
+-- flagged, the rules a new race freezes into its part (grace, restart gap), then the Late-cast ignore
+-- list (modules/LateIgnore.lua), read when a race's flags are, drawn as the library's spell ID list.
+-- Race window holds the race clock's mode (Clock) and where the window stands (Place): attached
+-- beside the DPS HUD, and on which side (Task C1 reads both), and whether, on the left or right, it
+-- takes the HUD's height (race window redesign plan Task W4); its width and height, written by its
+-- grip, are rows the tab does not draw (skipRender). The Race window's look is the DPS HUD page's
+-- appearance blocks (spec §8), so it has no styling rows here; its lock is Master controls' Lock
+-- frame (general.locked), as every placed frame's is.
 --
 -- NOT HERE: the training dummies are the History page's (Task A2), and so is the New-best toast section
 -- (Task C2, ruling X19: a fight's toast is on both clients and this page is Retail's, so the section
@@ -24,7 +26,7 @@ local _, NS = ...
 -- the scoring rules, the late-cast list) keep their defaults there, as a saved race re-scores on any
 -- client (defaults/Profile.lua).
 --
--- THE CALL-OUT'S TAB (callout plan rows C5, C11): one "Callout" tab after the Race tab,
+-- THE CALL-OUT'S TAB (callout plan rows C5, C11): one "Callout" tab after End of the race,
 -- LibKa0s-Callout-1.0's own settings section, drawn by its SettingsTab (a Preview block over the
 -- Look and Sound side tabs, BuildSettings' `layout = "side"`) with this addon's Options instance
 -- (NS.Helpers) on the host's write route. Its rows are the instance's SchemaRows("callout.",
@@ -54,8 +56,9 @@ if not NS.Compat.ForClient(RETAIL) then return end
 
 local D = NS.defaults.profile
 
---- The three tabs, in strip order.
-NS.RACE_TABS = { race = L["Race"], late = L["Late-cast ignore list"], window = L["Race window"] }
+--- The page's own tabs, by key (the strip runs race, finish, the Callout tab, late, window).
+NS.RACE_TABS = { race = L["General"], finish = L["End of the race"], late = L["Scoring rules"],
+                 window = L["Race window"] }
 local TAB = NS.RACE_TABS
 
 local RacePage = {}
@@ -113,8 +116,8 @@ local SIDES = {
     { value = "TOP", text = L["Top"] }, { value = "BOTTOM", text = L["Bottom"] },
 }
 
--- Race: the switch first, then the race's own order.
-at(TAB.race, L["Race mode"])
+-- General: the switch first and unheaded (options-ui-§7), then the race's own order.
+at(TAB.race, nil)
 -- Off: an armed race (no first hit yet) is canceled with it; a race already running runs on to its result.
 -- A profile switch, copy or reset that lands on Race mode off does the same (the bus receiver below),
 -- so no race starts while Race mode is off.
@@ -130,10 +133,12 @@ end
 row("race.enabled", { type = "bool", label = L["Race mode"], startsLine = true, onChange = onSwitch,
     tooltip = L["Time a fight on a training dummy against a set length, and keep your best on each dummy and length. Off, no new race starts: the Race window stays hidden and nothing is shown or armed by itself. Your saved races stay in your history."] })
 
-at(TAB.race, L["Length"])
+at(TAB.race, L["Starting a race"])
 row("race.defaultLength", { type = "number", label = L["Default race length"], values = LENGTHS,
     validate = oneOf(LENGTHS), onChange = function() NS.Race.ForgetLength() end,
     tooltip = L["The race length the Race window offers until you pick another. The last length you arm is remembered until you change this."] })
+row("race.autoArm", { type = "bool", label = L["Arm on a training dummy"], startsLine = true, onChange = syncAutoArm,
+    tooltip = L["Arm a race by itself when you target a training dummy out of combat, at the length Arm Race would use; your first hit starts it. Targeting anything else (or nothing) before the pull cancels it. Nothing arms in combat, in instances, over a result, or while a race waits for its result."] })
 
 at(TAB.race, L["Near a training dummy"])
 row("race.autoShow", { type = "bool", label = L["Show the Race window near a training dummy"], startsLine = true,
@@ -144,35 +149,21 @@ row("race.autoShow", { type = "bool", label = L["Show the Race window near a tra
 row("race.autoShowHud", { type = "bool", label = L["Show the DPS HUD near a training dummy"], startsLine = true,
     onChange = syncAutoArm,
     tooltip = L["Open the DPS HUD by itself near a training dummy, with the Race window beside it: the Race window never shows without the DPS HUD, so this or Show the Race window near a training dummy opens both. The DPS HUD fades after a fight by its own rules and takes the Race window with it; both come back the next time a dummy is targeted or comes into view. Both close a few seconds after the last dummy is gone, unless a fight is on the DPS HUD or you opened or pinned it yourself. Once you close either, they stay closed until you next come near a dummy."] })
-row("race.autoArm", { type = "bool", label = L["Arm on a training dummy"], startsLine = true, onChange = syncAutoArm,
-    tooltip = L["Arm a race by itself when you target a training dummy out of combat, at the length Arm Race would use; your first hit starts it. Targeting anything else (or nothing) before the pull cancels it. Nothing arms in combat, in instances, over a result, or while a race waits for its result."] })
 
-at(TAB.race, L["Clock"])
-row("race.clock", { type = "string", label = L["Race clock"], values = CLOCKS, validate = oneOf(CLOCKS),
-    startsLine = true,
-    tooltip = L["What the Race window's clock shows while a race runs: the time elapsed and the time left side by side, or one of them alone, drawn larger."] })
-
-at(TAB.race, L["Countdown"])
+-- End of the race: the countdown, then the buzzer.
+at(TAB.finish, L["Countdown"])
 row("race.centerCountdown", { type = "bool", label = L["Center-screen countdown"], startsLine = true,
     tooltip = L["Large numbers in the middle of the screen for the last seconds of the race, one a second down to 1, like a pull timer. Only you see them."] })
 row("race.finalCountdown", { type = "number", label = L["Center countdown from (seconds)"],
     min = NS.Countdown.MIN, max = NS.Countdown.MAX, step = 1, validate = within(NS.Countdown.MIN, NS.Countdown.MAX, 1),
     tooltip = L["How many seconds before the buzzer the center countdown starts. 3 to 20. Numbers above the call-out's Speak numbers from are shown, not said."] })
 
-at(TAB.race, L["At the buzzer"])
+at(TAB.finish, L["At the buzzer"])
 row("race.buzzer", { type = "bool", label = L["STOP at the buzzer"], startsLine = true,
     tooltip = L["The call-out in the middle of the screen says STOP, in its voice, the moment the race ends."] })
 row("race.hintDelay", { type = "number", label = L["Sticky-combat hint after (seconds)"], min = 5, max = 60, step = 1,
     validate = within(5, 60, 1),
     tooltip = L["How long combat may hold after the buzzer before the Race window suggests ways to drop it. 5 to 60 seconds."] })
-
-at(TAB.race, L["Scoring rules"])
-row("race.grace", { type = "number", label = L["Late-cast grace (seconds)"], min = 0, max = 5, step = 0.1,
-    validate = within(0, 5, 0.1), startsLine = true,
-    tooltip = L["A cast that starts later than this after the buzzer flags the race. 0 to 5 seconds. Applies to new races. Saved races keep the value they were raced with."] })
-row("race.restartGap", { type = "number", label = L["Damage-restart gap (seconds)"], min = 3, max = 15, step = 1,
-    validate = within(3, 15, 1),
-    tooltip = L["Your damage going quiet for this long after the buzzer, then landing again, flags the race as damage restarted. 3 to 15 seconds. Applies to new races. Saved races keep the value they were raced with."] })
 
 -- The call-out's tab (THE CALL-OUT'S TAB, above), in the library's own words ("Callout").
 local CALLOUT_TAB = "callout"
@@ -224,17 +215,31 @@ do
     if named[1] then Write(D, named[1], copyOf(NS.Callout:Get("point"))) end
 end
 
+-- Scoring rules: the two rules a new race freezes into its part (When a race is flagged), then the
 -- Late-cast ignore list: one plain string of spell IDs written WHOLE through the seam (the Usage tab's
 -- hidden items' shape, settings/History.lua), so the CLI and the page's Defaults reach it like any row.
--- It carries skipRender: the tab draws it as the library's ID list (afterLate).
-at(TAB.late, nil)
+-- It carries skipRender: the tab draws it as the library's ID list (afterLate, which fires after the
+-- group's last row), and its subgroup still draws the Late-cast ignore list heading over that body.
+at(TAB.late, L["When a race is flagged"])
+row("race.grace", { type = "number", label = L["Late-cast grace (seconds)"], min = 0, max = 5, step = 0.1,
+    validate = within(0, 5, 0.1), startsLine = true,
+    tooltip = L["A cast that starts later than this after the buzzer flags the race. 0 to 5 seconds. Applies to new races. Saved races keep the value they were raced with."] })
+row("race.restartGap", { type = "number", label = L["Damage-restart gap (seconds)"], min = 3, max = 15, step = 1,
+    validate = within(3, 15, 1),
+    tooltip = L["Your damage going quiet for this long after the buzzer, then landing again, flags the race as damage restarted. 3 to 15 seconds. Applies to new races. Saved races keep the value they were raced with."] })
+
+at(TAB.late, L["Late-cast ignore list"])
 row(NS.LateIgnore.PATH, { type = "string", label = L["Late-cast ignore list"], skipRender = true,
     validate = function(v) return NS.LateIgnore.Parse(v) ~= nil end,
     normalize = function(v) return NS.LateIgnore.Normalize(v) end,
     tooltip = L["Spell IDs, comma-separated, whose casts after the grace never flag a race. Applies to every saved race: a race keeps its casts, so taking a spell off the list flags them again. Unlike the grace, nothing is frozen into a race. 8690 stands for every hearthstone."] })
 
--- Race window: where it stands (Task C1).
-at(TAB.window, nil)
+-- Race window: its clock, then where it stands (Task C1).
+at(TAB.window, L["Clock"])
+row("race.clock", { type = "string", label = L["Race clock"], values = CLOCKS, validate = oneOf(CLOCKS),
+    startsLine = true,
+    tooltip = L["What the Race window's clock shows while a race runs: the time elapsed and the time left side by side, or one of them alone, drawn larger."] })
+at(TAB.window, L["Place"])
 row("raceWindow.attached", { type = "bool", label = L["Attach to the DPS HUD"], startsLine = true,
     tooltip = L["Keep the Race window beside the DPS HUD, moving with it. Off, it stands on its own wherever you drag it; Lock frame on the General page holds it in place."] })
 row("raceWindow.side", { type = "string", label = L["Side of the DPS HUD"], values = SIDES, validate = oneOf(SIDES),
@@ -255,7 +260,7 @@ NS.RegisterSchemaRows(out)
 
 -- ── the tabs' bodies ────────────────────────────────────────────────────────────────────────────
 
--- Before the Race tab's rows: the page's one history note (the plan's Words rule).
+-- Before the General tab's rows: the page's one history note (the plan's Words rule).
 local function beforeRace(ctx)
     NS.Helpers.TextRow(ctx, L["Race mode is DPS Race, now part of Combat Trail: a race is a fight on a training dummy, timed to a set length and kept in your history."], { gapBelow = true })
 end

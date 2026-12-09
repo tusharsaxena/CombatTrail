@@ -21,8 +21,14 @@ local _, NS = ...
 -- with the auto-grow mode (schema step 6). The window has no Lock row: Lock frame is General >
 -- Master controls' (`general.locked`).
 --
+-- SHOW DPS HUD IN COMBAT (`general.hudInCombat`) sits on Behavior > When it shows, directly after Show
+-- the HUD: it is one of the four inputs of the HUD's auto-open decision (modules/Hud.lua autoAllowed),
+-- so it is drawn beside the other three. Its path stays under `general.` (settings rework 2026-12-09
+-- moved it here from Master controls), so it is declared by hand, not through row().
+--
 -- WRITES: every row writes through the seam (NS.SetByPath), whose SETTINGS_CHANGED on a `hud.*` path
--- the HUD answers with Hud.Apply (a restyle and a redraw), so no row carries an onChange.
+-- the HUD answers with Hud.Apply (a restyle and a redraw), so no `hud.*` row carries an onChange. Show
+-- DPS HUD in combat carries NS.OnHudInCombatChanged, which has the HUD decide again.
 
 local L = NS.L
 local H = NS.Helpers
@@ -146,6 +152,12 @@ end
 at(TAB.behavior, L["When it shows"])
 row("show", { type = "string", label = L["Show the HUD"], values = SHOWS, validate = SHOW_OK,
     tooltip = L["On each fight's first hit: it opens when your damage starts, or at the pull while Open when a fight starts is on (as it is by default), and fades after the fight. Always: it stays up. Only when you open it: from /ct hud, the launcher or its key binding."] })
+out[#out + 1] = {
+    path = "general.hudInCombat", page = PAGE, group = group, subgroup = subgroup, type = "bool",
+    startsLine = true, label = L["Show DPS HUD in combat"], default = NS.defaults.profile.general.hudInCombat,
+    tooltip = L["Let the DPS HUD open itself on each fight. Off, it opens only when you show it, or for a race. Needs Show the HUD: On each fight's first hit."],
+    onChange = function(v) NS.OnHudInCombatChanged(v) end,
+}
 row("openOnPull", { type = "bool", label = L["Open when a fight starts"], startsLine = true,
     tooltip = L["Open the DPS HUD as each fight starts, even if you closed it during the last one, rather than at your first hit. It follows Show the HUD and Only in instances: Only when you open it never opens it."] })
 row("instancesOnly", { type = "bool", label = L["Only in instances"], startsLine = true,
@@ -198,7 +210,7 @@ row("width", { type = "number", label = L["HUD width (px)"], min = NS.Hud.MIN_WI
     startsLine = true,
     tooltip = L["How wide the HUD is, in pixels. Dragging its bottom-right corner sets it too."] })
 row("scale", { type = "number", label = L["HUD scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
-    tooltip = L["The size of the whole HUD, its text included."] })
+    tooltip = L["The size of the whole HUD, its text included. Multiplied by Master scale on the General page > Master controls."] })
 
 -- Clock and figures
 at(TAB.clock, L["Clock font"])
@@ -239,10 +251,9 @@ row("chart.cooldownMin", { type = "number", label = L["Shortest cooldown (second
     tooltip = L["The shortest base cooldown, in seconds, that earns an icon. Needs Show cooldown icons."] })
 
 -- Spell rows
-at(TAB.spells, L["Size"])
+at(TAB.spells, L["Height and icons"])
 row("spells.rowHeight", { type = "number", label = L["Row height (px)"], min = 12, max = 40, step = 1,
-    startsLine = true, tooltip = L["The height of each spell row, in pixels. How many rows show is Layout > Spell bars."] })
-at(TAB.spells, L["Icons"])
+    startsLine = true, tooltip = L["The height of each spell row, in pixels. Spell bars, on DPS HUD > Layout > Size, sets how many rows show."] })
 row("spells.icons", { type = "bool", label = L["Show spell icons"], startsLine = true,
     tooltip = L["Draw each spell's icon at the start of its row."] })
 row("spells.paw", { type = "bool", label = L["Show pet paw"],
@@ -290,7 +301,7 @@ at(TAB.window, L["Layer"])
 row("window.strata", { type = "string", label = L["Frame strata"], values = STRATAS, validate = STRATA_OK,
     startsLine = true, tooltip = H.StrataTooltip(STRATA) })
 row("window.alpha", { type = "number", label = L["HUD opacity"], min = 0.1, max = 1, step = 0.05, isPercent = true,
-    tooltip = L["How opaque the whole HUD is."] })
+    tooltip = L["How opaque the whole HUD is. Multiplied by Master opacity on the General page > Master controls."] })
 
 -- One running order, so a composed block (which numbers its own rows) sorts where it is declared.
 for i, r in ipairs(out) do r.order = i end

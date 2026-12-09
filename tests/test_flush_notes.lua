@@ -76,5 +76,5 @@ test("flush notes: the Race mode page's notes keep the row gap (Retail)", functi
     if T.NS.Compat.IsForever() then return end
     local inst, ctx = shownPage("Race mode", "race")
     local NS = inst.NS
-    assertEqual(flushByTab(NS, ctx, "race", { NS.RACE_TABS.race, NS.RACE_TABS.late, NS.RACE_TABS.window }), "")
+    assertEqual(flushByTab(NS, ctx, "race", { NS.RACE_TABS.race, NS.RACE_TABS.finish, NS.RACE_TABS.late, NS.RACE_TABS.window }), "")
 end)

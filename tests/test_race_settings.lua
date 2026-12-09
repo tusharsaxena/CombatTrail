@@ -151,7 +151,10 @@ test("race mode: the stored paths, types, defaults and ranges are the pinned set
     assertTrue(NS.SetByPath("raceWindow.side", "LEFT"))
 end)
 
-test("race mode: the page's tabs are Race, Callout, Late-cast ignore list and Race window, and it renders quietly", function()
+-- The settings rework of 2026-12-09 split the old Race tab: General (key `race`), End of the race (key
+-- `finish`), the library's Callout tab, Scoring rules (key `late`) and Race window.
+-- red under: the first tab named Race again, or the countdown rows put back on the first tab
+test("race mode: the page's tabs are General, End of the race, Callout, Scoring rules and Race window, and it renders quietly", function()
     if forever() then return end
     local inst = T.load()
     local NS, M = inst.NS, inst.mocks
@@ -162,9 +165,43 @@ test("race mode: the page's tabs are Race, Callout, Late-cast ignore list and Ra
     assertTrue(ctx ~= nil, "the page's ctx")
     local _, keys = NS.Helpers.RenderTabbedSchema(ctx, "race", nil, nil, {})
     assertEqual(table.concat(keys or {}, ","),
-        "Race,callout,Late-cast ignore list,Race window")
-    -- The switch is the Race tab's first row.
+        "General,End of the race,callout,Scoring rules,Race window")
+    -- The switch is the General tab's first row, unheaded (options-ui-§7).
     assertEqual(NS.SchemaForPage("race")[1].path, "race.enabled")
+    assertNil(NS.SchemaForPage("race")[1].subgroup, "the switch leads its tab unheaded")
+end)
+
+-- Each of the page's own tabs' subsections in order ("-" is the unheaded switch). Every row the old Race
+-- tab held is on the tab of its subject: the clock on Race window, the scoring rules beside the late-cast
+-- list they share a decision with. red under: Race clock back on the first tab; Arm on a training dummy
+-- back under Near a training dummy; a Late-cast ignore list heading split from its row
+test("race mode: each tab's subsections, in order", function()
+    if forever() then return end
+    local NS = T.load().NS
+    local seen, order = {}, {}
+    for _, r in ipairs(NS.SchemaForPage("race")) do
+        if r.group ~= "callout" then
+            local tab, sub = r.group, r.subgroup or "-"
+            order[tab] = order[tab] or {}
+            local list = order[tab]
+            if list[#list] ~= sub then
+                assertNil(seen[tab .. "/" .. sub], tab .. " > " .. sub .. " comes back after another subsection")
+                seen[tab .. "/" .. sub] = true
+                list[#list + 1] = sub
+            end
+        end
+    end
+    local TAB = NS.RACE_TABS
+    local want = {
+        race = "-,Starting a race,Near a training dummy", finish = "Countdown,At the buzzer",
+        late = "When a race is flagged,Late-cast ignore list", window = "Clock,Place",
+    }
+    for key, subs in pairs(want) do assertEqual(table.concat(order[TAB[key]] or {}, ","), subs, TAB[key]) end
+    local arm = NS.FindSchemaRow("race.autoArm")
+    assertEqual(arm.subgroup, "Starting a race", "arming starts a race")
+    assertEqual(NS.FindSchemaRow("race.clock").group, TAB.window, "the clock is the Race window's")
+    assertEqual(NS.FindSchemaRow("race.grace").group, TAB.late)
+    assertEqual(NS.FindSchemaRow("race.restartGap").group, TAB.late)
 end)
 
 test("race mode: the DPS HUD row sits under auto-show, live whatever auto-show says (W29 decision D4)", function()

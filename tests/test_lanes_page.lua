@@ -83,8 +83,11 @@ test("lanes page: switching dropdown rebinds every control to lanes.pet.*", func
     local NS = inst.NS
     assertEqual(NS.LanesPage.Selected(), "player")
     assertEqual(ctx.unit, "player")
+    -- Every row but Lock the lanes, the one row both lanes share (no `lane` stamp), is the Pet lane's.
     for _, row in ipairs(NS.SchemaForPage("lanes", "pet")) do
-        if row.path then assertTrue(row.path:find("^lanes%.pet%.") ~= nil, row.path) end
+        if row.path and row.path ~= "general.lanesLocked" then
+            assertTrue(row.path:find("^lanes%.pet%.") ~= nil, row.path)
+        end
     end
     -- The band's picker, as a player picks from it.
     local dd = ctx.__bannerDropdown
@@ -99,6 +102,44 @@ test("lanes page: switching dropdown rebinds every control to lanes.pet.*", func
     box:__fire("OnValueChanged", false)
     assertEqual(lane(inst, "pet").enabled, false)
     assertEqual(lane(inst, "player").enabled, true, "the Player lane is untouched")
+end)
+
+-- The General tab's order (settings rework 2026-12-09, amendment 1): Both lanes (Lock the lanes) first,
+-- then Lane (Enable this lane, Link to Player lane), then the acts; the session Unlock the lanes box is
+-- gone, so the stored Lock the lanes is the one control. red under: Both lanes declared after Lane (an
+-- order past the lane rows'), or the session Unlock the lanes row drawn again
+test("lanes page: the General tab draws Both lanes first, then Lane, then the acts, and one lock", function()
+    local inst, ctx = shownPage()
+    local NS, L = inst.NS, inst.NS.L
+    NS.LanesPage.Select("pet")
+    NS.Helpers.SelectTab("lanes", NS.LANES_TABS.general)
+    NS.Helpers.RefreshPanel(ctx, true)
+    local seq = {}
+    for _, w in ipairs(walk(ctx.scroll, {})) do
+        local text = w.type == "Heading" and ("# " .. tostring(w.text)) or w.labelText or w.text
+        if text then seq[#seq + 1] = text end
+    end
+    local function at(text)
+        for i, t in ipairs(seq) do if t == text then return i end end
+        return nil
+    end
+    local order = { "# " .. L["Both lanes"], L["Lock the lanes"], "# " .. L["Lane"], L["Enable this lane"],
+                    L["Link to Player lane"], L["Copy from %s"]:format(L["Player lane"]), L["Reset lane…"],
+                    L["Preview lane"] }
+    local last = 0
+    for _, text in ipairs(order) do
+        local i = at(text)
+        assertTrue(i ~= nil, text .. " is drawn: " .. table.concat(seq, " | "))
+        assertTrue(i > last, text .. " in its place: " .. table.concat(seq, " | "))
+        last = i
+    end
+    assertEqual(at(L["Unlock the lanes"]), nil, "no session lock beside the stored one")
+    -- Unticking it shows the move boxes at once, as /ct lanes unlock does.
+    widget(inst, ctx, "Lock the lanes"):__fire("OnValueChanged", true)
+    assertEqual(NS.GetSetting("general.lanesLocked"), true)
+    widget(inst, ctx, "Lock the lanes"):__fire("OnValueChanged", false)
+    assertEqual(NS.GetSetting("general.lanesLocked"), false)
+    assertTrue(NS.LaneAnchor.IsUnlocked(), "the move boxes show at once")
 end)
 
 test("lanes page: a pick keeps the open tab", function()
@@ -421,9 +462,14 @@ test("lanes link: the Pet lane's tabs show only the rows it keeps while linked, 
     assertTrue(widget(inst, ctx, "Link to Player lane") ~= nil, "the Pet lane's General tab has the link")
     NS.SetByPath("lanes.pet.link", true)
     local shown = NS.LanesPage.ShownRows("lanes", "pet", NS.SchemaForPage("lanes", "pet"))
-    local roots = {}
-    for _, row in ipairs(shown) do roots[row.path:match("^lanes%.pet%.([^.]+)")] = true end
+    local roots, lock = {}, false
+    for _, row in ipairs(shown) do
+        local root = row.path:match("^lanes%.pet%.([^.]+)")
+        if root then roots[root] = true end
+        if row.path == "general.lanesLocked" then lock = true end
+    end
     assertTrue(roots.enabled and roots.link and roots.anchor and roots.labelText and roots.strata, "its own rows")
+    assertTrue(lock, "Lock the lanes stays while linked: it is both lanes' row")
     assertTrue(not roots.iconSize and not roots.visibility and not roots.borderColor, "no mirrored row")
     local _, keys = NS.Helpers.RenderTabbedSchema(ctx, "lanes", nil, nil, { tabs = NS.LanesPage.HOST_TABS })
     local list = table.concat(keys or {}, ",")

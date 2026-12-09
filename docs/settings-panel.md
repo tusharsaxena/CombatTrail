@@ -9,12 +9,12 @@ page on the current profile. Every row is a schema row (`settings/*.lua` through
 
 | Page | Covers |
 |---|---|
-| General | The master switches (enable, lock, debug console, minimap button, test mode, sim mode, the HUD in combat), the skin and its overrides, and the key bindings |
-| Lanes | The Player and Pet lanes, one lane at a time through the picker in the page's band: size and anchoring, icons, background and border, ticks and the label, visibility, ignored spells |
-| DPS HUD | When the HUD opens and fades, what it paces against, which parts it shows, how often its clock redraws, and the look of each part |
-| Combat Sequence | The order of your casts and your pet's, the buffs gained and lost on you, the debuffs on you and your target, and your death, with no amounts (CombatTrail #11; the Combat Log until CSEQ-2, page key `sequence`, panel `CombatTrailSequencePanel`): on or off, open now and at each fight's start, docked in the DPS HUD or in its own window; the drawer's filter chips and rows; the window's rows, place, pin, lock, scale and opacity; the sort, the display throttle, the text size, the row height, the time and the columns; what the live views show; the colors; what each fight saves; the Results Combat Sequence section's chips |
+| General | The master switches (enable, visibility, scale, opacity, lock, debug console, minimap button, test mode, sim mode), the skin and its overrides, and the key bindings |
+| Lanes | The Player and Pet lanes: the lanes' own lock (both lanes), then one lane at a time through the picker in the page's band: size and anchoring, icons, background and border, ticks and the label, visibility, ignored spells |
+| DPS HUD | When the HUD opens (its show mode, whether each fight opens it, the pull, instances) and fades, what it paces against, which parts it shows, how often its clock redraws, and the look of each part |
+| Combat Sequence | The order of your casts and your pet's, the buffs gained and lost on you, the debuffs on you and your target, and your death, with no amounts (CombatTrail #11; the Combat Log until CSEQ-2, page key `sequence`, panel `CombatTrailSequencePanel`): on or off, open now, docked in the DPS HUD or in its own window; the drawer's filter chips and rows; the window's rows, lock, scale and opacity; the sort, the display throttle, the text size, the row height, the time, the columns and the row washes; what the live views show; what each fight saves; the Results window's Combat Sequence section and its chips |
 | History | What a fight must pass to be stored, how long it is kept, the Results window's scale and rows, the items Usage never lists, the training dummies (both clients) and the new-best toast (a fight's on both clients, a race's on Retail) |
-| Race mode | Retail only: the Race mode switch, the length a race arms at, auto-show (the Race window and the DPS HUD with it) and auto-arm near a training dummy, the race clock (how often it redraws is the DPS HUD page's *HUD refresh rate*), the countdown and the buzzer, the center call-out's look and voice (its one Callout tab: a preview, then Look and Sound), the scoring rules, the late-cast ignore list, and where the Race window stands and how tall it is (its size is the grip's) |
+| Race mode | Retail only: the Race mode switch, the length a race arms at and auto-arm on a training dummy, auto-show (the Race window and the DPS HUD with it) near one, the countdown and the buzzer, the center call-out's look and voice (its one Callout tab: a preview, then Look and Sound), the scoring rules and the late-cast ignore list, and the Race window's clock (how often it redraws is the DPS HUD page's *HUD refresh rate*), where it stands and how tall it is (its size is the grip's) |
 | Profiles | AceDB's own profile controls |
 
 The tree below is page, then tab in strip order, then row, as the schema produces it. Rows a client
@@ -46,8 +46,6 @@ Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).
 | Minimap button | `general.minimap.shown` |
 | Test mode | `general.testMode` |
 | Sim mode | `general.simMode` |
-| Show DPS HUD in combat | `general.hudInCombat` |
-| Lock the lanes | `general.lanesLocked` |
 
 *General visibility* (Always, Only in combat, Only out of combat, Never) gates the displays: the lanes,
 the DPS HUD (and the Race window, which follows it) and the detached Combat Sequence window. A display
@@ -55,7 +53,15 @@ it hides is still wanted and comes back when it lets the display show; test mode
 everything whatever it says, and the Results window and what opens over it show when you open them.
 *Master scale* and *Master opacity* multiply each window's own scale and opacity (the lanes', the
 HUD's, the Combat Sequence window's, the Results window's and its followers'); those per-window rows
-stay on their own pages (core/CombatTrail.lua, `NS.Master`).
+stay on their own pages (core/CombatTrail.lua, `NS.Master`), and each of their tooltips ends with
+"Multiplied by Master scale (or opacity) on the General page > Master controls." (options-ui-§21).
+
+The tab carries no extras (options-ui-§15: an extra is addon-wide). The settings rework of 2026-12-09
+moved the two it had to the pages that draw what they change, paths unchanged: *Lock the lanes*
+(`general.lanesLocked`) to Lanes > General > Both lanes, and *Show DPS HUD in combat*
+(`general.hudInCombat`) to DPS HUD > Behavior > When it shows. *Lock frame*'s tooltip says so in the
+composer's note slot: "It leaves the lanes alone: Lock the lanes, on Lanes > General > Both lanes,
+locks them."
 
 *Debug logging* (`general.debug`) is a developer knob, so it is not one of the tab's extras
 (options-ui-§15): the row stays in the schema, drawn on no tab, and `/ct debug on|off` or
@@ -102,7 +108,16 @@ is written to `lanes.<k>.`, `<k>` being `player` or `pet`. Tabs: *General*, *Siz
 
 ### General
 
-The tab also carries the host-drawn acts on the lane: unlock it, copy the other lane's settings onto it, reset it, and preview it.
+In order: *Both lanes* (Lock the lanes), *Lane* (Enable this lane, Link to Player lane), the linked
+hint directly under the link, then the host-drawn acts on the lane: copy the other lane's settings onto
+it, reset it, and preview it.
+
+*Lock the lanes* (`general.lanesLocked`, under *Both lanes*) is one row for both lanes: it carries no
+`lane` stamp, so it draws whichever lane the band picks, and stays while the Pet lane is linked, while
+*Copy from* and *Reset lane…* leave it alone. On, Edit Mode does not show the lanes' move boxes;
+unticked, the boxes show at once, as `/ct lanes unlock` does, and `/ct lanes lock|unlock` set the box.
+It is the one lane lock: the session *Unlock the lanes* box went in the settings rework of 2026-12-09.
+The page's Defaults resets it.
 
 *Link to Player lane* is the Pet lane's alone (after KickCD's Focus-mirrors-Target, off by default).
 While on, the Pet lane draws with the Player lane's look and visibility, keeping its switch, where it
@@ -112,6 +127,7 @@ why. Copy from Player lane unlinks it.
 
 | Row | Key |
 |---|---|
+| Lock the lanes (Both lanes) | `general.lanesLocked` |
 | Enable this lane | `lanes.<k>.enabled` |
 | Link to Player lane (Pet lane only) | `lanes.<k>.link` |
 
@@ -136,6 +152,10 @@ why. Copy from Player lane unlinks it.
 | Frame level | `lanes.<k>.levelOffset` |
 
 ### Icons
+
+Subsections: *Display* (zoom, fade, the interrupted mark, stacking, the tooltip and the name; renamed
+from *Icons* in the settings rework of 2026-12-09, as a subsection may not repeat its tab), *Border*
+and *Glow*.
 
 | Row | Key |
 |---|---|
@@ -266,9 +286,18 @@ retired into Spell bars.
 
 ### Behavior
 
+Subsections: *When it shows*, *Pace*, *Fight-over card* and *Refresh*. *When it shows* holds every input
+of the HUD's auto-open decision (modules/Hud.lua `autoAllowed`): *Show the HUD*, then *Show DPS HUD in
+combat* (`general.hudInCombat`, moved here from General > Master controls in the settings rework of
+2026-12-09, path unchanged, so this page's Defaults resets it), then *Open when a fight starts* and
+*Only in instances*. *Show DPS HUD in combat* is read only under *On each fight's first hit*, and its
+tooltip says so ("Needs Show the HUD: On each fight's first hit."); a race's fight opens the HUD either
+way.
+
 | Row | Key |
 |---|---|
 | Show the HUD | `hud.show` |
+| Show DPS HUD in combat (on by default; off, *On each fight's first hit* opens nothing but a race's fight) | `general.hudInCombat` |
 | Open when a fight starts (at the pull, even after a close in the last fight; it follows Show the HUD and Only in instances, so Only when you open it never opens it; on by default, owner 2026-11-26, SM-CT-LG22) | `hud.openOnPull` |
 | Only in instances (when Show the HUD is On each fight's first hit; Always ignores it) | `hud.instancesOnly` |
 | Fade after the fight (seconds, 0 = never) | `hud.fadeAfter` |
@@ -348,6 +377,11 @@ retired into Spell bars.
 *Show pet paw* and *Pet bar color* also mark the pet's casts in the Combat Sequence (the paw between
 the icon and the name, the name in the pet color), in the drawer, the detached window and Results (R5-CT-04).
 
+Subsections: *Height and icons* (Row height, Show spell icons, Show pet paw: the one-row *Size* and
+the *Icons* pair merged in the settings rework of 2026-12-09), *Player bars*, *Pet bars*, *Bar border*
+and *Row font*. Row height's tooltip points at *Spell bars*, on DPS HUD > Layout > Size, for how many
+rows show.
+
 | Row | Key |
 |---|---|
 | Row height (px) | `hud.spells.rowHeight` |
@@ -405,8 +439,11 @@ have no texture row and always draw the skin's (AF-CT-TEX).
 
 ## Combat Sequence
 
-Tabs: *Combat Sequence*, *Docked drawer*, *Detached window*, *Order and display*, *What to show*, *Colors*,
-*Storage*, *Results* (settings/Log.lua, `NS.LOG_TAB_ORDER`; CombatTrail #11, CL-11c2). Every row writes
+Tabs: *General*, *Docked drawer*, *Detached window*, *Order and display*, *What to show*, *Storage*,
+*Results window* (settings/Log.lua, `NS.LOG_TAB_ORDER`; CombatTrail #11, CL-11c2). The settings rework of
+2026-12-09 renamed the first tab *General* (internal key `sequence`) and the last *Results window*
+(key `results`), the label History's tab for the same window carries, and folded the one-row *Colors*
+tab into *Order and display*. Every row writes
 through `NS.SetByPath`, and its SETTINGS_CHANGED redraws whichever home is up: the DPS HUD's drawer (the
 HUD's one height changes with its rows and chips, owner feedback item 12), the detached window, and the
 Results fight detail's Combat Sequence section. Its own controls write the same rows: the HUD's
@@ -418,7 +455,9 @@ keys went with schema steps 5 and 6. The detached window's place and size are
 its drag's and its grip's (`sequence.window.position`, `width`, `height`), with no row, so the page's
 Defaults leaves them where they are. The window's gear opens this page.
 
-### Combat Sequence (tab)
+### General
+
+*Enable the Combat Sequence* leads the tab unheaded (options-ui-§7); *Where it shows* holds the other two.
 
 | Row | Key |
 |---|---|
@@ -428,6 +467,8 @@ Defaults leaves them where they are. The window's gear opens this page.
 
 ### Docked drawer
 
+One subject, so no subsection heading.
+
 | Row | Key |
 |---|---|
 | Show the filter chips | `sequence.drawer.chips` |
@@ -435,8 +476,12 @@ Defaults leaves them where they are. The window's gear opens this page.
 
 ### Detached window
 
-*Rows shown* is drawn disabled while *Fill the window with rows* is on (`disabledIf`). The window is
-standalone (owner feedback item 11): it has no attach, side, HUD-height or pin rows (schema step 6).
+Subsections: *Rows* (the filter chips, Fill the window with rows, Rows shown) and *Lock, scale and
+opacity*. *Rows shown* is drawn disabled while *Fill the window with rows* is on (`disabledIf`). The
+window is standalone (owner feedback item 11): it has no attach, side, HUD-height or pin rows (schema
+step 6). *Window scale* and *Window opacity* are multiplied by Master scale and Master opacity, and
+their tooltips end by saying so; *Lock the window*'s names *Lock frame*, on the General page > Master
+controls, which locks it too.
 
 | Row | Key |
 |---|---|
@@ -449,7 +494,9 @@ standalone (owner feedback item 11): it has no attach, side, HUD-height or pin r
 
 ### Order and display
 
-*N (ms)* is drawn disabled while *Show new rows* is Instant. The throttle delays only what the drawer and
+Subsections: *Order* (the sort and the throttle), *Size*, *Columns* (Time and the two column switches)
+and *Color-blind safety* (Row washes, moved in from the retired *Colors* tab; the one-row subsection
+stays because its heading says why the row exists). *N (ms)* is drawn disabled while *Show new rows* is Instant. The throttle delays only what the drawer and
 the window show; every event is still captured and saved. *Text size* runs 8 to 16 points (10, the body
 text's own) and widens the fixed columns and the icon with it; *Row height (px)* runs 12 to 28 (14), and
 the drawer, the window and the Results Combat Sequence section all take their heights from it.
@@ -464,10 +511,17 @@ the drawer, the window and the Results Combat Sequence section all take their he
 | Time (From the pull, Clock time) | `sequence.view.timeFormat` |
 | Show the Info column | `sequence.view.columns.info` |
 | Show the Spell column | `sequence.view.columns.spell` |
+| Row washes | `sequence.view.washes` |
+
+*Row washes* turns the row washes off; every event still differs by its tag. *School colors* went with
+the schools (CSEQ-1, schema step 8). The who colors (*Your color*, *Hostile target color*, *Friendly
+target color* and their switches) drew nothing once the Source and Target columns went (owner feedback
+item 3), and the owner removed them (2026-11-26, SM-CT-LG27): schema step 12 drops the stored
+`sequence.colors`, and the skin tokens `ct.log.hostile` and `ct.log.friendly` went with them.
 
 ### What to show
 
-The live views' filter: the drawer and the window. These rows are the defaults of each view's chips
+One subject, so no subsection heading. The live views' filter: the drawer and the window. These rows are the defaults of each view's chips
 (Casts, Pet, Buffs, Debuffs: the window's under its status line, the drawer's under its
 heading while *Show the filter chips* is on, the default). Each view seeds its chips from them when it is built, when the Combat Sequence is opened or
 moved, at each fight's start and at a write here; a click on a chip turns it in that view alone, for the
@@ -486,21 +540,10 @@ schema step 8).
 | Deaths | `sequence.show.deaths` |
 | Show auto attacks | `sequence.show.autoAttacks` |
 
-### Colors
-
-The *Color-blind safety* group turns the row washes off; every event still differs by its tag. *School
-colors* went with the schools (CSEQ-1, schema step 8). The who colors (*Your color*, *Hostile target
-color*, *Friendly target color* and their switches) drew nothing once the Source and Target columns went
-(owner feedback item 3), and the owner removed them (2026-11-26, SM-CT-LG27): schema step 12 drops the
-stored `sequence.colors`, and the skin tokens `ct.log.hostile` and `ct.log.friendly` went with them.
-
-| Row | Key |
-|---|---|
-| Row washes | `sequence.view.washes` |
-
 ### Storage
 
-Each fight freezes these at its start, so a change takes hold from the next fight. *Fights that keep
+*Save a sequence with each fight* leads the tab unheaded; *Limits* holds the two bounds and *Saved* the
+categories. Each fight freezes these at its start, so a change takes hold from the next fight. *Fights that keep
 their sequence* is the store's own bound instead (modules/Retention.lua): each purge run (login, daily,
 `/ct purge`) strips the saved sequence from every stored fight but the newest that many carrying one.
 
@@ -516,7 +559,7 @@ their sequence* is the store's own bound instead (modules/Retention.lua): each p
 | Your debuffs on your target | `sequence.store.categories.targetDebuffs` |
 | Deaths | `sequence.store.categories.deaths` |
 
-### Results
+### Results window
 
 Two subgroups: *Combat Sequence section* and *Chips each fight opens on*.
 
@@ -532,7 +575,9 @@ Two subgroups: *Combat Sequence section* and *Chips each fight opens on*.
 
 Tabs: *Recording filters*, *History*, *Results window*, *Usage*, *Training dummies*, *New-best toast* (settings/History.lua,
 `NS.HISTORY_TAB_ORDER`; the History tab's internal key stays `retention`). The History tab also shows
-the stored count and its estimated size, and carries *Purge history…*.
+the stored count and its estimated size, and carries *Purge history…*. The page's Defaults also
+empties your training dummies and the account-wide hidden items and hidden buffs, and its tooltip names
+all three; stored fights are not touched.
 
 ### Recording filters
 
@@ -559,6 +604,12 @@ the stored count and its estimated size, and carries *Purge history…*.
 | Maximum stored fights (0 = no limit) | `history.maxFights` |
 
 ### Results window
+
+Subsections: *Size* (Window scale, Row height), *Behavior* (Close when combat starts, and Include
+talents link when sharing, whose one-row *Sharing* subsection merged in at the settings rework of
+2026-12-09) and *Ability timeline*. *Window scale*'s tooltip ends "Multiplied by Master scale on the
+General page > Master controls." The Combat Sequence page's last tab, also named *Results window*, sets
+the same window's Combat Sequence section.
 
 | Row | Key |
 |---|---|
@@ -594,7 +645,7 @@ none on WoW Forever, whose seed is empty), then *Reset list* last.
 
 On both clients (race plan Task C2, ruling X19: the section sits on a page both clients have, with only
 the races row Retail's). The rows, then *Test toast* last (a sample toast run as a real one; drag it to
-place it while it shows, and General > Master controls' *Reset position* puts it back). Duration and sound
+place it while it shows, and *Reset position*, on the General page > Master controls, puts it back). Duration and sound
 are read as each toast shows; the scale re-anchors a shown toast. A race or fight toggle switched off takes
 that kind's toasts down, waiting or shown, and leaves the other kind's. A new profile toasts a race's
 new best and not a fight's: *Toast a fight's new best* starts off.
@@ -610,9 +661,13 @@ new best and not a fight's: *Toast a fight's new best* starts off.
 
 ## Race mode
 
-Retail only (race plan Task B3). Tabs: *Race*, *Callout*, *Late-cast ignore list*, *Race window*
-(settings/Race.lua, `NS.RACE_TABS` for the page's own three; *Callout* is LibKa0s-Callout-1.0's
-settings section as one tab, callout plan rows C5 and C11). The Race tab opens on the page's one note on where Race mode came
+Retail only (race plan Task B3). Tabs: *General*, *End of the race*, *Callout*, *Scoring rules*,
+*Race window* (settings/Race.lua, `NS.RACE_TABS` for the page's own four, keys `race`, `finish`, `late`
+and `window`; *Callout* is LibKa0s-Callout-1.0's settings section as one tab, callout plan rows C5 and
+C11). The settings rework of 2026-12-09 split the old *Race* tab so each row sits with its subject: the
+first tab is *General* (options-ui-§13), the countdown and the buzzer got *End of the race*, the scoring
+rules joined the late-cast list on *Scoring rules* (the old *Late-cast ignore list* tab), and the race
+clock went to *Race window*. The General tab opens on the page's one note on where Race mode came
 from, then the switch; the race clock's two colored clocks and the window's look are the DPS HUD page's
 appearance blocks (spec §8), and its lock is General's *Lock frame*. The training dummies are the History
 page's, and the New-best toast's section is History's too (ruling X19). The countdown rows carry no
@@ -620,25 +675,18 @@ reaction of their own: modules/Countdown.lua re-arms the race's call-out off the
 the buzzer row is read when the buzzer goes (Countdown.Buzzer). They decide when the call-out speaks
 for the race; the call-out's own look and voice are its own tab (below).
 
-### Race
+### General
 
 | Row | Key |
 |---|---|
 | Race mode | `race.enabled` |
 | Default race length | `race.defaultLength` |
+| Arm on a training dummy | `race.autoArm` |
 | Show the Race window near a training dummy | `race.autoShow` |
 | Show the DPS HUD near a training dummy | `race.autoShowHud` |
-| Arm on a training dummy | `race.autoArm` |
-| Race clock | `race.clock` |
-| Center-screen countdown | `race.centerCountdown` |
-| Center countdown from (seconds) | `race.finalCountdown` |
-| STOP at the buzzer | `race.buzzer` |
-| Sticky-combat hint after (seconds) | `race.hintDelay` |
-| Late-cast grace (seconds) | `race.grace` |
-| Damage-restart gap (seconds) | `race.restartGap` |
 
-Under the headings *Race mode*, *Length*, *Near a training dummy*, *Clock*, *Countdown*, *At the buzzer*
-and *Scoring rules*. *Near a training dummy* holds three rows. *Show the Race window near a training
+*Race mode* leads the tab unheaded (options-ui-§7); then *Starting a race* (the default length, and
+*Arm on a training dummy*, since arming starts a race) and *Near a training dummy*. *Show the Race window near a training
 dummy* (on) opens the Race window while a dummy is the target or has its nameplate up, outside
 instances; a Race window the player opens during that dummy session closes with it too, and one the
 player closes stays closed until the next session. *Show the DPS HUD near a training dummy* (on) does
@@ -647,16 +695,25 @@ row on opens both near a dummy, the DPS HUD as an auto open that fades after a f
 and takes the Race window with it, both opening again at the dummy session's next ask. Both close with
 the session unless a fight is on the HUD or the player opened or pinned it, and once the player closes
 either, both stay closed until the next dummy session. Neither row depends on the other. *Arm on a training dummy*
-(off) arms a race on targeting one out of combat. *Race clock* offers *Elapsed and time left*, *Time
-left* and *Elapsed*; *Time left* (one large countdown, green to amber to red over the race) is a new profile's, and a profile that saved
-the pair keeps it. How often the race clocks and the rest redraw is the DPS HUD page's *HUD refresh
-rate*. A new default length forgets the length last armed (`Race.ForgetLength`); the
-switch and the three dummy rows re-sync auto-show's and auto-arm's events (`AutoArm.Sync`), and the switch
-going off cancels a race still armed (one running runs on), as does a profile switch, copy or reset
-that lands on Race mode off (the page's `SETTINGS_CHANGED` receiver, path `profile`). Grace and the
-restart gap apply to new races: each race keeps the values it armed with. *Center countdown from*
-takes 3 to 20 seconds (`Countdown.MIN` and `MAX`; 20 is the call-out's longest countdown); numbers above
-the call-out's *Speak numbers from* are shown, not said.
+(off) arms a race on targeting one out of combat. A new default length forgets the length last armed
+(`Race.ForgetLength`); the switch and the three dummy rows re-sync auto-show's and auto-arm's events
+(`AutoArm.Sync`), and the switch going off cancels a race still armed (one running runs on), as does a
+profile switch, copy or reset that lands on Race mode off (the page's `SETTINGS_CHANGED` receiver, path
+`profile`).
+
+### End of the race
+
+| Row | Key |
+|---|---|
+| Center-screen countdown | `race.centerCountdown` |
+| Center countdown from (seconds) | `race.finalCountdown` |
+| STOP at the buzzer | `race.buzzer` |
+| Sticky-combat hint after (seconds) | `race.hintDelay` |
+
+Under the headings *Countdown* and *At the buzzer*. *Center countdown from* takes 3 to 20 seconds
+(`Countdown.MIN` and `MAX`; 20 is the call-out's longest countdown); numbers above the call-out's
+*Speak numbers from* are shown, not said. The call-out strip's close says where to turn the countdown
+back on: "Race mode > End of the race > Countdown".
 
 ### Callout
 
@@ -724,9 +781,18 @@ class-color pair is disabled while the glow is off. A profile from before stored
 *Strong*; the 2 -> 3 migration turns it into these keys (`docs/schema.md`, Migrations), and as it
 named no color or offset such a profile reads the black swatch at 1, -1.
 
-### Late-cast ignore list
+### Scoring rules
 
-A blurb, the library's spell ID list (an add box for a spell ID, a link or a name a race cast late; the
+*When a race is flagged* holds the two rules a new race freezes into its part; *Late-cast ignore list*
+holds the list. Grace and the restart gap apply to new races: each race keeps the values it armed with.
+The list applies to every saved race.
+
+| Row | Key |
+|---|---|
+| Late-cast grace (seconds) | `race.grace` |
+| Damage-restart gap (seconds) | `race.restartGap` |
+
+Under the *Late-cast ignore list* heading (declared by the list's own skipRender row), a blurb, the library's spell ID list (an add box for a spell ID, a link or a name a race cast late; the
 X takes one off; 8690 says it stands for every hearthstone), then *Reset list* (the six defaults).
 
 | Row | Key |
@@ -735,8 +801,15 @@ X takes one off; 8690 says it stands for every hearthstone), then *Reset list* (
 
 ### Race window
 
+*Clock* holds the race clock; *Place* holds where the window stands. *Race clock* offers *Elapsed and
+time left*, *Time left* and *Elapsed*; *Time left* (one large countdown, green to amber to red over the
+race) is a new profile's, and a profile that saved the pair keeps it. How often the race clocks and the
+rest redraw is the DPS HUD page's *HUD refresh rate*. The window's clock help tip says where the row
+is: "Race clock, on Race mode > Race window > Clock, picks what shows here."
+
 | Row | Key |
 |---|---|
+| Race clock | `race.clock` |
 | Attach to the DPS HUD | `raceWindow.attached` |
 | Side of the DPS HUD | `raceWindow.side` |
 | Match the DPS HUD's height | `raceWindow.matchHud` |

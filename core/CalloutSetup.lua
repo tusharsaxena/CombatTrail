@@ -68,7 +68,7 @@ function NS.CalloutClose()
     if NS.GetSetting and NS.GetSetting("race.centerCountdown") == false then return end
     if NS.SetByPath and NS.SetByPath("race.centerCountdown", false) and NS.Print then
         local L = NS.L or {}
-        NS.Print(L["Center-screen countdown off. Turn it back on in Race mode > Race > Countdown."])
+        NS.Print(L["Center-screen countdown off. Turn it back on in Race mode > End of the race > Countdown."])
     end
 end
 

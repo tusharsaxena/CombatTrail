@@ -130,7 +130,7 @@ function NS.AnnounceSettingsChanged(path, value)
 end
 
 -- The paths a write may name with no row (options-ui-§1 route (a)): Master controls' two composed
--- rows and the lanes' own lock beside them (`/ct lanes`), written by host verbs on a load where the composer is hollow; and, on Retail, the race
+-- rows and the lanes' own lock (`/ct lanes`; its row is the Lanes page's), written by host verbs on a load where the composer is hollow; and, on Retail, the race
 -- call-out's drag-written place, `callout.point`, its named non-setting state (the second answer of
 -- LibKa0s-Callout-1.0's SchemaRows, settings/Race.lua): no control chooses it, so it has no row; the
 -- drag-stop and Reset position write it through NS.SetByPath (modules/Countdown.lua's write route).

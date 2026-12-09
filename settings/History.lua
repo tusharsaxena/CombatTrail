@@ -5,9 +5,9 @@ local _, NS = ...
 -- content kind this client has). History (internal key `retention`, plan decision D6) holds how long
 -- and how many are kept (modules/Retention.lua and modules/Bests.lua: `history.days`,
 -- `history.keepBests`, `history.maxFights`), then the stored count and size, then Purge history…
--- last. Results window holds the window's scale, its list's row height, whether it closes when combat
--- starts, whether Share appends the talents link and how the ability timeline's By ability lanes draw
--- a cast (`results.scale`, `results.rowHeight`, `results.closeInCombat`, `results.shareTalents`,
+-- last. Results window holds the window's scale and its list's row height (Size), whether it closes
+-- when combat starts and whether Share appends the talents link (Behavior), and how the ability
+-- timeline's By ability lanes draw a cast (`results.scale`, `results.rowHeight`, `results.closeInCombat`, `results.shareTalents`,
 -- `results.timelineMarks`). Usage holds the "never show" list
 -- (`global.usage.hidden`), drawn as the library's ID list. Training dummies holds the player's own
 -- dummies (`dummies.custom`, modules/Dummies.lua) on both clients: Add your target, the library's ID
@@ -131,7 +131,7 @@ row("history.maxFights", { type = "number", label = L["Maximum stored fights (0 
 at(TAB.results, L["Size"])
 row("results.scale", { type = "number", label = L["Window scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
     validate = within(0.5, 2), startsLine = true,
-    tooltip = L["The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it."] })
+    tooltip = L["The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."] })
 row("results.rowHeight", { type = "number", label = L["Row height (px)"],
     min = NS.ResultsTable.ROW_H_MIN, max = NS.ResultsTable.ROW_H_MAX, step = 1,
     validate = whole(NS.ResultsTable.ROW_H_MIN, NS.ResultsTable.ROW_H_MAX),
@@ -139,7 +139,6 @@ row("results.rowHeight", { type = "number", label = L["Row height (px)"],
 at(TAB.results, L["Behavior"])
 row("results.closeInCombat", { type = "bool", label = L["Close when combat starts"], startsLine = true,
     tooltip = L["Close the Results window, and the timeline, gear view and compare over it, when you enter combat. Open it again mid-fight and it stays open until the next pull."] })
-at(TAB.results, L["Sharing"])
 row("results.shareTalents", { type = "bool", label = L["Include talents link when sharing"], startsLine = true,
     tooltip = L["Add the fight's talents to the shared line as a link others can click to see the talent tree. When the line and the link would be too long for one chat message, the link follows as a second one."] })
 -- The ability timeline (v0.2 Task D1, modules/Results_TimelineMarks.lua): how By ability draws each
@@ -395,7 +394,7 @@ end
 local function afterToast(ctx)
     NS.Helpers.InlineButtonPair(ctx, {
         text    = L["Test toast"],
-        tooltip = L["Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position (General > Master controls) puts it back."],
+        tooltip = L["Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position, on the General page > Master controls, puts it back."],
         onClick = function() NS.BestToast.Test() end,
     })
 end
@@ -404,7 +403,7 @@ NS.RegisterTabbedPage({
     key             = PAGE,
     title           = L["History"],
     panelName       = "CombatTrailHistoryPanel",
-    defaultsTooltip = L["Restore every History setting on this profile to its addon default, your training dummies among them, and empty the account-wide hidden items. Stored fights are not touched."],
+    defaultsTooltip = L["Restore every History setting on this profile to its addon default, your training dummies among them, and empty the account-wide hidden items and hidden buffs. Stored fights are not touched."],
     afterGroup      = { [TAB.retention] = afterRetention, [TAB.usage] = afterUsage, [TAB.dummies] = afterDummies,
                         [TAB.toast] = afterToast },
     beforeGroup     = { [TAB.recording] = beforeRecording },

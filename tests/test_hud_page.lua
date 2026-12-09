@@ -270,3 +270,29 @@ test("hud page: the page's Defaults puts every hud row back", function()
     assertEqual(hud.position.x, D.position.x)
     assertEqual(NS.GetSetting("general.locked"), true, "another page's row is not this page's to reset")
 end)
+
+-- The Behavior and Spell rows tabs' subsections, in order (settings rework 2026-12-09): Show DPS HUD in
+-- combat joins When it shows directly after Show the HUD, the one-row Size and Icons subsections merge
+-- into Height and icons, and the page's Defaults now reaches the moved row. red under: Show DPS HUD in
+-- combat back on Master controls, or Row height split from the icon rows again
+test("hud page: Behavior and Spell rows draw their subsections in order, Show DPS HUD in combat after Show the HUD", function()
+    local NS = T.load().NS
+    local subs, rows = {}, {}
+    for _, r in ipairs(NS.SchemaForPage("hud")) do
+        subs[r.group] = subs[r.group] or {}
+        local list = subs[r.group]
+        if list[#list] ~= r.subgroup then list[#list + 1] = r.subgroup end
+        if r.group == NS.HUD_TABS.behavior and r.subgroup == NS.L["When it shows"] then rows[#rows + 1] = r.path end
+    end
+    assertEqual(table.concat(subs[NS.HUD_TABS.behavior], ","), "When it shows,Pace,Fight-over card,Refresh")
+    assertEqual(table.concat(subs[NS.HUD_TABS.spells], ","),
+        "Height and icons,Player bars,Pet bars,Bar border,Row font")
+    assertEqual(table.concat(rows, ","),
+        "hud.show,general.hudInCombat,hud.openOnPull,hud.instancesOnly,hud.fadeAfter,hud.holdOnMouse")
+    local tip = NS.FindSchemaRow("general.hudInCombat").tooltip
+    assertTrue(tip:find("Needs Show the HUD: On each fight's first hit.", 1, true) ~= nil, tip)
+    -- The DPS HUD's Defaults reaches the moved row: it is stamped to this page.
+    NS.SetByPath("general.hudInCombat", false)
+    NS.Helpers.RestoreDefaults("hud", NS.pageCtx and NS.pageCtx.hud or nil)
+    assertEqual(NS.GetSetting("general.hudInCombat"), true)
+end)

@@ -260,7 +260,7 @@ end)
 
 -- ── the section ─────────────────────────────────────────────────────────────────────────────────
 
-test("callout settings: the Race mode page draws one Callout tab after Race", function()
+test("callout settings: the Race mode page draws one Callout tab after End of the race", function()
     if forever() then return end
     local inst = T.load()
     local NS, M = inst.NS, inst.mocks
@@ -272,7 +272,7 @@ test("callout settings: the Race mode page draws one Callout tab after Race", fu
     assertEqual(tab.label, "Callout", "the library's own word")
     local ctx = NS.pageCtx.race
     local _, keys = NS.Helpers.RenderTabbedSchema(ctx, "race", nil, nil, { tabs = { tab } })
-    assertEqual(table.concat(keys or {}, ","), "Race,callout,Late-cast ignore list,Race window")
+    assertEqual(table.concat(keys or {}, ","), "General,End of the race,callout,Scoring rules,Race window")
     for _, word in ipairs({ "Call-out look", "Call-out sound", "Call-out texts" }) do
         assertNil(rawget(NS.L, word), word .. ": the three tab words are gone from the locale")
     end
@@ -537,7 +537,7 @@ test("callout strip: unlocked, the strip carries ? · settings · close; the X l
     assertFalse(h:IsShown(), "the strip is hidden")
     assertEqual(NS.GetSetting("race.centerCountdown"), false, "the center countdown is off, through the seam")
     assertEqual(#M.__printed(), printed + 1, "one chat line")
-    assertTrue(M.__printed()[#M.__printed()]:find("Race mode > Race > Countdown", 1, true) ~= nil,
+    assertTrue(M.__printed()[#M.__printed()]:find("Race mode > End of the race > Countdown", 1, true) ~= nil,
         "it says where to turn it back on")
     -- Restorable: the row turns it back on, and the call-out's other settings were kept.
     assertTrue(NS.SetByPath("race.centerCountdown", true))
