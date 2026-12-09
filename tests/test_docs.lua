@@ -52,7 +52,7 @@ end
 test("docs: README opens on its H1 and keeps the canonical section order", function()
     local s = mustRead("README.md")
     assertEqual(lines(s)[1], "# Ka0s Combat Trail")
-    local want = { "## Usage", "## How ", "## FAQ", "## Troubleshooting", "## Reporting a bug",
+    local want = { "## Screenshots", "## Usage", "## How ", "## FAQ", "## Troubleshooting", "## Reporting a bug",
                    "## Issues and feature requests", "## Version History", "## Credits" }
     local got = h2s(s)
     assertEqual(#got, #want, "README sections: " .. table.concat(got, ", "))
