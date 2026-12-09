@@ -173,7 +173,9 @@ test("preview: the sample history spans the client's content kinds (clients-§4)
     end
     local chars = {}
     for _, r in ipairs(data.fights) do chars[r.who.name] = true end
-    assertTrue(chars.Samplehunter and chars.Mockarrow, "two characters")
+    local MF = NS.MockFights
+    assertTrue(chars[MF.Character("me").name] and chars[MF.Character("alt").name], "two characters")
+    assertTrue(MF.Character("me").name ~= MF.Character("alt").name, "two, not one")
     assertTrue(next(data.slices) ~= nil, "some fights carry a chart")
 end)
 

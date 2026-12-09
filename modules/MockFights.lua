@@ -102,12 +102,16 @@ local function samplePeople()
 end
 local HUNTER, CROWD = samplePeople()
 local ALT = CROWD.HUNTER or NAMELESS
+-- The name a person carries on this client (preview-mode, *Sample characters*, rule 3; forever-quirks-
+-- §4; test-sim 2026-12-09 TS-4): on WoW Forever the whole "First Surname" the client names a character
+-- by (the library's `fullName`), on Retail the one word beside its realm.
+local function nameOf(row) return FOREVER and row.fullName or row.name end
 --- The crowd's first `classFile`'s name, or the unknown name.
-local function crowdName(classFile) return (CROWD[classFile] or NAMELESS).name end
+local function crowdName(classFile) return nameOf(CROWD[classFile] or NAMELESS) end
 MockFights.REALM = HUNTER.realm
 local CHARS = {
-    me = { name = HUNTER.name, ilvl = FOREVER and 66.2 or 721.4, pet = HUNTER.pet },
-    alt = { name = ALT.name, ilvl = FOREVER and 63.0 or 716.0, pet = ALT.pet },
+    me = { name = nameOf(HUNTER), ilvl = FOREVER and 66.2 or 721.4, pet = HUNTER.pet },
+    alt = { name = nameOf(ALT), ilvl = FOREVER and 63.0 or 716.0, pet = ALT.pet },
 }
 
 -- ── the boards ──────────────────────────────────────────────────────────────────────────────────

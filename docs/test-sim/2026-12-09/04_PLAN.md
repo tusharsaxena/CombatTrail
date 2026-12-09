@@ -79,7 +79,7 @@ changed.
 | TS-1 | The lanes' test and sim strips | done | (this commit) |
 | TS-2 | The detached Combat Sequence window's strips | done | (this commit) |
 | TS-3 | The sim's refusals; test mode refuses during a sim | done | (this commit) |
-| TS-4 | The Forever sample identity, First Surname | pending | |
+| TS-4 | The Forever sample identity, First Surname | done | (this commit) |
 | TS-5 | `seam:Unwrapped()` is empty after load | pending | |
 | TS-6 | The Forever boards are Forever content | pending | |
 | TS-7 | A debuff on the player; race-died ends with a death | pending | |

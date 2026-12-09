@@ -157,9 +157,18 @@ end)
 -- The sample characters (LibKa0s#87, preview-mode *Sample characters*): the main hunter is the
 -- library's protagonist for the running client, Sim.Sample()[1], and every name the showcase ships
 -- follows the convention: one capitalized word starting Sample or Mock, on a fixed sample realm.
-local function conventional(name)
+local function conventionalWord(name)
     return type(name) == "string" and #name >= 2 and #name <= 12 and name:match("^%u%l+$") ~= nil
         and (name:find("^Sample") ~= nil or name:find("^Mock") ~= nil)
+end
+
+-- A pet is one word on both clients; a character on WoW Forever is two, "First Surname" (TS-4).
+local function conventional(name, person)
+    if person and forever() and type(name) == "string" then
+        local first, surname = name:match("^(%S+) (%S+)$")
+        return conventionalWord(first) and conventionalWord(surname)
+    end
+    return conventionalWord(name)
 end
 
 test("showcase: the main hunter is the library's sample protagonist, Sim.Sample()[1]", function()
@@ -168,7 +177,8 @@ test("showcase: the main hunter is the library's sample protagonist, Sim.Sample(
     local row = NS.SimLib.Sample()[1]
     assertEqual(row.classFile, "HUNTER", "the shared protagonist is a hunter")
     local me = NS.MockFights.Character("me")
-    assertEqual(me.name, row.name, "the name is the shared set's")
+    -- WoW Forever names a character by "First Surname" (TS-4, the case below).
+    assertEqual(me.name, forever() and row.fullName or row.name, "the name is the shared set's")
     assertEqual(me.realm, row.realm, "the realm is the shared set's")
     assertEqual(me.petName, row.pet, "the pet is the shared set's")
     assertEqual(me.petName, "Mockfang")
@@ -180,12 +190,12 @@ test("showcase: every sample name follows the convention (Sample or Mock, a fixe
     local NS = S.NS
     for _, key in ipairs({ "me", "alt" }) do
         local who = NS.MockFights.Character(key)
-        assertTrue(conventional(who.name), key .. "'s name: " .. tostring(who.name))
+        assertTrue(conventional(who.name, true), key .. "'s name: " .. tostring(who.name))
         assertTrue(conventional(who.petName), key .. "'s pet: " .. tostring(who.petName))
         assertTrue(who.realm == "Samplerealm" or who.realm == "Mockrealm", key .. "'s realm: " .. tostring(who.realm))
     end
     for _, r in ipairs(NS.MockFights.Dataset().fights) do
-        assertTrue(conventional(r.who.name), r.id .. ": " .. tostring(r.who.name))
+        assertTrue(conventional(r.who.name, true), r.id .. ": " .. tostring(r.who.name))
         assertTrue(conventional(r.who.petName), r.id .. "'s pet: " .. tostring(r.who.petName))
     end
 end)
@@ -208,10 +218,11 @@ test("showcase: the alt hunter and the player targets are the library's seeded c
     local crowd = NS.SimLib.SampleCrowd(NS.Compat.ClientKey(), MF.CROWD_SIZE, MF.CROWD_SEED)
     local hunter = firstOf(crowd, "HUNTER")
     local alt = MF.Character("alt")
-    assertEqual(alt.name, hunter.name, "the alt is the crowd's first hunter")
+    local named = forever() and "fullName" or "name"   -- TS-4: "First Surname" on WoW Forever
+    assertEqual(alt.name, hunter[named], "the alt is the crowd's first hunter")
     assertEqual(alt.petName, hunter.pet, "with its pet")
     assertTrue(alt.name ~= MF.Character("me").name, "two characters")
-    assertEqual(MF.Board("bg").target.name, firstOf(crowd, "SHAMAN").name, "the battleground's shaman")
+    assertEqual(MF.Board("bg").target.name, firstOf(crowd, "SHAMAN")[named], "the battleground's shaman")
     if NS.Compat.IsForever() then
         assertEqual(MF.Board("arena"), nil, "no arena on WoW Forever")
     else
@@ -221,6 +232,26 @@ test("showcase: the alt hunter and the player targets are the library's seeded c
     assertEqual(firstOf(again, "HUNTER").name, hunter.name, "seeded: the same crowd every time")
 end)
 
+
+-- The identity's shape is the client's (test-sim 2026-12-09 TS-4; preview-mode, *Sample characters*,
+-- rule 3; forever-quirks-§4): on Retail a one-word name on a realm, on WoW Forever the whole "First
+-- Surname" a Forever client names a character by (the library's `fullName`), its realm a key the views
+-- never draw. That holds for the protagonist, the alt and the player targets alike.
+-- red under: the one-word name on WoW Forever.
+test("showcase: on WoW Forever every sample person is First Surname, as the client names one", function()
+    local S = fresh()
+    local NS, MF = S.NS, S.NS.MockFights
+    local client = NS.Compat.ClientKey()
+    local crowd = NS.SimLib.SampleCrowd(client, MF.CROWD_SIZE, MF.CROWD_SEED)
+    local want = forever() and "fullName" or "name"
+    assertEqual(MF.Character("me").name, NS.SimLib.Sample(client)[1][want], "the protagonist")
+    assertEqual(MF.Character("alt").name, firstOf(crowd, "HUNTER")[want], "the alt")
+    assertEqual(MF.Board("bg").target.name, firstOf(crowd, "SHAMAN")[want], "the battleground's player target")
+    for _, r in ipairs(MF.Dataset().fights) do
+        local spaced = r.who.name:find(" ", 1, true) ~= nil
+        assertEqual(spaced, forever(), r.id .. ": " .. r.who.name)
+    end
+end)
 test("showcase: library absent, no sample person is named, and nothing raises", function()
     -- No name list of the addon's own, not even as a fallback (anti-pattern #128): with no
     -- LibKa0s-Sim-1.0 the hunters and the targets carry the unknown name the Results window shows.
