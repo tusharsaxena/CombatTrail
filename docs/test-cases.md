@@ -1136,11 +1136,12 @@ Total.
 - race clock: the held sample race beats while running, and stops with test mode
 - race clock: the sim's race beats from its first hit through Stop!, and stops at its read
 
-### test_perf_nesting.lua (4)
+### test_perf_nesting.lua (5)
 
 - perf nesting: the descriptor declares each nested bucket's usual parent
 - perf nesting: casts and the lane's push note laneCast, the lane's OnUpdate top level
 - perf nesting: the HUD's own beat is top level and its read notes hud; the step's read notes slices
+- perf nesting: the pull's and the first hit's receivers note fight, the loadout snapshot fightStart
 - perf nesting: on the race beat the HUD and the Race window note raceClock; the window's events top level
 
 ### test_countdown.lua (43)
@@ -1308,10 +1309,11 @@ Total.
 - hud pace: a race resumed after a /reload goes live on the HUD and paces on its race board
 - hud pace: a race on a shared session draws no pace bar and no chart, live or on the card
 
-### test_hud_chart.lua (8)
+### test_hud_chart.lua (9)
 
 - chart cooldown icons for base CD >= 29 s
 - chart: unchanged cooldown icons are not laid again on the next ticks
+- chart: the cooldowns are picked out and sorted once per cast read, not on every beat (PF-CT-02)
 - chart: the HUD and the slices share one live read on a boundary tick
 - chart: live columns are the slices, scaled to the best's player damage
 - chart: a beat that moves no column lays none again (PF-CT-01)
@@ -2338,14 +2340,14 @@ Total.
 | test_race_window.lua | 54 |
 | test_race_window_board.lua | 27 |
 | test_race_clock.lua | 13 |
-| test_perf_nesting.lua | 4 |
+| test_perf_nesting.lua | 5 |
 | test_countdown.lua | 43 |
 | test_callout_settings.lua | 19 |
 | test_toast.lua | 22 |
 | test_slices.lua | 19 |
 | test_hud_states.lua | 32 |
 | test_hud_pace.lua | 12 |
-| test_hud_chart.lua | 8 |
+| test_hud_chart.lua | 9 |
 | test_hud_breakdown.lua | 18 |
 | test_hud_appearance.lua | 9 |
 | test_hud_page.lua | 15 |
@@ -2401,4 +2403,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1967** |
+| **Total** | **1969** |

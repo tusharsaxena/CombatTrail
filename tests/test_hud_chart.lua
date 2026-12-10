@@ -82,6 +82,23 @@ test("chart: unchanged cooldown icons are not laid again on the next ticks", fun
     assertEqual(iconIDs(chart), WRATH .. "," .. WRATH, "a new cast lays them again")
 end)
 
+test("chart: the cooldowns are picked out and sorted once per cast read, not on every beat (PF-CT-02)", function()
+    local inst, meter, Hud = H.fresh({ mutate = function(m) m.__baseCooldowns[WRATH] = 120000 end })
+    H.start(inst, meter, 1, FIGHT, 10)
+    H.cast(inst, 11.5, "player", WRATH)
+    H.tick(inst, 11.75, 13)
+    local Chart, picks = inst.NS.HudChart, 0
+    local cooldowns = Chart.Cooldowns
+    Chart.Cooldowns = function(...) picks = picks + 1; return cooldowns(...) end
+    local reads, read = 0, inst.NS.Casts.Live
+    inst.NS.Casts.Live = function(...) reads = reads + 1; return read(...) end
+    H.tick(inst, 13.25, 16)
+    Chart.Cooldowns, inst.NS.Casts.Live = cooldowns, read
+    assertTrue(reads >= 2, "the casts were read again (Hud.CAST_READ)")
+    assertEqual(picks, reads, "one pick per read, however many beats ran between them")
+    assertEqual(iconIDs(chartOf(Hud, "live")), tostring(WRATH), "the icon still drawn")
+end)
+
 test("chart: the HUD and the slices share one live read on a boundary tick", function()
     local inst, meter = H.fresh()
     H.start(inst, meter, 1, FIGHT, 10)

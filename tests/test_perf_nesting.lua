@@ -55,6 +55,10 @@ test("perf nesting: the descriptor declares each nested bucket's usual parent", 
     assertEqual(within.hud, "raceClock", "the race beat holds the HUD's read and redraw")
     assertEqual(within.raceWindow, "raceClock", "and the Race window's redraw")
     assertEqual(within.hudRender, "hud", "the HUD's redraw, apart from its read (PF-CT-01)")
+    assertEqual(within.hudCasts, "hudRender", "the beat's once-a-second cast read (PF-CT-02)")
+    assertEqual(within.fightStart, "fight", "FIGHT_STARTED's receivers (PF-CT-02)")
+    assertEqual(within.loadout, "fightStart", "the pull's talent and gear snapshot")
+    assertEqual(within.firstHit, "fight", "FIGHT_FIRST_HIT's receivers")
     assertEqual(within.laneRender, nil, "laneRender has two homes: its call sites say which")
     for _, root in ipairs({ "laneCast", "fight", "race", "autoArm", "combatLog", "slices", "raceClock", "probe" }) do
         assertEqual(within[root], nil, root .. " is a root")
@@ -95,11 +99,22 @@ test("perf nesting: the HUD's own beat is top level and its read notes hud; the 
         if n.key == "hud" then beats = beats + 1 elseif n.key == "hudRender" then renders = renders + 1 end
     end
     assertTrue(beats > 0 and renders == beats, "one redraw a beat")
+    assertEqual(parentsOf(got, "hudCasts"), "hudRender", "the cast read inside the beat's redraw")
     assertEqual(parentsOf(got, "meter"), "hud", "the beat's read (the step's shares it within the frame)")
     NS.Hud.Hide()
     local step = notes(NS, function() F.run(S, start + 6.5) end)
     assertEqual(parentsOf(step, "slices"), "nil", "slices is a root")
     assertEqual(parentsOf(step, "meter"), "slices", "the HUD closed: the step's own read")
+end)
+
+test("perf nesting: the pull's and the first hit's receivers note fight, the loadout snapshot fightStart", function()
+    local S = fresh()
+    local NS = S.NS
+    local got = notes(NS, function() F.pull(S) end)
+    assertEqual(parentsOf(got, "fight"), "nil", "fight is a root")
+    assertEqual(parentsOf(got, "fightStart"), "fight", "the pull's FIGHT_STARTED, inside the watchers")
+    assertEqual(parentsOf(got, "loadout"), "fightStart", "Loadouts hears FIGHT_STARTED")
+    assertEqual(parentsOf(got, "firstHit"), "fight", "the first hit's FIGHT_FIRST_HIT")
 end)
 
 test("perf nesting: on the race beat the HUD and the Race window note raceClock; the window's events top level", function()

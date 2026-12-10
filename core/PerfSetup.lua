@@ -38,6 +38,9 @@ NS.Perf = lib:New({
         { key = "probe" },           -- the armed probe's cast and combat events, in modules/Probe.lua
         { key = "meter", within = "slices" },  -- the live read of the player's and the pet's sources, in modules/Meter.lua (inside slices or hud)
         { key = "fight" },           -- every combat, encounter and meter event, in modules/Watchers.lua
+        { key = "fightStart", within = "fight" },      -- FIGHT_STARTED's receivers (the pull, a split), in modules/Fight.lua (PF-CT-02)
+        { key = "loadout", within = "fightStart" },    -- the pull's talent and gear-set snapshot, in modules/Loadouts.lua (PF-CT-02)
+        { key = "firstHit", within = "fight" },        -- FIGHT_FIRST_HIT's receivers (a race's clock starting), in modules/Fight.lua (PF-CT-02)
         { key = "race" },            -- every race event (regen, death, meter update, cast), in modules/RaceWatchers.lua
         { key = "autoArm" },         -- auto-show's and auto-arm's target and nameplate events, in modules/AutoArm.lua
         { key = "casts", within = "laneCast" },  -- each cast the fight record keeps, in modules/Casts.lua
@@ -45,6 +48,7 @@ NS.Perf = lib:New({
         { key = "slices" },          -- the damage chart's once-a-step live read, in modules/Slices.lua (holds meter)
         { key = "hud", within = "raceClock" },         -- the HUD's live read and redraw on each beat (hud.refreshRate), in modules/Hud.lua (holds meter; its own beat is top level)
         { key = "hudRender", within = "hud" },         -- the redraw alone (render()) inside each HUD beat, in modules/Hud.lua (PF-CT-01)
+        { key = "hudCasts", within = "hudRender" },    -- the beat's once-a-second cast read for the chart's icons, in modules/Hud.lua (PF-CT-02)
         { key = "raceWindow", within = "raceClock" },  -- the Race window's redraw on the race beat and its events, in modules/RaceWindow.lua (no meter read; its events are top level)
         { key = "raceClock" },       -- each race beat, in modules/RaceClock.lua (holds the HUD's read and redraw and the Race window's)
     },

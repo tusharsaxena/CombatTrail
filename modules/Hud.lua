@@ -191,6 +191,7 @@ local pullShown = false          -- opened at the pull (`hud.openOnPull`), no hi
 local closing = false            -- the close control is hiding the frame (Act.close), not Escape
 local fadeAt, fadeTimer, held    -- the fade's deadline, its timer, held by the pointer
 local beatTimer, beatEvery       -- the HUD's own beat (Hud.SyncBeat) and its interval
+local beatRender = false         -- a beat's redraw runs (the `hudCasts` bracket's one home)
 
 local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Hud", fmt, ...) end
@@ -719,10 +720,12 @@ local function readCasts(v)
     local now = GetTime()
     if v.castsAt and now - v.castsAt < Hud.CAST_READ then return end
     v.castsAt = now
+    local t0 = beatRender and Perf.on and debugprofilestop()   -- PF-CT-02: a candidate for the worst beat
     local casts, spells
     if cur.sample then casts, spells = NS.MockFights.CastsAt(cur.plan, sinceStart())
     else casts, spells = NS.Casts.Live(cur.id) end
     if casts then v.casts, v.castSpells = casts, spells end
+    if t0 then Perf.Note("hudCasts", debugprofilestop() - t0, "hudRender") end
 end
 
 -- The pace bar's view: the live totals (opaque) or the plain final ones, against the curve.
@@ -752,7 +755,12 @@ end
 -- The extras' views (plan Task 3.2): the pace bar, the damage chart, the over card's rows.
 local function fillExtras(v)
     readCasts(v)
-    local cooldowns = NS.HudChart.Cooldowns(v.casts, v.castSpells)
+    -- Picked out and sorted once per cast read or look change, not on every beat (PF-CT-02).
+    local stamp = NS.HudAppearance.stamp
+    if v.cdOf ~= v.casts or v.cdSpells ~= v.castSpells or v.cdStamp ~= stamp then
+        v.cdList, v.cdOf, v.cdSpells, v.cdStamp = NS.HudChart.Cooldowns(v.casts, v.castSpells), v.casts, v.castSpells, stamp
+    end
+    local cooldowns = v.cdList
     v.paceView = paceView(v)
     if not cur then
         v.chartView = nil
@@ -1111,7 +1119,9 @@ local function liveBeat(parent)
         NS.Meter.ShareLive(false)
     end
     local r0 = t0 and debugprofilestop()
+    beatRender = true
     render()
+    beatRender = false
     if not t0 then return end
     local t1 = debugprofilestop()
     Perf.Note("hudRender", t1 - r0, "hud")   -- the redraw apart from the read (PF-CT-01)
