@@ -1,4 +1,4 @@
-## Interface: 120105, 16001
+## Interface: 120107, 16001
 ## Title: Ka0s Combat Trail
 ## Notes: Your casts as a scrolling trail, a live DPS HUD on every fight, and a history of your fights.
 ## Author: add1kted2ka0s

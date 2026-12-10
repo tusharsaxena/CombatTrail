@@ -10,7 +10,7 @@ such rather than listed as a requirement.
 ## Runtime (in-game): what a player needs
 
 - **World of Warcraft, Retail (Midnight) or WoW Forever.** `CombatTrail.toc` carries
-  `## Interface: 120105, 16001`, one codebase for both clients (spec §3).
+  `## Interface: 120107, 16001`, one codebase for both clients (spec §3).
 - **Blizzard's built-in damage meter.** Every damage number the addon shows comes from
   `C_DamageMeter`, on both clients (spec §3). The cast lanes need nothing beyond the client's own cast
   events.
