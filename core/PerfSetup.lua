@@ -44,6 +44,7 @@ NS.Perf = lib:New({
         { key = "combatLog" },       -- every aura (and its diff), death and target change the Combat Sequence hears, in modules/CombatLog.lua
         { key = "slices" },          -- the damage chart's once-a-step live read, in modules/Slices.lua (holds meter)
         { key = "hud", within = "raceClock" },         -- the HUD's live read and redraw on each beat (hud.refreshRate), in modules/Hud.lua (holds meter; its own beat is top level)
+        { key = "hudRender", within = "hud" },         -- the redraw alone (render()) inside each HUD beat, in modules/Hud.lua (PF-CT-01)
         { key = "raceWindow", within = "raceClock" },  -- the Race window's redraw on the race beat and its events, in modules/RaceWindow.lua (no meter read; its events are top level)
         { key = "raceClock" },       -- each race beat, in modules/RaceClock.lua (holds the HUD's read and redraw and the Race window's)
     },

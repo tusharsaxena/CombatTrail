@@ -353,6 +353,15 @@ end
 --- @return number height
 function Strip:Place(anchor, y, width, midH)
     local plotH = Chart.PlotHeight()
+    -- Placed again only when a figure it is placed from, or the Appearance stamp, changed (PF-CT-01): the
+    -- HUD places it on every beat, and the columns and the line hang off the plot, so a placed chart
+    -- stays put.
+    local at, stamp = self.placedAt, NS.HudAppearance.stamp
+    if at and at[1] == anchor and at[2] == y and at[3] == width and at[4] == midH and at[5] == plotH
+        and at[6] == stamp then
+        return self.blockH
+    end
+    self.placedAt = { anchor, y, width, midH, plotH, stamp }
     self.width, self.plotH = width, plotH
     self.title:ClearAllPoints()
     self.title:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, y)
@@ -374,7 +383,7 @@ function Strip:Place(anchor, y, width, midH)
         fs:ClearAllPoints()
         fs:SetPoint(points[i][1], anchor, "TOPLEFT", points[i][2], ay)
     end
-    self.geometry = nil
+    -- The columns' geometry key holds the width and the height, so a move alone lays none again.
     self.blockH = Chart.BlockHeight(plotH, midH)   -- what Place answered last (the suites read it)
     return self.blockH
 end
@@ -659,6 +668,14 @@ end
 --- answers the line's height.
 --- @return number
 function Pace:Place(anchor, y, width, x0)
+    -- Placed again only when a figure it is placed from, or the Appearance stamp, changed (PF-CT-01: the
+    -- HUD places it every beat).
+    local at, stamp = self.placedAt, NS.HudAppearance.stamp
+    if at and at[1] == anchor and at[2] == y and at[3] == width and at[4] == x0 and at[5] == self.barH
+        and at[6] == stamp then
+        return self.barH + 4
+    end
+    self.placedAt = { anchor, y, width, x0, self.barH, stamp }
     self.bar:ClearAllPoints()
     self.bar:SetPoint("TOPLEFT", anchor, "TOPLEFT", x0 or 0, y - 2)
     self.barW = math.max(1, width)

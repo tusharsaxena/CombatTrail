@@ -136,6 +136,33 @@ test("chart: live columns are the slices, scaled to the best's player damage", f
     near(max, 40000 * inst.NS.HudChart.HEADROOM)
 end)
 
+test("chart: a beat that moves no column lays none again (PF-CT-01)", function()
+    local inst, meter, Hud = H.fresh()
+    H.whole(inst, meter, 1, FIGHT, 10, 40)
+    meter.SetSession(2, FIGHT)
+    H.enter(inst, 100)
+    H.run(inst, 100.25)
+    H.hit(inst, 101, 2)
+    H.tick(inst, 101.25, 103)
+    local chart = chartOf(Hud, "live")
+    local cols = chart:Columns()
+    assertEqual(#cols, 20, "the best's 40 s: one column per 2 s step")
+    local moved = 0
+    for _, col in ipairs(cols) do
+        local clear = col.ClearAllPoints
+        col.ClearAllPoints = function(...) moved = moved + 1; return clear(...) end
+    end
+    local plot, plotMoved = chart.plot, 0
+    local setPoint = plot.SetPoint
+    plot.SetPoint = function(...) plotMoved = plotMoved + 1; return setPoint(...) end
+    H.tick(inst, 103.25, 106)
+    assertEqual(moved, 0, "the same count, width and height: the columns stay where they are")
+    assertEqual(plotMoved, 0, "and the plot is not anchored again")
+    H.setHud(inst, "width", inst.NS.db.profile.hud.width + 40)
+    H.tick(inst, 106.25, 106.5)
+    assertTrue(moved > 0, "a wider window lays them again")
+end)
+
 test("chart: with no best the scale is the live total itself, and no line", function()
     local inst, meter, Hud = H.fresh()
     meter.SetSession(1, FIGHT)

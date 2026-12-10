@@ -1308,20 +1308,23 @@ Total.
 - hud pace: a race resumed after a /reload goes live on the HUD and paces on its race board
 - hud pace: a race on a shared session draws no pace bar and no chart, live or on the card
 
-### test_hud_chart.lua (7)
+### test_hud_chart.lua (8)
 
 - chart cooldown icons for base CD >= 29 s
 - chart: unchanged cooldown icons are not laid again on the next ticks
 - chart: the HUD and the slices share one live read on a boundary tick
 - chart: live columns are the slices, scaled to the best's player damage
+- chart: a beat that moves no column lays none again (PF-CT-01)
 - chart: with no best the scale is the live total itself, and no line
 - chart: hud.chart.columns caps the columns; the layout's chart off hides it
 - chart: the pure layout helpers
 
-### test_hud_breakdown.lua (16)
+### test_hud_breakdown.lua (18)
 
 - breakdown never sorts or computes in combat (mock secret values)
 - breakdown: pet rows carry paw and pet color
+- breakdown: a beat redraws only the rows that changed, and every row's figures (PF-CT-01)
+- breakdown: a plain spell ID looks its name up once, a secret one every beat (PF-CT-01)
 - breakdown: a folded pet row the meter names a creature on draws as the pet's, live
 - hud: forever: plain rows give the Pet figure and the player's part as the main figure
 - hud: forever: secret rows show the Pet row with a dash and keep the merged main figure
@@ -2342,8 +2345,8 @@ Total.
 | test_slices.lua | 19 |
 | test_hud_states.lua | 32 |
 | test_hud_pace.lua | 12 |
-| test_hud_chart.lua | 7 |
-| test_hud_breakdown.lua | 16 |
+| test_hud_chart.lua | 8 |
+| test_hud_breakdown.lua | 18 |
 | test_hud_appearance.lua | 9 |
 | test_hud_page.lua | 15 |
 | test_hud_layout.lua | 9 |
@@ -2398,4 +2401,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1964** |
+| **Total** | **1967** |

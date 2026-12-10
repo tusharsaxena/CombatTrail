@@ -1110,8 +1110,12 @@ local function liveBeat(parent)
         readLive("hud")
         NS.Meter.ShareLive(false)
     end
+    local r0 = t0 and debugprofilestop()
     render()
-    if t0 then Perf.Note("hud", debugprofilestop() - t0, parent) end
+    if not t0 then return end
+    local t1 = debugprofilestop()
+    Perf.Note("hudRender", t1 - r0, "hud")   -- the redraw apart from the read (PF-CT-01)
+    Perf.Note("hud", t1 - t0, parent)
 end
 
 function readLive(parent)

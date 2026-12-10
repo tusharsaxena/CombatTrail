@@ -23,6 +23,7 @@ path, taken only while `Perf.on` is set, so an idle harness costs one boolean te
 | `combatLog` | every aura and death the Combat Sequence hears, and its aura diff on a full update or a `UNIT_AURA` with no update info (no hit or heal since CSEQ-1: `UNIT_COMBAT` is never registered; no combat-end line since owner feedback item 10) (modules/CombatLog.lua's frame; the bracket keeps its name, so older perf-analysis bundles still compare); its casts come in through `laneCast` and are not bracketed again | every `UNIT_AURA` on the player and the target, only while a fight is open; on WoW Forever without update info every one on the player is a diff, up to 80 reads (two filters, `AURA_LIMIT` each) |
 | `slices` | the damage chart's once-a-step read (modules/Slices.lua), holding `meter` | every 2 s in combat |
 | `hud` | the HUD's read and redraw on each beat (modules/Hud.lua: its own beat, or the race beat's call), holding `meter` | `hud.refreshRate` times a second (4, 5, 10 or 20, default 10) while the HUD is up on a live fight; no read in the settle |
+| `hudRender` | the redraw alone (`render()`) inside each `hud` beat, so the read and the redraw split without subtracting `meter` (PF-CT-01) | as `hud` |
 | `raceWindow` | the Race window's redraw on each race beat and its idle events (modules/RaceWindow.lua); it reads no meter | `hud.refreshRate` times a second (default 10), only while the window is shown and a race runs or waits for its read (Retail) |
 | `raceClock` | each race beat (modules/RaceClock.lua): the HUD's read and redraw, then the one `RACE_CLOCK` send, holding `hud` and the Race window's redraw | `hud.refreshRate` times a second (default 10), only while a race (real or sample) runs or waits for its read (Retail) |
 
@@ -36,6 +37,7 @@ level, so the report prints the nesting it observed (PF-CT-03, the 2026-12-10 ca
 | `casts` | `laneCast` | `"laneCast"`: it is a `LaneCasts` listener |
 | `meter` | `slices` | `"slices"` from the chart's step, `"hud"` from the HUD's beat, nothing from the first-hit read and the probe's samples (unstated) |
 | `hud` | `raceClock` | `"raceClock"` on the race beat, `false` on its own beat and `FIGHT_TICK` |
+| `hudRender` | `hud` | `"hud"`: it brackets the redraw inside each beat |
 | `raceWindow` | `raceClock` | `"raceClock"` on `RACE_CLOCK`, `false` on its idle events |
 | `laneRender` | none | `"laneCast"` at the push (`LANE_PUSH` is sent inside `laneCast`), `false` in the lane's `OnUpdate` |
 
@@ -52,6 +54,19 @@ A bucket with two homes reads `observedMixed` in the record. Every other bucket 
   and the pet's) and the whole redraw, so the HUD's meter cost scales with the rate: 10 a second is
   2.5 times the old 4 Hz, 20 is 5 times. No read in the settle (Fight out of combat): the beat then
   redraws from the last read. Hidden, nothing reads.
+- The redraw places only what changed (PF-CT-01, the owner's choice of 2026-12-10 over lowering the
+  10 a second default): the Retail capture 20261210-125819 put at least 0.91 ms of each 1.09 ms HUD
+  beat in the redraw, run in full ten times a second. A spell row stays bound to its slot from one
+  beat to the next and is anchored, striped, colored and shown again only when its slot changed (its
+  index, its rank, the player's or the pet's, the name column, the pixel size or the Appearance
+  stamp); its name and icon are looked up again only when a plain spell ID changed. The chart and the
+  pace bar are placed again only when the figures they are placed from (the anchor, the offset, the
+  width, the plot's height) or the Appearance stamp change, and the chart's columns are laid again
+  only when their count, the width or the height change (each `Place` used to lay all of them again).
+  What cannot be compared is still drawn every beat: the live figures are secret in combat, so each
+  row's bar and amount, each column's value and the pace bar's total go to their setters on every
+  beat, and so does a secret spell ID's name and icon lookup. `hudRender` measures the redraw apart
+  from the read.
 - On WoW Forever, with no pet source, the live read also splits the pet's figure out of the player's rows
   (callout plan row C7): two passes over the rows it already copied, each value proved plain first,
   and one small table for the pet's part. It builds no row array (the pet's rows stay in the player's

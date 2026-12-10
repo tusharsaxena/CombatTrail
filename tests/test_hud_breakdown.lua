@@ -90,6 +90,86 @@ test("breakdown: pet rows carry paw and pet color", function()
     meter.SetSecret(false)
 end)
 
+-- Each row's placing calls counted (anchors, visibility, the fill's color), wrapped on the row itself.
+local function countPlacing(list)
+    local n = {}
+    for i, row in ipairs(list) do
+        n[i] = 0
+        for _, name in ipairs({ "ClearAllPoints", "SetPoint", "Hide", "Show" }) do
+            local orig = row[name]
+            row[name] = function(...) n[i] = n[i] + 1; return orig(...) end
+        end
+        local bar, color = row.bar, row.bar.SetStatusBarColor
+        bar.SetStatusBarColor = function(...) n[i] = n[i] + 1; return color(...) end
+    end
+    return n
+end
+
+test("breakdown: a beat redraws only the rows that changed, and every row's figures (PF-CT-01)", function()
+    local inst, meter, Hud = secretFight()
+    local list = rows(Hud, "live")
+    assertEqual(#list, 4)
+    local before = { list[1], list[2], list[3], list[4] }
+    local placed = countPlacing(list)
+    -- New figures, the same spells: every row keeps its slot, only its values move.
+    meter.SetSession(1, { damage = 80000, dps = 2000, duration = 40,
+        spells = { { id = 11366, dmg = 20000, dps = 500 }, { id = 133, dmg = 60000, dps = 1500 } },
+        pet = PETFIGHT.pet, enemies = PETFIGHT.enemies })
+    H.tick(inst, 13.25, 13.75)
+    list = rows(Hud, "live")
+    for i = 1, 4 do
+        assertTrue(list[i] == before[i], "row " .. i .. ": the same frame")
+        assertEqual(placed[i], 0, "row " .. i .. ": not re-anchored, re-shown or re-colored")
+    end
+    assertEqual(T.reveal(list[1].bar:GetValue()), 20000, "the figures moved")
+    assertEqual(T.reveal(list[2].bar:GetValue()), 60000)
+    assertEqual(T.reveal(list[1].amount:GetText()), 20000)
+    -- A third spell of yours: the pet's first row moves down a slot and turns the player's, row 4 keeps
+    -- its slot (still the pet's), and a fifth row is laid.
+    meter.SetSession(1, { damage = 90000, dps = 2250, duration = 40,
+        spells = { { id = 11366, dmg = 20000, dps = 500 }, { id = 133, dmg = 60000, dps = 1500 },
+                   { id = 2948, dmg = 10000, dps = 250 } },
+        pet = PETFIGHT.pet, enemies = PETFIGHT.enemies })
+    H.tick(inst, 14, 14.25)
+    list = rows(Hud, "live")
+    assertEqual(#list, 5)
+    assertEqual(placed[1] + placed[2], 0, "rows 1 and 2 are where they were")
+    assertTrue(placed[3] > 0, "row 3 turned from the pet's to yours: re-colored")
+    assertFalse(list[3].isPet)
+    assertEqual(placed[4], 0, "row 4 is still a pet row in the same slot")
+    assertTrue(list[5].isPet and list[5]:IsShown(), "the new row")
+    assertEqual(T.reveal(list[5].spellID), 16827, "the pet's last spell, a slot down")
+    -- Fewer spells again: the rows past them go.
+    meter.SetSession(1, PETFIGHT)
+    H.tick(inst, 14.5, 14.75)
+    list = rows(Hud, "live")
+    assertEqual(#list, 4)
+    assertEqual(T.reveal(list[3].spellID), 17253)
+    assertTrue(list[3].isPet, "row 3 is the pet's again")
+    meter.SetSecret(false)
+end)
+
+test("breakdown: a plain spell ID looks its name up once, a secret one every beat (PF-CT-01)", function()
+    local inst, meter, Hud = H.fresh()
+    meter.SetSession(1, { damage = 1000, dps = 100, duration = 10, spells = { { id = 133, dmg = 1000, dps = 100 } },
+                          enemies = { { name = "Angry Boar", creatureID = 1985, damage = 1000 } } })
+    H.enter(inst, 10)
+    H.run(inst, 10.25)
+    H.hit(inst, 11, 1)
+    H.tick(inst, 11.25, 11.5)
+    local NS = inst.NS
+    local lookups, name = 0, NS.Compat.SpellName
+    NS.Compat.SpellName = function(...) lookups = lookups + 1; return name(...) end
+    H.tick(inst, 11.75, 12.5)
+    assertEqual(lookups, 0, "the same plain ID: the name and icon kept")
+    assertEqual(rows(Hud, "live")[1].name:GetText(), name(133))
+    meter.SetSecret(true)
+    H.tick(inst, 12.75, 13)
+    assertTrue(lookups > 0, "a secret ID cannot be compared: looked up again")
+    meter.SetSecret(false)
+    NS.Compat.SpellName = name
+end)
+
 test("breakdown: a folded pet row the meter names a creature on draws as the pet's, live", function()
     local inst, meter, Hud = H.fresh({ pet = true })
     meter.SetSession(1, { damage = 2000, dps = 100, duration = 20, pet = false,

@@ -4,8 +4,8 @@
 -- prints the nesting instead of flat totals a reader would sum. Each case runs the real path with
 -- capture on and records what reached NS.Perf.Note: the lanes (casts and the push inside laneCast, the
 -- OnUpdate at top level), the meter's reads (inside slices and inside hud), the HUD's beat (its own at
--- top level, the race beat's inside raceClock) and the Race window's redraws (inside raceClock on the
--- beat, top level on its events).
+-- top level, the race beat's inside raceClock, its redraw `hudRender` inside it, PF-CT-01) and the Race
+-- window's redraws (inside raceClock on the beat, top level on its events).
 
 local T = _G.CT_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -54,6 +54,7 @@ test("perf nesting: the descriptor declares each nested bucket's usual parent", 
     assertEqual(within.meter, "slices", "meter's read on the chart's step (the HUD's beat passes hud)")
     assertEqual(within.hud, "raceClock", "the race beat holds the HUD's read and redraw")
     assertEqual(within.raceWindow, "raceClock", "and the Race window's redraw")
+    assertEqual(within.hudRender, "hud", "the HUD's redraw, apart from its read (PF-CT-01)")
     assertEqual(within.laneRender, nil, "laneRender has two homes: its call sites say which")
     for _, root in ipairs({ "laneCast", "fight", "race", "autoArm", "combatLog", "slices", "raceClock", "probe" }) do
         assertEqual(within[root], nil, root .. " is a root")
@@ -88,6 +89,12 @@ test("perf nesting: the HUD's own beat is top level and its read notes hud; the 
     end)
     assertTrue(#got > 0, "capture saw the fight")
     assertEqual(parentsOf(got, "hud"), "false", "the HUD's own beat and FIGHT_TICK are unbracketed")
+    assertEqual(parentsOf(got, "hudRender"), "hud", "each beat's redraw, inside it")
+    local beats, renders = 0, 0
+    for _, n in ipairs(got) do
+        if n.key == "hud" then beats = beats + 1 elseif n.key == "hudRender" then renders = renders + 1 end
+    end
+    assertTrue(beats > 0 and renders == beats, "one redraw a beat")
     assertEqual(parentsOf(got, "meter"), "hud", "the beat's read (the step's shares it within the frame)")
     NS.Hud.Hide()
     local step = notes(NS, function() F.run(S, start + 6.5) end)
@@ -111,6 +118,7 @@ test("perf nesting: on the race beat the HUD and the Race window note raceClock;
     end)
     assertEqual(parentsOf(got, "raceClock"), "nil", "raceClock is a root")
     assertEqual(parentsOf(got, "hud"), "raceClock")
+    assertEqual(parentsOf(got, "hudRender"), "hud")
     assertEqual(parentsOf(got, "raceWindow"), "raceClock")
     NS.Race.Cancel()
     F.run(S, start + 4)
