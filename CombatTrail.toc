@@ -10,7 +10,7 @@
 ## Category-enUS: Combat
 ## X-License: MIT
 ## X-Standard: https://github.com/tusharsaxena/WowAddonStandards
-# X-Curse-Project-ID: not published on CurseForge yet
+## X-Curse-Project-ID: 1864863
 
 # Libraries (must load first) -- vendored in libs/, .xml where the lib ships one, else .lua. The Ace3,
 # LibSharedMedia, LibDataBroker and LibDBIcon copies are Panel Master's, the set that loads on both

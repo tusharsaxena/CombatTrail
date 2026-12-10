@@ -70,9 +70,10 @@ differently shows up as a blind file rather than a quiet pass.
 ## Release / assets
 
 **One entry: Pillow**, and only for **regenerating** the logo. The files in `media/logos/` are
-committed: `tools/make_logo.py` draws them, the editable 512x512 `combattrail.logo.png` and the
-shipped `combattrail.logo.128.tga` (the TOC icon, the minimap button and the broker icon,
-uncompressed 32-bit). `.pkgmeta` keeps the `.png` out of the package. **None of this group is needed
+committed: the editable 2000x2000 `combattrail.logo.png` artwork (with a `.jpg` render beside it), and
+the two textures `tools/make_logo.py` resizes from it with layout-§4's recipe, `combattrail.logo.tga`
+(300x300, the settings landing page) and `combattrail.logo.128.tga` (the TOC icon, the minimap button
+and the broker icon, uncompressed 32-bit). `.pkgmeta` keeps the `.png` and the `.jpg` out of the package. **None of this group is needed
 to build, run or test the addon.**
 
 ```sh

@@ -9,9 +9,10 @@ ignore:
   - .gitattributes   # dev-only: the repo's line-ending policy (line-endings)
   - docs             # holds the spec, the plan and the mockup too -- all dev-only
   - tests
-  - tools            # the logo generator (dev-only)
+  - tools            # the logo resizer and the seed tools (dev-only)
   - CLAUDE.md        # contributor brief
   - DEPENDENCIES.md  # contributor toolchain
   - media/logos/*.png   # the editable logo source (layout-§4): committed, never loadable, never shipped
+  - media/logos/*.jpg   # a .jpg render of the logo, for the project page; same reason
   - _dev
   - "*.bak"
