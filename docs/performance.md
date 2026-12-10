@@ -7,8 +7,8 @@ library's; this page says what this addon brackets and why.
 
 ## The buckets
 
-Declared in report order in `core/PerfSetup.lua`; each is a `Perf.Note(key, ms)` around the hot path,
-taken only while `Perf.on` is set, so an idle harness costs one boolean test.
+Declared in report order in `core/PerfSetup.lua`; each is a `Perf.Note(key, ms, parent)` around the hot
+path, taken only while `Perf.on` is set, so an idle harness costs one boolean test.
 
 | Bucket | Brackets | Why it is hot |
 |---|---|---|
@@ -26,7 +26,20 @@ taken only while `Perf.on` is set, so an idle harness costs one boolean test.
 | `raceWindow` | the Race window's redraw on each race beat and its idle events (modules/RaceWindow.lua); it reads no meter | `hud.refreshRate` times a second (default 10), only while the window is shown and a race runs or waits for its read (Retail) |
 | `raceClock` | each race beat (modules/RaceClock.lua): the HUD's read and redraw, then the one `RACE_CLOCK` send, holding `hud` and the Race window's redraw | `hud.refreshRate` times a second (default 10), only while a race (real or sample) runs or waits for its read (Retail) |
 
-Nested buckets are reported as their own lines; the outer bucket's figure includes the inner one.
+Nested buckets are reported as their own lines; the outer bucket's figure includes the inner one, so
+never sum the report's column. The descriptor declares the parent each nested bucket usually runs inside
+(`within`, performance-§3), and every bracket passes the parent it actually ran inside, or `false` at top
+level, so the report prints the nesting it observed (PF-CT-03, the 2026-12-10 captures' Action 1):
+
+| Bucket | Declared `within` | What its call sites pass |
+|---|---|---|
+| `casts` | `laneCast` | `"laneCast"`: it is a `LaneCasts` listener |
+| `meter` | `slices` | `"slices"` from the chart's step, `"hud"` from the HUD's beat, nothing from the first-hit read and the probe's samples (unstated) |
+| `hud` | `raceClock` | `"raceClock"` on the race beat, `false` on its own beat and `FIGHT_TICK` |
+| `raceWindow` | `raceClock` | `"raceClock"` on `RACE_CLOCK`, `false` on its idle events |
+| `laneRender` | none | `"laneCast"` at the push (`LANE_PUSH` is sent inside `laneCast`), `false` in the lane's `OnUpdate` |
+
+A bucket with two homes reads `observedMixed` in the record. Every other bucket is a root.
 
 ## The budget
 

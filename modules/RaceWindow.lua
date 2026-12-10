@@ -825,7 +825,7 @@ local function onBeat()
     if isDown() or not windowShown() or not racing() then return end
     local t0 = Perf.on and debugprofilestop()
     render()
-    if t0 then Perf.Note("raceWindow", debugprofilestop() - t0) end
+    if t0 then Perf.Note("raceWindow", debugprofilestop() - t0, "raceClock") end   -- RACE_CLOCK, sent inside the beat
 end
 
 local IDLE_EVENTS = { "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
@@ -835,7 +835,7 @@ local function onEvent()
     if isDown() or not windowShown() then return end
     local t0 = Perf.on and debugprofilestop()
     render()
-    if t0 then Perf.Note("raceWindow", debugprofilestop() - t0) end
+    if t0 then Perf.Note("raceWindow", debugprofilestop() - t0, false) end
 end
 
 -- The idle and armed bodies' events, registered only while shown there.

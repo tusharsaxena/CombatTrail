@@ -92,7 +92,7 @@ end
 local function onCast(unit, spellID, t, interrupted)
     local t0 = Perf.on and debugprofilestop()
     Casts.Record(unit, spellID, t, interrupted)
-    if t0 then Perf.Note("casts", debugprofilestop() - t0) end
+    if t0 then Perf.Note("casts", debugprofilestop() - t0, "laneCast") end   -- a LaneCasts listener: inside laneCast
 end
 
 --- How many casts the buffer holds now (the suites' bound check).

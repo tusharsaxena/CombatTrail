@@ -27,20 +27,24 @@ NS.Perf = lib:New({
     sv        = "CombatTrailPerfDB",  -- declared in the TOC (toc-file-§2)
     version   = NS.Version(),
     -- Declared in report order, each in the task that adds its real bracket: the lanes' cast event
-    -- and OnUpdate, the fight watchers and the HUD's live read (plan milestones 1 to 3).
+    -- and OnUpdate, the fight watchers and the HUD's live read (plan milestones 1 to 3). `within` is
+    -- the parent a bucket usually runs inside (performance-§3), and each call site passes the parent
+    -- it actually ran inside, or `false` at top level, so a bucket with two homes reads observedMixed
+    -- (PF-CT-03, the 2026-12-10 captures' Action 1). laneRender declares none: its OnUpdate is top
+    -- level and its push runs inside laneCast, and both call sites say so.
     buckets = {
         { key = "laneCast" },        -- every UNIT_SPELLCAST_* a lane hears, in modules/LaneCasts.lua
         { key = "laneRender" },      -- each lane's OnUpdate frame and push, in modules/LaneRender.lua
         { key = "probe" },           -- the armed probe's cast and combat events, in modules/Probe.lua
-        { key = "meter" },           -- the live read of the player's and the pet's sources, in modules/Meter.lua
+        { key = "meter", within = "slices" },  -- the live read of the player's and the pet's sources, in modules/Meter.lua (inside slices or hud)
         { key = "fight" },           -- every combat, encounter and meter event, in modules/Watchers.lua
         { key = "race" },            -- every race event (regen, death, meter update, cast), in modules/RaceWatchers.lua
         { key = "autoArm" },         -- auto-show's and auto-arm's target and nameplate events, in modules/AutoArm.lua
-        { key = "casts" },           -- each cast the fight record keeps, in modules/Casts.lua (inside laneCast)
+        { key = "casts", within = "laneCast" },  -- each cast the fight record keeps, in modules/Casts.lua
         { key = "combatLog" },       -- every aura (and its diff), death and target change the Combat Sequence hears, in modules/CombatLog.lua
         { key = "slices" },          -- the damage chart's once-a-step live read, in modules/Slices.lua (holds meter)
-        { key = "hud" },             -- the HUD's live read and redraw on each beat (hud.refreshRate), in modules/Hud.lua (holds meter)
-        { key = "raceWindow" },      -- the Race window's redraw on the race beat and its events, in modules/RaceWindow.lua (no meter read)
+        { key = "hud", within = "raceClock" },         -- the HUD's live read and redraw on each beat (hud.refreshRate), in modules/Hud.lua (holds meter; its own beat is top level)
+        { key = "raceWindow", within = "raceClock" },  -- the Race window's redraw on the race beat and its events, in modules/RaceWindow.lua (no meter read; its events are top level)
         { key = "raceClock" },       -- each race beat, in modules/RaceClock.lua (holds the HUD's read and redraw and the Race window's)
     },
     -- The latch the capture's suspended arm takes its `perf` hold on. suspend/resume are NOT passed:

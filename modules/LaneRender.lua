@@ -472,7 +472,7 @@ local function onUpdate(frame)
     local t0 = Perf.on and debugprofilestop()
     layoutIcons(st, GetTime())
     if #st.icons == 0 then frame:SetScript("OnUpdate", nil) end
-    if t0 then Perf.Note("laneRender", debugprofilestop() - t0) end
+    if t0 then Perf.Note("laneRender", debugprofilestop() - t0, false) end   -- the frame's own: top level
 end
 
 local function arm(st)
@@ -762,7 +762,7 @@ function LaneRender.Push(laneKey, item)
     labelText(st, st.cfg)
     layoutIcons(st, GetTime())
     arm(st)
-    if t0 then Perf.Note("laneRender", debugprofilestop() - t0) end
+    if t0 then Perf.Note("laneRender", debugprofilestop() - t0, "laneCast") end   -- LANE_PUSH, sent inside laneCast
 end
 
 --- The lifecycle's stand-down: no icon, no OnUpdate, every lane hidden.

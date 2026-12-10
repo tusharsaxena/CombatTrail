@@ -30,10 +30,11 @@ count, total and peak milliseconds.
 
 The buckets and what each brackets are in [`../performance.md`](../performance.md).
 
-The descriptor in `core/PerfSetup.lua` declares no `within` yet, so the report prints every bucket flat
-even where one runs inside another (`casts` inside `laneCast`; `meter` inside `slices` and `hud`;
-`hud` and `raceWindow` inside `raceClock`; `laneRender`'s push inside `laneCast`). Never sum the
-report's column; each bundle's `ANALYSIS.md` states the cost from the root buckets.
+Until PF-CT-03 (2026-12-10) the descriptor in `core/PerfSetup.lua` declared no `within`, so the two
+2026-12-10 captures print every bucket flat even where one runs inside another. Captures after it carry
+the nesting (`casts` inside `laneCast`; `meter` inside `slices` and `hud`; `hud` and `raceWindow` inside
+`raceClock`; `laneRender`'s push inside `laneCast`), as [`../performance.md`](../performance.md) lists.
+Never sum the report's column; each bundle's `ANALYSIS.md` states the cost from the root buckets.
 
 ## Index
 

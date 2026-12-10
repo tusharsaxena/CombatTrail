@@ -1136,6 +1136,13 @@ Total.
 - race clock: the held sample race beats while running, and stops with test mode
 - race clock: the sim's race beats from its first hit through Stop!, and stops at its read
 
+### test_perf_nesting.lua (4)
+
+- perf nesting: the descriptor declares each nested bucket's usual parent
+- perf nesting: casts and the lane's push note laneCast, the lane's OnUpdate top level
+- perf nesting: the HUD's own beat is top level and its read notes hud; the step's read notes slices
+- perf nesting: on the race beat the HUD and the Race window note raceClock; the window's events top level
+
 ### test_countdown.lua (43)
 
 - countdown: absent on WoW Forever, the call-out with it
@@ -2328,6 +2335,7 @@ Total.
 | test_race_window.lua | 54 |
 | test_race_window_board.lua | 27 |
 | test_race_clock.lua | 13 |
+| test_perf_nesting.lua | 4 |
 | test_countdown.lua | 43 |
 | test_callout_settings.lua | 19 |
 | test_toast.lua | 22 |
@@ -2390,4 +2398,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1960** |
+| **Total** | **1964** |
