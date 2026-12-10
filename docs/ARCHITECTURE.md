@@ -33,7 +33,7 @@ Retail a fourth:
 
 Core, meter, HUD and Results code is adapted from DPS Race @045f479 with every race concept removed;
 Race mode then ports DPS Race @f8078c7's race layer back on top of it. The lanes are new code grown
-from the owner's CastTrail. One codebase serves **Retail and WoW Forever** (`## Interface: 120105,
+from the owner's CastTrail. One codebase serves **Retail and WoW Forever** (`## Interface: 120107,
 16001`); every client check goes through `NS.Compat` (clients-§3).
 
 ### Per-client features (clients-§4)
