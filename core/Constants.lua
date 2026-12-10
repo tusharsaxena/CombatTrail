@@ -9,6 +9,9 @@ local C = NS.Constants
 -- client font, never nil: SetFont on a bad path draws nothing and raises nothing.
 C.FONT_MONO = (NS.MediaFont and NS.MediaFont("JetBrains Mono")) or STANDARD_TEXT_FONT
 
+-- The settings landing page's logo, drawn at 300x300 (layout-§4, options-ui-§5).
+C.LOGO = ("Interface\\AddOns\\%s\\media\\logos\\combattrail.logo.tga"):format(addonName)
+
 -- The 128x128 uncompressed 32-bit logo (layout-§4): the TOC IconTexture, the minimap button and the
 -- broker object's icon. Never a Blizzard icon or a file id (anti-pattern #82).
 C.LOGO_128 = ("Interface\\AddOns\\%s\\media\\logos\\combattrail.logo.128.tga"):format(addonName)
