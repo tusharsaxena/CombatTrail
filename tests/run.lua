@@ -163,6 +163,7 @@ local SUITES = {
     "test_race_window",
     "test_race_window_board",
     "test_race_clock",
+    "test_perf_nesting",
     "test_countdown",
     "test_callout_settings",
     "test_toast",

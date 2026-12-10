@@ -35,6 +35,7 @@ local Loadouts = {}
 NS.Loadouts = Loadouts
 
 local Secrets = NS.Secrets
+local Perf = NS.Perf
 
 -- The equipment slots a snapshot records, in slot order: 1-18 without the shirt (4), and on WoW
 -- Forever the ammo slot (0, INVSLOT_AMMO) first, which the classic character panel shows (owner,
@@ -441,8 +442,11 @@ function Loadouts.Suspend()
 end
 
 -- The pull: the talents now, and the gear set current at it (a pending recon runs first).
+-- Bracketed as `loadout` (PF-CT-02): the talents' import string is built at every pull, inside the
+-- fight watchers' bracket, and is the likeliest single cost in it.
 local function onFightStarted(_, fight)
     if type(fight) ~= "table" then return end
+    local t0 = Perf.on and debugprofilestop()
     local talents = snapshotTalents()
     fight.loadout = talents and { talents = talents } or nil
     if reconTimer then
@@ -450,6 +454,7 @@ local function onFightStarted(_, fight)
         reconNow()
     end
     fight.gearSet = Loadouts.CurrentGearSet() or reconNow()
+    if t0 then Perf.Note("loadout", debugprofilestop() - t0, "fightStart") end
 end
 
 local busTarget = NS.NewBusTarget()

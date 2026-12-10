@@ -388,7 +388,7 @@ end
 local function readStep(fight, elapsed)
     local id = liveSession(fight)
     if id == nil then return Slices.Record(fight.id, elapsed, nil, nil) end
-    local live = NS.Meter.ReadLive(id)
+    local live = NS.Meter.ReadLive(id, "slices")
     local player, pet = live and live.player, live and live.pet
     return Slices.Record(fight.id, elapsed, player and player.total, pet and pet.total)
 end

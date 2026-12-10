@@ -191,6 +191,7 @@ local pullShown = false          -- opened at the pull (`hud.openOnPull`), no hi
 local closing = false            -- the close control is hiding the frame (Act.close), not Escape
 local fadeAt, fadeTimer, held    -- the fade's deadline, its timer, held by the pointer
 local beatTimer, beatEvery       -- the HUD's own beat (Hud.SyncBeat) and its interval
+local beatRender = false         -- a beat's redraw runs (the `hudCasts` bracket's one home)
 
 local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Hud", fmt, ...) end
@@ -719,10 +720,12 @@ local function readCasts(v)
     local now = GetTime()
     if v.castsAt and now - v.castsAt < Hud.CAST_READ then return end
     v.castsAt = now
+    local t0 = beatRender and Perf.on and debugprofilestop()   -- PF-CT-02: a candidate for the worst beat
     local casts, spells
     if cur.sample then casts, spells = NS.MockFights.CastsAt(cur.plan, sinceStart())
     else casts, spells = NS.Casts.Live(cur.id) end
     if casts then v.casts, v.castSpells = casts, spells end
+    if t0 then Perf.Note("hudCasts", debugprofilestop() - t0, "hudRender") end
 end
 
 -- The pace bar's view: the live totals (opaque) or the plain final ones, against the curve.
@@ -752,7 +755,12 @@ end
 -- The extras' views (plan Task 3.2): the pace bar, the damage chart, the over card's rows.
 local function fillExtras(v)
     readCasts(v)
-    local cooldowns = NS.HudChart.Cooldowns(v.casts, v.castSpells)
+    -- Picked out and sorted once per cast read or look change, not on every beat (PF-CT-02).
+    local stamp = NS.HudAppearance.stamp
+    if v.cdOf ~= v.casts or v.cdSpells ~= v.castSpells or v.cdStamp ~= stamp then
+        v.cdList, v.cdOf, v.cdSpells, v.cdStamp = NS.HudChart.Cooldowns(v.casts, v.castSpells), v.casts, v.castSpells, stamp
+    end
+    local cooldowns = v.cdList
     v.paceView = paceView(v)
     if not cur then
         v.chartView = nil
@@ -1100,20 +1108,27 @@ local function reading()
     return Fight.State() == Fight.STATE.COMBAT and Fight.Current() == cur
 end
 
--- One beat of the live fight: a read (while `reading`) and the whole redraw.
-local function liveBeat()
+-- One beat of the live fight: a read (while `reading`) and the whole redraw. `parent`: the perf
+-- bucket the beat runs inside, "raceClock" on the race beat, `false` on the HUD's own (performance-§3).
+local function liveBeat(parent)
     local t0 = Perf.on and debugprofilestop()
     if reading() then
         -- Shared with FIGHT_TICK's slices read when both land in one frame (Meter.ShareLive).
         NS.Meter.ShareLive(true)
-        readLive()
+        readLive("hud")
         NS.Meter.ShareLive(false)
     end
+    local r0 = t0 and debugprofilestop()
+    beatRender = true
     render()
-    if t0 then Perf.Note("hud", debugprofilestop() - t0) end
+    beatRender = false
+    if not t0 then return end
+    local t1 = debugprofilestop()
+    Perf.Note("hudRender", t1 - r0, "hud")   -- the redraw apart from the read (PF-CT-01)
+    Perf.Note("hud", t1 - t0, parent)
 end
 
-function readLive()
+function readLive(parent)
     local fight = cur
     if fight.sample then
         live = NS.MockFights.LiveAt(fight.plan, sinceStart())
@@ -1121,7 +1136,7 @@ function readLive()
     end
     local sessions = fight.sessions
     local id = (type(sessions) == "table" and sessions[#sessions]) or fight.sessionID
-    live = NS.Meter.ReadLive(id)
+    live = NS.Meter.ReadLive(id, parent)
 end
 
 -- The first hit: the fight goes on screen (opening the window when the mode allows it).
@@ -1165,7 +1180,7 @@ function Hud.OnFightTick(fight)
     if fight ~= cur or key ~= "live" or not windowShown() then return end
     -- A beat reads and redraws at `hud.refreshRate`: FIGHT_TICK stands in only while none runs.
     if beatTimer or onBeat() then return end
-    liveBeat()
+    liveBeat(false)   -- FIGHT_TICK: Fight's timer, unbracketed
 end
 
 --- The player's damage in the HUD's last live read (the beat's NS.Meter.ReadLive, or a sample
@@ -1188,7 +1203,7 @@ end
 --- one read and the whole redraw, before the beat's RACE_CLOCK sends the Race window the same read.
 function Hud.OnRaceClock()
     if isDown() or not windowShown() or key ~= "live" or not onBeat() then return end
-    liveBeat()
+    liveBeat("raceClock")
 end
 
 -- ── the HUD's own beat outside a race (owner, 2026-11-13) ───────────────────────────────────────
@@ -1214,7 +1229,7 @@ end
 
 local function ownBeat()
     if not beatWanted() then return Hud.SyncBeat() end
-    liveBeat()
+    liveBeat(false)
 end
 
 --- Re-decide the HUD's own beat: on (at Hud.RefreshInterval) while it is wanted, else off.

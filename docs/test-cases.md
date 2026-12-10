@@ -1136,6 +1136,14 @@ Total.
 - race clock: the held sample race beats while running, and stops with test mode
 - race clock: the sim's race beats from its first hit through Stop!, and stops at its read
 
+### test_perf_nesting.lua (5)
+
+- perf nesting: the descriptor declares each nested bucket's usual parent
+- perf nesting: casts and the lane's push note laneCast, the lane's OnUpdate top level
+- perf nesting: the HUD's own beat is top level and its read notes hud; the step's read notes slices
+- perf nesting: the pull's and the first hit's receivers note fight, the loadout snapshot fightStart
+- perf nesting: on the race beat the HUD and the Race window note raceClock; the window's events top level
+
 ### test_countdown.lua (43)
 
 - countdown: absent on WoW Forever, the call-out with it
@@ -1301,20 +1309,24 @@ Total.
 - hud pace: a race resumed after a /reload goes live on the HUD and paces on its race board
 - hud pace: a race on a shared session draws no pace bar and no chart, live or on the card
 
-### test_hud_chart.lua (7)
+### test_hud_chart.lua (9)
 
 - chart cooldown icons for base CD >= 29 s
 - chart: unchanged cooldown icons are not laid again on the next ticks
+- chart: the cooldowns are picked out and sorted once per cast read, not on every beat (PF-CT-02)
 - chart: the HUD and the slices share one live read on a boundary tick
 - chart: live columns are the slices, scaled to the best's player damage
+- chart: a beat that moves no column lays none again (PF-CT-01)
 - chart: with no best the scale is the live total itself, and no line
 - chart: hud.chart.columns caps the columns; the layout's chart off hides it
 - chart: the pure layout helpers
 
-### test_hud_breakdown.lua (16)
+### test_hud_breakdown.lua (18)
 
 - breakdown never sorts or computes in combat (mock secret values)
 - breakdown: pet rows carry paw and pet color
+- breakdown: a beat redraws only the rows that changed, and every row's figures (PF-CT-01)
+- breakdown: a plain spell ID looks its name up once, a secret one every beat (PF-CT-01)
 - breakdown: a folded pet row the meter names a creature on draws as the pet's, live
 - hud: forever: plain rows give the Pet figure and the player's part as the main figure
 - hud: forever: secret rows show the Pet row with a dash and keep the merged main figure
@@ -1957,7 +1969,7 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (20)
+### test_preview.lua (21)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -1969,6 +1981,7 @@ Total.
 - preview: the sample history spans the client's content kinds (clients-§4)
 - preview: a sample fight is the same each time, and its parts agree
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
+- preview: the first-run skin picker closed with no choice leaves the client's default skin
 - preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
 - preview: a sample sequence carries a debuff on the player, gained and lost
 - preview: a long sample fight keeps the newest lines a saved fight keeps, and counts the rest
@@ -2328,14 +2341,15 @@ Total.
 | test_race_window.lua | 54 |
 | test_race_window_board.lua | 27 |
 | test_race_clock.lua | 13 |
+| test_perf_nesting.lua | 5 |
 | test_countdown.lua | 43 |
 | test_callout_settings.lua | 19 |
 | test_toast.lua | 22 |
 | test_slices.lua | 19 |
 | test_hud_states.lua | 32 |
 | test_hud_pace.lua | 12 |
-| test_hud_chart.lua | 7 |
-| test_hud_breakdown.lua | 16 |
+| test_hud_chart.lua | 9 |
+| test_hud_breakdown.lua | 18 |
 | test_hud_appearance.lua | 9 |
 | test_hud_page.lua | 15 |
 | test_hud_layout.lua | 9 |
@@ -2369,7 +2383,7 @@ Total.
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 20 |
+| test_preview.lua | 21 |
 | test_sim.lua | 21 |
 | test_race_preview.lua | 9 |
 | test_sim_race.lua | 16 |
@@ -2390,4 +2404,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1960** |
+| **Total** | **1970** |

@@ -742,14 +742,17 @@ end
 --- Read the player's and the pet's live breakdowns from session `id` (nil: the Current session).
 --- Every value is OPAQUE (secret in combat) and only copied; spells keep Blizzard's order. A source
 --- the client does not answer (no session, no pet, no API) is nil.
+--- `parent` is the perf bucket the caller runs inside ("slices", "hud"), passed on to the `meter`
+--- bracket so the record says where each read ran (performance-§3); nil when the caller cannot say.
 --- @param id number|nil
+--- @param parent string|false|nil
 --- @return table live  { player = {total, dps, rung, maxAmount, spells = { {spellID, total, dps, creature,
 ---                       creatureName} }}|nil,
 ---                       pet = {total, dps, maxAmount, spells, folded?}|nil, petOut, petDash }
 ---                       (on a folding client a plain read splits `pet` out of the player's rows,
 ---                       `folded`, and marks those rows `isPet`; a secret one leaves `pet` nil and
 ---                       `petDash` true while a pet is out)
-function Meter.ReadLive(id)
+function Meter.ReadLive(id, parent)
     local now = GetTime()
     local share = shared and shared.open and shared.at == now and shared or nil
     if share and share.id == id and share.live then return share.live end
@@ -764,7 +767,7 @@ function Meter.ReadLive(id)
     if pet == nil and Meter.FOLDS_PET and player then
         pet, petDash = liveFoldedPet(player, petOut)
     end
-    if t0 then Perf.Note("meter", debugprofilestop() - t0) end
+    if t0 then Perf.Note("meter", debugprofilestop() - t0, parent) end
     -- Shared (Meter.ShareLive) within this frame only.
     local live = { player = player, pet = pet, petOut = petOut, petDash = petDash }
     if share then share.id, share.live = id, live end

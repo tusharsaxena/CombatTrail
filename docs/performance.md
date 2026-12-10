@@ -7,8 +7,8 @@ library's; this page says what this addon brackets and why.
 
 ## The buckets
 
-Declared in report order in `core/PerfSetup.lua`; each is a `Perf.Note(key, ms)` around the hot path,
-taken only while `Perf.on` is set, so an idle harness costs one boolean test.
+Declared in report order in `core/PerfSetup.lua`; each is a `Perf.Note(key, ms, parent)` around the hot
+path, taken only while `Perf.on` is set, so an idle harness costs one boolean test.
 
 | Bucket | Brackets | Why it is hot |
 |---|---|---|
@@ -17,16 +17,39 @@ taken only while `Perf.on` is set, so an idle harness costs one boolean test.
 | `probe` | the armed probe's cast and combat events (modules/Probe.lua) | only while `/ct probe` is armed |
 | `meter` | the live read of the player's and the pet's sources (modules/Meter.lua) | every HUD tick in combat |
 | `fight` | every combat, encounter and meter event (modules/Watchers.lua) | the meter's session events fire often in combat |
+| `fightStart` | `FIGHT_STARTED`'s receivers, said from modules/Fight.lua (the pull and a meter split): the HUD's open at the pull, the loadout snapshot, the Combat Sequence's, the casts', the usage's and the chart's starts, the race's bind (PF-CT-02) | once a pull, and once per meter split |
+| `loadout` | modules/Loadouts.lua's pull snapshot: the talents (with `C_Traits.GenerateImportString`) and the current gear set, or a pending recon run at once (PF-CT-02) | once a pull |
+| `firstHit` | `FIGHT_FIRST_HIT`'s receivers, said from modules/Fight.lua: a race's clock starting (Race's `begin`: the pending slot's `persist`, then `RACE_STATE_CHANGED` and `RACE_STARTED` with their receivers) (PF-CT-02) | once a fight |
 | `race` | every race event: both regen edges, `PLAYER_DEAD`, the meter's session updates and the player's casts (modules/RaceWatchers.lua) | only while a race runs or waits for its read (Retail) |
 | `autoArm` | auto-show's and auto-arm's target, nameplate and `PLAYER_ENTERING_WORLD` events (modules/AutoArm.lua) | only while either rule is on, Race mode on (Retail); nameplates churn in a city |
 | `casts` | each cast the fight record keeps (modules/Casts.lua), inside `laneCast` | every cast, in combat |
 | `combatLog` | every aura and death the Combat Sequence hears, and its aura diff on a full update or a `UNIT_AURA` with no update info (no hit or heal since CSEQ-1: `UNIT_COMBAT` is never registered; no combat-end line since owner feedback item 10) (modules/CombatLog.lua's frame; the bracket keeps its name, so older perf-analysis bundles still compare); its casts come in through `laneCast` and are not bracketed again | every `UNIT_AURA` on the player and the target, only while a fight is open; on WoW Forever without update info every one on the player is a diff, up to 80 reads (two filters, `AURA_LIMIT` each) |
 | `slices` | the damage chart's once-a-step read (modules/Slices.lua), holding `meter` | every 2 s in combat |
 | `hud` | the HUD's read and redraw on each beat (modules/Hud.lua: its own beat, or the race beat's call), holding `meter` | `hud.refreshRate` times a second (4, 5, 10 or 20, default 10) while the HUD is up on a live fight; no read in the settle |
+| `hudRender` | the redraw alone (`render()`) inside each `hud` beat, so the read and the redraw split without subtracting `meter` (PF-CT-01) | as `hud` |
+| `hudCasts` | the beat's cast read for the chart's icons (`Casts.Live`, every `Hud.CAST_READ` s) inside `hudRender` (PF-CT-02) | once a second while the HUD is up on a live fight |
 | `raceWindow` | the Race window's redraw on each race beat and its idle events (modules/RaceWindow.lua); it reads no meter | `hud.refreshRate` times a second (default 10), only while the window is shown and a race runs or waits for its read (Retail) |
 | `raceClock` | each race beat (modules/RaceClock.lua): the HUD's read and redraw, then the one `RACE_CLOCK` send, holding `hud` and the Race window's redraw | `hud.refreshRate` times a second (default 10), only while a race (real or sample) runs or waits for its read (Retail) |
 
-Nested buckets are reported as their own lines; the outer bucket's figure includes the inner one.
+Nested buckets are reported as their own lines; the outer bucket's figure includes the inner one, so
+never sum the report's column. The descriptor declares the parent each nested bucket usually runs inside
+(`within`, performance-§3), and every bracket passes the parent it actually ran inside, or `false` at top
+level, so the report prints the nesting it observed (PF-CT-03, the 2026-12-10 captures' Action 1):
+
+| Bucket | Declared `within` | What its call sites pass |
+|---|---|---|
+| `casts` | `laneCast` | `"laneCast"`: it is a `LaneCasts` listener |
+| `meter` | `slices` | `"slices"` from the chart's step, `"hud"` from the HUD's beat, nothing from the first-hit read and the probe's samples (unstated) |
+| `hud` | `raceClock` | `"raceClock"` on the race beat, `false` on its own beat and `FIGHT_TICK` |
+| `hudRender` | `hud` | `"hud"`: it brackets the redraw inside each beat |
+| `hudCasts` | `hudRender` | `"hudRender"`: it is taken only inside a beat's redraw (a redraw outside a beat is not bracketed) |
+| `fightStart` | `fight` | `"fight"` from the watchers, `false` from Fight's tick (a split found by the unbound scan) |
+| `loadout` | `fightStart` | `"fightStart"`: Loadouts hears `FIGHT_STARTED` |
+| `firstHit` | `fight` | `"fight"`: the first hit is a meter event the watchers bracket |
+| `raceWindow` | `raceClock` | `"raceClock"` on `RACE_CLOCK`, `false` on its idle events |
+| `laneRender` | none | `"laneCast"` at the push (`LANE_PUSH` is sent inside `laneCast`), `false` in the lane's `OnUpdate` |
+
+A bucket with two homes reads `observedMixed` in the record. Every other bucket is a root.
 
 ## The budget
 
@@ -39,6 +62,19 @@ Nested buckets are reported as their own lines; the outer bucket's figure includ
   and the pet's) and the whole redraw, so the HUD's meter cost scales with the rate: 10 a second is
   2.5 times the old 4 Hz, 20 is 5 times. No read in the settle (Fight out of combat): the beat then
   redraws from the last read. Hidden, nothing reads.
+- The redraw places only what changed (PF-CT-01, the owner's choice of 2026-12-10 over lowering the
+  10 a second default): the Retail capture 20261210-125819 put at least 0.91 ms of each 1.09 ms HUD
+  beat in the redraw, run in full ten times a second. A spell row stays bound to its slot from one
+  beat to the next and is anchored, striped, colored and shown again only when its slot changed (its
+  index, its rank, the player's or the pet's, the name column, the pixel size or the Appearance
+  stamp); its name and icon are looked up again only when a plain spell ID changed. The chart and the
+  pace bar are placed again only when the figures they are placed from (the anchor, the offset, the
+  width, the plot's height) or the Appearance stamp change, and the chart's columns are laid again
+  only when their count, the width or the height change (each `Place` used to lay all of them again).
+  What cannot be compared is still drawn every beat: the live figures are secret in combat, so each
+  row's bar and amount, each column's value and the pace bar's total go to their setters on every
+  beat, and so does a secret spell ID's name and icon lookup. `hudRender` measures the redraw apart
+  from the read.
 - On WoW Forever, with no pet source, the live read also splits the pet's figure out of the player's rows
   (callout plan row C7): two passes over the rows it already copied, each value proved plain first,
   and one small table for the pet's part. It builds no row array (the pet's rows stay in the player's
@@ -105,6 +141,36 @@ Nested buckets are reported as their own lines; the outer bucket's figure includ
   and the other is served it within that frame (`GetTime()`), so the client is asked once a frame.
 - The chart's cooldown icons are laid again only when the casts, the span or the geometry change,
   compared by value, since the HUD builds a fresh list every tick.
+
+## The worst calls of the 2026-12-10 Retail capture
+
+[20261210-125819](perf-analysis/20261210-125819/ANALYSIS.md) (Action 3) found two single-frame hitches
+and could not say what caused either, because a bucket records its worst call's length and not its
+event. What the code says (PF-CT-02):
+
+- **`fight`, worst 5.08 ms** (mean 0.011 ms). The watchers' handler is cheap in itself; what runs inside
+  its bracket on an edge is every receiver of the message Fight sends there, synchronously. Two edges
+  carry real work. At the pull, `FIGHT_STARTED`: Loadouts snapshots the talents, which builds the
+  loadout's import string with `C_Traits.GenerateImportString` at every pull, and takes the gear set;
+  the HUD may open (`hud.openOnPull`) and draw for the first time; the Combat Sequence, the casts, the
+  usage and the chart open their capture; the race binds the fight. At the first hit,
+  `FIGHT_FIRST_HIT`: a race's clock starts (Race's `begin`: the pending slot's `persist`, then
+  `RACE_STATE_CHANGED`, on which the race beat is armed and the Race window, the HUD, the countdown and
+  auto-arm take the running state, and `RACE_STARTED`). The import string is the likeliest
+  single cost, but no capture has measured it, and caching it across pulls would risk storing a stale
+  loadout, so it is not changed blind. **What isolates it next capture:** `fightStart` and `firstHit`
+  bracket the two edges' receivers inside `fight`, and `loadout` brackets the snapshot inside
+  `fightStart`; whichever carries the 5 ms as its worst call names the edge, and `loadout`'s worst
+  says whether it is the import string.
+- **`raceClock`, worst 3.11 ms** (mean 1.52 ms). Its `hud` share's worst is 2.57 ms (mean 1.09). Found
+  in the beat's redraw, and fixed: the chart's cooldowns were picked out of the fight's casts and sorted
+  on every beat, ten times a second, though the casts are read only once a second; they are now picked
+  once per cast read (or look change) and kept on the view. The redraw also laid every chart column
+  again on every beat (fixed by PF-CT-01). Still a spike by design, and now measured on its own: the
+  once-a-second cast read (`Casts.Live`, the fight's whole cast list built again), which `hudCasts`
+  brackets. The other spikes a beat can carry are first-time builds: a spell row's frame the first
+  time a fight draws that many rows (pooled after), and a new chart column every 2 s step (one frame,
+  once per column). `hudRender` against `hud` says whether the worst beat was the read or the redraw.
 
 ## Taking a capture
 

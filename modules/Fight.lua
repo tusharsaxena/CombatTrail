@@ -45,6 +45,7 @@ local Fight = {}
 NS.Fight = Fight
 
 local Secrets = NS.Secrets
+local Perf = NS.Perf
 local C = NS.Constants.FIGHT
 
 local STATE = { IDLE = "idle", COMBAT = "combat", SETTLING = "settling" }
@@ -63,6 +64,16 @@ local tickTimer, settleTimer
 local sealedTries = 0
 local lastScan = -math.huge
 local shareable        -- the session IDs an unbound fight may bind as shared (Fight.ShareSessions), or nil
+local ticking = false  -- the tick's scan runs: outside the fight watchers' perf bracket
+
+-- A fight edge said on the bus with its receivers bracketed as `key` (PF-CT-02: the Retail capture
+-- 20261210-125819's 5.08 ms worst `fight` call ran inside one of them, and the record could not say
+-- which): inside the watchers' `fight`, or at top level from the tick.
+local function sendEdge(key, msg)
+    local t0 = Perf.on and debugprofilestop()
+    NS.SendBus(msg, cur)
+    if t0 then Perf.Note(key, debugprofilestop() - t0, not ticking and "fight") end
+end
 
 local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Fight", fmt, ...) end
@@ -304,7 +315,7 @@ local function split(id, t)
     addSession(cur, id)
     debug("session %d split off: fight %s parked, fight %s started", id, old.id, cur.id)
     if NS.Meter.NewLiveFight then NS.Meter.NewLiveFight() end
-    NS.SendBus(NS.MSG.FIGHT_STARTED, cur)
+    sendEdge("fightStart", NS.MSG.FIGHT_STARTED)
 end
 
 local function adopt(id, t, via)
@@ -347,13 +358,17 @@ local function begin(t)
     debug("fight %s started at %.2f (session %s)", cur.id, t, tostring(cur.sessionID))
     setState(STATE.COMBAT)
     startTick()
-    NS.SendBus(NS.MSG.FIGHT_STARTED, cur)
+    sendEdge("fightStart", NS.MSG.FIGHT_STARTED)
     scan(t)
 end
 
 onTick = function()
     if isDown() or state ~= STATE.COMBAT or not cur then return end
-    if cur.sessionID == nil then scan(GetTime(), "tick") end
+    if cur.sessionID == nil then
+        ticking = true
+        scan(GetTime(), "tick")
+        ticking = false
+    end
     if not cur then return end
     NS.Meter.ShareLive(true)
     NS.SendBus(NS.MSG.FIGHT_TICK, cur)
@@ -422,7 +437,7 @@ local function heard(t)
     cur.lastUpdateT = t
     if cur.firstHitT == nil and cur.sessionID ~= nil then
         cur.firstHitT = t
-        NS.SendBus(NS.MSG.FIGHT_FIRST_HIT, cur)
+        sendEdge("firstHit", NS.MSG.FIGHT_FIRST_HIT)
     end
 end
 

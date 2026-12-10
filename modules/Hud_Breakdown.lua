@@ -22,6 +22,14 @@ local _, NS = ...
 -- THE SCROLL. Both fills take a plain row offset and a row count (modules/Hud_States.lua works them
 -- out from `hud.bars`, the window's room and the wheel), so the list never decides what is visible.
 --
+-- ONLY THE ROWS THAT CHANGED ARE PLACED (PF-CT-01, the owner's choice of 2026-12-10 over a slower
+-- refresh). A row stays bound to its slot from one beat to the next: it is anchored, striped, put in its
+-- mode, colored and shown again only when its slot changed (its index, its rank in the list, the
+-- player's or the pet's, the name column, the pixel size or the Appearance stamp). Its figures, all
+-- secret in combat and so impossible to compare, go to their setters on every beat. Its spell name and
+-- icon are looked up again only when its spell ID changed, which can be known only of a plain ID
+-- (Secrets.PlainNumber proves it plain before the one comparison); a secret ID is looked up every beat.
+--
 -- THE LOOK (modules/Hud_Appearance.lua, `hud.spells.*`) is applied once per Appearance stamp: the
 -- row height, the icons, the bar's texture and the player's and the pet's colors, the text's font
 -- (the share column too: the amount's color, face and flags, a little smaller).
@@ -31,6 +39,7 @@ NS.HudBreakdown = Breakdown
 
 local L = NS.L
 local Style = NS.Style
+local Secrets = NS.Secrets
 
 Breakdown.ROW_GAP = 2
 Breakdown.PAW = 12
@@ -217,10 +226,20 @@ function Breakdown.New(parent)
     return setmetatable({ parent = parent, pool = NS.Pool.New(), rows = {} }, List)
 end
 
+-- A released row forgets its slot and its spell, so the next fill places it in full.
+local function forget(row) row.spellID, row.slotI, row.plainID = nil, nil, nil end
+
 --- Release every row.
 function List:Clear()
-    NS.Pool.ReleaseAll(self.pool, function(row) row.spellID = nil end)
+    NS.Pool.ReleaseAll(self.pool, forget)
     self.rows = {}
+end
+
+-- Keep the rows a fill of `n` reuses, bound to their slots: a list growing or holding keeps every row;
+-- one shrinking lets them all go (the pool parks backward, so the next acquires hand back the same
+-- frames, placed again in full), which a live fight's list rarely does.
+function List:keep(n)
+    if #self.rows > n then self:Clear() end
 end
 
 --- The rows drawn now, in order (the suites read them: icon, bar, paw, name, amount, pct, isPet).
@@ -244,33 +263,57 @@ function Breakdown.Capacity(room)
     return math.max(0, math.floor((room + Breakdown.ROW_GAP) / Breakdown.Pitch()))
 end
 
--- One pooled row at index `i`, styled and in its mode.
+-- Whether `row` already stands in this slot, placed as it would be now (plain values only).
+local function sameSlot(row, i, rank, isPet, pct, px)
+    return row.slotI == i and row.slotRank == rank and row.slotPet == isPet and row.slotPct == pct
+        and row.slotPx == px and row.slotStamp == NS.HudAppearance.stamp
+end
+
+-- One pooled row at index `i`, styled and in its mode, placed only when its slot changed (the header's
+-- ONLY THE ROWS THAT CHANGED ARE PLACED).
 -- `rank`: the spell's place in the whole list (the offset plus `i`), which the stripe follows so its
 -- tint stays with its spell on the wheel; `i` when left out.
 function List:acquire(i, isPet, pct, rank)
     local parent = self.parent
-    local row = NS.Pool.Acquire(self.pool, function() return newRow(parent) end)
+    local row = self.rows[i] or NS.Pool.Acquire(self.pool, function() return newRow(parent) end)
+    self.rows[i] = row
+    isPet, rank = isPet and true or false, rank or i
     local px = NS.Compat.PixelSize(parent)
     restyle(row, px)
+    if sameSlot(row, i, rank, isPet, pct, px) then return row end
+    row.slotI, row.slotRank, row.slotPet, row.slotPct = i, rank, isPet, pct
+    row.slotPx, row.slotStamp, row.plainID = px, NS.HudAppearance.stamp, nil
     local _, pitch = Breakdown.Snapped(px)
     local y = -(i - 1) * pitch
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, y)
     row:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, y)
-    Style.Stripe(row.stripe, rank or i)
+    Style.Stripe(row.stripe, rank)
     local A = NS.HudAppearance
     setMode(row, A.On("hud.spells.icons"), isPet and A.On("hud.spells.paw"), pct)
     if isPet then row.paw:SetTexture(NS.Icon("ph:paw-print")) end
     local c = isPet and row.petLook or row.look
     row.bar:SetStatusBarColor(c.r, c.g, c.b, c.a)
-    row.isPet = isPet and true or false
+    row.isPet = isPet
     row:Show()
-    self.rows[i] = row
     return row
 end
 
 local function setIcon(row, id)
     if row.icon:IsShown() then row.icon:SetTexture(Breakdown.SpellIcon(id)) end
+end
+
+-- The row's spell name and icon: looked up again only when the ID changed, which only a plain ID can
+-- tell (a slot change forgets it); a secret one is looked up every time. `row.spellID` is the hover's
+-- handle either way.
+local function setSpell(row, id)
+    local plain = Secrets.PlainNumber(id)
+    if plain == nil or row.plainID ~= plain then
+        row.name:SetText(Breakdown.SpellName(id))
+        setIcon(row, id)
+        row.plainID = plain
+    end
+    row.spellID = id   -- tested for nil, never compared
 end
 
 -- The live entries in drawing order: the player's spells, then the pet's ({ spell, isPet }). A row
@@ -308,12 +351,15 @@ end
 --- @param offset number|nil  rows skipped from the top (default 0)
 --- @return number drawn
 function List:ShowLive(live, n, offset)
-    self:Clear()
-    if type(live) ~= "table" then return 0 end
+    if type(live) ~= "table" then
+        self:Clear()
+        return 0
+    end
     local entries, max = liveEntries(live), liveMax(live)
     -- The pet's name column: while a pet is out and a row carries a name to draw.
     local names = live.petOut == true
     offset = offset or 0
+    self:keep(math.max(0, math.min(n, #entries - offset)))
     for i = 1, n do
         local e = entries[offset + i]
         if not e then break end
@@ -321,7 +367,7 @@ function List:ShowLive(live, n, offset)
         local row = self:acquire(i, e.pet, names, offset + i)
         if max ~= nil then row.bar:SetMinMaxValues(0, max) end
         if s.total ~= nil then row.bar:SetValue(s.total) else row.bar:SetValue(0) end
-        row.name:SetText(Breakdown.SpellName(s.spellID))
+        setSpell(row, s.spellID)
         row.amount:SetText(NS.Format.Number(s.total))
         -- The meter's creature name, untouched (only `== nil` is asked of it): "" on the owner's rows.
         if names and s.creatureName ~= nil then row.pct:SetText(s.creatureName) else row.pct:SetText("") end
@@ -329,8 +375,6 @@ function List:ShowLive(live, n, offset)
             local c = row.petLook
             row.pct:SetTextColor(c.r, c.g, c.b, 1)
         end
-        setIcon(row, s.spellID)
-        row.spellID = s.spellID   -- a handle for the hover only: tested for nil, never compared
     end
     return #self.rows
 end

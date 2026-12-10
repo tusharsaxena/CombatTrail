@@ -256,6 +256,27 @@ test("preview: the first-run skin picker shows the HUD's sample in the skin, and
     assertFalse(NS.ResultsSource.IsMock())
 end)
 
+-- The owner's first-run ruling (PF-LK-04 of Ka0sAddonsCommonTasks docs/2026-12-10-PERF_FINDINGS_
+-- REMEDIATION): a new profile whose player just closes the skin picker wears the client's default,
+-- WoW Forever on Forever and Ka0s Default on Retail. This host's profile default is already
+-- Skin:DefaultSkin() (defaults/Profile.lua), so the library's settle (OptionsSkinPickerQueue minor 3)
+-- finds a skin stored and the close keeps it; the case pins that the close leaves it applied.
+test("preview: the first-run skin picker closed with no choice leaves the client's default skin", function()
+    local inst = T.load{ loginPicker = true, mutate = function(m) installPaint(m) end }
+    local NS, M = inst.NS, inst.mocks
+    local Skin = M.LibStub("LibKa0s-Skin-1.0")
+    local want = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" or "ka0s"
+    assertEqual(Skin:DefaultSkin(), want, "the client's default skin")
+    local f = NS.Helpers.SkinPicker(NS.SkinPickerSpec())
+    assertTrue(f ~= nil and f.close ~= nil, "the first-run picker is up, with its close control")
+    f.close:__fire("OnClick")
+    assertTrue(NS.db.profile.skin.pickerSeen, "the player's close marks the picker seen")
+    local _, stored = NS.SkinChoice()
+    assertEqual(stored, want, "the stored skin is the client's default")
+    local _, worn = Skin:GetChoice("CombatTrail")
+    assertEqual(worn, want, "the worn skin is the client's default")
+end)
+
 -- ── the sample Combat Sequence (owner feedback round 4, R4-CT-01) ───────────────────────────────
 
 -- The shown rows' Event cells of a table view, top down.

@@ -82,6 +82,23 @@ test("chart: unchanged cooldown icons are not laid again on the next ticks", fun
     assertEqual(iconIDs(chart), WRATH .. "," .. WRATH, "a new cast lays them again")
 end)
 
+test("chart: the cooldowns are picked out and sorted once per cast read, not on every beat (PF-CT-02)", function()
+    local inst, meter, Hud = H.fresh({ mutate = function(m) m.__baseCooldowns[WRATH] = 120000 end })
+    H.start(inst, meter, 1, FIGHT, 10)
+    H.cast(inst, 11.5, "player", WRATH)
+    H.tick(inst, 11.75, 13)
+    local Chart, picks = inst.NS.HudChart, 0
+    local cooldowns = Chart.Cooldowns
+    Chart.Cooldowns = function(...) picks = picks + 1; return cooldowns(...) end
+    local reads, read = 0, inst.NS.Casts.Live
+    inst.NS.Casts.Live = function(...) reads = reads + 1; return read(...) end
+    H.tick(inst, 13.25, 16)
+    Chart.Cooldowns, inst.NS.Casts.Live = cooldowns, read
+    assertTrue(reads >= 2, "the casts were read again (Hud.CAST_READ)")
+    assertEqual(picks, reads, "one pick per read, however many beats ran between them")
+    assertEqual(iconIDs(chartOf(Hud, "live")), tostring(WRATH), "the icon still drawn")
+end)
+
 test("chart: the HUD and the slices share one live read on a boundary tick", function()
     local inst, meter = H.fresh()
     H.start(inst, meter, 1, FIGHT, 10)
@@ -134,6 +151,33 @@ test("chart: live columns are the slices, scaled to the best's player damage", f
     local ocols = chartOf(Hud, "over"):Columns()
     _, max = ocols[1]:GetMinMaxValues()
     near(max, 40000 * inst.NS.HudChart.HEADROOM)
+end)
+
+test("chart: a beat that moves no column lays none again (PF-CT-01)", function()
+    local inst, meter, Hud = H.fresh()
+    H.whole(inst, meter, 1, FIGHT, 10, 40)
+    meter.SetSession(2, FIGHT)
+    H.enter(inst, 100)
+    H.run(inst, 100.25)
+    H.hit(inst, 101, 2)
+    H.tick(inst, 101.25, 103)
+    local chart = chartOf(Hud, "live")
+    local cols = chart:Columns()
+    assertEqual(#cols, 20, "the best's 40 s: one column per 2 s step")
+    local moved = 0
+    for _, col in ipairs(cols) do
+        local clear = col.ClearAllPoints
+        col.ClearAllPoints = function(...) moved = moved + 1; return clear(...) end
+    end
+    local plot, plotMoved = chart.plot, 0
+    local setPoint = plot.SetPoint
+    plot.SetPoint = function(...) plotMoved = plotMoved + 1; return setPoint(...) end
+    H.tick(inst, 103.25, 106)
+    assertEqual(moved, 0, "the same count, width and height: the columns stay where they are")
+    assertEqual(plotMoved, 0, "and the plot is not anchored again")
+    H.setHud(inst, "width", inst.NS.db.profile.hud.width + 40)
+    H.tick(inst, 106.25, 106.5)
+    assertTrue(moved > 0, "a wider window lays them again")
 end)
 
 test("chart: with no best the scale is the live total itself, and no line", function()
