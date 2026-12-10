@@ -306,7 +306,7 @@ test("slash: library absent, /ct still answers, and enable/disable still land", 
     local NS, M = inst.NS, inst.mocks
     M.__resetPrinted()
     NS.Slash:OnSlash("version")
-    assertTrue(anyLine(M, "0.1.0"))
+    assertTrue(anyLine(M, "2.0.0"))
     NS.Slash:OnSlash("disable")
     assertEqual(NS.db.profile.general.enabled, false)
     assertTrue(NS.IsDisabled(), "the written-through switch still took the hold")

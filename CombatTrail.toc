@@ -2,7 +2,7 @@
 ## Title: Ka0s Combat Trail
 ## Notes: Your casts as a scrolling trail, a live DPS HUD on every fight, and a history of your fights.
 ## Author: add1kted2ka0s
-## Version: 0.1.0
+## Version: 2.0.0
 ## IconTexture: Interface\AddOns\CombatTrail\media\logos\combattrail.logo.128.tga
 ## SavedVariables: CombatTrailDB, CombatTrailPerfDB
 ## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI

@@ -19,5 +19,5 @@ NS.SLASH_CMD = "/" .. NS.SLASH
 
 -- What NS.version reads when the TOC cannot be asked (a library-absent load, the headless harness
 -- without metadata). core/EnvSetup.lua replaces NS.version with the TOC's own value at load.
-NS.FALLBACK_VERSION = "0.1.0"
+NS.FALLBACK_VERSION = "2.0.0"
 NS.version = NS.FALLBACK_VERSION

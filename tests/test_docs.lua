@@ -105,7 +105,7 @@ test("docs: README carries the fixed bug-report body and the first version row",
     }, "\n")
     assertTrue(contains(s, body), "the Reporting a bug section is not the fixed body")
     assertTrue(contains(s, "| Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |"))
-    assertTrue(contains(s, "| 0.1.0 | Unreleased | - "), "the version history's first row")
+    assertTrue(contains(s, "| 2.0.0 | 2026-12-10 | - "), "the version history's first row")
     assertTrue(contains(s, "https://github.com/tusharsaxena/CombatTrail/issues"))
 end)
 

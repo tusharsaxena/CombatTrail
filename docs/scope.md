@@ -33,7 +33,7 @@ the spec (`superpowers/specs/2026-11-10-combat-trail-design.md`, §1 and §2).
 | Per-hit damage or healing in the Combat Sequence | No event an addon may hear gives the player's own hits with their amounts (`COMBAT_LOG_EVENT_UNFILTERED` is protected); `UNIT_COMBAT` reports only what the player takes, so its hit and heal rows went (CSEQ-1) |
 | Live percentages, sorting, or a live "ahead by" number on the HUD | In combat the meter's values are secret: an addon may copy them into a widget but not do arithmetic or comparisons on them |
 | Keep a stored fight's damage chart past the session | The chart's samples are secret in combat and are never persisted |
-| Lanes for target, focus or party members | v0.1.0 has the Player and Pet lanes only; more lanes are issue #1 |
+| Lanes for target, focus or party members | v2.0.0 has the Player and Pet lanes only; more lanes are issue #1 |
 | Create new lanes | The lane picker selects between the two fixed lanes |
 | Other players' damage (group or raid meters) | A personal tool; Details and Blizzard's meter already do this |
 | Import CastTrail's settings | CastTrail was a throwaway; Combat Trail starts from its own defaults |
