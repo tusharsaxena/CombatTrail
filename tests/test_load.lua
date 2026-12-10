@@ -15,7 +15,7 @@ test("load: the identity constants", function()
     assertEqual(T.NS.BRAND, "Ka0s Combat Trail")
     assertEqual(T.NS.SLASH, "ct")
     assertEqual(T.NS.SLASH_LONG, "combattrail")
-    assertEqual(T.NS.version, "0.1.0")
+    assertEqual(T.NS.version, "2.0.0")
 end)
 
 test("load: NS.db.profile exists after OnInitialize, with the defaults' sub-tables", function()

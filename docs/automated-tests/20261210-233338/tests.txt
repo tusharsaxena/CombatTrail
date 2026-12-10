@@ -1,0 +1,1973 @@
+  PASS  load: NS is the AceAddon object named CombatTrail
+  PASS  load: the identity constants
+  PASS  load: NS.db.profile exists after OnInitialize, with the defaults' sub-tables
+  PASS  load: the core seams are published
+  PASS  load: NS.Compat.ClientKey() follows the kit profile
+  PASS  load: NS.Compat.ClientKey() is retail on a retail mock and forever on a forever mock
+  PASS  load: NS.Compat.ForClient keeps a declared feature on its clients only
+  PASS  load: NS.Print tags its line with the chat prefix
+  PASS  load: the library-absent load still loads and initializes
+  PASS  load: the settings stamp is 12 and the fight record's format is 6
+  PASS  load: a schema 1 store loads empty at the current version, keeping the account's other state
+  PASS  load: a store already at version 2 keeps its fights
+  PASS  load: a fresh install runs step 2 harmlessly
+  PASS  load: step 5 drops the Combat Log's retired keys in every profile, and keeps the rest
+  PASS  load: step 6 drops the HUD's auto-grow and the log window's attached state in every profile
+  PASS  load: step 7 carries each profile's lock to the lanes' own, so no lanes unlock by surprise
+  PASS  load: step 8 drops the Combat Sequence's retired keys in every profile, and keeps the rest
+  PASS  load: step 9 moves each profile's log to sequence, and its Results fold with it
+  PASS  load: a profile at schema 5 runs steps 6 to 10 in order and ends with no log
+  PASS  load: step 10 pins 390 wide on each stored profile that keeps no width, so only new profiles start at 260
+  PASS  load: step 10 keeps a 260 the player chose under the old default, active or not (R4-REV)
+  PASS  load: step 11 carries the Combat Sequence's Open when a fight starts to the DPS HUD's (LG22)
+  PASS  load: step 12 drops the Combat Sequence's who colors (LG27)
+  PASS  load order: the runner loaded exactly the TOC's files, in the TOC's order
+  PASS  load order: the locale and the namespace come first, the AceAddon promotion after the printer
+  PASS  load order: the hearthstones and the defaults load before the ignore list, and the race before the recorder
+  PASS  load order: every derived path exists on disk
+  PASS  load order: no libs/ path leaked into the addon's own list
+  PASS  libs/LibKa0s is the LibKa0s release CLAUDE.md says this addon bundles
+  PASS  tests/_kit is the test kit that shipped with that release
+  PASS  the automated-test runner is recorded executable (100755)
+  PASS  settings: the pages register in the panel's order, General first and Profiles last
+  PASS  settings: every page is a subcategory under its player-facing name
+  PASS  settings: every page renders without printing
+  PASS  settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings
+  PASS  settings: Master controls carries no extras; the lanes' lock and the HUD's in-combat row are drawn on their own pages
+  PASS  settings: general.enabled round-trips through /ct set and /ct get
+  PASS  settings: general.locked round-trips through /ct set and /ct get
+  PASS  settings: general.testMode round-trips through /ct set and /ct get
+  PASS  settings: general.simMode round-trips through /ct set and /ct get
+  PASS  settings: general.hudInCombat round-trips through /ct set and /ct get
+  PASS  settings: general.minimap.shown round-trips through /ct set and /ct get
+  PASS  settings: general.debug round-trips through /ct set and /ct get
+  PASS  settings: general.fontScale round-trips through /ct set and /ct get
+  PASS  settings: the minimap row stores LibDBIcon's own hide key in the global store
+  PASS  settings: general.enabled false stands the addon down, true stands it up
+  PASS  settings: the session rows never reach the profile
+  PASS  settings: a stored write announces SETTINGS_CHANGED with its path
+  PASS  settings: the schema validates against the defaults
+  PASS  settings: Reset all settings puts every general row back
+  PASS  settings: library absent, the pages register nothing and the switch still writes
+  PASS  flow report: every tab of every settings page renders with no options-ui-§7 report
+  PASS  confirm combat: in combat each press opens no popup, and the library's notice prints once
+  PASS  confirm combat: an accept that arrives in combat writes nothing
+  PASS  confirm combat: out of combat each accept runs as before
+  PASS  confirm combat: a /ct resetall popup accepted in combat still resets
+  PASS  disabled 1: enabled, the addon registers something and shows something
+  PASS  disabled 2+3: disabling through the write seam leaves NO registration behind
+  PASS  disabled 2+3: /ct disable takes the same route and leaves nothing registered
+  PASS  disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms
+  PASS  disabled 5: every window that was shown is hidden, refused at the source
+  PASS  disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
+  PASS  disabled 7: every verb answers while disabled; a feature verb answers exactly one refusal line
+  PASS  disabled 8: launcher clicks and the key bindings write nothing and show nothing
+  PASS  disabled 9: re-enabling restores the set FROM CURRENT STATE, not a snapshot
+  PASS  disabled 10: releasing ONE hold does not resurrect an addon the other holds down
+  PASS  disabled: the skin notice's combat retry is canceled by the stand-down and writes nothing
+  PASS  disabled: after a stand-up the skin notice's combat retry can arm again
+  PASS  disabled: the skin notice's combat retry claims the notice once combat ends
+  PASS  disabled: the skin notice's retry is the library's SkinNoticeArm on an AceTimer
+  PASS  disabled: a next-frame settle armed before the stand-down is canceled and never runs
+  PASS  disabled: a next-frame settle runs once, a frame later, while standing up
+  PASS  disabled: no authored file arms a bare C_Timer.After but the panel's drag throttle
+  PASS  disabled: no authored frame carries a non-unit event registration
+  PASS  parity: the degraded load is the library-absent load, and it initializes and answers /ct
+  PASS  parity: the DebugLog stub carries every member this addon calls
+  PASS  parity: the Perf stub carries every member this addon reads
+  PASS  parity: the Pool stub carries every member this addon calls
+  PASS  parity: the Launcher stub carries every member this addon calls
+  PASS  parity: the Lifecycle stub carries the live latch's surface
+  PASS  parity: the Slash stub carries every member this addon calls
+  PASS  parity: the Bus stub carries the record's surface
+  PASS  parity: the Sim stub carries the seam's surface
+  PASS  parity: the Core seam carries every member this addon reads
+  PASS  parity: the Widgets seam carries every member this addon calls
+  PASS  parity: the Media and Env seams carry every member this addon calls
+  PASS  parity: the Toast stub carries the live instance's surface
+  PASS  parity: the Callout stub answers every member a live call-out has (Retail)
+  PASS  parity: the Options stub carries every Helpers member this addon calls
+  PASS  slash: help lists every verb spec §8 names
+  PASS  slash: help lists every COMMANDS verb this client has, in order
+  PASS  slash: an unknown verb says so and prints the help
+  PASS  slash: bare /ct opens the settings panel
+  PASS  slash: /ct and /combattrail are both registered on the one dispatcher
+  PASS  slash: disable and enable write general.enabled through the seam
+  PASS  slash: a feature verb refuses with the one line while disabled; settings verbs still answer
+  PASS  slash: disabled, each feature verb answers one refusal line; lane, ignore and dummy still act
+  PASS  slash: under the perf hold alone a feature verb answers the capture line
+  PASS  slash: lock and unlock write general.locked
+  PASS  slash: lock and unlock leave the lanes alone; lanes lock|unlock|toggle move them alone
+  PASS  slash: the help says lock is the HUD's and the windows' and lanes is the lanes'
+  PASS  slash: /ct sequence and /ct log reach the one handler, for every sub-verb
+  PASS  slash: help lists sequence, naming /ct log in its line, and no log row of its own
+  PASS  slash: with the Combat Sequence off, the verb says so
+  PASS  slash: test turns test mode on and off
+  PASS  slash: `debug on`/`off` flip the session flag; bare `debug` toggles only the window
+  PASS  slash: `resetall` asks first, through the one popup
+  PASS  slash: a verb whose feature is not built yet says so in one line
+  PASS  slash: the stub's live-verb set is the library's LIVE_VERBS
+  PASS  slash: the stub's refusal format is byte-equal to the live library's
+  PASS  slash: library absent, /ct still answers, and enable/disable still land
+  PASS  launcher: the menu carries Enabled, Locked, Test mode, Sim mode and Show window
+  PASS  launcher: the menu's toggles are the slash verbs' handlers
+  PASS  lane casts: both lanes carry spec §4's defaults
+  PASS  lane casts: delve and arena exist only on Retail (clients-§4)
+  PASS  lane casts: the client's seed list is picked once (forever profile uses Forever seed list)
+  PASS  lane casts: player cast pushes to player lane
+  PASS  lane casts: pet cast pushes to pet lane
+  PASS  lane casts: same castGUID twice pushes once
+  PASS  lane casts: the dedupe memory stays bounded
+  PASS  lane casts: ignored spellID (6603) does not push
+  PASS  lane casts: an unignored seed (stored false) pushes again
+  PASS  lane casts: per-lane ignore list is independent
+  PASS  lane casts: secret spellID still pushes with texture, no raise
+  PASS  lane casts: a texture lookup that raises still pushes, with no texture
+  PASS  lane casts: secret castGUID skips dedupe
+  PASS  lane casts: interrupted cast that had a start pushes with interrupted=true
+  PASS  lane casts: a failed cast that had a start pushes with interrupted=true
+  PASS  lane casts: instant cast failure does not push
+  PASS  lane casts: a cast that started and succeeded pushes once, not interrupted
+  PASS  lane casts: a failed press during another cast does not mark the cast in flight
+  PASS  lane casts: the interrupt mark can be turned off per lane
+  PASS  lane casts: a secret castGUID's interrupt pushes when a cast was in flight
+  PASS  lane casts: pet lane with no pet: PetName() is nil and label falls back
+  PASS  lane casts: a secret pet name reads as no name
+  PASS  lane casts: both lanes on registers the cast events for player and pet only
+  PASS  lane casts: a lane turned off drops its unit, both off registers nothing
+  PASS  lane casts: general.enabled off drops every registration, on rebuilds them
+  PASS  lane casts: a disabled login registers nothing
+  PASS  lane casts: a listener hears every cast the lanes' rules keep, whatever each lane shows
+  PASS  lane casts: the log names each registration rebuild and the stand-down
+  PASS  lane casts: an event the client refuses is logged once
+  PASS  lane casts: a cast a guard keeps off a lane is logged once per guard
+  PASS  lane casts: a secret START then a secret FAILED pushes nothing
+  PASS  lane casts: a secret START, SUCCEEDED, then INTERRUPTED pushes the cast once, clean
+  PASS  lane casts: a listener that raises costs neither the lane its push nor the next listener
+  PASS  lane layout: left puts the newest icon at the right edge (age 0 -> x 452)
+  PASS  lane layout: left scrolls 40 px a second (age 6 -> x 212)
+  PASS  lane layout: right puts the newest at the left edge and scrolls right (age 6 -> x 240)
+  PASS  lane layout: up and down mirror left and right on y (TOPLEFT offsets, down is negative)
+  PASS  lane layout: an unknown direction reads as left
+  PASS  lane layout: an icon is expired once it has scrolled the whole lane
+  PASS  lane layout: a cast close behind the newer one is pushed one icon plus spacing away
+  PASS  lane layout: alpha is 1 before the fade and 0.5 halfway through it (fade 0.2)
+  PASS  lane layout: fade 0 keeps every icon opaque until it leaves
+  PASS  lane layout: TickOffsets with a 1.5 s GCD gives 8 offsets in 60 px steps
+  PASS  lane layout: TickOffsets with a 1 s step gives 12, and nothing for a step of 0 or nil
+  PASS  lane layout: TickStep reads the spacing setting and the haste
+  PASS  lane layout: LaneSize is length by icon, plus the padding, turned for up and down
+  PASS  lane render: a push shows one icon with the cast's texture
+  PASS  lane render: the pool reuses frames after expiry
+  PASS  lane render: OnUpdate is armed while icons show and nil once the lane is empty
+  PASS  lane render: OnUpdate moves the icon and fades it
+  PASS  lane render: Clear empties the lane and disarms OnUpdate
+  PASS  lane render: the icons a lane holds stay bounded however fast casts arrive
+  PASS  lane render: a cast LaneCasts hears reaches the lane over the bus
+  PASS  lane render: a lane switched off hides and takes no push
+  PASS  lane render: stand-down clears and hides every lane; stand-up shows them again
+  PASS  lane render: Apply restyles the border color on live icons
+  PASS  lane render: icon size and zoom follow Apply
+  PASS  lane render: an interrupted item shows the ✕ mark, a clean one does not
+  PASS  lane render: a long base cooldown glows, cached per spellID
+  PASS  lane render: a secret base cooldown is never compared or cached, and nothing raises
+  PASS  lane render: glowMinCD sets the bar and glowLongCD off never glows
+  PASS  lane render: a secret texture goes to SetTexture untouched, and nothing raises
+  PASS  lane render: the tooltip is wired only while `tooltip` is on
+  PASS  lane render: stack folds a repeat of the newest cast into one icon with a count
+  PASS  lane render: showName writes the spell's name under the icon
+  PASS  lane render: ticks follow the spacing setting and switch off
+  PASS  lane render: haste-adjusted ticks read UnitSpellHaste out of combat
+  PASS  lane render: the size follows width, icon size, padding and direction
+  PASS  lane render: the label reads You, and the pet's name or a dimmed Pet
+  PASS  lane render: background and now line follow their switches
+  PASS  lane render: icon levels stay within laneLevel+1..laneLevel+8 after 500 pushes
+  PASS  lane render: the newest icon has the highest level in the band
+  PASS  lane render: lane uses its configured strata (default LOW) and Apply moves live icons with it
+  PASS  lane render: no absolute SetFrameLevel call (every level is the lane's plus a LAYERS offset)
+  PASS  lane render: the skin draws each color while its companion is on, the swatch once it is off
+  PASS  lane render: a class color comes before the skin's
+  PASS  lane render: the label's From skin flags resolve through the skin's outline
+  PASS  lane render: the label draws the skin's label color while its companion is on
+  PASS  lane render: a skin switch repaints a live lane
+  PASS  lane render: the background draws the skin's bar texture while its companion is on (SD-SK-CT.5)
+  PASS  lane render: the tick and now line colors follow the skin while their companions are on (SD-SK-CT.6)
+  PASS  lane render: an icon's count and name are HUD text: the skin's outline and text color (SD-SK-CT.7)
+  PASS  lane render: a skin's border styles draw the edges while their companions are on
+  PASS  lane render: a skin switch repaints the interrupt mark on a live icon
+  PASS  lane render: haste ticks keep the last plain haste in combat and never read it there
+  PASS  lane render: the spell names under the icons use the label's face, the skin's while it is on
+  PASS  lane render: Count answers a lane's live icons without building it
+  PASS  lane anchor: free mode uses saved point
+  PASS  lane anchor: dock pet under player follows player
+  PASS  lane anchor: a side-by-side dock puts the gap on the x axis
+  PASS  lane anchor: a docked lane follows a host docked later in the build order
+  PASS  lane anchor: dock cycle (player→pet while pet→player) is refused and prints once
+  PASS  lane anchor: a dock to itself or to a lane switched off falls back to free
+  PASS  lane anchor: a lane at its fallback place sits on screen, x and y from the CENTER
+  PASS  lane anchor: leaving dock mode for free moves a TOP under BOTTOM point to CENTER
+  PASS  lane anchor: dragging a lane at its fallback place keeps its dock point
+  PASS  lane anchor: the unit frame list names each supported addon, Blizzard's last
+  PASS  lane anchor: unit-frame mode picks the first existing frame in order
+  PASS  lane anchor: a frame named by the player wins over the list
+  PASS  lane anchor: a forbidden frame is skipped
+  PASS  lane anchor: missing frame falls back to free and prints one diagnostic
+  PASS  lane anchor: a unit frame missing at login is looked for again on entering the world
+  PASS  lane anchor: switching to unit-frame mode makes the strata Match host
+  PASS  lane anchor: leaving free mode moves a CENTER-to-CENTER point to TOP under BOTTOM
+  PASS  lane anchor: strata follows host when strata="HOST"
+  PASS  lane anchor: explicit strata (e.g. LOW) overrides the host in unit-frame mode
+  PASS  lane anchor: level offset adds to the relative base
+  PASS  lane anchor: a secret host strata or level is never used
+  PASS  lane anchor: Edit Mode shows each lane's overlay and closing it hides them
+  PASS  lane anchor: the overlay's label takes the skin's Font outline (SD-SK-CT.8)
+  PASS  lane anchor: the lanes' own lock keeps Edit Mode from showing the overlay, the HUD's does not
+  PASS  lane anchor: /ct lanes unlock shows the overlay and /ct lanes lock hides it
+  PASS  lane anchor: an unlocked lane shows even when its visibility says never
+  PASS  lane anchor: the overlay is chrome over the icon band, mouse-live at MEDIUM or above
+  PASS  lane anchor: dragging a free lane saves its place
+  PASS  lane anchor: Edit Mode closing under a drag still saves the place
+  PASS  lane anchor: a docked lane is not dragged on its own
+  PASS  lane anchor: ResetPosition puts both lanes back where they started
+  PASS  lane anchor: stand-down drops the Edit Mode callbacks and hides the overlay
+  PASS  lane anchor: a place saved with no schema row builds the table it writes into
+  PASS  lane anchor: a delve reads as none on WoW Forever, whatever the client says (clients-§4)
+  PASS  lane visibility: show always shows in and out of combat
+  PASS  lane visibility: show never hides everywhere
+  PASS  lane visibility: show combat shows only in combat
+  PASS  lane visibility: show combatOrTarget shows in combat or with a target
+  PASS  lane visibility: an unknown show mode reads as always
+  PASS  lane visibility: hideAfter keeps a combat lane up for N seconds after combat
+  PASS  lane visibility: each where key maps its instance type
+  PASS  lane visibility: a scenario outside a delve counts as the open world
+  PASS  lane visibility: a delve is its own where key on Retail
+  PASS  lane visibility: forever: delve/arena keys absent from the defaults the Lanes page reads
+  PASS  lane visibility: mounted, vehicle, pet battle and resting each hide while their rule is on
+  PASS  lane visibility: the hide rules' defaults (mounted, vehicle and pet battle on; resting off)
+  PASS  lane visibility: Alpha follows alphaCombat and alphaOOC
+  PASS  lane visibility: Context reads the client
+  PASS  lane visibility: a lane set to never hides, and back to always shows
+  PASS  lane visibility: a combat lane shows on PLAYER_REGEN_DISABLED and hides hideAfter seconds after
+  PASS  lane visibility: combatOrTarget follows PLAYER_TARGET_CHANGED
+  PASS  lane visibility: mounting hides the lane through PLAYER_MOUNT_DISPLAY_CHANGED
+  PASS  lane visibility: a vehicle hides the lane through UNIT_ENTERED_VEHICLE
+  PASS  lane visibility: a pet battle hides the lane until it closes
+  PASS  lane visibility: resting hides the lane once hideResting is on
+  PASS  lane visibility: a where key switched off hides the lane on ZONE_CHANGED_NEW_AREA
+  PASS  lane visibility: the lane's alpha follows combat
+  PASS  lane visibility: a cast on a hidden lane is dropped
+  PASS  lane visibility: hiding a lane clears its icons and its OnUpdate
+  PASS  lane visibility: the first cast of a pull shows a combat lane before PLAYER_REGEN_DISABLED
+  PASS  lane visibility: UNIT_PET refreshes the pet lane's label
+  PASS  lane visibility: events are registered only while some lane uses their rule
+  PASS  lane visibility: a lane set to never or switched off needs no event
+  PASS  lane visibility: stand-down drops every registration and the hide-after timer
+  PASS  lanes page: all seven tabs exist, General first and Ignored spells last
+  PASS  lanes page: every lane setting has a row for each lane
+  PASS  lanes page: switching dropdown rebinds every control to lanes.pet.*
+  PASS  lanes page: the General tab draws Both lanes first, then Lane, then the acts, and one lock
+  PASS  lanes page: a pick keeps the open tab
+  PASS  lanes page: copy from player copies everything but anchor and label
+  PASS  lanes page: reset lane restores defaults for that lane only
+  PASS  lanes page: forever profile: no delve or arena rows on the Visibility tab
+  PASS  lanes page: vehicle and pet battle hides are Retail-only rows
+  PASS  lanes page: Size and position has Frame strata (BACKGROUND to HIGH, + Match host in unit-frame mode) and Frame level 0-50
+  PASS  lanes page: the dock gap and the frame name show only in the modes that use them
+  PASS  lanes page: ignore tab add by ID, by name, remove, reset to seed
+  PASS  lanes page: slash: /ct lane pet off disables the pet lane
+  PASS  lanes page: slash: /ct ignore add 2649 pet
+  PASS  lanes page: the lane and ignore verbs answer while the addon is disabled
+  PASS  lanes page: the page's Defaults resets both lanes and their ignore lists
+  PASS  lanes page: preview fills the picked lane with sample casts
+  PASS  lanes page: a Use class color companion draws the player's class color
+  PASS  lanes page: the words follow options-ui-§16/§21 and frame-layering-§1
+  PASS  lanes page: every pixel row says (px) (options-ui-§21 Units)
+  PASS  lanes page: the three texture pickers offer Flat, so the flat default stays pickable
+  PASS  lanes page: the Frame level tooltip says lanes at one level mix their icons (frame-layering-§3)
+  PASS  lanes link: off by default; on, the Pet lane reads the Player lane's look but keeps its own place
+  PASS  lanes link: a linked Pet lane follows the Player lane's Visibility
+  PASS  lanes link: the Pet lane's tabs show only the rows it keeps while linked, with a note
+  PASS  lanes link: Copy from Player lane gives the Pet lane its own copy and unlinks it
+  PASS  probe: report runs with no C_DamageMeter
+  PASS  probe: the enemy view lists each enemy's every field (issue #6's feasibility)
+  PASS  probe: the spell color curve section says when the client has no curve API
+  PASS  probe: the spell color curve maps a plain pet ID and a plain other ID to their colors
+  PASS  probe: each sample runs the formatter trial and the color curve on what the HUD draws
+  PASS  probe: report lists the 8 functions with mock meter
+  PASS  probe: a function the client lacks is named
+  PASS  probe: a meter call that raises is reported, never raised
+  PASS  probe: secret values reported as <secret>, never tostring'd
+  PASS  probe: the report is written to the debug console in one chat line
+  PASS  probe never registers COMBAT_LOG_EVENT_UNFILTERED
+  PASS  probe: in-combat samples recorded via kit combat toggle
+  PASS  probe: a second /ct probe after the fight reports without arming again
+  PASS  probe: start in combat takes the +5 s sample now
+  PASS  probe: start resets the counts and samples; stop disarms
+  PASS  probe: an unknown word answers the usage line
+  PASS  probe: cast secrecy counts, in and out of combat, player and pet
+  PASS  probe: pet is separate source: yes
+  PASS  probe: pet is separate source: no while the pet's own source is empty
+  PASS  probe: pet is separate source: no while the player's source holds the pet's spells
+  PASS  probe: pet is separate source: unknown with no pet, or while the values are secret
+  PASS  probe: each sample with a pet out counts the pet's rows in the player's source and their secrecy
+  PASS  probe: no pet out: the samples carry no pet-rows line
+  PASS  probe: pace pet-fill anchor check builds hidden bars and reports ok
+  PASS  probe: pace pet-fill anchor reports a SetPoint that raised
+  PASS  probe: stand-down drops its registrations; stand-up brings them back while armed
+  PASS  probe: nothing is registered until the probe is armed
+  PASS  probe: Disarm and a fresh Arm cancel the samples still pending
+  PASS  probe: a plain /ct probe in combat schedules the +5 s sample, one per combat
+  PASS  probe: a function the client lacks reads missing, not raised
+  PASS  probe: the pet verdict says it cannot see double counting
+  PASS  probe: forever: the report dumps every talent API's answer and the tree it picks
+  PASS  probe: forever: missing or secret talent answers never raise
+  PASS  probe: forever: a talent read that raises prints one line and the rest of the report
+  PASS  probe: retail: no talent-tree section (clients-§4)
+  PASS  meter: the stat and session constants come from the client enum
+  PASS  meter: without the enum, the documented values stand and the enemy view is unread
+  PASS  meter: PET_SEPARATE is the spec §12 seam, true out of the box
+  PASS  meter: IsAvailable passes Blizzard's reason through, and answers on a client without the API
+  PASS  meter: SessionIDs and HasSession track the client's list by plain ID, in combat too
+  PASS  meter: SessionAfter answers the first session that appeared at or after t
+  PASS  meter: SessionIDs says whether the read succeeded, so a raise is not a reset
+  PASS  meter: SessionsAfter answers every session since t, oldest first, from a list already read
+  PASS  meter: SessionAfter reads IDs mid-combat and forgets a session the client dropped
+  PASS  meter: a stand-down forgets the baseline; the stand-up primes it again
+  PASS  meter: ResolvePet answers the pet's GUID, nil with no pet, and remembers the last plain one
+  PASS  meter: ReadLive returns opaque player and pet tables
+  PASS  meter: ReadLive with no pet GUID returns pet=nil
+  PASS  meter: ReadLive with a pet the meter has no source for returns pet=nil (Retail)
+  PASS  meter: ReadLive reads the Current session, or one session by ID
+  PASS  meter: ReadLive answers no sources with no session, and nil with no API or a raising client
+  PASS  meter: the player's live DPS rungs: the source, the local row, the Dps type, else nil
+  PASS  meter: the rung that served is logged once per fight, under the Meter tag
+  PASS  meter: ReadFinal merges player+pet totals and marks isPet
+  PASS  meter: ReadFinal with no pet is the player alone
+  PASS  meter: ReadFinal reads the pet that fought after it was dismissed
+  PASS  meter: an opaque pet GUID reaches the client untouched and is never remembered
+  PASS  meter: ReadFinal returns nil while values are secret
+  PASS  meter: ReadFinal of a missing session, a raising client or no API answers nil and a reason
+  PASS  meter: ReadFinal with no damage of the player's is a zero result, not an error
+  PASS  meter: amountPerSecond nil → dps computed as total/duration in ReadFinal
+  PASS  meter: an empty pet source falls back to tagging the pet's spells in the player's
+  PASS  meter: a folded source's rows the meter names a creature on are the pet's, Auto Attack too
+  PASS  meter: the pet with no cast set yet still splits by creature name
+  PASS  meter: ReadLive flags a row the meter plainly names a creature on; a secret name says nothing
+  PASS  meter: a creature name still secret after combat seals the record read
+  PASS  meter: forever: plain live rows split the pet's figure out of the player's
+  PASS  meter: forever: a secret live read leaves the merged figure and marks the Pet row's dash
+  PASS  meter: forever: a plain total with no rate splits the damage and leaves both rates nil
+  PASS  meter: forever: the cast set names a pet row live; Auto Attack stays the owner's by the set
+  PASS  meter: forever: a pet out with no rows of its own yet reads a plain 0
+  PASS  meter: no pet out and no pet rows: no Pet part and no dash, on either client
+  PASS  meter: forever: the pet gone mid-fight keeps the split, the Pet figure and no dash
+  PASS  meter: forever: the cast set still names the pet's rows once the pet is gone
+  PASS  meter: forever: the slices' player series stays the player's part when the pet goes
+  PASS  meter: forever: an unreadable row refuses the split: a dash, the merged figure
+  PASS  meter: forever: an unreadable row list refuses the split rather than a confident Pet 0
+  PASS  meter: retail: the folded rows are never split live (the pet's own source is the figure)
+  PASS  meter: FOLDS_PET is this client's: WoW Forever folds, Retail does not
+  PASS  meter: PET_SEPARATE=false path tags by cast set
+  PASS  meter: ReadEnemies sorts by damage taken
+  PASS  meter: ReadEnemies is empty with a reason while sealed, missing or without the enum
+  PASS  meter: modules/Meter.lua is the only file that reads C_DamageMeter
+  PASS  meter: Call reports a missing function and a raising one without throwing
+  PASS  meter: ReadFinal keeps the player's part when only the pet's read raises
+  PASS  format: a plain fractional DPS abbreviates in Lua, never through the client formatter
+  PASS  format: a secret goes to a formatter that passes both checks
+  PASS  format: a formatter that renders a fraction raw fails the check, and the next constructor answers
+  PASS  format: a client formatter that is a userdata, not a table, is still used (WoW Forever, 2026-11-11)
+  PASS  format: a rule formatter refusing the ladder serves whole numbers, never a raw fraction
+  PASS  format: a secret with no trusted formatter goes to AbbreviateNumbers
+  PASS  format: a secret with no client formatter at all is handed back untouched
+  PASS  format: a secret the client formatter answers with a secret string goes to SetText untouched
+  PASS  format: Secrets.IsPresent answers a secret and a plain value without comparing either
+  PASS  format: the debug log names the path that served a number, once per change
+  PASS  format: a refused or failing constructor is skipped
+  PASS  format: a formatter that passes its checks but raises on a secret says so, once (WoW Forever, 2026-11-11)
+  PASS  format: the probe's trial runs every path on a value and describes each answer
+  PASS  format: the trial on a secret never shows its text
+  PASS  format: a client formatter that raises on a secret is dropped after the first
+  PASS  format: a secret rate is written whole by FloorToNearestString, never with its decimal tail
+  PASS  format: a total and a rate drawn in turn log each path once, not a line per redraw
+  PASS  format: a plain rate abbreviates in Lua; with no helper a secret rate takes Number's chain
+  PASS  format: a secret goes to AbbreviateNumbers with the ladder's config once it passes the checks
+  PASS  format: a secret rate takes the ladder's config before FloorToNearestString
+  PASS  format: a config that draws a fraction raw is never used; the rate takes the client's next path
+  PASS  format: the probe's trial runs AbbreviateNumbers with the ladder's config
+  PASS  format: Clock, Length, Pct and SignedPct take plain numbers
+  PASS  format: RaceClock splits a race into the elapsed and the time left at the same tenth
+  PASS  format: Seconds signs an offset, and RaceTime reads a race part's length, tail or early end
+  PASS  fight: the states and the timing constants are the plan's
+  PASS  fight: normal combat → started, ticks, ended final
+  PASS  fight: the tick runs at 4 Hz in combat only
+  PASS  fight: a session that appears after combat entry binds on its first update
+  PASS  fight: an older session is never bound, and a fight with no session ends lost
+  PASS  fight: secret update arguments bind through the session list, never compared
+  PASS  fight: a DPS-type update is not damage and starts no clock
+  PASS  fight: FD within grace keeps one fight
+  PASS  fight: FD beyond grace ends the first fight
+  PASS  fight: re-entry past the grace while updates still land parks the first fight until the settle
+  PASS  fight: a new session within grace without an encounter is a new fight
+  PASS  fight: encounter split sessions merge after combat
+  PASS  fight: an encounter that starts mid-combat with a meter split is its own fight
+  PASS  fight: an encounter that starts mid-combat without a split names the whole fight
+  PASS  fight: a wipe and a new pull of the same boss are two fights
+  PASS  fight: an encounter that ends while idle (the player died out of it) names no later fight
+  PASS  fight: meter reset mid-fight → lost
+  PASS  fight: the bound session disappearing → lost; a failed list read is no evidence
+  PASS  fight: a session gone by the settle read ends lost
+  PASS  fight: settle waits for quiet
+  PASS  fight: a still-sealed read retries, then reads
+  PASS  fight: a read sealed past the retries ends lost
+  PASS  fight: idle registers only the idle events
+  PASS  fight: COMBAT_LOG_EVENT_UNFILTERED is never registered
+  PASS  fight: an event the client rejects costs only itself, and is never unregistered
+  PASS  fight: disabled addon registers nothing
+  PASS  fight: a stand-down mid-fight drops the fight, its timers and every registration
+  PASS  fight: an encounter that starts in combat while idle starts a fight
+  PASS  fight: COMBAT_ENTERED is sent on the regen edge from idle, on the grace carry-on and on park+begin
+  PASS  fight: COMBAT_ENTERED is not sent on a meter split, ENCOUNTER_START in combat, or while stood down
+  PASS  fight: FIGHT_FIRST_HIT is sent once, on the first damage update of a bound session
+  PASS  fight: Hurry reads a settling fight at once; idle or another fight's id does nothing
+  PASS  fight: Hurry in combat settles at the combat end with no wait
+  PASS  fight: Adopt rebuilds a resumed race's fight in combat, with no FIGHT_STARTED; refused while busy
+  PASS  fight: Adopt out of combat reads the fight on the next timer, without the settle's wait
+  PASS  fight: ShareSessions lets an unbound fight bind a listed session, marked shared; none by default
+  PASS  identity: boss fight key e:3176:15
+  PASS  identity: M+ trash key carries :k12
+  PASS  identity: a dungeon without a keystone is dungeon content with no qualifier
+  PASS  identity: delve key carries :d8 (retail)
+  PASS  identity: a scenario that is no delve is scenario content
+  PASS  identity: bg key carries bracket
+  PASS  identity: an arena is arena content on retail, keyed by bracket
+  PASS  identity: open world key has no qualifier
+  PASS  identity: a named target with no NPC ID falls back to the name-only key
+  PASS  identity: the snapshot reads the target's level
+  PASS  identity: the key is t:<npcID>:<level>:<name>:<difficulty>
+  PASS  identity: one NPC at two levels is two boards; the same NPC and level share one
+  PASS  identity: a skull level keys as -1
+  PASS  identity: the level is taken only when the primary is the snapshot's target
+  PASS  identity: a boss fight's key ignores the level and the NPC ID, which stay for display
+  PASS  identity: a world boss keeps its creature key, level aside
+  PASS  identity: a sealed level or GUID leaves the fields nil and never raises
+  PASS  identity: where carries the zone and subzone; sealed or raising ones are absent
+  PASS  identity: the dummy seed is picked once, per client; Forever's is empty by decision
+  PASS  identity: dummy creature -> content dummy
+  PASS  identity: a dummy found only by the snapshot's target is still a dummy
+  PASS  identity: no enemies and no snapshot -> Unknown target, key nil
+  PASS  identity: an encounter with no readable enemy is named by the encounter and keeps its board
+  PASS  identity: a battleground fight with no readable target has no board
+  PASS  identity: a world boss target snapshot makes a boss
+  PASS  identity: the snapshot reads who and target
+  PASS  identity: a player target's GUID is no creature
+  PASS  identity: a secret target in combat leaves its fields absent, never raises
+  PASS  identity: the fight's snapshot is taken at combat entry
+  PASS  identity: forever: delve/mplus fields never set
+  PASS  identity: the content keys follow the client
+  PASS  identity: two-word Forever names handled
+  PASS  identity: forever: trees 31/20/0 make the first tree the spec (talent tabs)
+  PASS  identity: forever: the C_Traits groups stand in when there are no talent tabs
+  PASS  identity: forever: a tie goes to the first tree
+  PASS  identity: forever: 0/0/0 or no talent API gives no spec and never raises (Review focus 5)
+  PASS  identity: forever: the second talent-tab shape (id, name, desc, icon, points) reads too
+  PASS  identity: forever: sealed points give no trees; the last plain read stands in
+  PASS  identity: forever: a sealed config ID keeps the last plain read and never raises
+  PASS  identity: forever: a sealed config info keeps the last plain read and never raises
+  PASS  identity: forever: a sealed tree list keeps the last plain read and never raises
+  PASS  identity: forever: a sealed tree ID keeps the last plain read and never raises
+  PASS  identity: forever: a sealed group list keeps the last plain read and never raises
+  PASS  identity: forever: a sealed currency row keeps the last plain read and never raises
+  PASS  identity: forever: Prime reads the trees out of combat, so the session's first sealed read has one
+  PASS  identity: the stand-up primes the trees (core/CombatTrail.lua RegisterGameEvents)
+  PASS  identity: retail: the talent trees are absent and the spec is the client's
+  PASS  dummies: the seed is picked once per client; Forever's is empty by decision
+  PASS  dummies: Lookup answers the seed by creature ID, with its name and category
+  PASS  dummies: Lookup answers a copy, so a caller cannot edit the seed
+  PASS  dummies: five categories in order, each with an enUS label, and Other for no dummy
+  PASS  dummies: Parse reads entries and hides, ascending, the last of an ID winning
+  PASS  dummies: Normalize drops a custom entry for a built-in and a hide of a non-built-in
+  PASS  dummies: the row refuses what does not parse and stores what it normalizes
+  PASS  dummies: Add marks a creature, Lookup answers it, Remove takes it off
+  PASS  dummies: a custom dummy added with no category is single target
+  PASS  dummies: a built-in is switched off and back on, never recategorized
+  PASS  dummies: Defaults clears the list; a profile switch reads the other profile's
+  PASS  dummies: a typed category word is a key or its label; auto and nonsense are none
+  PASS  dummies: a custom dummy makes a fight's content "dummy" on WoW Forever too
+  PASS  dummies: a built-in switched off is open-world content again
+  PASS  dummies: test mode's sample dummy keeps its seed name when the player switches it off
+  PASS  dummies: Read and Capture keep what the game says, by map, and count the captures
+  PASS  dummies: a sealed field is left out of the read, and a player is no creature
+  PASS  dummies: Resolve takes an ID or a captured or seeded name
+  PASS  dummies: a captured custom dummy answers its captured name
+  PASS  dummies: the Training dummies section is on both clients
+  PASS  dummies: the row's default empties the list
+  PASS  dummies: the tab draws Add your target, the list, a box per built-in and Reset list
+  PASS  dummies: Add your target counts the target as single target, and says so with none
+  PASS  dummies: Add your target says what the verb says: no creature, and nothing new
+  PASS  dummy verb: add marks the target, captures it and says what it saved
+  PASS  dummy verb: add refuses a word that is no category, no target, and a player
+  PASS  dummy verb: on a built-in, add says so and captures; remove switches it off, add brings it back
+  PASS  dummy verb: remove takes a typed creature ID or name; show lists yours and the switched-off
+  PASS  dummy verb: capture saves without marking; an unknown word prints the usage
+  PASS  dummy verb: answers while the addon is disabled, on both clients
+  PASS  cast codec: the format is delta deciseconds and the spell ID in base 36, flags after a colon
+  PASS  cast codec: codec round-trips 0.1 s times and flags
+  PASS  cast codec: an out-of-order list still round-trips (a negative delta)
+  PASS  cast codec: Decode skips what does not parse and answers an empty list for nothing
+  PASS  cast codec: 250 casts packs under 2.5 KB
+  PASS  codec: the spell list round-trips with the pet flag and a raid-sized total
+  PASS  codec: the spell list skips a row without an ID or a total, and a token that does not parse
+  PASS  casts: a fight's casts come from the lanes' capture, timed from its combat entry
+  PASS  casts: pet casts tagged unit=pet, and the pet's spells make PetSpellSet
+  PASS  casts: secret spellID cast is dropped from the record, not stored as nil-key
+  PASS  casts: an interrupted cast is kept with interrupted=true; an instant that fails is not
+  PASS  casts: the auto-repeat swings and shots are never kept
+  PASS  casts: the record hears a lane that is off and a spell a lane ignores
+  PASS  casts: no second UNIT_SPELLCAST_* registration; lanes off still hear both units for the record
+  PASS  casts: a pre-pull cast within PREPULL is kept at a negative time; an older one is not
+  PASS  casts: the next fight's pre-pull never reaches into the fight before it
+  PASS  casts: a fight parked at a late re-entry ends at its combat end
+  PASS  casts: a lost fight's capture is dropped
+  PASS  casts: Live reads the fight in progress without ending it; Finish answers once
+  PASS  casts: Finish answers each spell's base cooldown, known ones only, asked once per spell
+  PASS  casts: a secret base cooldown is not cached, so the spell's cooldown arrives once readable
+  PASS  casts: while idle the buffer holds only the pre-pull's worth
+  PASS  casts: a stand-down drops every capture and the buffer
+  PASS  casts: IsLong is 29 s or more; Group orders long cooldowns first, then by count
+  PASS  combat log: a fight's casts, auras and death are saved with its record: no hit, heal or boundary line
+  PASS  combat log: a pre-pull cast is kept at a negative time; an auto attack reaches the ring, never the log
+  PASS  combat log: the target's lines are only the player's debuffs, and a target change logs nothing
+  PASS  combat log: the target walk reads HARMFUL alone; the player's both
+  PASS  combat log: an aura on at the start is known when it falls off
+  PASS  combat log: debuffs on you and your debuffs on your target are gained and lost
+  PASS  combat log: a UNIT_AURA with no update info diffs the unit into gains and losses
+  PASS  combat log: a full update diffs too, on the player and on the same target
+  PASS  combat log: the diff's order is fixed: gains in walk order, then losses by instance
+  PASS  combat log: a refresh (updatedAuraInstanceIDs) is no line
+  PASS  combat log: an incomplete walk writes no line and leaves no false loss or gain after it
+  PASS  combat log: a sealed aura at the pull leaves the auras after it mapped (a fade logged, no false gain)
+  PASS  combat log: a full update for a new target before PLAYER_TARGET_CHANGED is silent
+  PASS  combat log: a target whose GUID cannot be read plain is never diffed
+  PASS  combat log: a target change is silent, and a new target is no burst of gains
+  PASS  combat log: a sealed aura and a sealed cast are no line; a sealed instance is never a key
+  PASS  combat log: the aura tally counts what UNIT_AURA brought and why each aura drew no line
+  PASS  combat log: the tally counts a sealed unit, tells a sealed full update, and a raise ends the walk
+  PASS  combat log: a sealed full update's readable added and removed lists are lined; a plain one only diffs
+  PASS  combat log: after an incomplete silent walk the next complete diff draws no gain, only losses
+  PASS  combat log: a sealed full update's lists for a new target before the change draw no line
+  PASS  combat log: one UNIT_AURA reads its update info's access once for the tally and the diff
+  PASS  combat log: HIT, HEAL, START, END and a target BUFF are retired: no category, never saved or shown
+  PASS  combat log: past `log.store.lines` only the newest are kept and the record counts the rest
+  PASS  combat log: heavy unsaved traffic never costs the saved log its lines (each capture keeps its own)
+  PASS  combat log: the default keeps C.LOG.MAX_PER_FIGHT lines, and a setting is held to its range
+  PASS  combat log: a category not saved is no line and not counted as dropped
+  PASS  combat log: saving off keeps no log on the record; the log off registers nothing
+  PASS  combat log: the settings are frozen at the fight's start
+  PASS  combat log: the storage keys have their shipped defaults
+  PASS  combat log: its events are registered only while a fight is open: UNIT_AURA, PLAYER_DEAD, the target change
+  PASS  combat log: a stand-down mid-fight drops every registration and line
+  PASS  combat log: a client that refuses PLAYER_DEAD costs only it, and the diagnosis names it
+  PASS  combat log: the combatLog perf bucket is reached by its events, the diff too
+  PASS  combat log: the ring holds at most C.LOG.RING lines and reuses its slots
+  PASS  combat log: a CT_SCHEMA 5 record reads with no log and still opens in the Results
+  PASS  combat log: a fight's log goes with it when retention purges the fight
+  PASS  combat log: a fight lost or skipped keeps no log waiting
+  PASS  combat log: a target swap mid-fight keeps the earlier rows' target, live and saved
+  PASS  combat log: a log at the cap stays under its stored-size ceiling
+  PASS  usage: the snapshot reads the on-use slots, the bag consumables and the auras
+  PASS  usage: an item's class is asked once per session, not on every snapshot
+  PASS  usage: an unreadable bag stack makes the after counts unknown, never a false drop
+  PASS  usage: a sealed aura ends the aura walk; a client without the APIs snapshots nothing
+  PASS  usage: detection stacks casts, the bag drop and the start's auras, in that order
+  PASS  usage: usage detects potion from cast + bag delta
+  PASS  usage: of two items with one use spell, a cast is the one whose count dropped
+  PASS  usage: the candidates are the on-use gear, then every bag consumable by item
+  PASS  usage: each fight snapshots at its start, and ForFight detects with the counts after it
+  PASS  usage: a parked fight's end counts are taken as the next fight starts
+  PASS  usage: food is found by the Well Fed spell ID, or by the client's own name for it
+  PASS  stats: on WoW Forever Read reads the classic panel's set and never asks the spec
+  PASS  stats: on WoW Forever the view is the classic panel's two groups, an unread row left out
+  PASS  stats: Read reads the primary stat, stamina, armor and every rating with its percent
+  PASS  stats: crit is the highest of melee, ranged and each spell school's
+  PASS  stats: a secret value is absent, never compared or kept
+  PASS  stats: a client without the APIs, or one that raises, yields absent fields; nothing readable is nil
+  PASS  stats: the fight's start read rides the fight; Fill completes it after combat from a fresh read
+  PASS  stats: Groups lays out Primary, Secondary and Tertiary with each value's text
+  PASS  stats: deltas against the compared fight, signed, the percent deciding a rated row
+  PASS  loadouts: an item link trims to its item string, and back
+  PASS  loadouts: Snapshot reads the gear as item strings without the shirt or the tabard, and the talents
+  PASS  loadouts: a client without the APIs, or one that raises, or a secret, yields absent fields
+  PASS  loadouts: the snapshot rides the fight from its start
+  PASS  loadouts: the hash is djb2 as eight hex digits, and pure
+  PASS  loadouts: loadout dedupes by hash
+  PASS  loadouts: two loadouts with one hash are told apart; the same one finds its own key
+  PASS  loadouts: Sweep drops the loadouts no stored fight refers to
+  PASS  gear sets: one changed slot (an enchant) is a second set; the stored set is a plain copy
+  PASS  gear sets: two sets with one hash are told apart by their canonical form
+  PASS  gear sets: a burst of six PLAYER_EQUIPMENT_CHANGED in one frame interns one set
+  PASS  gear sets: a login with unchanged gear makes no new set
+  PASS  gear sets: recon runs on PLAYER_ENTERING_WORLD, on the equipment change and on UNIT_INVENTORY_CHANGED
+  PASS  gear sets: a stand-down drops the events and the pending recon; the stand-up reconciles
+  PASS  gear sets: the fight takes the set current at combat start, even with a swap pending or in combat
+  PASS  gear sets: a recon in combat over sealed links is read again once combat ends
+  PASS  gear sets: a recon the pull runs in combat over a sealed link is read again once combat ends
+  PASS  gear sets: with no set known yet, the pull reconciles once
+  PASS  gear sets: GearOf reads the record's set, else an inline gear (sample fights)
+  PASS  gear sets: Sweep drops the orphaned sets, keeping the referenced and the current one
+  PASS  gear sets: Sweep mid-fight keeps the live fight's set after a swap in combat
+  PASS  gear sets: the stored size estimate counts the sets
+  PASS  filters: the history defaults are the plan's
+  PASS  filters: the minimum length defaults to 30 s on Retail and 15 s on WoW Forever
+  PASS  filters: every content kind is saved by default, scenarios too
+  PASS  filters: the content toggles are exactly this client's content kinds
+  PASS  filters: retail: the mplus, delve and arena toggles are present and on
+  PASS  forever: mplus/delve/arena filter keys absent
+  PASS  filters: a fight under the minimum length is skipped as short
+  PASS  filters: the minimum length follows the setting
+  PASS  filters: bossesOnly drops non-encounter
+  PASS  filters: content toggle drops world
+  PASS  filters: scenarios are stored by default, a kind without a toggle is dropped
+  PASS  filters: the short check comes before the content check
+  PASS  bests: best per character×spec×boardKey
+  PASS  bests: For with exclude answers the runner-up
+  PASS  bests: unknown target never a best
+  PASS  bests: a record with a board key but the unknown flag, or no character, never counts
+  PASS  bests: one NPC at two levels is two boards; the same NPC and level share one
+  PASS  bests: a tie goes to the earlier fight
+  PASS  bests: BestCurve names the best fight's id for a board, a character and a spec
+  PASS  bests: the boards follow a save and a delete
+  PASS  bests: the character key carries the client, so boards never mix Retail and Forever
+  PASS  bests: forever: the predominant tree splits the boards as a spec does (D5)
+  PASS  bests: a race counts only on its race board, never the dummy's fight board
+  PASS  bests: race boards split by character, spec, dummy kind and length
+  PASS  bests: a race's kind is read from the dummy list now, else the stored kind
+  PASS  bests: a dummy list change redraws the race boards
+  PASS  bests: a profile change redraws the race boards (its own Training dummies list)
+  PASS  bests: incomplete and lost races never count; the highest race DPS holds the board
+  PASS  bests: an incomplete or flagged race never holds the clean board
+  PASS  bests: Compute's second argument still skips a record; the clean view is its third
+  PASS  bests: HoldingIDs names the holders of the all and the clean boards
+  PASS  bests: Before is the best on the board fought before; Delta the verdict against it
+  PASS  bests: Delta works for fights too, and defaults its list to the store
+  PASS  retention: only the newest log.store.fights fights keep their log, bests included
+  PASS  retention: purge removes >7 days except bests
+  PASS  retention: a race holding a best survives the purge
+  PASS  retention: keepBests off lets an old best go
+  PASS  retention: days=0 keeps forever
+  PASS  retention: purge of 600 fights keeps bests and caps at 500
+  PASS  retention: maxFights 0 is no cap
+  PASS  retention: a purge sweeps the loadouts no fight holds any more
+  PASS  retention: the purge repairs an order that lost step with the store
+  PASS  retention: a record from a later version is left alone
+  PASS  retention: the purge runs at login and on a daily timer
+  PASS  retention: the daily run waits out combat and a fight in progress
+  PASS  retention: the login and stand-up run waits out combat, then the retry purges
+  PASS  retention: the stand-down cancels the daily timer, the stand-up arms it again
+  PASS  retention: /ct purge purges now and says how many went
+  PASS  retention: EstimateBytes sizes the store as SavedVariables writes it
+  PASS  retention: the purge refuses while a sim session runs; the daily run waits for it
+  PASS  record: a real fight becomes a stored record with the spec §5 fields
+  PASS  record: a 10 s fight is skipped as short
+  PASS  record: a lost fight is skipped as lost
+  PASS  record: a filtered fight is skipped as filtered
+  PASS  record: a fight with no readable character is skipped as unknown
+  PASS  record: a fight with no readable target is stored as Unknown target, with no board key
+  PASS  record: an unreadable meter duration falls back to the fight's own clock
+  PASS  record: the fight's casts are packed into the record
+  PASS  record: the enemies are summed across a merged fight's sessions
+  PASS  record: the stored fight keeps its targets, summed across sessions (issue #6)
+  PASS  record: 5-min raid record < 6 KB
+  PASS  record: All walks newest first; Delete and SetNote edit the store and say so
+  PASS  record: two fights saved in the same second get distinct ids
+  PASS  reload mid-fight leaves store valid
+  PASS  no secret reaches the record
+  PASS  record: a short fight with no readable character is skipped as short, the filters first
+  PASS  record: three fights in the same gear share one gear set; a swap between fights is a second
+  PASS  record: targets merge enemies of one name, highest first, whole, capped
+  PASS  race record: a complete race is saved however short
+  PASS  race record: an incomplete race is saved too, with its endedAt
+  PASS  race record: a canceled race saves the pull as a plain dummy fight under the normal filters
+  PASS  race record: a lost race is not a race
+  PASS  race record: a race still needs a character
+  PASS  race record: Recorder asks the race to finalize before it judges the fight
+  PASS  race record: no secret reaches the race part
+  PASS  race record: Plain answers nil for anything but a table, and copies the spec §6 fields
+  PASS  race record: Plain keeps the first hit's offset only when it is a plain number (ruling X9)
+  PASS  race record: FirstHit is the race clock's zero on the fight clock, 0 for no shift
+  PASS  race record: OnClock answers casts moved onto a later zero, a copy, the list untouched
+  PASS  race record: IsRace is a record with a race part
+  PASS  race record: Dps is the race DPS for a race, the fight DPS otherwise
+  PASS  race record: ScoreDps is the score over the length, over endedAt when incomplete
+  PASS  race record: Flagged reads the race part's flags and its status
+  PASS  database: schema 3 records load unchanged under 4
+  PASS  race scoring: late cast boundaries
+  PASS  race scoring: QUIET_BEFORE_READ is 2.5s
+  PASS  race scoring: Dps complete = score / length
+  PASS  race scoring: Dps incomplete = score / endedAt
+  PASS  race scoring: Flags order and text
+  PASS  race scoring: Flags names late-cast spells through an optional resolver
+  PASS  race scoring: SplitLate keeps the recorded order and splits by the ignore set; a sealed cast always counts
+  PASS  race scoring: Flags flags only the counted late casts and carries the count, the casts and the ignored
+  PASS  race scoring: IgnoredText names the ignored casts in one line, nil with none
+  PASS  race scoring: a clean complete race has no flags; lost stands alone at the end
+  PASS  race timeline: tail from probe run 4 = 3.03
+  PASS  race timeline: tail from probe run 6 = 8.49
+  PASS  race timeline: restart detected after 10s quiet at gap 6
+  PASS  race timeline: DoT ticks every 2s are not a restart
+  PASS  race timeline: the quiet stretch starts at the buzzer when the last damage was before it
+  PASS  race timeline: a gap of exactly the setting counts as a restart
+  PASS  race timeline: no damage after the buzzer gives tail 0 and no restart
+  PASS  race timeline: a gap that spans a resume is measured from the resume
+  PASS  race timeline: an out-of-order or non-number update is handled
+  PASS  race timeline: two timelines are independent
+  PASS  late ignore: the hearthstone table holds 59 positive IDs, once each, with 8690, Dalaran and Garrison, never 556
+  PASS  late ignore: the setting parses sorted and once each, refuses anything else, and joins back
+  PASS  late ignore: Normalize drops a variant while 8690 is listed and keeps it alone
+  PASS  late ignore: the default is the profile's, and 8690 stands for every hearthstone in Set only
+  PASS  late ignore: Resolve takes a number, a link, a hearthstone's name and a default the character does not know
+  PASS  late ignore: a variant's name resolves to that variant when it is listed on its own, else to 8690
+  PASS  late ignore: on a degraded load a number, a link and a hearthstone still resolve
+  PASS  late ignore: the known spells are every late cast's spell, newest race first, then the defaults
+  PASS  late ignore: a profile switch re-scores the flags by the other profile's list and drops the clean board
+  PASS  late ignore: an edit of the list alone drops the cached clean board
+  PASS  late ignore: the menu offers each counted spell once, the undo for each ignored one, nothing for a sealed cast
+  PASS  late ignore: Label names a spell, the hearthstones' entry and an unknown one
+  PASS  buff seeds: the kit profile's client list is picked once
+  PASS  buff seeds: WoW Forever lists Camp Benefits and Might of Stormwind, Retail neither
+  PASS  buff seeds: Retail lists its own world buffs
+  PASS  buff seeds: each client's Well Fed list holds 19705, and Food & Drink is subclass 5
+  PASS  buff seeds: BuffSeedSet returns a fresh set each call, and no id twice in a list
+  PASS  race: the states, the lengths and the timings are the plan's
+  PASS  race: arming refuses on WoW Forever and registers nothing there
+  PASS  race: arm refuses while armed or racing, out of range, in combat, settling, and with the meter unavailable
+  PASS  race: arm refuses while a fight is still settling
+  PASS  race: arm refuses while stood down
+  PASS  race: an arm remembers its length, and the next arm defaults to it
+  PASS  race: the first hit on a dummy starts the clock, on the fight's firstHitT
+  PASS  race: an armed race cancels when a non-dummy pull starts, and that pull is a normal fight
+  PASS  race: a pull with no target cancels the arm
+  PASS  race: an armed pull that never hits keeps the arm for the next pull
+  PASS  race: buzzer at start+length moves to stopping and emits RACE_BUZZER, never early
+  PASS  race: a complete race is read after the settle and saved once, as a race with its score and DPS
+  PASS  race: the record keeps the first hit's offset from combat entry, the race clock's zero (ruling X9)
+  PASS  race: the race part is on the fight before Recorder builds it, and RACE_RESULT follows FIGHT_SAVED
+  PASS  race: a race is saved however short, past the minimum length
+  PASS  race: combat end before the buzzer -> incomplete with endedAt
+  PASS  race: Feign Death before the buzzer ends the race as incomplete while the fight carries on
+  PASS  race: an incomplete race whose fight carries on scores the whole fight over its own race clock
+  PASS  race: death -> incomplete, died flag
+  PASS  race: death after the buzzer flags died and the race stays complete
+  PASS  race: tail and combat end are stored relative to the buzzer
+  PASS  race: restart after a 10s gap sets flags.restartedAt
+  PASS  race: updates for another session never move the timeline
+  PASS  race: a sealed meter type or session ID is taken as the race's own, and nothing secret is kept
+  PASS  race: cast started 0.5s after buzzer is not late at grace 1.0
+  PASS  race: cast started 1.4s after buzzer is recorded as late with spellID
+  PASS  race: a late cast of an ignored spell is still stored raw; the list is read, never applied, at capture
+  PASS  race: cast that started before buzzer and succeeded after is not late
+  PASS  race: an empowered cast held across the buzzer is never late
+  PASS  race: a channel begun after the grace is late once; its stop clears it
+  PASS  race: an interrupted cast leaves nothing open; a later instant of the same spell is late
+  PASS  race: a cast matches its own success by castGUID, not by spell
+  PASS  race: secret spell IDs and castGUIDs are judged without ever being stored
+  PASS  race: auto-repeat successes after the buzzer are never late casts
+  PASS  race: a pet's cast is never judged
+  PASS  race: the grace in force is the race's own, not the profile's
+  PASS  race: a meter reset while running loses the race; nothing is saved and the buzzer never goes
+  PASS  race: a meter reset while stopping -> lost
+  PASS  race: a meter reset while armed forgets the arm-time sessions and keeps the arm
+  PASS  race: a shared session is flagged and netted against the arm baseline, saved once
+  PASS  race: a plain fight never binds a session alive before it
+  PASS  race: a fresh session heard after a shared start replaces the shared one
+  PASS  race: a split mid-race keeps the race on its first fight
+  PASS  race: a session bound only on a tick's look at the list flags sessionFromList
+  PASS  race: Stop Now acts only while stopping
+  PASS  race: Stop Now after combat ends reads at once
+  PASS  race: Stop Now in combat waits for combat to end and skips the quiet
+  PASS  race: Stop Now on a race that ended before the buzzer reads it as incomplete
+  PASS  race: Cancel while armed stores nothing and arms again
+  PASS  race: Cancel after the first hit leaves a plain dummy fight
+  PASS  race: Cancel after the first hit of a short pull saves nothing under the minimum length
+  PASS  race: cancel on a result dismisses it and keeps the record; race again arms
+  PASS  race: an arm from a result arms a new race
+  PASS  race: the arm's snapshots replace the fight's combat-entry reads
+  PASS  race: a re-pull after the buzzer inside the grace is one fight, saved once, its combat end the last
+  PASS  race: a new pull past the grace while the race's fight settles is never mixed into the race
+  PASS  race: a split after a shared start keeps the race's clock and takes the arm's snapshots
+  PASS  race: inputs in the wrong state change nothing
+  PASS  race: the watchers register only what the race's state needs
+  PASS  race: a stand-down drops the armed race silently, with its registrations
+  PASS  resume: the slot is written at the first hit, plain, and nothing reaches the fight store
+  PASS  resume: the slot is cleared at the result and at a cancel
+  PASS  resume: arming refuses while this character's slot waits to be resumed
+  PASS  resume: running past buzzer becomes stopping+reloaded
+  PASS  resume: a resumed race keeps its first hit's offset; a slot without the combat entry has none
+  PASS  resume: running before buzzer keeps running with remaining time
+  PASS  resume: stopping out of combat reads immediately
+  PASS  resume: stopping in combat waits for the combat end
+  PASS  resume: an incomplete race waiting for its read stays incomplete
+  PASS  resume: an incomplete race whose fight carried on keeps its own race clock after a reload
+  PASS  resume: a carried-on incomplete race read at the resume divides by its last damage, not the reload
+  PASS  resume: running before the buzzer with combat already over is incomplete and read at once
+  PASS  resume: session gone becomes lost
+  PASS  resume: a slot that cannot be raced is cleared, and a new race can be armed
+  PASS  resume: nothing stored leaves the race idle and touches nothing
+  PASS  resume: an armed race with no first hit is dropped and the window is idle
+  PASS  resume: a slot another character left is not resumed here and does not block the arm
+  PASS  resume: after a restart of the machine the clock comes from the stored date
+  PASS  resume: a reload that outlasts the restart gap while DoTs tick is not a restart
+  PASS  resume: the tail and a restart heard before a /reload survive it
+  PASS  resume: the stamps before a /reload keep a DoT tail across it from looking like a restart
+  PASS  resume: a shared session resumed is still netted against the arm's baseline, saved once
+  PASS  resume: a stand-down mid-race whose combat ends unseen never hangs in stopping
+  PASS  resume: an armed race is dropped by the stand-down and not resumed
+  PASS  resume: a stood-down login resumes nothing until the addon is enabled
+  PASS  resume: nothing is resumed on WoW Forever
+  PASS  race mode: the page, its rows and the verb are present on Retail, each declared retail
+  PASS  race mode: every control and verb is absent on WoW Forever
+  PASS  race mode: the library-absent dispatcher lists and runs the verb on its own client only
+  PASS  race mode: the stored paths, types, defaults and ranges are the pinned set
+  PASS  race mode: the page's tabs are General, End of the race, Callout, Scoring rules and Race window, and it renders quietly
+  PASS  race mode: each tab's subsections, in order
+  PASS  race mode: the DPS HUD row sits under auto-show, live whatever auto-show says (W29 decision D4)
+  PASS  race mode: Match the DPS HUD's height sits on the Race window tab, under the side
+  PASS  race mode: a new default length forgets the last one armed
+  PASS  race mode: the page's Defaults brings every race row back, the ignore list too
+  PASS  race mode: Ignore, Unignore and Reset write the late-cast list through its row
+  PASS  race verb: arm takes 90, 1:30 and 3m, and refuses 0 and 901 with one line
+  PASS  race verb: a bare arm takes the remembered length, and a refusal says why
+  PASS  race verb: a bare arm arms the Race window's pick, and a typed length becomes its pick
+  PASS  race verb: cancel says what it did in the state it found
+  PASS  race verb: show, hide and toggle reach the Race window
+  PASS  race verb: ignore shows, adds, removes and resets the late-cast list
+  PASS  race verb: disabled, only race ignore answers; every other word is the refusal line
+  PASS  race verb: under the perf hold alone, race arm answers the capture line
+  PASS  race mode off: arming refuses and the Race window stays hidden
+  PASS  race mode off: an armed race is canceled with the switch; a running race runs on
+  PASS  race mode off: a profile switch to Race mode off cancels an armed race, as the switch does
+  PASS  race mode: the Race window's width and height are grip-written rows the tab does not draw
+  PASS  race window grip: shown only while unlocked, at the stored size
+  PASS  race window grip: matched to the HUD's height it drags the width alone
+  PASS  race window grip: detached, TOP or BOTTOM, or match-height off, it drags both, never under the least
+  PASS  report verbs: /ct ignore list writes the lane's list to the console, one spell a line
+  PASS  report verbs: /ct ignore list with an empty lane is one chat line and writes nothing
+  PASS  report verbs: a usage line inside /ct ignore stays in chat and writes nothing
+  PASS  report verbs: /ct dummy (show) writes the training-dummy list to the console
+  PASS  report verbs: /ct dummy defaults acknowledges in chat, then writes the list as a report
+  PASS  report verbs: a refusal inside /ct dummy stays in chat and writes nothing
+  PASS  report verbs: /ct race ignore writes the late-cast list to the console (Retail)
+  PASS  report verbs: an empty late-cast list is one chat line and writes nothing (Retail)
+  PASS  report verbs: /ct probe writes its report through D:Report, the armed hint inside it
+  PASS  report verbs: /ct probe after the sampled fight carries no armed hint
+  PASS  report verbs: /ct probe start and stop are acknowledgments: chat only, nothing written
+  PASS  report verbs: library absent, the report streams to chat with no pointer
+  PASS  autoarm: on WoW Forever nothing registers and a dummy target arms and shows nothing
+  PASS  autoarm: a new profile shows the Race window near a dummy and never arms by itself
+  PASS  autoarm: both rules off register nothing
+  PASS  autoarm: each rule registers only what it needs, and turning both off drops it all
+  PASS  autoshow: a dummy target opens the Race window, and leaving it closes it after the debounce
+  PASS  autoshow: a dummy's nameplate opens the Race window, with no target at all
+  PASS  autoshow: nameplates churning inside the debounce never close the window
+  PASS  autoshow: the hide's fire scans the nameplates again before it closes
+  PASS  autoshow: a secret GUID is no dummy
+  PASS  autoshow: the player's close keeps it closed for the rest of the dummy session
+  PASS  autoshow: a window the player opened is theirs, and never closed by leaving
+  PASS  autoshow: a race holds the window; its idle edge starts the debounce
+  PASS  autoshow: turning the rule off closes the window it opened
+  PASS  autoshow hud: a new profile opens the DPS HUD with the Race window, as an auto open
+  PASS  autoshow hud: either row opens both windows near a dummy; both off, neither (W29 D4)
+  PASS  autoshow hud: turning one row off keeps both windows; turning both off closes both
+  PASS  autoshow hud: the player's close of the HUD holds both windows shut for the rest of the session
+  PASS  autoshow hud: the close control hides the Race window still wanted; Escape closes both as the player's
+  PASS  autoshow hud: a HUD the player opened or pinned is never closed by leaving
+  PASS  autoshow hud: the session's end never closes a live fight's HUD
+  PASS  autoshow hud: a HUD the dummy opened stays up through the first hit whatever the show mode
+  PASS  autoshow hud: the same gates as auto-show: an instance and Race mode off
+  PASS  autoshow hud: a dummy session holds the HUD up through its fade, and its end closes both
+  PASS  autoarm: targeting a dummy out of combat arms at the Race window's length
+  PASS  autoarm: with no length from the Race window, the race's own default
+  PASS  autoarm: a target that is no dummy arms nothing
+  PASS  autoarm: Race.Arm's refusals hold, silently: in combat, meter unavailable
+  PASS  autoarm: no arm in test mode
+  PASS  autoarm: targeting anything else before the pull disarms; another dummy keeps it
+  PASS  autoarm: a target change in combat never disarms, and a started race is no longer the rule's
+  PASS  autoarm: a race the player armed is never the rule's to disarm
+  PASS  autoarm: Cancel works as ever, and the next target change to a dummy arms again
+  PASS  autoarm: a profile switch re-reads both rows, with no /reload
+  PASS  autoarm: Race mode off, neither rule registers or acts; on again, both come back
+  PASS  autoarm: neither rule acts in an instance or a battleground
+  PASS  autoarm: entering an instance closes the dummy's window
+  PASS  autoarm: stood down, nothing is registered and nothing acts; the stand-up rebuilds
+  PASS  autoshow window: InSession is live from the first dummy seen to the session's end
+  PASS  autoshow window: detach, reattach, open and close by hand, walk away, come back
+  PASS  autoshow window: the player's open in a session closes on walking away and opens on coming back
+  PASS  autoshow window: a window the player opened before the session stays theirs
+  PASS  race window: absent on WoW Forever, with nothing of it loaded
+  PASS  race window: present on Retail, with its frame name and its hooks
+  PASS  race window: the six bodies follow the race, idle to the result card
+  PASS  race window: combat ending before the buzzer waits for the read
+  PASS  race window: an early end back in combat counts the time since the race ended, and the hint comes
+  PASS  race window: idle after a plain fight's settle offers Arm Race again
+  PASS  race window: idle offers the five lengths and Custom, and Arm Race arms the pick
+  PASS  race window: a typed length is taken, and one out of range is refused with the length line
+  PASS  race window: a changed Default race length takes effect over the pick
+  PASS  race window: in combat Arm Race is disabled and the line under it says why
+  PASS  race window: the target card names the dummy, its kind and its creature ID
+  PASS  race window: a target that is no training dummy, or none, is warned about
+  PASS  race window: Your best is empty before the first race, then the race board's best
+  PASS  race window: Stop! counts the late casts the ignore list leaves, beside the grace
+  PASS  race window: the waiting body's hint comes after the hint delay in combat, and Stop Now is taken once
+  PASS  race window: a damage tail in combat past the hint delay waits, and never goes back to Stop!
+  PASS  race window: the waiting body keeps the hint's room before the hint shows
+  PASS  race window: the hint box is sized to its words, never measured
+  PASS  race window: the result card shows the score, the race DPS and its chips
+  PASS  race window: a slower second race is behind its best, set against it in Against your best
+  PASS  race window: New Race goes back to Arm Race at the race's length, the window kept
+  PASS  race window: Open opens the race in Results, Share prompts, Delete asks first
+  PASS  race window: a result card whose race is deleted goes back to Arm Race
+  PASS  race window: closing a result card dismisses it and keeps the race
+  PASS  race window: a lost race shows dashes and says it could not be read
+  PASS  race window: the result chips name each flag in a short word, its full text the tip
+  PASS  race window: the running clocks follow the race clock setting
+  PASS  race window: the running body sets the race against the race board's best, with no pace bar
+  PASS  race window: Best by now and each Checkpoint show your damage, kept as the clock passes it
+  PASS  race window: with no best on the board the running body says so and hides the best's line
+  PASS  race window: no live boxes, no chart and no spell rows in any body
+  PASS  race window: it wears the HUD's skin and appearance
+  PASS  race window: attached, it stands flush beside the HUD on each side and moves with it
+  PASS  race window: attached with the HUD hidden it stands where the HUD would
+  PASS  race window: a HUD that drew once, hidden, is placed again for the window beside it
+  PASS  race window: docked LEFT or RIGHT it takes the DPS HUD's height
+  PASS  race window: the matched height takes the Combat Log drawer, open, chips hidden and closed, armed and racing
+  PASS  race window: the log detached, the HUD drops the drawer and the Race window follows it, armed and racing
+  PASS  race window: the detached log stands at its own place whatever the Race window does
+  PASS  race window: the matched height follows the HUD's resizes, its parts, the grip and the scale
+  PASS  race window: a HUD shorter than the window's minimum leaves the minimum
+  PASS  race window: TOP, BOTTOM, detached or the row off keep the window's own height
+  PASS  race window: unticking Attach in the settings keeps it where it stands, as Detach does
+  PASS  race window: detached, it keeps its own place across a reload
+  PASS  race window: locked, or attached, its title bar drags nothing
+  PASS  race window: auto-show near a dummy, the debounced close, and the player's close counted
+  PASS  race window: an arm opens it, and it closes when that race goes back to idle; the player's stays
+  PASS  race window: with Race mode off it stays hidden
+  PASS  race window: it has no timer of its own; the race beat redraws it while racing and shown
+  PASS  race window: a race opens the DPS HUD whatever its own rules say; a plain fight does not
+  PASS  race window: the buzzer takes the last checkpoint with the DPS HUD's last read, so all four show
+  PASS  race window: a race ending early takes no checkpoint past its end
+  PASS  race window pet: with the pet on its own source the pace bars take the best's player-only line
+  PASS  race window pet: no pet source, or a best with no player-only figure, gives no paceRef
+  PASS  race window board: Best by now and the Checkpoints read the best's straight line
+  PASS  race window board: Against your best sets this race beside the best before it
+  PASS  race window board: an incomplete race's shorter time shows on its chips, not in the table
+  PASS  race window board: Against your best and Top races stand on one column grid
+  PASS  race window board: every section heading is the DPS HUD's
+  PASS  race window board: the countdown turns green to yellow to red over the race
+  PASS  race window board: Top races ranks the board's races, this one's row under the top three
+  PASS  race window board: the result card's Top races ranks a race outside the top three
+  PASS  race window board: the idle body shows Top races only once the board has races
+  PASS  race window board: every body's stack fits the window's own content height
+  PASS  race window board: Spread grows the rows, then the gaps, each to its cap
+  PASS  race window board: a taller window keeps the stack's top, spreads its gaps and keeps the buttons at the foot
+  PASS  race window board: a taller window spreads the result card's tables down to its buttons
+  PASS  race window board: Best by now and the Checkpoints draw the best in blue, Current in white, labels in muted gold
+  PASS  race window board: a checkpoint reads time, best, Current, then its mini bar; Best by now's bar sits over its card
+  PASS  race window board: the mini pace bars take Current through SetValue on plain Bounds; a checkpoint's waits for its capture
+  PASS  race window board: nothing on the running body is anchored to a bar that took the reading
+  PASS  race window board: the running body fills every size without clipping or overlap
+  PASS  race window board: two lines of running chips at the largest clock still clear Cancel
+  PASS  race window board: the idle body fills every size, its gaps and Top races' rows spread in a taller one
+  PASS  race window board: the result and Stop! bodies' buttons and chips follow the width
+  PASS  race window board: the Stop! and waiting bodies add the Checkpoints, all four by the buzzer, when they fit
+  PASS  race window board: the time bar is the DPS HUD's pace bar's look: no border, its track, height and tick
+  PASS  race window board: the time bar draws the skin's bar texture under every skin, in the countdown's color
+  PASS  race window board: Best to beat labels its Damage and DPS in gold, a matched pair, the line kept
+  PASS  race window board: Best by now's figures never run under their labels, at any width
+  PASS  race window board: a checkpoint's time is a size above its figures, set apart over the best, the bar 90% wide
+  PASS  race clock: absent on WoW Forever
+  PASS  race clock: no beat outside a race, nor while armed or on a plain fight
+  PASS  race clock: the beat runs while the race runs and stops, and ends with the result
+  PASS  race clock: a canceled race and the stand-down stop the beat
+  PASS  race clock: each fire sends one RACE_CLOCK
+  PASS  race clock: during a race the HUD's clock moves on the beat, not on FIGHT_TICK
+  PASS  hud beat: a plain fight reads and redraws 10 times a second by default, FIGHT_TICK leaving it
+  PASS  hud beat: Damage, DPS, the pace view and the spell rows move on each beat
+  PASS  hud beat: each rate, and a switch mid-fight
+  PASS  hud beat: no read in the settle, and it stops with the window and the fight
+  PASS  race clock: the race beat runs at hud.refreshRate, reads once, and the Race window draws that read
+  PASS  race clock: the held sample race beats while running, and stops with test mode
+  PASS  race clock: the sim's race beats from its first hit through Stop!, and stops at its read
+  PASS  perf nesting: the descriptor declares each nested bucket's usual parent
+  PASS  perf nesting: casts and the lane's push note laneCast, the lane's OnUpdate top level
+  PASS  perf nesting: the HUD's own beat is top level and its read notes hud; the step's read notes slices
+  PASS  perf nesting: the pull's and the first hit's receivers note fight, the loadout snapshot fightStart
+  PASS  perf nesting: on the race beat the HUD and the Race window note raceClock; the window's events top level
+  PASS  countdown: absent on WoW Forever, the call-out with it
+  PASS  countdown: one call-out, on the addon's folder, skin and eight shipped voices, Arena John the default
+  PASS  countdown: the packs the seam offers are the CLAUDE.md sounds line, in order
+  PASS  countdown: all eight packs ship, each on disk with every line the call-out speaks
+  PASS  countdown: Text to play offers Countdown 10 to 1 first
+  PASS  countdown: the profile's call-out table is seeded from its rows: the library's DEFAULTS under Combat Trail's own
+  PASS  countdown: the stub answers as an idle call-out does
+  PASS  countdown: the library absent, the seam answers the stub and the countdown counts nothing
+  PASS  countdown: a countdown the call-out refuses is not reported armed
+  PASS  countdown: 10..1 show one per second in the last 10 s, then go at the buzzer
+  PASS  countdown: the call-out is not handed the race until the lead before its window
+  PASS  countdown: the center number, the Race window's countdown and the HUD's clock agree at the boundaries
+  PASS  countdown: a new number redraws the Race window in its own frame, off the beat
+  PASS  countdown: the call-out's frame is FULLSCREEN, never the HUD's or the Race window's, and mouse-free while locked
+  PASS  countdown: finalCountdown 3 starts at 3
+  PASS  countdown: finalCountdown 20 starts at 20, said from the call-out's speakFrom
+  PASS  countdown: finalCountdown takes 3 to 20 and refuses the rest
+  PASS  countdown: a smaller window mid-countdown takes the number down until it is reached
+  PASS  countdown: switched off, nothing is counted, shown or said
+  PASS  countdown: switching it off mid-countdown hides the number at once
+  PASS  countdown: works with the DPS HUD and the Race window closed
+  PASS  countdown: the voice says 5 down to 1 and STOP, each once, from the shipped pack
+  PASS  countdown: a refresh mid-countdown never repeats a number
+  PASS  countdown: the call-out's voice off keeps the numbers and silences them
+  PASS  countdown: a cancel at 5 s left hides it and nothing more shows or is said
+  PASS  countdown: combat ending before the buzzer takes the number down and says FAILED
+  PASS  countdown: the stand-down suspends the call-out, and nothing re-arms it until the stand-up
+  PASS  countdown: a /reload with 4 s left resumes at 4 and counts 3, 2, 1
+  PASS  countdown: a /reload before the window shows nothing until it opens
+  PASS  countdown: a /reload past the buzzer shows nothing
+  PASS  countdown: the buzzer shows the call-out's STOP, once, only when enabled
+  PASS  countdown: a canceled race and a race ending early raise no buzzer
+  PASS  countdown: the player dying before the buzzer says FAILED; after it, nothing more
+  PASS  countdown: a real race that is a new best says NEW_BEST at its result; a first or slower one does not
+  PASS  countdown: NEW_BEST does not ask the toast's switch; Race mode off keeps every word off
+  PASS  countdown: a real race's FAILED is the stock word, said: no own text or mute is stored
+  PASS  countdown: one rule for a real race and a sample: EndWord and ResultWord
+  PASS  countdown: the call-out is handed the race's one endsAt, the value RaceClock and Race read
+  PASS  countdown: the stand-up re-arms from the race's endsAt and shows the number of the moment
+  PASS  countdown: a stand-down during the lead-in drops the timer; the stand-up waits again
+  PASS  countdown: a profile change re-applies the call-out's look and reads the new profile's table
+  PASS  countdown: a profile that still stores the retired race.countdownCue counts as any other
+  PASS  countdown: never broadcasts a pull timer, drives Blizzard's TimerTracker or keeps a clock of its own
+  PASS  callout settings: every SchemaRows row is a Race mode row, declared retail, drawn by the section
+  PASS  callout settings: absent on WoW Forever, no row, default or writeThrough path
+  PASS  callout settings: the defaults are seeded from the rows, and the schema validates against them
+  PASS  callout settings: every instance write goes through NS.SetByPath, under callout.
+  PASS  callout settings: a drag's point and Reset position are written through NS.SetByPath
+  PASS  callout settings: /ct set, get and reset reach a call-out row
+  PASS  callout settings: the glow's rows are reached by /ct set, get and reset
+  PASS  callout settings: the Race mode page's Defaults and a profile reset put the call-out back
+  PASS  callout settings: the Race mode page draws one Callout tab after End of the race
+  PASS  callout settings: the one tab is the library's side layout on the host's route: Preview, Look and Sound
+  PASS  callout settings: the migration rewrites a stored glow choice, drops the texts and mutes, keeps a voice
+  PASS  callout settings: a fresh profile is untouched by the migration and speaks with Arena John
+  PASS  own looks: the options v1.108.0 put on the skin default to the owner's own, row and profile alike
+  PASS  own looks: the call-out's five meaning colors draw their own hue under every skin
+  PASS  own looks: picks stored before v1.108.0 draw as picked
+  PASS  own looks: v4 takes back what the retired skin step wrote, in every profile, once
+  PASS  callout strip: unlocked, the strip carries ? · settings · close; the X locks it and turns the countdown off
+  PASS  callout strip: the settings mark opens the Race mode page on its Callout tab
+  PASS  callout strip: a right-click on the strip or any mark opens what the gear opens (SRC-CTR-01)
+  PASS  toast: a complete race that beats its board's best toasts once, whatever the windows show
+  PASS  toast: none for an incomplete or lost race, a race that is no best, or with races off
+  PASS  toast: a race's payload names the spec and class, its dummy kind and length, the DPS and the gain
+  PASS  toast: a flagged race may toast, its flags on the last line as the Race window words them
+  PASS  toast: a real new best's title line carries no mode tag
+  PASS  toast: a new fight best raises the toast; a board's first fight does not
+  PASS  toast: each toggle silences its kind
+  PASS  toast: a kind switched off drops its own toasts, waiting or shown, and keeps the other kind's
+  PASS  toast: with no previous best to name, the DPS line is the DPS alone in the text color
+  PASS  toast: two real races, the second faster, toast once on its result
+  PASS  toast sound: Default plays the shell's alert; another key its file; an unknown key falls back
+  PASS  toast sound: the list leads with Default, then every LibSharedMedia sound in order
+  PASS  toast: Test toast queues a sample, and a second click replaces it
+  PASS  toast: Reset position (Master controls) clears the stored place
+  PASS  toast: the stand-down takes the toast down and drops what waits; a best while down shows none
+  PASS  toast: DPS Race's size: 25% larger, the trophy as tall as the three rows
+  PASS  toast: a real toast never moves; as Test toast's sample it drags
+  PASS  toast: the class and spec icons sit between New best: and the words
+  PASS  toast: a class or spec the client cannot draw takes no room
+  PASS  toast: the rows' text draws larger than the same font unscaled, each row at its font's size
+  PASS  toast: the History page's New-best toast tab, the races row on Retail only
+  PASS  toast: the stub answers as an empty toast does
+  PASS  slices: a 2 s step, at most 60 columns, a column that grows with the fight
+  PASS  slices: a read copies the handles into each step it is the first read at or after
+  PASS  slices: a store without Begin takes nothing, and a secret id is never a key
+  PASS  slices: the store never inspects a value, a secret or a plain one
+  PASS  slices: the store grows with an open-ended fight and stops at MAX_STEPS
+  PASS  slices: a 5 minute fight re-buckets into 50 columns of 6 s, each its last step's total
+  PASS  slices: a column whose last step is a hole takes its latest filled step, and an empty one stays empty
+  PASS  slices: an expected length sizes the columns before the fight reaches it
+  PASS  slices: a shift lays the columns from a later zero, each still its latest filled step (ruling X9)
+  PASS  slices: the views are cached until the next capture
+  PASS  slices: Tail is the last 60 steps, one column a step
+  PASS  slices: a closed store takes no more reads, and only KEEP closed stores are held
+  PASS  slices: Drawable answers only a final record with plain damage and steps this session
+  PASS  slices: a secret fight is captured once a step, opaque, and its record finds the chart
+  PASS  slices: a skipped fight's store is held apart for its card, never in a KEEP slot, until the next skip
+  PASS  slices: no read before a session is bound, and those boundaries become holes
+  PASS  slices: a lost fight forgets its store, and the stand-down drops an open one
+  PASS  slices: Seed fills in the step, count and filled a store leaves out
+  PASS  slices: a saved fight's store keeps its record id, not the fight table
+  PASS  hud: the states and the defaults are the plan's
+  PASS  hud: Open when a fight starts is a DPS HUD row, on by default; the Combat Sequence's is gone
+  PASS  hud: Open when a fight starts opens a hidden HUD at the pull, before the first hit
+  PASS  hud: Open when a fight starts reopens a HUD the player closed in the last fight
+  PASS  hud: Open when a fight starts off waits for the first hit, and Only when you open it opens nothing
+  PASS  hud: Open when a fight starts lets go of a HUD the pull opened when the fight never hits
+  PASS  hud: a no-hit fight leaves a HUD the player opened alone
+  PASS  hud: Open when a fight starts never moves the Combat Sequence: a closed one stays closed
+  PASS  hud: auto: hidden -> live on FIGHT_STARTED's first hit
+  PASS  hud: the live figures are the meter's handles, copied and never inspected
+  PASS  hud: a fractional secret DPS draws the trusted formatter's text, never a raw decimal
+  PASS  hud: noBest when Bests.For is nil hides pace; a stored best makes it live with pace
+  PASS  hud: the live pace key is the stored boardKey, level and NPC ID included (plan A2)
+  PASS  hud: paceAgainst none is always noBest; last paces against the newest fight on the board
+  PASS  hud: over card after FIGHT_ENDED final with saved chip
+  PASS  hud: a faster fight on the board says New best with its gain
+  PASS  hud: skip reason chip on FIGHT_SKIPPED short
+  PASS  hud: overCard off: an auto-opened HUD closes with the fight
+  PASS  hud: fades after hud.fadeAfter unless mouse over or pinned
+  PASS  hud: a pointer that leaves from a chip still lets the card fade
+  PASS  hud: fadeAfter 0 keeps the card up until the next fight or a close
+  PASS  hud: a HUD the player opened never fades
+  PASS  hud: toggle mode never auto-shows
+  PASS  hud: Show DPS HUD in combat off: auto opens nothing
+  PASS  hud: always mode is up at login and after a stand-up, and never fades
+  PASS  hud: instancesOnly hides in world
+  PASS  hud: always beats instancesOnly: in the open world it stays up through two fights
+  PASS  hud: always plus instancesOnly: a player close holds for that fight only
+  PASS  hud: a HUD the player closed mid-fight stays closed for that fight
+  PASS  hud: /ct hud show, hide, pin and unpin
+  PASS  hud: Locked stops the drag; Reset position puts it back
+  PASS  hud: disabled addon: hidden, no timer, and no fight opens it
+  PASS  pace: uses the best's slices when present, else its linear pace
+  PASS  pace: the bounds sit the best's pace in the middle; the range is held to the slider
+  PASS  pace: split at the tick, red short of it, green past it; a separate pet paces player-only
+  PASS  pace: a total with no pet source of its own runs against the best's merged pace
+  PASS  pace: no best, or the layout's pace off, hides the bar
+  PASS  hud pace: during a race the HUD paces against the race board's best, not the dummy's fight board
+  PASS  hud pace: with pace against the last fight, a race paces on its race board's newest race
+  PASS  hud pace: after the race the next plain dummy fight paces on the fight board again
+  PASS  hud pace: a race canceled mid-pull paces its fight on the dummy's fight board again
+  PASS  hud pace: a race part that lands after the HUD went live re-paces on RACE_STARTED
+  PASS  hud pace: a race resumed after a /reload goes live on the HUD and paces on its race board
+  PASS  hud pace: a race on a shared session draws no pace bar and no chart, live or on the card
+  PASS  chart cooldown icons for base CD >= 29 s
+  PASS  chart: unchanged cooldown icons are not laid again on the next ticks
+  PASS  chart: the cooldowns are picked out and sorted once per cast read, not on every beat (PF-CT-02)
+  PASS  chart: the HUD and the slices share one live read on a boundary tick
+  PASS  chart: live columns are the slices, scaled to the best's player damage
+  PASS  chart: a beat that moves no column lays none again (PF-CT-01)
+  PASS  chart: with no best the scale is the live total itself, and no line
+  PASS  chart: hud.chart.columns caps the columns; the layout's chart off hides it
+  PASS  chart: the pure layout helpers
+  PASS  breakdown never sorts or computes in combat (mock secret values)
+  PASS  breakdown: pet rows carry paw and pet color
+  PASS  breakdown: a beat redraws only the rows that changed, and every row's figures (PF-CT-01)
+  PASS  breakdown: a plain spell ID looks its name up once, a secret one every beat (PF-CT-01)
+  PASS  breakdown: a folded pet row the meter names a creature on draws as the pet's, live
+  PASS  hud: forever: plain rows give the Pet figure and the player's part as the main figure
+  PASS  hud: forever: secret rows show the Pet row with a dash and keep the merged main figure
+  PASS  hud: forever: the pet gone mid-fight keeps the Pet row and the player's part as Damage
+  PASS  hud: no pet out and no pet rows: no Pet row live, plain or secret, on either client
+  PASS  hud: retail: a folded source shows no live Pet row (the pet answers its own source there)
+  PASS  breakdown: the over card's rows are merged, highest first, with their shares
+  PASS  breakdown: hud.bars caps the rows and the wheel scrolls past them
+  PASS  breakdown: the layout's spell rows off hides them
+  PASS  hud: the live DPS figures are written whole through the rate path; Damage is not
+  PASS  hud: the DPS box shows your pet's DPS too; your figures share a color, the pet's another
+  PASS  breakdown: every other spell row is faintly tinted, on the HUD and in the fight detail (2026-11-11)
+  PASS  breakdown: the snapped rows are whole pixels, never taller than the layout's room (2026-11-11)
+  PASS  breakdown: at a UI scale that is not round, every row and its border sit on whole pixels (2026-11-11)
+  PASS  every hud appearance key applies (one assertion per key via Apply)
+  PASS  appearance: every look key in the defaults has a case
+  PASS  appearance: the spell bars draw no border out of the box
+  PASS  appearance: Hud.Apply bumps the stamp, so a part restyles once, not on every tick
+  PASS  palette: NS.Constants.PALETTE holds the shared bar colors
+  PASS  palette: the HUD's bar defaults equal the palette entries
+  PASS  palette: each block's swatch is its own table, never the palette's
+  PASS  palette: the live HUD draws the palette with no setting touched
+  PASS  appearance: a backdrop's class color wins over its skin companion (box and window)
+  PASS  hud page: six tabs, Behavior first and Window last
+  PASS  hud page: every hud.* default has a control
+  PASS  hud page: every row's default is the profile's (defaults/Profile.lua is the only source)
+  PASS  hud page: changes apply live via Hud.Apply
+  PASS  hud page: a drawn control writes through the seam and the HUD follows
+  PASS  hud page: every tab renders without printing
+  PASS  hud page: the composed blocks follow the skin with the profile's defaults
+  PASS  hud page: every color is a ColorPair with its Use class color companion
+  PASS  hud page: Frame strata offers BACKGROUND to HIGH and never DIALOG (frame-layering-§1)
+  PASS  hud page: the words follow options-ui-§21: (px), (seconds), never (s)
+  PASS  hud page: no subsection restates its tab (options-ui-§7) and no row names a Retail-only feature (clients-§4)
+  PASS  hud page: the value checks refuse what the HUD cannot draw
+  PASS  hud page: /ct set reaches a hud path, and hud.show always opens the HUD
+  PASS  hud page: the page's Defaults puts every hud row back
+  PASS  hud page: Behavior and Spell rows draw their subsections in order, Show DPS HUD in combat after Show the HUD
+  PASS  hud layout: the live body stacks the top, Damage profile, the pace bar, the plot, Spell breakdown
+  PASS  hud layout: the fight-over card stacks the same, its chips in the reserved status line
+  PASS  hud layout: with the plot off the heading stays over the pace bar
+  PASS  hud layout: with nothing to pace against the pace line stays reserved over the plot (R6-CT-01)
+  PASS  hud layout: the defaults are DPS Race's sizes, 260 wide (its least, R4-CT-06)
+  PASS  hud layout: the window is 260 wide on DPS Race's insets, its height the stack's
+  PASS  hud layout: a spell row is 18 high in a 10 point face, its icon 16
+  PASS  hud layout: the clock draws DPS Race's 40 in the skin's face
+  PASS  hud layout: the settings' width floor is the HUD's
+  PASS  hud sizing: the defaults are 5 bars and 260 wide; spells.rows, sizeMode and grow are retired
+  PASS  hud sizing: the fixed height is derived from the bars, the same with 0, 3 or 20 spells
+  PASS  hud sizing: every part shown with a pet fills the fixed window exactly
+  PASS  hud sizing: a layout part switched off shrinks the fixed height, the bars stay
+  PASS  hud sizing: a pet appearing mid-fight keeps the fixed height and the bars
+  PASS  hud sizing: the fight-over card fits the same window, its chips in the status line, the wheel past the rows
+  PASS  hud sizing: a grip release stores the width and the rounded bars, and the height snaps
+  PASS  hud sizing: while the grip is held the rows follow the drag and nothing is stored
+  PASS  hud sizing: the grip's bounds follow the parts shown
+  PASS  hud sizing: the grip is hidden while locked, and refuses a drag
+  PASS  hud sizing: the wheel scrolls the live rows, clamped, and the note counts them
+  PASS  hud sizing: with every spell in view there is no scroll and no count
+  PASS  hud sizing: zero spells draws no row and keeps the HUD drawable
+  PASS  hud sizing: a new fight starts its rows at the top
+  PASS  hud sizing: a drag stores the top left, so a height change keeps the top in place
+  PASS  hud sizing: a stored point already on the top edge is kept
+  PASS  hud sizing: a stored point off the top edge (an older profile) takes the top left at the first show
+  PASS  hud static: the chart stays on the card after a saved fight, the log closed
+  PASS  hud static: the chart stays on the card after a not saved fight, the log closed
+  PASS  hud static: the chart stays on the card after a saved fight, the log docked
+  PASS  hud static: the chart stays on the card after a not saved fight, the log docked
+  PASS  hud static: the chart stays on the card after a saved fight, the log detached
+  PASS  hud static: the chart stays on the card after a not saved fight, the log detached
+  PASS  hud static: a skipped fight's slices are held for its card, and the next skip lets them go
+  PASS  hud static: the default window is 260 wide and exactly tall enough for 5 bars and 5 sequence rows
+  PASS  hud static: a height handed back a hair short of 5/5 (pixel snapping) still holds 5 and 5
+  PASS  hud static: a grip released a hair short of a pair keeps that pair
+  PASS  hud static: the HUD's own size echoed back is no drag, so Rows shown resizes the window at once
+  PASS  hud static: a rows setting wins over a size the grip dragged earlier; the grip still sizes it after
+  PASS  hud static: the status line is reserved, so the card's chips never move Damage profile
+  PASS  hud static: only the log's open and close, a rows setting or the grip move the height
+  PASS  hud static: Hud.SplitFor shrinks the larger side first, the sequence on a tie, never under 3 a side
+  PASS  hud static: Hud.SplitFor grows the smaller side, the spells on a tie, to 15 spells then 20 rows
+  PASS  hud static: docked open, the grip moves both, from 3/3 to 15/20, and its release writes both counts
+  PASS  hud static: closed or detached, the grip moves only the spell rows, never under 3
+  PASS  hud static: with Spell breakdown off the grip moves only the sequence's rows
+  PASS  hud static: a whole fight with the log open, saved, then skipped, never moves the window
+  PASS  hud idle layout: with no fight the stack sits where the paced live fight with a pet puts it
+  PASS  hud idle layout: the fight-over card lines up with the live body and the idle one
+  PASS  hud idle layout: a live fight with no pet and nothing to pace against keeps the same slots
+  PASS  hud idle layout: the idle placeholders are muted and say what is missing
+  PASS  hud idle layout: a fight that starts takes its placeholders away
+  PASS  hud idle layout: a part switched off stays off in both states, and both still line up
+  PASS  hud idle layout: the idle stack is the window's fixed stack exactly
+  PASS  hud race button: absent on WoW Forever
+  PASS  hud race button: built and shown on Retail with Race mode on, the plain flag
+  PASS  hud race button: Results, Log, Race, Lock, Settings, Close left to right; off, the strip closes up
+  PASS  hud race button: hidden with the title bar
+  PASS  hud race button: a click toggles the Race window as /ct race toggle does
+  PASS  hud race button: lit only under the pointer, never for the Race window being open
+  PASS  hud toggle: closing the HUD closes an open Race window with it, each a player's close
+  PASS  hud toggle: opening the HUD opens the HUD alone, never the Race window
+  PASS  hud toggle: closing the HUD with the Race window shut counts no Race window close
+  PASS  hud toggle: the key and the launcher's Show window run the same rule
+  PASS  hud toggle: /ct hud toggle and /ct hud hide close both; /ct hud show opens the HUD alone
+  PASS  hud toggle: the Race window's toggle closes it alone; opened with the HUD shut it opens both (W29 #3)
+  PASS  hud toggle: on WoW Forever, with no Race window, it closes and opens the HUD
+  PASS  header art: every measured box is the vendored art's
+  PASS  header art: every title-bar mark of the DPS HUD and the Race window is one size, the close too
+  PASS  hud toggle: in a dummy session the opening toggle opens the Race window too, tied to the session
+  PASS  hud toggle: it opens the Race window even when the player closed it in the session
+  PASS  hud toggle: with auto-show off, or Race mode off, the opening toggle opens the HUD alone
+  PASS  hud toggle: away from a dummy the opening toggle opens the HUD alone
+  PASS  hud race armed: the HUD drops the last fight and goes back to its look before any fight
+  PASS  hud race armed: an arm with the HUD closed opens both windows, the HUD showing no old fight
+  PASS  w29 #1: the HUD's fade takes the Race window with it; the next fight's HUD brings it back
+  PASS  w29 #1: hud.overCard off closes the HUD at the fight's end, the Race window with it
+  PASS  w29 #2: the HUD's close control hides the Race window, still wanted, back with the HUD
+  PASS  w29 #2: Escape closes both, each as the player's close, whichever the close list reaches first
+  PASS  w29 #4: a result with the HUD closed by the player opens both windows
+  PASS  w29 #5: the stand-up brings the player's Race window back with the HUD first
+  PASS  w29 #5: Race mode back on brings a wanted Race window back with the HUD first
+  PASS  w29 D2: no fade while the race holds the HUD; the race's idle edge starts it, and both go
+  PASS  w29 D2: a fade running when a race is armed is dropped; a HUD the race opened closes with it
+  PASS  w29 #7: a profile switch to one whose HUD is always up opens it
+  PASS  log table: a cast is a plain row with its spell, and no cell names a source or a target
+  PASS  log table: a long-cooldown cast wears the gold wash; washes off takes it away
+  PASS  log table: buffs green (off dimmed), a debuff you put on orange with its wash, on the target
+  PASS  log table: a death is red with a blank spell; Info reads Interrupted and nothing else
+  PASS  log table: a pet's cast carries the paw and the pet color; the player's neither
+  PASS  hud log: a pet's row shows the paw after the icon and its name after the paw, in the pet color
+  PASS  log table: the six tags and their colors; a wash only on DEBUFF+ and a long-cooldown CAST
+  PASS  log table: the time column from the pull, past a minute and before it, or the clock
+  PASS  log table: an old saved HIT, HEAL, boundary or target BUFF line draws no tag and never shows
+  PASS  log table: the categories and the auto attacks decide what shows; no amount test
+  PASS  log table: the chips are four, in order, with their categories and tips
+  PASS  log table: on WoW Forever the Buffs and Debuffs chips say what the client hides; Retail's say nothing
+  PASS  log page: on WoW Forever the aura settings' tooltips end with the note; Retail's do not
+  PASS  log table: smoke row R5-CT-SM5 quotes the WoW Forever aura note as shipped
+  PASS  log table feed: instant reveals every line, newest first; a scroll pauses and Resume follows
+  PASS  log table feed: the view's count moves on with the ring and always equals a full walk
+  PASS  log table feed: every N ms shows at most one line each N ms; batch shows them together
+  PASS  log table feed: the display throttle never drops a line from the saved log
+  PASS  log table feed: each pull clears the live view to the new fight, keeping its pre-pull floor
+  PASS  log table columns: Time, Event, Spell and Info where there is room; no Source, Target or Amount
+  PASS  log table columns: every column is left-aligned, its header and its cells, in every home (round 4)
+  PASS  log table columns: the icon is part of the Spell column, its name one character after it (round 4)
+  PASS  log table header: LootHistory's header band, 20 px, in every home (round 4)
+  PASS  log table header: the Time sort triangle is the skin's arrow, rebuilt on a skin change (round 4)
+  PASS  hud log: the title bar's Log control opens the drawer and the HUD grows by its height
+  PASS  hud log: the rows setting, 3 to 20, sizes the drawer
+  PASS  hud log: the drawer paints the newest fight's lines, newest at the top, and the Time header flips it
+  PASS  hud log: the chips are hidden by default; the filter mark shows them, the HUD growing; a chip filters the drawer alone
+  PASS  hud log: the wheel pauses it, Resume follows again
+  PASS  hud log: the rows carry Spell breakdown's scroll indicator; the wheel moves it a line a notch
+  PASS  hud log: no fold: no chevron, no folded line, no key, no verb (item 14)
+  PASS  hud log: the drawer is a section like Spell breakdown: its heading, its count and marks, no seam (items 17, 18)
+  PASS  hud log: it hides and stops with the HUD, and comes back with it
+  PASS  hud log: a fight's start leaves a closed drawer closed (LG22: the open at the pull is the HUD's)
+  PASS  hud log: /ct sequence toggles it and opens the HUD with it
+  PASS  hud log: with the Combat Log off there is no control and no drawer
+  PASS  log window: the drawer's detach mark moves the log into its own window, and the HUD gives the drawer's height back
+  PASS  log window: the old export and arrow-left marks leave the icon declaration and the vendored folder (R4-CT-05)
+  PASS  log window: the dock mark sends it back to the HUD, still open
+  PASS  log window: wider than the drawer, with the Info column
+  PASS  log window: a standalone window, up whether or not the HUD is; no pin verb
+  PASS  log window: Escape and its close mark close the log; the HUD's hide does not
+  PASS  log window: at its own place, scale and height by default, never beside the HUD
+  PASS  log window: Master controls' Reset position puts it back at its shipped place; /ct lock locks it
+  PASS  log window: its rows fill the height it has
+  PASS  log window: with fill off its rows are the rows setting, and the window is as tall as they are
+  PASS  log window: a grip drag lays out cheaply and repaints nothing until its release, then stores the size
+  PASS  log window: it paints the newest fight's lines with their Info; the wheel pauses it, Resume follows
+  PASS  log window: its rows carry Spell breakdown's scroll indicator, a line a notch (owner feedback item 6)
+  PASS  log window: its chips filter what it shows, for the session, seeded from What to show
+  PASS  log window: the chips take their room above the table, wrapping when narrow
+  PASS  log window: the chips are hidden by default; the title bar's eye shows them, the table moving under them (round 4)
+  PASS  log window: /ct sequence detach and dock move it; the HUD's Log control opens and closes it
+  PASS  log window: with the Combat Log off it never shows
+  PASS  log window: on WoW Forever there is no Race window, and it stands at its own place the same way
+  PASS  log page: seven tabs, General first and Results window last
+  PASS  log page: each tab's subsections, in order
+  PASS  log page: the page key is sequence, under the Combat Sequence title and its own panel name
+  PASS  log page: no row for a key the Combat Sequence retired, and the six categories' labels
+  PASS  log page: every sequence.* default but the window's geometry has a control
+  PASS  log page: every row's default is the profile's (defaults/Profile.lua is the only source)
+  PASS  log page: no log.* key is left on the write-through list; the log's own controls write rows
+  PASS  log page: the value checks refuse what the log cannot draw
+  PASS  log page: the dependent rows gray out on what they need, and no color row ever does
+  PASS  log page: every tab renders without printing
+  PASS  log page: the row height sizes the drawer, the HUD grows with it, and each row takes it
+  PASS  log page: the text size sets the rows' face, widens the fixed columns and the icon
+  PASS  log page: the detached window's rows follow the row height
+  PASS  log page: the who colors are gone, their rows, their reader and their skin tokens (LG27)
+  PASS  log page: the detached window's gear opens the settings on this page
+  PASS  log page: /ct set reaches a sequence path
+  PASS  log page: the page's Defaults puts every log row back and leaves the geometry
+  PASS  sizing: a size change the grip did not start redraws at once
+  PASS  sizing: while the grip is held, one cheap layout a frame; one redraw on release
+  PASS  sizing: changes inside one frame coalesce into one layout now and one next frame
+  PASS  sizing: a right press or a refused gate starts no drag
+  PASS  sizing: a hide while the grip is held ends the drag as a release would
+  PASS  results sizing: a 30-frame drag rebinds no row until the release, then stores the size
+  PASS  results sizing: a drag keeps the minimum and shrinks the list without a rebind
+  PASS  results: default view: current character, last 7 days, grouped by date and character
+  PASS  results: the date range and the character filter
+  PASS  results: bossesOnly filter
+  PASS  results: the filters are faceted: each list reads the fights the other filters pass
+  PASS  results: the Spec dropdown and grouping are on both clients; Forever names a talent tree (D5, D11)
+  PASS  results: forever: the predominant tree is the row's second icon, the Spec filter and the grouping
+  PASS  results: forever: content facet lacks mplus/delve/arena
+  PASS  results: delta vs group best
+  PASS  results: the leader of a group is the earlier fight on a DPS tie
+  PASS  results: the table's columns are the plan's
+  PASS  results: table builds 500 rows via pooled rows
+  PASS  results: a header click sorts, a second flips it, and a saved view keeps the sort
+  PASS  results: Save persists results.view; Clear goes back to it; Reset deletes it
+  PASS  results: right-click menu has Note, Share, Compare With This Fight, Delete
+  PASS  results: the window is a toplevel HIGH browser in the close stack
+  PASS  results: ShowFight opens the window on the fight; Toggle closes and opens it
+  PASS  results: the HUD's Results control reaches the window
+  PASS  results: the verb, Reset position and the Locked row
+  PASS  results: the drag stores the window's place
+  PASS  results: the sample source lists its fights, refuses Save view, and gives the store back
+  PASS  results: the stand-down hides the window and the stand-up brings it back
+  PASS  results: a saved fight redraws a shown list
+  PASS  results: every cell and header has a tooltip
+  PASS  results: entering combat closes the window when Close when combat starts is on, and not when off
+  PASS  results: a window reopened mid-combat stays open through a split or an encounter start
+  PASS  results: the fold arrow shows chevron-right collapsed and chevron-left expanded
+  PASS  results: Character is a fixed 104 px column and the target column takes the rest
+  PASS  results: the window opens at its least width, which no shipped number overrides
+  PASS  results: a stored Character width wins, within the room the target column leaves
+  PASS  results: dragging the Character header's edge resizes it and stores the width on release
+  PASS  results: a window hidden while the Character edge is held ends the drag and stores the width
+  PASS  results: a profile switch lays the columns out at the new profile's widths, shown or hidden
+  PASS  results: no spec: the row draws its class icon and no second icon
+  PASS  results: no Status column; the best is only compared against (owner, 2026-11-10)
+  PASS  results: the Used column lists the fight's usage as icons, +n past what fits, a dash for none
+  PASS  results: the Note column shows the note cut to ten characters, the whole of it on hover
+  PASS  results: a note is added, edited and cleared from the note box, and a reload keeps it
+  PASS  results: a note's escape codes and control characters are neutralized
+  PASS  results: the Damage and DPS bars are the palette's blue, not the class color, under every skin
+  PASS  results: the list's rows are striped on a white background, every other one tinted
+  PASS  results: under the date groupings Delta still measures each fight against its encounter
+  PASS  results: the bar holds Save, Reset and Clear, right to left Clear last
+  PASS  results: the Character menu's selected row stands off the plain rows and the class color, every skin
+  PASS  results: Save view and Reset view each refuse with their line while test mode's sample shows
+  PASS  detail: the header meta is three lines: where and who, what, the stamp (plan A2)
+  PASS  detail: an open-world fight names its zone, not the continent, and the target's level
+  PASS  detail: shows Leads by on best
+  PASS  detail: a fight the filters leave out falls back to its board
+  PASS  detail: a fight with no chart this session has no Damage profile section
+  PASS  detail: pet spells tagged
+  PASS  detail: gear in the character frame's order, talents with View Talents and no Copy (C3)
+  PASS  detail: forever: the talents line names the class and its points per tree (C3)
+  PASS  detail: a sample fight's loadout draws its talents, and nothing reaches db.global.loadouts
+  PASS  detail: usage rows, and Edit for a fight with a usage record
+  PASS  detail: the buttons and their seams
+  PASS  detail: the footer in DPS Race's order: Add Note, Share, Timeline, Compare, Delete at the right (C3)
+  PASS  detail: delete asks to confirm, then FIGHTS_CHANGED
+  PASS  detail: collapsed puts the detail in the list's place; the fold arrow sets it beside
+  PASS  detail: ShowFight on a fight the view filters out shows its detail
+  PASS  detail: the popups the window opened close with it
+  PASS  detail: the window steps aside for the talent tree and comes back
+  PASS  detail: forever: the header's second icon is the predominant tree's, hidden with none (D5)
+  PASS  detail: the Targets section lists each enemy with its amount and share
+  PASS  detail: a fight with no targets (an older record) has no Targets section
+  PASS  detail: Targets rows skip a malformed entry and share out of what is listed
+  PASS  results log: the detail has no tab strip, only the one scrolling page
+  PASS  results log: Combat Sequence is a folding section under Targets, open by default
+  PASS  results log: the footer's Timeline button opens the timeline, grayed with no casts
+  PASS  results log: no Damage by spell, Overview's Spell breakdown the one spell list (owner feedback item 20)
+  PASS  results log: the saved log in the table, newest first, with the Info column
+  PASS  results log: the caption counts the lines the cap dropped
+  PASS  results log: the chips carry their counts and filter what is shown
+  PASS  results log: each fight opens on log.results.chips, the same fight drawn again keeps them
+  PASS  results log: the pure halves: counts, the order, the page; retired lines never counted
+  PASS  results log: the Time header flips the sort, oldest first starting at the first event
+  PASS  results log: the wheel scrolls the list and stays on it
+  PASS  results log: the rows carry Spell breakdown's scroll indicator, a line a notch (owner feedback item 6)
+  PASS  results log: the table takes the section's width less the scroll's gutter, a page of the view
+  PASS  results log: a click on a CAST row opens the timeline at that cast
+  PASS  results log: log.results.jumpToCast off, a cast row's click does nothing
+  PASS  results log: the timeline's focus math keeps the view on the axis
+  PASS  results log: a fight saved before the log says No combat sequence was saved for this fight
+  PASS  results log: a fight whose saved log holds only retired lines says No combat sequence too
+  PASS  results log: a Combat Log setting redraws an open Log section
+  PASS  target level (retail): a level reads "<name> (L<level>)"
+  PASS  target level (retail): a skull reads "(L??)", red where colored
+  PASS  target level (retail): no level shows the name alone, never (Lnil)
+  PASS  target level (retail): a boss keeps the suffix (owner, 2026-11-25)
+  PASS  target level (forever): a level reads "<name> (L<level>)"
+  PASS  target level (forever): a skull reads "(L??)", red where colored
+  PASS  target level (forever): no level shows the name alone, never (Lnil)
+  PASS  target level (forever): a boss keeps the suffix (owner, 2026-11-25)
+  PASS  target level: the column sorts by name, then level (none, low to high, a skull last)
+  PASS  target level: the cell's tooltip, the board label and the Insights tab read the same
+  PASS  target level: the detail's meta reads "<name> · level <n>"
+  PASS  target level: the Targets section's primary row carries the level, the others their name
+  PASS  sections: every heading has an arrow, open (chevron-down) by default, its text after it
+  PASS  sections: the arrow folds a section, hides its body, stores it, and moves the next heading up
+  PASS  sections: a left click on the heading's text folds it; a right click does not
+  PASS  sections: a rebuilt pane reads the folds back; Reset position keeps them
+  PASS  sections: the Note's arrow shows with a note only; Add Note opens a folded Note
+  PASS  results: Races shows only races, Fights only fights, All both
+  PASS  results: under Races the length, dummy kind, Hide flagged and Include incomplete filters apply
+  PASS  results: only bests keeps each board's best
+  PASS  results: a race row shows its race DPS, length chip and flags
+  PASS  results: the race lengths take DPS Race's colors, and any other length a neutral gray
+  PASS  results: an incomplete race is compared but never leads its group
+  PASS  results: group by length, by target and length, and by spec, target and length
+  PASS  results: under the date groupings a race is measured on its race board, not the dummy's fights
+  PASS  results: a race's chart runs on the race clock, with the buzzer line at its length (ruling X9)
+  PASS  results: a shared-session race has no chart in its detail, as on the HUD
+  PASS  results: a race's Timeline runs on the race clock and draws the buzzer line (ruling X9)
+  PASS  results: the race detail has Timing and Flags
+  PASS  results: the timing strip places the buzzer, grace, tail, late casts and combat end
+  PASS  results: the detail's figures are the race's: score, race DPS, DPS · Incomplete
+  PASS  results: the Delta box's runner-up reads its race DPS
+  PASS  results: the Compare and the DPS tip read the race DPS
+  PASS  results: a carried-on incomplete race's DPS tip names the span it divides by (ruling X16)
+  PASS  results: the row menu offers Ignore for late casts only for a race with a late cast
+  PASS  results: an ignore-list edit re-scores Hide flagged in the list
+  PASS  results: /ct results races opens the list on the Races filter
+  PASS  results: saved races list on WoW Forever with no race control
+  PASS  results: Race mode off still lists saved races
+  PASS  results: the Races bar fits the window's least width
+  PASS  results: switching to Races shows the race filters and hides Bosses only
+  PASS  results: a race row's chips and target text follow a column drag
+  PASS  results: an incomplete race's Delta is shown muted, compared but never the best
+  PASS  results: the sample history's clean board drops on an ignore-list edit
+  PASS  insights: Filter opens wide; on Retail Include incomplete and Clean only judge the races
+  PASS  insights: Options lists each facet's values among the fights every other filter passes, with counts
+  PASS  insights: a closed dropdown names its choices on the All head, and a pick by its name alone
+  PASS  insights: Normalize sets a selection with no fights back, never the one just changed, in bar order
+  PASS  insights: Compute on no fights returns zero cards and empty sections
+  PASS  insights: the general sections run on all fights
+  PASS  insights: a race contributes its race DPS, never its fight's
+  PASS  insights: mixed boards compare by percent of each board's best
+  PASS  insights: board tabs, the races' kind x length first in the catalog's order, then the fight boards
+  PASS  insights: new bests beat an earlier best on their board, in date order; a board's first never counts
+  PASS  insights: counts by character, dummy kind, race length and day, gap days included
+  PASS  insights: Compute buckets the damage tail, the 25 s outlier in 20+
+  PASS  insights: Compute lists late casts by spell, ignored apart, a sealed one as Unknown
+  PASS  insights: on WoW Forever there is no Races filter and no race-only section
+  PASS  insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
+  PASS  insights tab: the dropdowns list the stored fights with their counts, led by All
+  PASS  insights tab: a filter redraws the cards and narrows the other dropdowns
+  PASS  insights tab: the cards state their figures, each hover naming its value
+  PASS  insights tab: CardGrid packs four a row, and every short row is shared out, none half empty
+  PASS  insights tab: above 60 fights the progression is one column a day, a day keyed with its year
+  PASS  insights tab: Consistency on a board tab is a worst-to-best range per spec, the average marked
+  PASS  insights tab: the wheel scrolls the content, clamped to it
+  PASS  insights: the Clean races card counts races only, under Races and All, never under Fights
+  PASS  insights: the race-only sections show under the Races filter only
+  PASS  insights tab: a tab per board, Overall first, the sections under it read the tab picked
+  PASS  insights tab: a Recent New Bests row opens its fight on the Fights tab; a right-click its row menu
+  PASS  insights tab: Late Casts lists the counted spells, then the ignored ones dimmed; a right-click ignores
+  PASS  insights tab: Late Casts keeps room for the ignored spells when the counted ones pass ten
+  PASS  insights tab: with no fight the empty state shows, and every card and section hides
+  PASS  insights tab: Save, Clear and Reset keep the view at results.insights
+  PASS  insights tab: the sample history fills the tab; Save refuses, and the player's view comes back
+  PASS  insights tab: Resize re-plans the bar and the scroll frame and rebinds nothing
+  PASS  insights tab: the bar fits the window's least width, and takes one row in the expanded view
+  PASS  insights tab: a load with no library keeps the tab and says why there are no charts
+  PASS  insights charts: the host pools through NS.Pool and draws in the window's look
+  PASS  insights charts: every bar of data draws the skin's bar texture, under this addon's skin
+  PASS  insights charts: the damage tail after the buzzer draws in the chart's bar color, not a best's blue
+  PASS  share: line format and length <= 255
+  PASS  share: talents link appended when enabled
+  PASS  share: send goes out of combat only, and the menu grays the channels the player is not in
+  PASS  share: a line too long for one chat message is refused with one line, nothing sent
+  PASS  share: a sender that raises fails the send with one printed line, and the addon runs on
+  PASS  share: a send under the chat lockdown is refused with a printed reason
+  PASS  share: under test mode the line is printed and the sender is never called
+  PASS  share: the row menu's Share is live for a stored fight
+  PASS  share: the whisper box offers the target as the client addresses them (realm on Retail, full regional name on Forever)
+  PASS  share: forever: the line names the predominant talent tree (D5)
+  PASS  share: a race's line names its race length and race DPS, and an incomplete race says so
+  PASS  share: arming prints the armed line with the length and the target
+  PASS  share: a result prints the score line with the delta, the flags and the tail
+  PASS  share: the score line counts only the late casts the ignore list leaves
+  PASS  share: the race's own result is printed once, when it resolves
+  PASS  share: a lost race prints that it could not be read, and has no score line
+  PASS  share: on WoW Forever a saved race still shares, and no race line is printed
+  PASS  timeline: rows order long CDs first
+  PASS  timeline: decodes packed casts
+  PASS  timeline: pet toggle hides pet rows
+  PASS  timeline: compare lanes align to their own fight start
+  PASS  timeline: a race runs on the race clock, from its first hit, with its buzzer (ruling X9)
+  PASS  timeline: a race's axis reaches its last cast after the buzzer
+  PASS  timeline: the compare target is the pick, else the best, else the runner-up
+  PASS  timeline: the axis, the zoom and the stacking arithmetic
+  PASS  timeline: opens from the detail over the Results window, under its cover
+  PASS  timeline: pet toggle hides pet rows in the window, the zoom kept
+  PASS  timeline: zoom, pan and the wheel
+  PASS  timeline: Escape goes to it first, and it closes with the Results window
+  PASS  timeline: the empty cases
+  PASS  timeline: a stand-down refuses the open
+  PASS  timeline: no authored file adds a literal number to GetFrameLevel()
+  PASS  timeline marks: the fights' colors are the palette's text hues under this kit profile
+  PASS  timeline marks: the caster colors are the palette's lines, and the row defaults to icons
+  PASS  timeline marks: by default every cast in By ability is its ability's icon on the lanes' layer
+  PASS  timeline marks: a lane icon's tooltip is the Casts icon's for the same cast
+  PASS  timeline marks: a pre-pull cast's icon sits whole inside the lanes' padded clip
+  PASS  timeline marks: a player's cast is edged PLAYER_LINE and a pet's PET_LINE, in the lanes and the Casts strips
+  PASS  timeline marks: in tick mode a pet's tick is PET_LINE and a player's PLAYER_LINE in both lanes
+  PASS  timeline marks: the setting written while the window is open redraws it as ticks, keeping the zoom
+  PASS  timeline marks: a profile switch redraws an open window in the new profile's mode
+  PASS  timeline marks: the two words on the By ability heading line switch the marks
+  PASS  timeline marks: zoomed in, the icons follow the zoomed axis; a drag of the grip moves them without re-pooling
+  PASS  compare: vs best, runner-up when best
+  PASS  compare: session pick overrides until cleared
+  PASS  compare: spells side by side, matched by spell and caster
+  PASS  compare: different loadout mark
+  PASS  compare: the window opens over the Results window, follows the detail and closes with it
+  PASS  compare: an upgraded item is on the gear line
+  PASS  compare: the gear line reads stored sets, a sample's inline gear, and one set on both says no change
+  PASS  compare: Escape closes the compare first and the Results window stays
+  PASS  compare: the Compare button's tooltip names the fight it compares with
+  PASS  compare: this fight is yellow and the other blue, in the best and the runner-up cases alike
+  PASS  compare: trinkets and consumables used by both fights, side by side
+  PASS  compare: the Different loadout tooltip writes a Forever fight's talent points
+  PASS  gear: the stored item strings parsed for their enchant and gems
+  PASS  gear: gear changed slots detected
+  PASS  gear: a stored gear set and a sample's inline gear read alike through Loadouts.GearOf
+  PASS  gear: the character panel's layout and its size
+  PASS  gear: the window opens from the detail, marks the changes and closes with the Results window
+  PASS  gear: a stand-down refuses the open, a deleted fight closes it
+  PASS  bar textures: the two skins under test name different bar textures
+  PASS  bar textures: the HUD's spell row draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the HUD's chart column draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the HUD's pace bar, ahead draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the HUD's pace bar, behind draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the HUD's pace bar, the red shortfall draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the Results table's Damage bar draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the Results table's DPS bar draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the detail's spell breakdown row draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the detail's damage profile column draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the detail's Targets bar draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the compare's this-fight bar draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: the compare's other-fight bar draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: an Insights bar draws the skin's texture under Ka0s Default and Obsidian
+  PASS  bar textures: a texture the player picked for the HUD's spell rows wins over the skin's
+  PASS  bar textures: the Results bars keep the palette's blue in the skin's texture
+  PASS  bar textures: three HUD look changes in one frame redraw the Results detail once
+  PASS  bar textures: a skin switch runs HudAppearance.Changed once
+  PASS  title bar: a second skin differs from Ka0s Default in every title-bar token
+  PASS  title bar: the DPS HUD's controls, the close among them
+  PASS  title bar: the Race window's controls (Retail)
+  PASS  title bar: the Results window's controls, the view toggle in both views
+  PASS  title bar: the compare's close, its one control
+  PASS  title bar: the gear view's close, its one control
+  PASS  title bar: the ability timeline's close, its one control
+  PASS  header strip: the DPS HUD reads Results, Log, Race, Lock, Settings, Close; Race off, it closes up
+  PASS  header strip: the HUD's settings mark opens the settings panel and leaves the HUD up
+  PASS  header strip: the Race window reads Lock, Attach, Settings, Close; settings opens Race mode (Retail)
+  PASS  header strip: the Results window reads the view toggle, Settings, Close; settings opens the panel
+  PASS  header strip: the compare is a companion: the close alone, no settings mark
+  PASS  header strip: the gear view is a companion: the close alone, no settings mark
+  PASS  header strip: the ability timeline is a companion: the close alone, no settings mark
+  PASS  tooltip seam: a body tooltip opens right of its window, level with the row, 2 px off
+  PASS  tooltip seam: a body tooltip with no room on the right opens left of the window
+  PASS  tooltip seam: a chrome tooltip is centered 2 px above its control, below only at the top
+  PASS  tooltip seam: unreadable geometry attaches the tooltip above the element, never the cursor
+  PASS  tooltip seam: the HUD and the attached Race window are one group, the HUD its main frame
+  PASS  tooltip seam: an attached Race window on the HUD's left opens its row tooltips on its left
+  PASS  tooltip seam: with no Race window (WoW Forever), the HUD is a group of one
+  PASS  tooltip seam: a lane docked beside the other lane joins its group, so a lane icon's tooltip covers neither
+  PASS  tooltip seam: the default dock (Pet under Player) is one group; a free Pet lane is its own
+  PASS  tooltip sweep: every hover on every window is owned at ANCHOR_NONE and placed, never by the cursor
+  PASS  tooltip surfaces: body elements open beside their window, chrome controls above themselves
+  PASS  tooltip surfaces: a Race window body button opens beside the HUD and the attached Race window
+  PASS  tooltip surfaces: the Insights charts place through the context's PlaceTip, beside the window
+  PASS  tooltip surfaces: the Combat Sequence drawer's marks, Resume, chips and rows open beside the HUD
+  PASS  tooltip surfaces: the Combat Sequence window's filter bar is chrome, above; its rows open beside it
+  PASS  tooltip surfaces: a chrome chip's tooltip is centered 2 px above it on the fake screen
+  PASS  tooltip surfaces: the Results Combat Sequence section's chips and rows open beside the Results window
+  PASS  tooltip growth: placed once and not followed, a tooltip that grows keeps its first point
+  PASS  tooltip growth: followed, a tooltip that grows past the screen re-places to the window's left
+  PASS  tooltip growth: with a version 1 Tooltip copy, or no library, Style.FollowTip does nothing
+  PASS  tooltip growth: the item hovers follow GameTooltip by the hovered element after placing it
+  PASS  tooltip guard: the addon's own code names no cursor or corner anchor
+  PASS  window chrome: the footer height is the library's FOOTER.HEIGHT, 24
+  PASS  window chrome: the DPS HUD's footer is W.Footer, the content FOOTER.HEIGHT + 8 above the bottom
+  PASS  window chrome: the HUD footer's right line clears the grip while the grip shows
+  PASS  window chrome: the Results footer is W.Footer with the grip's corner, the body over it
+  PASS  window chrome: the Race window's footer is W.Footer, the content FOOTER.HEIGHT + 8 above the bottom
+  PASS  window chrome: the HUD's strip is docked under the title bar, the content below it
+  PASS  window chrome: the HUD's sim strip is docked under the title bar too
+  PASS  window chrome: the Results strip sits under the title bar, above the tabs, which move down
+  PASS  window chrome: the Race window's test strip docks under its title bar for the sample race, the body below it
+  PASS  window chrome: a sim race-* scenario docks the Race window's sim strip, never the test strip
+  PASS  window chrome: with no library the footers are the bare stand-in, FOOTER_HEIGHT (24) tall
+  PASS  window chrome: with no library the HUD and Results titles carry the test word, no strip
+  PASS  window chrome: with no library the Race window's title carries the sample word, no strip
+  PASS  master: Master controls carries General visibility, Master scale and Master opacity
+  PASS  master: Master scale multiplies every window's own scale
+  PASS  master: Master opacity multiplies every window's own opacity
+  PASS  master: General visibility Never hides the displays and Always brings them back
+  PASS  master: Only in combat and Only out of combat follow PLAYER_REGEN_*
+  PASS  master: the combat events are registered only for a combat mode, and never while stood down
+  PASS  master: test mode shows the displays whatever General visibility says
+  PASS  master: a profile switch re-syncs the combat edges and re-applies the new profile's scale
+  PASS  usage edit: the pure rows, ticks and saves
+  PASS  usage edit: save persists
+  PASS  usage edit: never-show list hides
+  PASS  usage edit: a sample fight changes in memory only
+  PASS  usage buffs: the active client's seeded buffs at the start are listed under their spell IDs
+  PASS  usage buffs: the other client's buffs are not listed
+  PASS  usage buffs: a sealed aura ends the walk, and a buff after it never produces an entry
+  PASS  usage buffs: plain food eaten at the pull lists nothing (aura up, a pre-pull cast, count dropped)
+  PASS  usage buffs: Well Fed lists the food once, never its Eat aura
+  PASS  usage buffs: a potion is still listed as before
+  PASS  usage buffs: an Other consumable whose use spell is an Eat or Drink aura is plain food too
+  PASS  usage buffs: buff food under another name lists the food once (Dirge's Increased Stamina)
+  PASS  usage buffs: an item first read under sealing is asked again, so plain food stays unlisted
+  PASS  usage buffs: the section and the Used column show a buff with its spell's icon and name
+  PASS  usage buffs: the edit unticks a buff, keeps its row, and ticks it back as detected
+  PASS  usage buffs: never show hides a buff by its spell ID, stored beside the hidden items
+  PASS  usage buffs: the hidden buffs row validates and normalizes like the hidden items
+  PASS  usage buffs: Compare matches a buff across two fights by its spell
+  PASS  usage buffs: a CT_SCHEMA 4 record's v 1 usage still renders, its plain food left out
+  PASS  history page: six tabs, Recording filters first and New-best toast last
+  PASS  history page: every history.* key, the Results window's settings and the hidden list have a row
+  PASS  history page: the rows sit on their tabs, the hidden list on Usage
+  PASS  history page: every row's default is the shipped one (defaults/Profile.lua is the only source)
+  PASS  history page: forever: no delve/arena/mplus rows
+  PASS  history page: a content row stores its kind and the filter follows
+  PASS  history page: the History tab shows the stored count and size
+  PASS  history page: purge now confirm
+  PASS  history page: the Usage tab draws the hidden items as the ID list
+  PASS  history page: Window scale reaches the Results window and every follower
+  PASS  history page: Row height reaches the Results list
+  PASS  history page: the words follow options-ui-§21 and no subsection restates its tab (options-ui-§7)
+  PASS  history page: the minimum length tooltip names this client's default
+  PASS  history page: every tab renders without printing
+  PASS  history page: the page's Defaults puts every row back and leaves the fights
+  PASS  history page: /ct set reaches a history path
+  PASS  history page: the keep-bests tooltip names the board's spec, a talent tree on Forever (D5, D11)
+  PASS  history page: the Results window tab is Size, Behavior and Ability timeline, and Defaults names the hidden buffs
+  PASS  flush notes: the History page's notes keep the row gap above the controls under them
+  PASS  flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
+  PASS  flush notes: the Race mode page's notes keep the row gap (Retail)
+  PASS  preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
+  PASS  preview: entering combat ends test mode
+  PASS  preview: refused in combat; a window the player opened stays
+  PASS  preview: Reset all settings and the stand-down end test mode
+  PASS  preview: Reset all settings ends test mode through the Test mode row's own set
+  PASS  preview: the Test mode row set to false leaves a running sim alone and says nothing while off
+  PASS  preview: one sample note is at the note limit
+  PASS  preview: the sample history spans the client's content kinds (clients-§4)
+  PASS  preview: a sample fight is the same each time, and its parts agree
+  PASS  preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
+  PASS  preview: the first-run skin picker closed with no choice leaves the client's default skin
+  PASS  preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
+  PASS  preview: a sample sequence carries a debuff on the player, gained and lost
+  PASS  preview: a long sample fight keeps the newest lines a saved fight keeps, and counts the rest
+  PASS  preview: test mode's history has a sequence on every fight
+  PASS  preview: test mode shows the sample sequence in the HUD drawer, and none of it reaches the real ring
+  PASS  preview: test mode shows the sample sequence in the detached window too
+  PASS  preview: a real fight's capture never takes a sample line
+  PASS  preview: the Results window's Combat Sequence section draws a sample fight's sequence
+  PASS  preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
+  PASS  preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
+  PASS  sim newbest ends with New best chip
+  PASS  sim short ends Not saved
+  PASS  sim: behind saves under the best; first has no pace; lost is not saved
+  PASS  sim: the fight is 15 s, under Retail's minimum length, and still saves
+  PASS  sim short is judged by the player's own minimum length
+  PASS  sim: the verb starts it through the step session, and stop ends it
+  PASS  sim: combat ends it; a refused start leaves nothing on
+  PASS  sim: the bare /ct sim (idle, nothing started) shows the step window
+  PASS  sim: /ct sim start <scenario> shows the step window
+  PASS  sim: the bare scenario word, /ct sim <scenario> shows the step window
+  PASS  sim: the Master controls Sim mode box and the launcher's entry (NS.ToggleSim) shows the step window
+  PASS  sim: the preview's sim start (Preview.Start, mode sim) shows the step window
+  PASS  sim: the session's own start (Sim.Open without arm) shows the step window
+  PASS  sim: the window's own Start, a typed start after a close and a restart show the step window
+  PASS  sim: the fight plays a sample Combat Sequence as it goes, and its end leaves the real ring alone
+  PASS  sim: the idle window's show and hide each repaint the settings once
+  PASS  sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
+  PASS  sim: refused in test mode, in an instance and in a group; test mode refused during a sim
+  PASS  sim: the seam wraps every Compat member: Unwrapped() is empty after load
+  PASS  sim: a whole newbest session leaves CombatTrailDB byte for byte as it was
+  PASS  sim: the stand-down stops a running session with reason standDown
+  PASS  race preview: /ct test race holds the sample race running on the Race window and the HUD
+  PASS  race preview: each state word holds its body, and in test mode switches it in place
+  PASS  race preview: an unknown word prints the usage; Race mode off refuses the race word
+  PASS  race preview: the idle word holds the idle body with the sample board's best and Top races
+  PASS  race preview: arming a real race ends test mode and hands it the Race window
+  PASS  race preview: a start during a real race is refused
+  PASS  race preview: the sample card's acts never touch the real race
+  PASS  race preview: the sample history holds races beside the fights, every status, kind and length
+  PASS  race preview: on WoW Forever there is no sample race, no race word and no race in the history
+  PASS  sim race: race-newbest arms, races on its clock, buzzes, reads after the quiet; nothing on the bus
+  PASS  sim race: the running body's Current and Checkpoints come from the sample's plan, never the meter
+  PASS  sim race: race-behind reads behind the best on its board: no new best, no toast
+  PASS  sim race: incomplete and died end before the buzzer, with no buzzer, and read out of combat
+  PASS  sim race: race-died's sequence ends with the player's death
+  PASS  sim race: a whole race-newbest session leaves CombatTrailDB byte for byte as it was
+  PASS  sim race: race-flagged's late cast flags the card; race-shared has no pace
+  PASS  sim race: race-sticky's wait says combat holds on, the hint shows after its delay
+  PASS  sim race: the gate holds the race, the read, then the card; Stop Now reads at the combat end
+  PASS  sim race: the eight follow the fight scenarios; Race mode off refuses them
+  PASS  sim race: the sim window docks right of the HUD in a fight scenario (characterization)
+  PASS  sim race: with the Race window up the sim window docks beside it, then back beside the HUD
+  PASS  sim race: attached LEFT the Race window is left of the HUD, so the sim window docks beside the HUD
+  PASS  sim race: attached TOP or BOTTOM the sim window docks beside the frame reaching further right
+  PASS  sim race: the Race window's show and hide never show a hidden sim window, nor move a dragged one
+  PASS  sim race: WoW Forever has no race scenario
+  PASS  showcase: every sample record adds up: rows to the damage, player plus pet, DPS over its length
+  PASS  showcase: every WoW Forever sample spell row is one the client names; Multi-Shot is rank 1
+  PASS  showcase: one fixed set, the same for every character (the sample realm, not the player's)
+  PASS  showcase: the main hunter is the library's sample protagonist, Sim.Sample()[1]
+  PASS  showcase: every sample name follows the convention (Sample or Mock, a fixed sample realm)
+  PASS  showcase: the alt hunter and the player targets are the library's seeded crowd
+  PASS  showcase: on WoW Forever every sample person is First Surname, as the client names one
+  PASS  showcase: on WoW Forever every sample board is Forever content
+  PASS  showcase: test mode's held lane window and each 15 s scenario show an interrupted cast
+  PASS  showcase: library absent, no sample person is named, and nothing raises
+  PASS  showcase: test mode's HUD agrees with itself: live DPS over the clock, the pet named, cooldown marks, the pace
+  PASS  showcase: /ct test stays the HUD's alone: no toast, no call-out
+  PASS  showcase: test race running: two checkpoints passed, the third next, on the best's line
+  PASS  showcase: test race result: the new-best toast and NEW_BEST; both go when test mode stops
+  PASS  showcase: sim race-newbest: countdown to the sample's endsAt, STOP, then NEW_BEST and the toast
+  PASS  showcase: sim race-incomplete and race-died say FAILED as they end; race-behind earns nothing
+  PASS  showcase: Race mode off keeps the samples' words off
+  PASS  showcase: sim newbest toasts the fight (toast.fights) and says NEW_BEST on Retail; stop clears both
+  PASS  showcase: a real toast outlives the samples' cleanup
+  PASS  sample names: the matcher sees the convention's names and nothing else
+  PASS  sample names: no Sample*/Mock* name lives outside tests/ (LibKa0s#104)
+  PASS  bindings: NS.BINDINGS is the bindings file's order, Show window first, each with a tooltip
+  PASS  bindings: this client's bindings file is the addon's own category, no header, no default, labeled
+  PASS  bindings: the pair in step: Bindings_Mainline.xml is Bindings.xml with the Race key after Results
+  PASS  bindings: on WoW Forever no Race key: no button, no row, no label
+  PASS  bindings: the Race key runs /ct race toggle's handler (Retail)
+  PASS  bindings: the General page ends in the Keybindings tab, after Master controls
+  PASS  bindings: the tab's rows are NS.BINDINGS in order, labeled as the client labels them
+  PASS  bindings: a key bound in the tab is the client's key
+  PASS  bindings: each button is plain, named, hidden and down-edge only
+  PASS  bindings: the HUD key runs the launcher's Show window handler
+  PASS  bindings: the Results key shows and hides the Results window
+  PASS  bindings: the lanes key turns the lanes off and back on as they were
+  PASS  bindings: stood down, each key answers the refusal line and changes nothing
+  PASS  bindings: the General Defaults tooltip says it leaves key bindings alone
+  PASS  diagnostics: the report carries every section of this addon's own
+  PASS  diagnostics: the fight section names the Combat Sequence's capture and the events the client refused
+  PASS  diagnostics: the fight section prints the Combat Sequence's aura tally
+  PASS  diagnostics: a setting off its default is listed with its default
+  PASS  diagnostics: test mode shows in the preview line
+  PASS  diagnostics: Retail's race section names the race, the pending races, the boards and its windows
+  PASS  diagnostics: the race line counts a real race's pending slot while it runs, then its race board
+  PASS  diagnostics: test mode's held sample race shows in the preview and race lines
+  PASS  diagnostics: stood down, the runtime sections say so and the stored ones still print
+  PASS  diagnostics: the report arms no timer and registers no event
+  PASS  diagnostics: a rejected event is listed
+  PASS  skin surfaces: every window has a declared surface
+  PASS  skin surfaces: the runner hands the kit this declaration
+  PASS  skin surfaces: every lane companion is a row on the Lanes page, on by default
+  PASS  skin surfaces: the lane label's Font flags lead with From skin, its default
+  PASS  skin surfaces: each declared companion is a bool schema row
+  PASS  skin escape: with the library, NS.SkinEscape is the facade's Skin.Escape
+  PASS  skin escape: the library-absent stub writes the library's wrapped shape
+  PASS  skin escape: a token the skin leaves alone answers the bare text on both loads
+  PASS  skin escape: the row menu's Delete is Skin.Escape of sem.danger
+  PASS  skin escape: a fight group header's count is Skin.Escape of text.disabled
+  PASS  docs: README opens on its H1 and keeps the canonical section order
+  PASS  docs: README badge row tracks the TOC and the case inventory
+  PASS  docs: README names every slash verb
+  PASS  docs: README carries the fixed bug-report body and the first version row
+  PASS  docs: README has no numbered list, no placeholder, no logo and no library list
+  PASS  docs: the root holds README, CLAUDE and DEPENDENCIES, and no CHANGELOG or TODO
+  PASS  docs: every doc CLAUDE.md and DEPENDENCIES.md point at exists
+  PASS  docs: ARCHITECTURE carries the ten mandated sections and the over-cap census under the register
+  PASS  docs: ARCHITECTURE carries the per-client feature table
+  PASS  docs: every TOC file is in the module map and the hub
+  PASS  docs: every bus message and slash verb is documented
+  PASS  docs: settings-panel.md has a Row | Key line for every drawn schema row
+  PASS  docs: the Documentation map registers every doc under docs/, each once, each on disk
+  PASS  docs: every smoke check names its client
+  PASS  docs: the smoke suite carries the in-game verification list and the probe steps
+  PASS  eol: every tracked file carries the terminator .gitattributes declares for it
+  PASS  eol: .gitattributes is line-endings-§5's canonical body for this repo kind
+  PASS  prose: no authored file carries a British spelling from localization-§5's published list
+  PASS  prose: the gate carries localization-§5's two lists whole, and nothing of its own
+  PASS  prose self-test: the carve-out suppresses the named generated folder, and only it
+  PASS  prose self-test: a path the carve-out does not name is not covered by one that looks like it
+  PASS  prose self-test: a carve-out that is not a set of path strings is a failure, not a silence
+  PASS  prose self-test: a TOC's file lines are read as paths, and its directives and comments are not
+  PASS  prose self-test: a .pkgmeta's ignore block is read, and the keys around it are not
+  PASS  prose self-test: an ignore entry covers a path exactly, by folder, and by wildcard
+  PASS  prose self-test: the carve-out admits a generated dump and refuses a file the TOC loads
+  PASS  prose self-test: a waiver-file exclusion meets the same two refusals as the carve-out
+  PASS  prose self-test: each list is refused on the matching rule its own scan uses
+  PASS  prose self-test: the scan and the refusals read the added exclusions through one reader
+  PASS  prose self-test: a narrowing is refused by what it suppresses, not by how it is written
+  PASS  prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+  PASS  prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
+  PASS  prose self-test: a malformed waived is a failure, not a silence
+  PASS  layoutcap: every authored file over the 1500-line cap is named in the census
+  PASS  layoutcap: no census row outlives the breach it records
+  PASS  layoutcap: every over-cap census row carries one of layout-§1's three terminal states
+  PASS  layoutcap: the census and the exempt set agree about which paths were exempted
+  PASS  layoutcap: an empty census is written as a result rather than left standing empty
+  PASS  layoutcap self-test: the parser reads the census nested under the register, and stops there
+  PASS  layoutcap self-test: a census outside its register, or at the wrong level, is not read
+  PASS  layoutcap self-test: an over-cap file missing from the census is reported, and an exempt one is not
+  PASS  layoutcap self-test: a census row that outlives its breach is reported
+  PASS  layoutcap self-test: an over-cap row that names no terminal state is reported
+  PASS  layoutcap self-test: the census and the exempt set are held to naming the same paths
+  PASS  layoutcap self-test: a census that states nothing is told apart from one that states none
+  PASS  layoutcap self-test: the exempt set takes folders as well as paths
+  PASS  lizard sighted: every hazard lizard loses a function over is neutralized
+  PASS  lizard sighted: fields, strings, comments and look-alike names come through unchanged
+  PASS  lizard sighted: a method definition is rewritten to its dot form with self
+  PASS  lizard sighted: no line is added or removed, CRLF included
+  PASS  lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
+  PASS  lizard sighted: listedCounts reads the per-file table, once per file
+  PASS  lizard sighted: parity names every file whose counts differ, and only those
+  PASS  lizard sighted: lizard lists every function of a hazard fixture once it is sanitized
+  PASS  client globals: no call of a global a client lacks
+  PASS  client globals: every allowlist row has a reason and a finding to excuse
+  PASS  client globals: the check is falsifiable, a planted bare call is flagged for both clients
+  PASS  toc paths: every core/modules/settings path a TOC comment names exists
+  PASS  toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+  PASS  diagnostics contract: both forms run the report
+  PASS  diagnostics contract: the debug word is matched in any case
+  PASS  diagnostics contract: both markers carry the brand and the end counts the report
+  PASS  diagnostics contract: the report appends after what the console already holds
+  PASS  diagnostics contract: the report lands with logging off and turns it on for the session
+  SKIP  diagnostics contract: an addon that opts out lands the report and leaves logging off — this addon keeps the default (Kit.diagnostics.enablesLogging is not false), so its report turns logging on; the case above holds it
+  PASS  diagnostics contract: with logging already on, the report writes no second enable line
+  PASS  diagnostics contract: both forms run while the addon is disabled
+  PASS  diagnostics contract: no other name runs the report
+  PASS  skin switch: the check is falsifiable, a surface that redraws a literal is reported
+  PASS  skin switch: the check is falsifiable, a bar whose texture never moves is reported
+  PASS  skin switch: the HUD's window shell changes
+  PASS  skin switch: the HUD's window shell changes with the Scope ignored
+  PASS  skin switch: the HUD's footer changes
+  PASS  skin switch: the HUD's footer changes with the Scope ignored
+  PASS  skin switch: the HUD's test strip changes
+  PASS  skin switch: the HUD's test strip changes with the Scope ignored
+  PASS  skin switch: the live figures' text changes
+  PASS  skin switch: the target line changes
+  PASS  skin switch: the target line changes with the Scope ignored
+  PASS  skin switch: the fight clock changes
+  PASS  skin switch: a damage chart column changes
+  PASS  skin switch: a damage chart column changes with the Scope ignored
+  PASS  skin switch: a spell row's bar changes
+  PASS  skin switch: a spell row's bar changes with the Scope ignored
+  PASS  skin switch: the pace bar's ahead half changes
+  PASS  skin switch: the pace bar's ahead half changes with the Scope ignored
+  PASS  skin switch: the damage chart's pace line changes
+  PASS  skin switch: a spell row's paw changes
+  PASS  skin switch: a spell row's paw changes with the Scope ignored
+  PASS  skin switch: the Results window's shell changes
+  PASS  skin switch: the Results window's shell changes with the Scope ignored
+  PASS  skin switch: the Results footer changes
+  PASS  skin switch: the Results footer changes with the Scope ignored
+  PASS  skin switch: the Results test strip changes
+  PASS  skin switch: the Results test strip changes with the Scope ignored
+  PASS  skin switch: the fight detail's name changes
+  PASS  skin switch: the fight detail's name changes with the Scope ignored
+  PASS  skin switch: the fight detail's Delete button changes
+  PASS  skin switch: the fight detail's Delete button changes with the Scope ignored
+  PASS  skin switch: a Results row's Damage bar changes
+  PASS  skin switch: a Results row's Damage bar changes with the Scope ignored
+  PASS  skin switch: an Insights bar changes
+  PASS  skin switch: an Insights bar changes with the Scope ignored
+  PASS  skin switch: the ability timeline's shell changes
+  PASS  skin switch: the ability timeline's shell changes with the Scope ignored
+  PASS  skin switch: the dim cover changes
+  PASS  skin switch: the dim cover changes with the Scope ignored
+  PASS  skin switch: the compare's shell changes
+  PASS  skin switch: the compare's shell changes with the Scope ignored
+  PASS  skin switch: the compare's spell header changes
+  PASS  skin switch: the compare's spell header changes with the Scope ignored
+  PASS  skin switch: the compare's usage heading changes
+  PASS  skin switch: the compare's usage heading changes with the Scope ignored
+  PASS  skin switch: a compare row's bar changes
+  PASS  skin switch: a compare row's bar changes with the Scope ignored
+  PASS  skin switch: the gear view's shell changes
+  PASS  skin switch: the gear view's shell changes with the Scope ignored
+  PASS  skin switch: the gear view's legend changes
+  PASS  skin switch: a lane's background changes
+  PASS  skin switch: a lane's label changes
+  PASS  skin switch: a lane icon's border changes
+  PASS  skin switch: an interrupted cast's mark changes
+  PASS  skin switch: an interrupted cast's mark changes with the Scope ignored
+  PASS  skin switch: a lane's edit overlay changes
+  PASS  skin switch: a lane's edit overlay changes with the Scope ignored
+  PASS  skin switch: a lane icon's count changes
+  PASS  skin switch: a lane icon's count changes with the Scope ignored
+  PASS  skin switch: a lane's GCD tick changes
+  PASS  skin switch: a lane's now line changes
+  PASS  skin switch: the Race window's shell changes
+  PASS  skin switch: the Race window's shell changes with the Scope ignored
+  PASS  skin switch: the Race window's footer changes
+  PASS  skin switch: the Race window's footer changes with the Scope ignored
+  PASS  skin switch: the Race window's target card changes
+  PASS  skin switch: the Race window's target card changes with the Scope ignored
+  PASS  skin switch: the Race window's Arm Race button changes
+  PASS  skin switch: the Race window's Arm Race button changes with the Scope ignored
+  PASS  skin switch: the Race window's time bar changes
+  PASS  skin switch: the Race window's time bar changes with the Scope ignored
+  PASS  skin values: every host row carries its file, substring, why and a cause id or kit row category
+  PASS  skin values: no typed value outside the kit's categories and the host's rows
+  PASS  skin values: the check is falsifiable, a planted value of each shape is reported
+
+1970 passed, 0 failed, 1 skipped, 1971 total

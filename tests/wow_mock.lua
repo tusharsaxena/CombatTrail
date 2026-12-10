@@ -222,7 +222,7 @@ local function build()
 
     -- TOC metadata, read through LibKa0s-Env-1.0 (core/EnvSetup.lua).
     M.__toc = {
-        Version = "0.1.0",
+        Version = "2.0.0",
         Title   = "Ka0s Combat Trail",
         Notes   = "Your casts as a scrolling trail, a live DPS HUD on every fight, and a history of your fights.",
     }

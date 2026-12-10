@@ -1,6 +1,6 @@
 # Known limitations — Ka0s Combat Trail
 
-What v0.1.0 (Race mode included) cannot do, or does not yet know (documentation-§3, Tier 2). Each line says why. Items
+What v2.0.0 (Race mode included) cannot do, or does not yet know (documentation-§3, Tier 2). Each line says why. Items
 marked *unverified* wait for the owner's in-game checks in [`smoke-tests.md`](smoke-tests.md), and the
 owner's open decisions are listed in the plan's *Owner decisions*.
 
@@ -92,7 +92,7 @@ owner's open decisions are listed in the plan's *Owner decisions*.
   same timing and size, so the figures did not move (callout plan row C12). The rest waits for
   SM-CT-M5.
 
-## Design limits of v0.1.0
+## Design limits of v2.0.0
 
 - **The HUD key cannot close a HUD General visibility is hiding.** While *General visibility* hides
   the displays (Never, or the wrong side of combat), the HUD is still wanted but not up, so the toggle
