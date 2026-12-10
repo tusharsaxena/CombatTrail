@@ -51,7 +51,7 @@ end
 
 test("docs: README opens on its H1 and keeps the canonical section order", function()
     local s = mustRead("README.md")
-    assertEqual(lines(s)[1], "# Ka0s Combat Trail")
+    assertEqual(lines(s)[1], "# Combat Trail (Retail and Forever)")
     local want = { "## Screenshots", "## Usage", "## How ", "## FAQ", "## Troubleshooting", "## Reporting a bug",
                    "## Issues and feature requests", "## Version History", "## Credits" }
     local got = h2s(s)
@@ -75,9 +75,11 @@ test("docs: README badge row tracks the TOC and the case inventory", function()
     local x, y = s:match("Tests%-(%d+)%%2F(%d+)_passing%-green")
     assertEqual(x, total, "the Tests badge's passing count")
     assertEqual(y, total, "the Tests badge's total")
-    -- The supported-clients sentence opens the description.
-    local desc, want = s:match("\n\n([^\n!#][^\n]*)"), "Supports Retail and WoW Forever."
-    assertTrue(desc and desc:sub(1, #want) == want, "description: " .. tostring(desc))
+    -- The supported-clients sentence closes the description, a paragraph of its own (documentation-§1,
+    -- v2.130.0). red under: the sentence left opening the description, or folded into a paragraph
+    local desc = s:match("%-green%)\r?\n(.-)\r?\n## ")
+    assertTrue(desc ~= nil and desc:find("\r?\n\r?\nSupports Retail and WoW Forever%.\r?\n$") ~= nil,
+        "description: " .. tostring(desc))
 end)
 
 test("docs: README names every slash verb", function()

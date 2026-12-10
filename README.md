@@ -1,11 +1,12 @@
-# Ka0s Combat Trail
+# Combat Trail (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
+![CurseForge Version](https://img.shields.io/curseforge/v/1864863)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1960%2F1960_passing-green)
 
-Supports Retail and WoW Forever. Combat Trail shows what you and your pet just cast as icons sliding
+Combat Trail shows what you and your pet just cast as icons sliding
 along two lanes, with tick marks for the global cooldown, so you can watch your rotation while you
 play it. Each time you fight, a small DPS window climbs with your damage, draws it as a chart and sets
 it against your best fight on the same boss or target.
@@ -19,6 +20,8 @@ All the numbers come from Blizzard's built-in damage meter, so you don't need an
 Everything can be set up on the addon's page under Settings → AddOns, or from chat with `/ct` (or
 `/combattrail`).
 
+Supports Retail and WoW Forever.
+
 ## Screenshots
 
 Screenshots will be added here before the first CurseForge release.
@@ -29,14 +32,14 @@ The two lanes are there as soon as you log in: the Player lane, with the Pet lan
 Each cast slides in at the "now" edge and drifts away until it fades out. A red cross marks a cast
 that was interrupted or canceled, and big cooldowns glow. To move the lanes, type `/ct lanes unlock`
 (or open Edit Mode), drag them where you want them, then `/ct lanes lock`; `/ct lanes toggle` flips
-between the two. The lanes lock on their own: `/ct lock` and `/ct unlock` never touch them, and
-**Lock the lanes** on Lanes → General keeps Edit Mode from unlocking them. A lane can also sit on your
-player or pet frame. It finds ElvUI, Shadowed Unit Frames, Cell, PitBull, Unhalted Unit Frames and
-Blizzard's own frames by itself, or you can type any frame's name.
+between the two. The lanes have a lock of their own, so `/ct lock` and `/ct unlock` never touch
+them, and **Lock the lanes** on Lanes → General keeps Edit Mode from unlocking them.
 
-The Lanes page has a lane picker at the top and seven tabs for the lane it names: general, size and
-position, icons, background and border, ticks and the label, when it shows, and its ignored spells.
-Tick **Link to Player lane** on the Pet lane and it copies the Player lane's look while keeping its own
+A lane can also sit on your player or pet frame. It finds ElvUI, Shadowed Unit Frames, Cell, PitBull,
+Unhalted Unit Frames and Blizzard's own frames by itself, or you can type any frame's name. The Lanes
+page has a lane picker at the top and seven tabs for the lane it names: general, size and position,
+icons, background and border, ticks and the label, when it shows, and its ignored spells. Tick
+**Link to Player lane** on the Pet lane and it copies the Player lane's look while keeping its own
 place and label. `/ct lane pet off` turns a lane off from chat, and `/ct lane player on` brings one
 back. Auto attacks are ignored out of the box. `/ct ignore add Hunter's Mark` hides another spell from
 the Player lane (add `pet` at the end for the Pet lane), and `/ct ignore remove`, `/ct ignore list` and
@@ -45,21 +48,24 @@ the Player lane (add `pet` at the end for the Pet lane), and `/ct ignore remove`
 The DPS HUD opens when a fight starts and fades a few seconds after it ends. It shows the fight clock,
 who you're fighting, your damage and DPS with your pet's beside them, a pace bar against your best
 fight on that boss or target, a damage chart marked with your big cooldowns, and your top spells, pet
-spells marked with a paw. During the fight the game hides the real numbers from addons, so the HUD can
-show them but can't do math on them: no live percentages and no "ahead by" figure. Once the fight is
-over the card fills in your final damage and DPS, each spell's share, a **New best** chip when you beat
-your best, and whether the fight was saved. `/ct hud show` and `/ct hud hide` open and close it, and
-`/ct hud pin` stops it fading. Its title bar has buttons for Results, the Combat Sequence, Lock,
-Settings and Close, plus a flag for the Race window on Retail while Race mode is on. It starts 260
-wide with five spell bars. Unlock it and drag its corner to change the width and the number of rows,
-and roll the mouse wheel over the spells to see the rest. The DPS HUD page sets when it opens, what it
-paces against, how often it updates and how each part looks.
+spells marked with a paw. During the fight the game hides the real numbers from addons. The HUD can
+show them but can't do math on them, so there are no live percentages and no "ahead by" figure until
+the fight is over. Then the card fills in your final damage and DPS, each spell's share, a **New best** chip when you beat
+your best, and whether the fight was saved. A new best can also pop up a toast. Fight toasts start
+off, and you turn them on under History → New-best toast.
+
+`/ct hud show` and `/ct hud hide` open and close the HUD, and `/ct hud pin` stops it fading. Its title
+bar has buttons for Results, the Combat Sequence, Lock, Settings and Close, plus a flag for the Race
+window on Retail while Race mode is on. It starts 260 wide with five spell bars. Unlock it and drag its
+corner to change the width and the number of rows. Roll the mouse wheel over the spells to see the
+rest. The DPS HUD page sets when it opens, what it paces against, how often it updates and how each
+part looks.
 
 The Combat Sequence sits under the HUD's spell rows, and the list button on the HUD, or `/ct sequence`
-(`/ct log` works too), opens and closes it. It's the order of what happened in the fight: your casts and your pet's, the buffs you
-gain and lose, the debuffs on you and on your target, and your death, newest at the top. It never
-shows damage, because the game gives addons no per-hit numbers. It clears at each pull and keeps
-adding lines after the fight until the next one. The eye beside its heading shows filter chips for
+(`/ct log` works too), opens and closes it. It lists what happened in the fight, newest at the top:
+your casts and your pet's, the buffs you gain and lose, the debuffs on you and on your target, and
+your death. There's no damage in it, because the game gives addons no per-hit numbers. It clears at
+each pull and keeps adding lines after the fight until the next one. The eye beside its heading shows filter chips for
 Casts, Pet, Buffs and Debuffs, and scrolling back with the mouse wheel pauses it until you press
 **Resume**. `/ct sequence detach` (or its right-chevron button) moves it into a window of its own that
 you can drag and resize anywhere, and `/ct sequence dock` puts it back. The Combat Sequence page
@@ -81,8 +87,9 @@ Click a fight to open its detail: damage, DPS, the gap to the best, its spells, 
 used and its saved Combat Sequence, each section folding under its own arrow. From there **Timeline**
 shows when you cast each ability next to another fight, **Compare** sets two fights side by side spell
 by spell, and **View gear** lays out the gear and stats you pulled with. Right-click a fight to add a
-note, share it to chat, compare with it or delete it. Fights are kept for 7 days, except one that
-holds a best, and `/ct purge` clears old ones right away. The damage chart only lasts until you reload
+note, share it to chat, compare with it or delete it. Fights are kept for 7 days and the oldest go
+once there are more than 500, but a fight that holds a best stays. `/ct purge` clears old ones right
+away. The damage chart only lasts until you reload
 or log out, because the game won't let addons save the in-combat numbers. The Results window closes
 when combat starts unless you turn that off on the History page.
 
@@ -94,9 +101,10 @@ the Race window counts down over a bar that turns from green to yellow to red, a
 best stood at this second and at each quarter of the race. The last ten seconds count down in big
 numbers in the middle of the screen, a voice reads the last five, and the buzzer shows and says STOP.
 Leave combat or die before the buzzer and it says FAILED; beat your best and it says NEW BEST. You
-pick the voice from eight on the Race mode page, an arena announcer by default. After the buzzer the
-window shows the damage still landing, with **Stop Now** to take the result without waiting. The
-result card gives your score, your race DPS, how it compares to your best and any flags, such as a
+pick the voice from eight on the Race mode page, an arena announcer by default.
+
+After the buzzer the window shows the damage still landing, with **Stop Now** to take the result
+without waiting. The result card gives your score, your race DPS, how it compares to your best and any flags, such as a
 cast started after the buzzer or dying. **New Race** starts again, **Open** shows the race in the
 Results window and **Share** posts it to chat.
 
@@ -175,7 +183,7 @@ lists every command.
 | The HUD stays empty in a fight | Make sure Blizzard's damage meter is on. The HUD reads its numbers from it. |
 | A lane doesn't show | Try `/ct lane player on`, then check the lane's Visibility tab: it may be set to show only in combat, or to hide while mounted or resting. |
 | A lane I put on a unit frame moved to the middle of the screen | That frame wasn't found, so the lane went back to a free position. Pick another frame on the Size and position tab, or type the frame's name yourself. |
-| I can't move a lane | The lanes lock apart from everything else. Type `/ct lanes unlock`, and untick **Lock the lanes** on Lanes → General if you want Edit Mode to move them. |
+| I can't move a lane | The lanes have their own lock. Type `/ct lanes unlock`, and untick **Lock the lanes** on Lanes → General if you want Edit Mode to move them. |
 | A spell I don't care about fills the lane | Type `/ct ignore add` and the spell's name, or add it on the lane's Ignored spells tab. |
 | I can't find the HUD or the Results window | `/ct hud show` or `/ct results`. **Reset position** on General → Master controls puts every window back where it started. |
 | The sim won't start | It doesn't run in combat, in test mode, in an instance or in a group. Chat says which. |
