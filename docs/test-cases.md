@@ -1969,7 +1969,7 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (20)
+### test_preview.lua (21)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -1981,6 +1981,7 @@ Total.
 - preview: the sample history spans the client's content kinds (clients-§4)
 - preview: a sample fight is the same each time, and its parts agree
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
+- preview: the first-run skin picker closed with no choice leaves the client's default skin
 - preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
 - preview: a sample sequence carries a debuff on the player, gained and lost
 - preview: a long sample fight keeps the newest lines a saved fight keeps, and counts the rest
@@ -2382,7 +2383,7 @@ Total.
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 20 |
+| test_preview.lua | 21 |
 | test_sim.lua | 21 |
 | test_race_preview.lua | 9 |
 | test_sim_race.lua | 16 |
@@ -2403,4 +2404,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1969** |
+| **Total** | **1970** |

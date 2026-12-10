@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1864863)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1969%2F1969_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1970%2F1970_passing-green)
 
 Combat Trail shows what you and your pet just cast as icons sliding
 along two lanes, with tick marks for the global cooldown, so you can watch your rotation while you
