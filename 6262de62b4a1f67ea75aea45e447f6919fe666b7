@@ -1,0 +1,5 @@
+Independent review of feat/2026-12-10-perf-findings at 6230682 (PF-CT-01, PF-CT-02, PF-CT-03, PF-DOC-CT).
+Verdict: No defects found. Gate on 6230682: 1969 passed, 0 failed, 1 skipped; luacheck 0 warnings / 0 errors in 230 files.
+Findings: none (blocker/major/minor). Observation: beatRender stays set if render() raises; reviewer judged not a defect since the next beat resets it. Resolution: no change.
+PF-DOC-CT: not-done claim upheld (8 ANALYSIS.md actions, none a doc-only correction; the stale README line was fixed in PF-CT-03); lead to record an exceptions.tsv row.
+First-run defaults (owner request): the skin picker is LibKa0s OptionsSkinPicker defaulting via Skin:DefaultSkin(); covered by PF-LK-04 + PF-RV-CT. CombatTrail has no preset picker (its 'presets' are race lengths), so no addon-level item; PF-PR-SWEEP to confirm.
