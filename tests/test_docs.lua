@@ -63,8 +63,10 @@ end)
 
 test("docs: README badge row tracks the TOC and the case inventory", function()
     local s = mustRead("README.md")
-    assertTrue(contains(s, "![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.7_and_Forever_1.60.1-purple)"),
-        "the dual-client WoW badge must match ## Interface: 120107, 16001")
+    assertTrue(contains(s, "![Interface](https://img.shields.io/badge/Midnight-12.1.7-purple)\n![Interface](https://img.shields.io/badge/Forever-1.60.1-brown)\n"),
+        "one Interface badge per client, Retail first, must match ## Interface: 120107, 16001")
+    assertTrue(contains(s, "/curseforge/v/1864863)\n<br>\n![License]("),
+        "the <br> line splits the badge row after the published-version badge")
     assertTrue(contains(mustRead("CombatTrail.toc"), "## Interface: 120107, 16001"))
     assertTrue(contains(s, "![License](https://img.shields.io/badge/License-MIT-orange)"))
     assertTrue(contains(s, "\n![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)\n"),
