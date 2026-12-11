@@ -14,5 +14,6 @@ ignore:
   - DEPENDENCIES.md  # contributor toolchain
   - media/logos/*.png   # the editable logo source (layout-§4): committed, never loadable, never shipped
   - media/logos/*.jpg   # a .jpg render of the logo, for the project page; same reason
+  - media/screenshots   # project-page images (the showcase deck), not loaded by the addon
   - _dev
   - "*.bak"
