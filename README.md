@@ -30,114 +30,84 @@ Screenshots will be added here before the first CurseForge release.
 
 ## Usage
 
-The two lanes are there as soon as you log in: the Player lane, with the Pet lane docked under it.
-Each cast slides in at the "now" edge and drifts away until it fades out. A red cross marks a cast
-that was interrupted or canceled, and big cooldowns glow. To move the lanes, type `/ct lanes unlock`
-(or open Edit Mode), drag them where you want them, then `/ct lanes lock`; `/ct lanes toggle` flips
-between the two. The lanes have a lock of their own, so `/ct lock` and `/ct unlock` never touch
-them, and **Lock the lanes** on Lanes → General keeps Edit Mode from unlocking them.
+The two lanes are there as soon as you log in: the Player lane, with the Pet lane docked under it. Each
+cast slides in at the "now" edge and drifts away. A red cross marks a cast that was interrupted or
+canceled, and big cooldowns glow. To move the lanes, type `/ct lanes unlock` (or open Edit Mode), drag
+them, then `/ct lanes lock`; `/ct lanes toggle` flips between the two. The lanes have their own lock, so
+`/ct lock` and `/ct unlock` never touch them, and **Lock the lanes** on Lanes → General keeps Edit Mode
+from unlocking them.
 
-A lane can also sit on your player or pet frame. It finds ElvUI, Shadowed Unit Frames, Cell, PitBull,
-Unhalted Unit Frames and Blizzard's own frames by itself, or you can type any frame's name. The Lanes
-page has a lane picker at the top and seven tabs for the lane it names: general, size and position,
-icons, background and border, ticks and the label, when it shows, and its ignored spells. Tick
-**Link to Player lane** on the Pet lane and it copies the Player lane's look while keeping its own
-place and label. `/ct lane pet off` turns a lane off from chat, and `/ct lane player on` brings one
-back. Auto attacks are ignored out of the box. `/ct ignore add Hunter's Mark` hides another spell from
-the Player lane (add `pet` at the end for the Pet lane), and `/ct ignore remove`, `/ct ignore list` and
-`/ct ignore reset` look after the list.
+A lane can also sit on your player or pet frame: it finds ElvUI, Shadowed Unit Frames, Cell, PitBull,
+Unhalted Unit Frames and Blizzard's frames, or you can type a frame's name. On the Lanes page, pick a
+lane at the top to set its look, position, visibility and ignored spells; **Link to Player lane** makes
+the Pet lane copy the Player lane's look. `/ct lane pet off` turns a lane off and `/ct lane player on`
+brings one back. Auto attacks are ignored by default; `/ct ignore add Hunter's Mark` hides another spell
+(add `pet` for the Pet lane), and `/ct ignore remove`, `list` and `reset` manage the list.
 
-The DPS HUD opens when a fight starts and fades a few seconds after it ends. It shows the fight clock,
-who you're fighting, your damage and DPS with your pet's beside them, a pace bar against your best
-fight on that boss or target, a damage chart marked with your big cooldowns, and your top spells, pet
-spells marked with a paw. During the fight the game hides the real numbers from addons. The HUD can
-show them but can't do math on them, so there are no live percentages and no "ahead by" figure until
-the fight is over. Then the card fills in your final damage and DPS, each spell's share, a **New best** chip when you beat
-your best, and whether the fight was saved. A new best can also pop up a toast. Fight toasts start
-off, and you turn them on under History → New-best toast.
+The DPS HUD opens when a fight starts and fades a few seconds after it ends. It shows the clock, your
+target, your damage and DPS with your pet's, a pace bar against your best on that target, a damage chart
+marked with your big cooldowns, and your top spells. In combat the game hides the real numbers from
+addons, so there are no live percentages or "ahead by" figure; when the fight ends the card fills in
+your final damage and DPS, each spell's share, a **New best** chip and whether the fight was saved. A
+new best can also pop up a toast, off by default for fights (History → New-best toast). `/ct hud show`
+and `/ct hud hide` open and close the HUD, and `/ct hud pin` stops it fading. Its title bar opens
+Results, the Combat Sequence, the settings and, on Retail, the Race window. Unlock it and drag its
+corner to change the width and the number of spell rows (260 wide with five rows to start); the mouse
+wheel scrolls the rest.
 
-`/ct hud show` and `/ct hud hide` open and close the HUD, and `/ct hud pin` stops it fading. Its title
-bar has buttons for Results, the Combat Sequence, Lock, Settings and Close, plus a flag for the Race
-window on Retail while Race mode is on. It starts 260 wide with five spell bars. Unlock it and drag its
-corner to change the width and the number of rows. Roll the mouse wheel over the spells to see the
-rest. The DPS HUD page sets when it opens, what it paces against, how often it updates and how each
-part looks.
+The Combat Sequence sits under the HUD's spell rows; the HUD's list button or `/ct sequence` (`/ct log`
+works too) opens and closes it. It lists the fight newest first: your casts and your pet's, buffs you
+gain and lose, debuffs on you and your target, and your death, but no damage, because addons get no
+per-hit numbers. It clears at each pull. Its eye shows filter chips, and scrolling back pauses it until
+you press **Resume**. `/ct sequence detach` (or its chevron button) moves it into its own window and
+`/ct sequence dock` puts it back. A saved fight keeps 400 of its lines by default, up to 1000.
 
-The Combat Sequence sits under the HUD's spell rows, and the list button on the HUD, or `/ct sequence`
-(`/ct log` works too), opens and closes it. It lists what happened in the fight, newest at the top:
-your casts and your pet's, the buffs you gain and lose, the debuffs on you and on your target, and
-your death. There's no damage in it, because the game gives addons no per-hit numbers. It clears at
-each pull and keeps adding lines after the fight until the next one. The eye beside its heading shows filter chips for
-Casts, Pet, Buffs and Debuffs, and scrolling back with the mouse wheel pauses it until you press
-**Resume**. `/ct sequence detach` (or its right-chevron button) moves it into a window of its own that
-you can drag and resize anywhere, and `/ct sequence dock` puts it back. The Combat Sequence page
-covers the rest, including how many lines each fight saves (400 by default, up to 1000).
+A fight is saved if it passes the History page's recording filters: 30 seconds or longer by default (15
+on WoW Forever), in the content kinds you leave ticked. Retail's training dummies count as Training
+dummies fights, and so does any creature you add with `/ct dummy add` while it's your target, on either
+client (`/ct dummy` lists yours, `/ct dummy remove` takes one off). Open the Results window with
+`/ct results` or the HUD's chart button. It lists your fights with filters for character, spec, content,
+target, difficulty and date; each row shows the gap to your best (a trophy marks the best), the trinkets
+and consumables used and your note. The **Insights** tab (`/ct results insights`) sums up your progress,
+how consistent each spec is and your recent bests. On WoW Forever the talent tree with the most points
+stands in for the spec.
 
-A fight is saved if it passes the recording filters on the History page: 30 seconds or longer by
-default (15 on WoW Forever), in the kinds of content you leave ticked. A fight on a training dummy is
-saved as a Training dummies fight. Retail's built-in dummies count, and so does any creature you add
-with `/ct dummy add` while it's your target, on either client. `/ct dummy` lists yours and
-`/ct dummy remove` takes one off. Open the Results window with `/ct results` or the chart button on
-the HUD. It lists your fights with filters for character, spec, content, boss or target, difficulty
-and date, grouped by day and character unless you pick another grouping. Each row shows how far the
-fight sits from the best, a trophy on the best itself, the trinkets and consumables used and the start
-of your note. The **Insights** tab (`/ct results insights`) adds up every fight the filters let
-through: your progress, how consistent each spec is, and your recent new bests. On WoW Forever, which
-has no specializations, the talent tree you spent the most points in stands in for the spec.
+Click a fight to open its detail, from DPS and spells to gear, talents and its saved Combat Sequence.
+**Timeline** lines up your casts against another fight, **Compare** sets two fights side by side, and
+**View gear** shows your gear and stats. Right-click a fight to add a note, share it to chat, compare
+with it or delete it. Fights are kept for 7 days and the oldest go past 500, but one that holds a best
+stays; `/ct purge` clears old ones now. The damage chart lasts only until you reload or log out. The
+Results window closes when combat starts unless you turn that off on the History page.
 
-Click a fight to open its detail: damage, DPS, the gap to the best, its spells, gear, talents, what it
-used and its saved Combat Sequence, each section folding under its own arrow. From there **Timeline**
-shows when you cast each ability next to another fight, **Compare** sets two fights side by side spell
-by spell, and **View gear** lays out the gear and stats you pulled with. Right-click a fight to add a
-note, share it to chat, compare with it or delete it. Fights are kept for 7 days and the oldest go
-once there are more than 500, but a fight that holds a best stays. `/ct purge` clears old ones right
-away. The damage chart only lasts until you reload
-or log out, because the game won't let addons save the in-combat numbers. The Results window closes
-when combat starts unless you turn that off on the History page.
+Race mode is Retail only. Walk up to a training dummy and the Race window opens beside the HUD (or use
+the HUD's flag, or `/ct race show`). Pick a length (0:30 to 5:00, or Custom up to 15:00) and press **Arm
+Race**, or type `/ct race arm 90` (`1:30` and `3m` work too). Your first hit starts the clock. The
+window counts down and shows where your best stood at each point. The last ten seconds count down in the
+middle of the screen, a voice reads the last five (eight voices on the Race mode page, an arena
+announcer by default), and the buzzer says STOP (FAILED if you leave combat or die first, NEW BEST if
+you beat your best). **Stop Now** takes the result without waiting for damage still landing. The card
+shows your score, the gap to your best and any flags, such as a cast started after the buzzer.
+`/ct race cancel` turns a race into a plain dummy fight. A race you leave early is saved as incomplete
+and never counts as a best, and a `/reload` mid-race picks up where it left off. `/ct race ignore`
+manages the spells that never flag a late cast, and `/ct results races` lists your races. The Race mode
+page sets auto-arm near a dummy, the countdown and the scoring rules.
 
-Race mode is on Retail only. Walk up to a training dummy and the Race window opens flush beside the
-DPS HUD (or use the HUD's flag, or `/ct race show`). Pick a length (0:30, 1:00, 2:00, 3:00, 5:00, or
-Custom up to 15:00), check your best and your top three races on that dummy, and press **Arm Race**,
-or type `/ct race arm 90` (`1:30` and `3m` work too). Your first hit starts the clock. While it runs,
-the Race window counts down over a bar that turns from green to yellow to red, and shows where your
-best stood at this second and at each quarter of the race. The last ten seconds count down in big
-numbers in the middle of the screen, a voice reads the last five, and the buzzer shows and says STOP.
-Leave combat or die before the buzzer and it says FAILED; beat your best and it says NEW BEST. You
-pick the voice from eight on the Race mode page, an arena announcer by default.
+To set things up without fighting, type `/ct test`: the lanes, the HUD and the Results window show
+samples until combat starts. On Retail `/ct test race result` (or `idle`, `armed`, `running`) holds a
+sample race. `/ct sim` plays a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short`
+or `lost` picks the ending, and on Retail `race-newbest`, `race-died` and six more play a race. The sim
+won't run in combat, in test mode, in an instance or in a group, and nothing from either mode is saved.
+`/ct skin` opens the skin picker: while it's up the lanes and the HUD show in test mode so you can see
+each skin on them (the eye beside the list toggles that), **Apply** keeps your pick, and closing the
+picker puts everything back.
 
-After the buzzer the window shows the damage still landing, with **Stop Now** to take the result
-without waiting. The result card gives your score, your race DPS, how it compares to your best and any flags, such as a
-cast started after the buzzer or dying. **New Race** starts again, **Open** shows the race in the
-Results window and **Share** posts it to chat.
-
-`/ct race cancel` calls a race off and the fight goes on as a plain dummy fight. A race you leave
-before the buzzer is saved as incomplete and never counts as a best, and a `/reload` mid-race picks up
-where it left off. `/ct race ignore` shows the spells that never flag a race when cast late, and can
-add or remove them. In the Results window, `/ct results races` (or the Fights / Races / All filter)
-lists your races with their own filters, and Insights gets race sections. The Race mode page holds the
-switch, the default length, auto-show and auto-arm near a dummy, the countdown and buzzer, the scoring
-rules, the center call-out's look and voice, and where the Race window sits.
-
-To set things up without fighting, type `/ct test`. The lanes loop sample casts, the HUD holds a
-made-up fight and the Results window opens on a made-up history, each marked as samples, and test mode
-switches off when combat starts. On Retail `/ct test race result` (or `idle`, `armed`, `running`)
-holds a sample race in the Race window. `/ct sim` opens a small step window that plays a made-up fight
-in real time, from the first hit to the card and on into the Results window; `/ct sim newbest`,
-`behind`, `first`, `short` or `lost` picks the ending, and on Retail `race-newbest`, `race-died` and
-six more play a race. The sim doesn't run in combat, in test mode, in an instance or in a group.
-Nothing from either is ever saved. `/ct skin` opens the skin picker: while it's up the lanes and the
-HUD show in test mode so you can see each skin on them (the eye beside the list turns that off and
-on), **Apply** keeps the skin you picked, and closing the picker puts everything back.
-
-The minimap button opens the settings, and its right-click menu turns the addon on or off, locks the
-HUD and windows, shows the HUD, picks a skin, and toggles test mode or the sim. You can bind keys to
-toggle the HUD, the Results window, the lanes and, on Retail, the Race window, under Options →
-Keybindings or on General → Keybindings. `/ct enable` and `/ct disable` turn the addon on and off
-without a reload, and `/ct config` opens the settings. `/ct list` shows every setting, `/ct get`,
-`/ct set` and `/ct reset` read, change or reset one by name (`/ct set history.days 14`), and
-`/ct resetall` puts every setting back after asking. `/ct version` prints the version, `/ct perf`
-measures what the addon costs you during a fight, and `/ct probe` reports what your client tells
-addons about the meter, your casts and your pet.
+The minimap button opens the settings; right-click it for on/off, lock, the HUD, skins, test mode and
+the sim. Key bindings for the HUD, the Results window, the lanes and (on Retail) the Race window are
+under Options → Keybindings or General → Keybindings. `/ct config` opens the settings, `/ct version`
+prints the version, and `/ct enable` and `/ct disable` switch the addon without a reload. `/ct list`,
+`/ct get`, `/ct set` and `/ct reset` work on settings by name (`/ct set history.days 14`), and
+`/ct resetall` restores every one after asking. `/ct perf` measures what the addon costs in a fight, and
+`/ct probe` reports what your client tells addons.
 
 Everything else is on the addon's page under Settings → AddOns, and `/ct help` (or `/combattrail help`)
 lists every command.
