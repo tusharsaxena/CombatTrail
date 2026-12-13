@@ -143,7 +143,6 @@ NS.defaults = {
             locked      = false,
             lanesLocked = false,
             hudInCombat = true,
-            fontScale   = 1,
         },
         -- The Player and Pet lanes, one block per lane (spec §4). The Pet lane docks under the Player
         -- lane by default (the mockup), with its own colors and a smaller icon.

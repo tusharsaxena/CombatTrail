@@ -8,7 +8,7 @@ Total.
 
 **Generated — do not hand-edit.** Regenerate with `lua tests/run.lua --list > docs/test-cases.md`.
 
-### test_load.lua (23)
+### test_load.lua (24)
 
 - load: NS is the AceAddon object named CombatTrail
 - load: the identity constants
@@ -19,7 +19,7 @@ Total.
 - load: NS.Compat.ForClient keeps a declared feature on its clients only
 - load: NS.Print tags its line with the chat prefix
 - load: the library-absent load still loads and initializes
-- load: the settings stamp is 12 and the fight record's format is 6
+- load: the settings stamp is 13 and the fight record's format is 6
 - load: a schema 1 store loads empty at the current version, keeping the account's other state
 - load: a store already at version 2 keeps its fights
 - load: a fresh install runs step 2 harmlessly
@@ -33,6 +33,7 @@ Total.
 - load: step 10 keeps a 260 the player chose under the old default, active or not (R4-REV)
 - load: step 11 carries the Combat Sequence's Open when a fight starts to the DPS HUD's (LG22)
 - load: step 12 drops the Combat Sequence's who colors (LG27)
+- load: step 13 drops the retired Global font scale (LibKa0s#135, CT S-1)
 
 ### test_loadorder.lua (5)
 
@@ -48,7 +49,7 @@ Total.
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
 
-### test_settings.lua (20)
+### test_settings.lua (19)
 
 - settings: the pages register in the panel's order, General first and Profiles last
 - settings: every page is a subcategory under its player-facing name
@@ -62,7 +63,6 @@ Total.
 - settings: general.hudInCombat round-trips through /ct set and /ct get
 - settings: general.minimap.shown round-trips through /ct set and /ct get
 - settings: general.debug round-trips through /ct set and /ct get
-- settings: general.fontScale round-trips through /ct set and /ct get
 - settings: the minimap row stores LibDBIcon's own hide key in the global store
 - settings: general.enabled false stands the addon down, true stands it up
 - settings: the session rows never reach the profile
@@ -2075,6 +2075,13 @@ Total.
 - sample names: the matcher sees the convention's names and nothing else
 - sample names: no Sample*/Mock* name lives outside tests/ (LibKa0s#104)
 
+### test_real_name.lua (4)
+
+- real name: the check sees the live DPS HUD's footer, which names the player (Retail)
+- real name: test mode draws no real name in any view, the Test toast included
+- real name: test mode's sample race draws no real name in any state (Retail)
+- real name: every sim scenario draws no real name, through its card and the Results window
+
 ### test_bindings.lua (14)
 
 - bindings: NS.BINDINGS is the bindings file's order, Show window first, each with a tooltip
@@ -2298,10 +2305,10 @@ Total.
 
 | Suite | Cases |
 |-------|------:|
-| test_load.lua | 23 |
+| test_load.lua | 24 |
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
-| test_settings.lua | 20 |
+| test_settings.lua | 19 |
 | test_flow_report.lua | 1 |
 | test_confirm_combat.lua | 4 |
 | test_disabled.lua | 18 |
@@ -2389,6 +2396,7 @@ Total.
 | test_sim_race.lua | 16 |
 | test_showcase.lua | 19 |
 | test_sample_names.lua | 2 |
+| test_real_name.lua | 4 |
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
 | test_skin_surfaces.lua | 5 |
@@ -2404,4 +2412,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1970** |
+| **Total** | **1974** |

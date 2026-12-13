@@ -213,17 +213,12 @@ NS.RegisterSchemaRows({
     { path = "skin.pickerSeen", page = PAGE, group = SKIN, type = "bool", skipRender = true,
       label = L["Skin picker seen"], default = SD.pickerSeen,
       tooltip = L["Whether the first-run skin picker was closed on this profile."] },
-    -- The global font scale: every text this addon draws, on top of each element's own size. Drawn
-    -- under the library's controls by the tab's render below. Readers redraw off SETTINGS_CHANGED.
-    { path = "general.fontScale", page = PAGE, group = SKIN, type = "number", startsLine = true,
-      label = L["Global font scale"], default = G.fontScale, min = 0.5, max = 1.5, step = 0.05,
-      isPercent = true,
-      tooltip = L["Scales every text in the lanes, the DPS HUD and the Results window, on top of each element's own size."] },
 })
 
 -- The tab keyed by the skin rows' group takes that group's place in the strip and is handed its rows
 -- (RenderTabbedSchema's host tab): the library's controls first, then the drawable rows the library
--- does not draw, which is the font scale.
+-- does not draw. There are none since *Global font scale* was retired (schema step 13), so the tab is
+-- the library's controls alone until a host row joins them.
 local LOOK_TAB = {
     key = SKIN, label = SKIN_TAB.label, tooltip = SKIN_TAB.tooltip,
     render = function(ctx, rows)

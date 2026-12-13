@@ -90,7 +90,6 @@ gear opens it.
 | Texture | `skin.texture` |
 | Font outline | `skin.outline` |
 | Skin picker seen | `skin.pickerSeen` |
-| Global font scale | `general.fontScale` |
 
 ### Keybindings
 
@@ -535,7 +534,7 @@ item 3), and the owner removed them (2026-11-26, SM-CT-LG27): schema step 12 dro
 
 One subject, so no subsection heading. The live views' filter: the drawer and the window. These rows are the defaults of each view's chips
 (Casts, Pet, Buffs, Debuffs: the window's under its status line, the drawer's under its
-heading while *Show the filter chips* is on, the default). Each view seeds its chips from them when it is built, when the Combat Sequence is opened or
+heading while *Show the filter chips* is on: the chips are off by default, and the eye shows them). Each view seeds its chips from them when it is built, when the Combat Sequence is opened or
 moved, at each fight's start and at a write here; a click on a chip turns it in that view alone, for the
 session, and is never stored. What is saved is the Storage tab's, apart from it. A buff or debuff row
 covers both ends: the gain (BUFF+, DEBUFF+) and the fade (BUFF-, DEBUFF-). The *Hits taken*, *Heals

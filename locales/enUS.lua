@@ -120,9 +120,6 @@ L["Where the skin outlines this addon's text: all of it, its HUD text only, or n
 L["Skin picker seen"] = "Skin picker seen"
 L["Whether the first-run skin picker was closed on this profile."] =
     "Whether the first-run skin picker was closed on this profile."
-L["Global font scale"] = "Global font scale"
-L["Scales every text in the lanes, the DPS HUD and the Results window, on top of each element's own size."] =
-    "Scales every text in the lanes, the DPS HUD and the Results window, on top of each element's own size."
 
 -- Slash verbs (settings/Slash.lua, spec §8)
 L["Show this help"] = "Show this help"
