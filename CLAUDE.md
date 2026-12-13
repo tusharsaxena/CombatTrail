@@ -53,14 +53,14 @@ auto-stage/commit/push and never bump the version without an explicit instructio
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** into `libs/LibKa0s/` and
 its test kit into `tests/_kit/`, both copied whole from the tag below (`git -C ../LibKa0s archive
-v1.131.1`, commit ba1af8e1719b2eab810aca5a3b96b80cb2abff36), with `libs/LibKa0s/media/icons/` and
+v1.132.0`, commit 0c70eaf47139ce59d4ed36f63caaec8042ac532a), with `libs/LibKa0s/media/icons/` and
 `libs/LibKa0s/media/sounds/` pruned to their declarations by the tag's own `tools/prune-icons.lua`.
 **Never edit anything under `libs/` or `tests/_kit/`**: a library problem is filed on LibKa0s and
 re-vendored back, because the next re-vendor silently reverts a local edit. The Ace3,
 LibSharedMedia, LibDataBroker and LibDBIcon copies are Panel Master's (the set that loads on both
 clients).
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.131.1 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.132.0 (MIT).
 LibKa0s icons: chart, chevron-down, chevron-left, chevron-right, chevron-up, clear, close, confirm, copy, eye, flag, info, lock, move, ph:check, ph:flag, ph:ghost, ph:list-bullets, ph:paw-print, ph:skull, ph:trophy, ph:x, reset, settings, sort-down, sort-up, unlock, volume-high.
 LibKa0s sounds: callout/male-arena-john, callout/female-kathleen, callout/female-kristin, callout/female-cori, callout/female-bella, callout/male-joe, callout/male-john, callout/male-norman.
 
