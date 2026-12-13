@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1970%2F1970_passing-green)
 
+![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2390/500/combattrail-showcase-gif.gif)
+
 Combat Trail shows what you and your pet just cast as icons sliding
 along two lanes, with tick marks for the global cooldown, so you can watch your rotation while you
 play it. Each time you fight, a small DPS window climbs with your damage, draws it as a chart and sets
@@ -26,7 +28,41 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-Screenshots will be added here before the first CurseForge release.
+**_Watch your rotation, beat your best_**
+
+![Watch your rotation, beat your best](https://media.forgecdn.net/attachments/2390/501/combattrail-showcase-01-jpg.jpg)
+
+**_Every cast on a trail_**
+
+![Every cast on a trail](https://media.forgecdn.net/attachments/2390/502/combattrail-showcase-02-jpg.jpg)
+
+**_Your fight as it happens_**
+
+![Your fight as it happens](https://media.forgecdn.net/attachments/2390/503/combattrail-showcase-03-jpg.jpg)
+
+**_Race the training dummy_**
+
+![Race the training dummy](https://media.forgecdn.net/attachments/2390/504/combattrail-showcase-04-jpg.jpg)
+
+**_Every fight kept and ranked_**
+
+![Every fight kept and ranked](https://media.forgecdn.net/attachments/2390/505/combattrail-showcase-05-jpg.jpg)
+
+**_Open any fight again_**
+
+![Open any fight again](https://media.forgecdn.net/attachments/2390/506/combattrail-showcase-06-jpg.jpg)
+
+**_Old pull, new pull_**
+
+![Old pull, new pull](https://media.forgecdn.net/attachments/2390/507/combattrail-showcase-07-jpg.jpg)
+
+**_Your casts, lined up_**
+
+![Your casts, lined up](https://media.forgecdn.net/attachments/2390/508/combattrail-showcase-08-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2390/509/combattrail-showcase-09-jpg.jpg)
 
 ## Usage
 
