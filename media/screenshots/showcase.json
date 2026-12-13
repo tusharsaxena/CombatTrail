@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Combat Trail",
+    "tagline": "Your rotation and your DPS, fight by fight",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-test",
+      "file": "01-test.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/ct test",
+        "Close the Results window it opens"
+      ],
+      "shows": "The Player and Pet lanes with sample casts, and the DPS HUD holding the sample fight with the Combat Sequence under it"
+    },
+    {
+      "id": "02-lanes",
+      "file": "02-lanes.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/ct test",
+        "Close the Results window, /ct hud hide"
+      ],
+      "shows": "The Player lane and the Pet lane under it with sample icons, a red cross on an interrupted cast and a glowing cooldown"
+    },
+    {
+      "id": "03-results",
+      "file": "03-results.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/ct test",
+        "/ct results"
+      ],
+      "shows": "The Results window on its fight list with the sample history"
+    },
+    {
+      "id": "04-detail",
+      "file": "04-detail.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "/ct test",
+        "/ct results, click a fight"
+      ],
+      "shows": "The fight detail: totals, timing, spell breakdown and the action buttons"
+    },
+    {
+      "id": "05-compare",
+      "file": "05-compare.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "As 04, then Compare"
+      ],
+      "shows": "The Compare window: two sample fights side by side, spell by spell"
+    },
+    {
+      "id": "06-timeline",
+      "file": "06-timeline.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "As 04, then Timeline"
+      ],
+      "shows": "The Ability timeline: this fight's casts against the best's"
+    },
+    {
+      "id": "07-race",
+      "file": "07-race.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "On Retail only",
+        "/ct test race running"
+      ],
+      "shows": "The Race window beside the DPS HUD with the countdown, best to beat and checkpoints"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-test",
+      "crop": [
+        1388,
+        114,
+        632,
+        908
+      ],
+      "kicker": "COMBAT TRAIL",
+      "headline": [
+        "Watch your rotation,",
+        "beat your best"
+      ],
+      "body": "Your casts slide along two lanes as you play, and a DPS HUD\nsets each fight against your best on that boss or target."
+    },
+    {
+      "id": "02-lanes",
+      "layout": "callouts",
+      "shot": "02-lanes",
+      "crop": [
+        1388,
+        910,
+        632,
+        112
+      ],
+      "kicker": "CAST LANES",
+      "headline": [
+        "Every cast",
+        "on a trail"
+      ],
+      "body": "Each cast slides in at the now edge and drifts away,\nso its distance is how long ago you cast it.",
+      "callouts": [
+        {
+          "title": "Player lane",
+          "text": "Your casts, newest at the edge; big cooldowns glow",
+          "target": [
+            0.926,
+            0.42
+          ]
+        },
+        {
+          "title": "Pet lane",
+          "text": "Docked under it, or on its own",
+          "target": [
+            0.88,
+            0.76
+          ]
+        },
+        {
+          "title": "Cut casts",
+          "text": "A red cross marks an interrupted cast",
+          "target": [
+            0.191,
+            0.598
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-hud",
+      "layout": "callouts",
+      "shot": "01-test",
+      "crop": [
+        1486,
+        124,
+        468,
+        798
+      ],
+      "kicker": "DPS HUD",
+      "headline": [
+        "Your fight",
+        "as it happens"
+      ],
+      "body": "The clock, your damage and DPS, a pace bar against your best,\na damage chart and your top spells, straight from the game's meter.",
+      "callouts": [
+        {
+          "title": "Clock and target",
+          "text": "Who you are fighting, and for how long",
+          "target": [
+            0.662,
+            0.122
+          ]
+        },
+        {
+          "title": "Damage and DPS",
+          "text": "Yours, with your pet's",
+          "target": [
+            0.844,
+            0.238
+          ]
+        },
+        {
+          "title": "Damage profile",
+          "text": "Pace against your best on this target",
+          "target": [
+            0.684,
+            0.383
+          ]
+        },
+        {
+          "title": "Spell breakdown",
+          "text": "Your top spells, live",
+          "target": [
+            0.923,
+            0.688
+          ]
+        },
+        {
+          "title": "Combat Sequence",
+          "text": "Casts, buffs and debuffs, newest first",
+          "target": [
+            0.496,
+            0.856
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-race",
+      "layout": "callouts",
+      "shot": "07-race",
+      "crop": [
+        1322,
+        120,
+        780,
+        798
+      ],
+      "kicker": "RACE MODE (RETAIL)",
+      "headline": [
+        "Race the",
+        "training dummy"
+      ],
+      "body": "A timed fight on a dummy with a countdown and a buzzer.\nYour best is kept per dummy and per length.",
+      "callouts": [
+        {
+          "title": "Countdown",
+          "text": "The clock runs down to the buzzer",
+          "target": [
+            0.897,
+            0.122
+          ]
+        },
+        {
+          "title": "Best to beat",
+          "text": "Your best race at this length",
+          "target": [
+            0.779,
+            0.264
+          ]
+        },
+        {
+          "title": "Best by now",
+          "text": "Where your best stood at this second",
+          "target": [
+            0.942,
+            0.441
+          ]
+        },
+        {
+          "title": "Checkpoints",
+          "text": "Best and current, step by step",
+          "target": [
+            0.8,
+            0.623
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-results",
+      "layout": "callouts",
+      "shot": "03-results",
+      "crop": [
+        1162,
+        255,
+        1167,
+        624
+      ],
+      "kicker": "RESULTS",
+      "headline": [
+        "Every fight",
+        "kept and ranked"
+      ],
+      "body": "Fights are saved with their spells, gear, talents and consumables.\nFilter and group them, and see the gap to your best.",
+      "callouts": [
+        {
+          "title": "Insights",
+          "text": "Progress and consistency per spec",
+          "target": [
+            0.1825,
+            0.1186
+          ]
+        },
+        {
+          "title": "Filters",
+          "text": "Character, spec, content, target, difficulty, date",
+          "target": [
+            0.221,
+            0.223
+          ]
+        },
+        {
+          "title": "Groups",
+          "text": "By spec, dummy kind and race length",
+          "target": [
+            0.2245,
+            0.3125
+          ]
+        },
+        {
+          "title": "Used",
+          "text": "Trinkets and consumables in the fight",
+          "target": [
+            0.888,
+            0.346
+          ]
+        },
+        {
+          "title": "Delta",
+          "text": "How far each fight sits from your best",
+          "target": [
+            0.797,
+            0.556
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-detail",
+      "layout": "callouts",
+      "shot": "04-detail",
+      "crop": [
+        1162,
+        255,
+        1167,
+        624
+      ],
+      "kicker": "FIGHT DETAIL",
+      "headline": [
+        "Open any",
+        "fight again"
+      ],
+      "body": "Damage, DPS, the meter's own figure and the gap to your best,\nwith a race's timing and every spell it cast.",
+      "callouts": [
+        {
+          "title": "Totals",
+          "text": "Damage, DPS, Meter DPS and Delta",
+          "target": [
+            0.908,
+            0.434
+          ]
+        },
+        {
+          "title": "Timing",
+          "text": "The race, the buzzer and the tail",
+          "target": [
+            0.644,
+            0.567
+          ]
+        },
+        {
+          "title": "Spell breakdown",
+          "text": "Each spell's damage and share",
+          "target": [
+            0.173,
+            0.803
+          ]
+        },
+        {
+          "title": "Next steps",
+          "text": "Note, share, timeline or compare",
+          "target": [
+            0.315,
+            0.947
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07-compare",
+      "layout": "callouts",
+      "shot": "05-compare",
+      "crop": [
+        1350,
+        237,
+        792,
+        660
+      ],
+      "kicker": "COMPARE",
+      "headline": [
+        "Old pull,",
+        "new pull"
+      ],
+      "body": "Set this fight beside your best, spell by spell,\nand see what changed between them.",
+      "callouts": [
+        {
+          "title": "Headline",
+          "text": "Damage, DPS and length, best to this",
+          "target": [
+            0.884,
+            0.156
+          ]
+        },
+        {
+          "title": "Spell by spell",
+          "text": "Every spell's change, pet included",
+          "target": [
+            0.758,
+            0.712
+          ]
+        },
+        {
+          "title": "Gear changed",
+          "text": "What you swapped since",
+          "target": [
+            0.193,
+            0.735
+          ]
+        },
+        {
+          "title": "Trinkets and consumables",
+          "text": "When each one went off",
+          "target": [
+            0.341,
+            0.835
+          ]
+        }
+      ]
+    },
+    {
+      "id": "08-timeline",
+      "layout": "callouts",
+      "shot": "06-timeline",
+      "crop": [
+        1162,
+        255,
+        1167,
+        624
+      ],
+      "kicker": "TIMELINE",
+      "headline": [
+        "Your casts,",
+        "lined up"
+      ],
+      "body": "Your casts against your best fight's on one clock,\nwith your big cooldowns on their own rows.",
+      "callouts": [
+        {
+          "title": "Zoom",
+          "text": "Scale and step along the fight",
+          "target": [
+            0.955,
+            0.139
+          ]
+        },
+        {
+          "title": "This fight",
+          "text": "Your casts, cast by cast",
+          "target": [
+            0.934,
+            0.224
+          ]
+        },
+        {
+          "title": "Best",
+          "text": "Your best fight on the same clock",
+          "target": [
+            0.934,
+            0.593
+          ]
+        },
+        {
+          "title": "By ability",
+          "text": "Big cooldowns, best and this fight",
+          "target": [
+            0.977,
+            0.787
+          ]
+        }
+      ]
+    },
+    {
+      "id": "09-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "The lanes, the HUD and every window follow your skin.\nPreview each one live with /ct skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "the Results window on its fight list (/ct test, /ct results); pick each skin in /ct skin and Apply, then capture",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1105,
+        251,
+        1166,
+        624
+      ],
+      "obsidian": [
+        1105,
+        251,
+        1166,
+        624
+      ],
+      "azeroth": [
+        1105,
+        251,
+        1166,
+        624
+      ],
+      "glass": [
+        1107,
+        254,
+        1162,
+        619
+      ],
+      "contrast": [
+        1106,
+        253,
+        1164,
+        621
+      ],
+      "ember": [
+        1105,
+        251,
+        1166,
+        624
+      ],
+      "wow": [
+        1101,
+        249,
+        1175,
+        629
+      ],
+      "midnight": [
+        1105,
+        251,
+        1166,
+        624
+      ],
+      "forever": [
+        1105,
+        251,
+        1166,
+        624
+      ]
+    }
+  },
+  "capture": {
+    "commit": "e43cb0fb1058d9b43c779ecd7d20c66dce3f74f9",
+    "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1864863,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2390500,
+          "file": "showcase.gif",
+          "title": "Combat Trail: Your rotation and your DPS, fight by fight",
+          "url": "https://media.forgecdn.net/attachments/2390/500/combattrail-showcase-gif.gif"
+        },
+        {
+          "id": 2390501,
+          "file": "01-hero.jpg",
+          "title": "Watch your rotation, beat your best",
+          "url": "https://media.forgecdn.net/attachments/2390/501/combattrail-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2390502,
+          "file": "02-lanes.jpg",
+          "title": "Every cast on a trail",
+          "url": "https://media.forgecdn.net/attachments/2390/502/combattrail-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2390503,
+          "file": "03-hud.jpg",
+          "title": "Your fight as it happens",
+          "url": "https://media.forgecdn.net/attachments/2390/503/combattrail-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2390504,
+          "file": "04-race.jpg",
+          "title": "Race the training dummy",
+          "url": "https://media.forgecdn.net/attachments/2390/504/combattrail-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2390505,
+          "file": "05-results.jpg",
+          "title": "Every fight kept and ranked",
+          "url": "https://media.forgecdn.net/attachments/2390/505/combattrail-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2390506,
+          "file": "06-detail.jpg",
+          "title": "Open any fight again",
+          "url": "https://media.forgecdn.net/attachments/2390/506/combattrail-showcase-06-jpg.jpg"
+        },
+        {
+          "id": 2390507,
+          "file": "07-compare.jpg",
+          "title": "Old pull, new pull",
+          "url": "https://media.forgecdn.net/attachments/2390/507/combattrail-showcase-07-jpg.jpg"
+        },
+        {
+          "id": 2390508,
+          "file": "08-timeline.jpg",
+          "title": "Your casts, lined up",
+          "url": "https://media.forgecdn.net/attachments/2390/508/combattrail-showcase-08-jpg.jpg"
+        },
+        {
+          "id": 2390509,
+          "file": "09-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2390/509/combattrail-showcase-09-jpg.jpg"
+        }
+      ]
+    }
+  }
+}
