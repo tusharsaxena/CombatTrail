@@ -52,10 +52,9 @@ local function clean(NS, M, guard, label, fn)
     NS.Preview.Stop()
 end
 
--- Retail's profile only: the mock's WoW Forever player has no talent tree read, so no spec name, and
--- Identity.WhoLine's ipairs stops at that first nil and draws no name either.
-test("real name: the check sees the live DPS HUD's footer, which names the player (Retail)", function()
-    if T.NS.Compat.IsForever() then return end
+-- Both profiles: on WoW Forever the mock reads no talent tree, so the footer is the name alone
+-- (Identity.WhoLine draws each part on its own since CT-REV).
+test("real name: the check sees the live DPS HUD's footer, which names the player", function()
     local NS, M, guard = fresh()
     NS.Hud.Show()
     play(M, 1)

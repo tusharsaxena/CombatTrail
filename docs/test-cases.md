@@ -501,7 +501,7 @@ Total.
 - fight: Adopt out of combat reads the fight on the next timer, without the settle's wait
 - fight: ShareSessions lets an unbound fight bind a listed session, marked shared; none by default
 
-### test_identity.lua (47)
+### test_identity.lua (48)
 
 - identity: boss fight key e:3176:15
 - identity: M+ trash key carries :k12
@@ -550,6 +550,7 @@ Total.
 - identity: forever: Prime reads the trees out of combat, so the session's first sealed read has one
 - identity: the stand-up primes the trees (core/CombatTrail.lua RegisterGameEvents)
 - identity: retail: the talent trees are absent and the spec is the client's
+- identity: WhoLine draws the name alone when there is no spec name yet (CT-REV)
 
 ### test_dummies.lua (30)
 
@@ -2077,7 +2078,7 @@ Total.
 
 ### test_real_name.lua (4)
 
-- real name: the check sees the live DPS HUD's footer, which names the player (Retail)
+- real name: the check sees the live DPS HUD's footer, which names the player
 - real name: test mode draws no real name in any view, the Test toast included
 - real name: test mode's sample race draws no real name in any state (Retail)
 - real name: every sim scenario draws no real name, through its card and the Results window
@@ -2324,7 +2325,7 @@ Total.
 | test_meter.lua | 50 |
 | test_format.lua | 25 |
 | test_fight.lua | 36 |
-| test_identity.lua | 47 |
+| test_identity.lua | 48 |
 | test_dummies.lua | 30 |
 | test_cast_codec.lua | 7 |
 | test_casts.lua | 17 |
@@ -2412,4 +2413,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1974** |
+| **Total** | **1975** |

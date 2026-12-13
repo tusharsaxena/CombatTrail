@@ -735,3 +735,14 @@ test("identity: retail: the talent trees are absent and the spec is the client's
     end
     restoreProfile()
 end)
+
+test("identity: WhoLine draws the name alone when there is no spec name yet (CT-REV)", function()
+    local _, NS = fresh()
+    assertEqual(NS.Identity.WhoLine({ name = "Sampleone" }), "Sampleone",
+        "a WoW Forever character with no talent tree read still names itself")
+    assertEqual(NS.Identity.WhoLine({ specName = "Marksmanship", name = "Sampleone" }),
+        "Marksmanship \194\183 Sampleone")
+    assertEqual(NS.Identity.WhoLine({ specName = "Marksmanship" }), "Marksmanship")
+    assertEqual(NS.Identity.WhoLine({}), "")
+    restoreProfile()
+end)
