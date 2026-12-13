@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Combat",
+    "additional": [
+      "Buffs & Debuffs",
+      "Combat > Damage Dealer"
+    ]
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": true,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "74c22d457ddeac97f2c598e30ac1c37d6cda9ab48410e888273300a24200eaf3",
+    "date": "2026-12-13"
+  }
+}
