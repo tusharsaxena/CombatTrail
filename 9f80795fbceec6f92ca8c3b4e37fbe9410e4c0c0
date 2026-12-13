@@ -1,0 +1,8 @@
+CT-REV independent review of feat/2026-12-13-issue-batch (RV-CT: LibKa0s v1.132.0 re-vendor, LibKa0s#138 check, LibKa0s#135 CT S-1 + RM-1). Verdict: APPROVED after one fix.
+Payload: libs/LibKa0s and tests/_kit byte-identical to git archive v1.132.0 (0c70eaf4) apart from the declared icon/sound prune; provenance line names v1.132.0 + 0c70eaf4; icons/sounds declarations unchanged; no re-pins needed (vendor-sync suite green).
+Findings:
+1. CONFIRMED, FIXED (9f80795): Identity.WhoLine ipairs over {specName, name} stopped at a nil spec name, so a WoW Forever character with no talent tree drew an empty footer; it also made the #138 control case Retail-only and the Forever real-name run blind to footer leaks. Fixed, control case on both profiles, test_hud_idle_layout un-pinned, new test_identity case, smoke SM-CT-H26. Pre-existing, listed as found-not-fixed in the re-vendor bundle.
+2. DISMISSED: CT draws no SampleYouAs. Test mode and the sim are fought by the library's sample hunter; the Test toast draws spec+class only (whoText); footers read the sample's snapshot.who. Kit guard confirms on both profiles.
+3. DISMISSED: test_real_name calls ShowTab('races'), not a valid tab; harmless (returns false), the races view is covered by the race case.
+4. CHECKED OK: schema step 13 DropFontScale per profile, idempotent, tested; no leftover fontScale readers/strings/doc rows; S21 message matches Schema.lua; RM-1 matches defaults (chips=false); L10 matches Perf client: line; smoke rows L10, S21, M19 with empty results.
+Gate: lua tests/run.lua 1975 passed 0 failed 1 skipped; forever 1965/0/1; ka0s-bounded luacheck 0/0 in 231 files; pytest tools/seeds 37 passed; largest file 1456 lines.
