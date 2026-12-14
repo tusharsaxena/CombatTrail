@@ -649,8 +649,8 @@ function applySampleMarker()
         ui.body:SetPoint("TOPLEFT", Style.Band(ui.frame), "BOTTOMLEFT", 0, -(1 + TAB_H + drop))
     end
     local marked = mode ~= nil and not strip
-    ui.frame.title:SetText(marked and L["Combat Trail \226\128\148 Results \194\183 Test"]
-        or L["Combat Trail \226\128\148 Results"])
+    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \226\128\148 Results"],
+        L["Combat Trail \226\128\148 Results \194\183 %s"], marked))
 end
 
 -- The popups the window opened close with it (frame-layering-§4).

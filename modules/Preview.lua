@@ -96,6 +96,18 @@ function Preview.Mode() return Preview.active and mode or nil end
 --- @return string
 function Preview.ModeTag() return mode == "sim" and Preview.active and L["SIM"] or L["TEST"] end
 
+--- A window's title: while the mode's word is due on it (a mode on and no strip showing, so folded
+--- or with no Widgets library) `tagged`, the window's "<title> · %s" key, carrying the mode's tag,
+--- else its own words `plain` (test-sim 2026-12-14 TS-1; preview-mode, *A minimized window keeps a
+--- marker*: TEST in test mode, SIM in a sim, the toast's and the call-out's own words).
+--- @param plain string
+--- @param tagged string
+--- @param due boolean|nil
+--- @return string
+function Preview.TitleText(plain, tagged, due)
+    return due and tagged:format(Preview.ModeTag()) or plain
+end
+
 --- The sample history the Results window reads while the preview is on (nil when off).
 function Preview.Dataset() return Preview.active and dataset or nil end
 

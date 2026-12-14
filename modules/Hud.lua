@@ -629,7 +629,7 @@ local function applyStrip()
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
     end
-    ui.frame.title:SetText(want and not shown and L["Combat Trail (sample)"] or L["Combat Trail"])
+    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail"], L["Combat Trail \194\183 %s"], want and not shown))
 end
 
 -- The window's configured look (modules/Hud_Appearance.lua), once per Appearance stamp: the title

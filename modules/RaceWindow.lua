@@ -436,7 +436,7 @@ local function applyStrip()
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
     end
-    ui.frame.title:SetText(want and not shown and L["Race (sample)"] or L["Race"])
+    ui.frame.title:SetText(NS.Preview.TitleText(L["Race"], L["Race \194\183 %s"], want and not shown))
 end
 
 -- The window's configured look, once per Appearance stamp: the title bar, the footer, the content's

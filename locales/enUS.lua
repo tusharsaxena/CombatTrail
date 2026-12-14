@@ -687,7 +687,8 @@ L["Test mode: sample fights. Nothing here is saved."] = "Test mode: sample fight
 -- (preview-mode, the toast and call-out bullet). One short word each, in capitals like the call-out's.
 L["TEST"] = "TEST"
 L["SIM"] = "SIM"
-L["Combat Trail \226\128\148 Results \194\183 Test"] = "Combat Trail \226\128\148 Results \194\183 Test"
+-- A folded window's title carries the mode's tag (TEST or SIM) after its own words (test-sim 2026-12-14 TS-1)
+L["Combat Trail \226\128\148 Results \194\183 %s"] = "Combat Trail \226\128\148 Results \194\183 %s"
 L["Usage: /ct results, or /ct results show, hide, toggle or insights"] =
     "Usage: /ct results, or /ct results show, hide, toggle or insights"
 L["Edit Note"] = "Edit Note"
@@ -1160,7 +1161,7 @@ L["Restore every History setting on this profile to its addon default, your trai
 -- history's difficulty and spec names stand in for the client's own; its boss, place and character
 -- names are made up and stay as they are.
 L["Test mode: sample data. Nothing here is saved."] = "Test mode: sample data. Nothing here is saved."
-L["Combat Trail (sample)"] = "Combat Trail (sample)"
+L["Combat Trail \194\183 %s"] = "Combat Trail \194\183 %s"
 L["Test mode ended: you entered combat."] = "Test mode ended: you entered combat."
 L["Test mode is not available in combat."] = "Test mode is not available in combat."
 L["Test mode is not available while a fight is being read."] =
@@ -1295,7 +1296,7 @@ L["The Combat Sequence is off (sequence.enabled)."] = "The Combat Sequence is of
 L["Usage: /ct sequence show, hide, toggle, detach or dock"] = "Usage: /ct sequence show, hide, toggle, detach or dock"
 L["Detach the Combat Sequence into its own window"] = "Detach the Combat Sequence into its own window"
 L["Combat Trail \194\183 Combat Sequence"] = "Combat Trail \194\183 Combat Sequence"
-L["Combat Trail \194\183 Combat Sequence (sample)"] = "Combat Trail \194\183 Combat Sequence (sample)"
+L["Combat Trail \194\183 Combat Sequence \194\183 %s"] = "Combat Trail \194\183 Combat Sequence \194\183 %s"
 L["Dock the Combat Sequence back in the DPS HUD"] = "Dock the Combat Sequence back in the DPS HUD"
 L["Combat Sequence settings"] = "Combat Sequence settings"
 L["Following the newest line"] = "Following the newest line"

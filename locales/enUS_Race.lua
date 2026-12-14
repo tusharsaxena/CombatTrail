@@ -445,4 +445,4 @@ L["Move the lanes, the DPS HUD, the Race window, the Results window and the new-
 -- word with no Widgets library)
 L["Test mode: a sample race. Nothing here is saved."] = "Test mode: a sample race. Nothing here is saved."
 L["Sim: a made-up race, not your data. /ct sim ends it."] = "Sim: a made-up race, not your data. /ct sim ends it."
-L["Race (sample)"] = "Race (sample)"
+L["Race \194\183 %s"] = "Race \194\183 %s"

@@ -1908,7 +1908,7 @@ Total.
 - window chrome: with no library the HUD and Results titles carry the test word, no strip
 - window chrome: with no library the Race window's title carries the sample word, no strip
 
-### test_minimize.lua (16)
+### test_minimize.lua (17)
 
 - minimize characterization: the DPS HUD shows its body, footer and grip at its one static height
 - minimize characterization: the Results window shows its tabs, body, footer and grip at its saved size
@@ -1925,6 +1925,7 @@ Total.
 - minimize: the Results view arrow's tooltips say Hide and Show the detail, never fold
 - minimize: the detached Combat Sequence folds; its timer stops, the log stays open and its size is kept
 - minimize: a folded window in test mode hides its strip and names the mode in its title
+- minimize: folded, each window names its mode, TEST in test mode and SIM in a sim
 - minimize: the Fight Timeline companion carries no minimize mark (ruling D7)
 
 ### test_master.lua (8)
@@ -2406,7 +2407,7 @@ Total.
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 13 |
-| test_minimize.lua | 16 |
+| test_minimize.lua | 17 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2434,4 +2435,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1992** |
+| **Total** | **1993** |

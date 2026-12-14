@@ -536,14 +536,14 @@ local function applyStrip()
     if not ui then return end
     local P = NS.Preview
     local want, down = CL.SampleActive() and (P and P.Mode() == "sim" and "sim" or "test") or nil, LW.IsFolded()
-    if want then stripFor(want) end
+    local own = want and stripFor(want)
     for _, m in ipairs({ "test", "sim" }) do
         local strip = ui[m .. "Strip"]
         if strip then strip:SetShown(m == want and not down) end
     end
-    -- Folded, the strip hides with the body and the title carries the mode's word (preview-mode).
-    ui.frame.title:SetText(want and down and L["Combat Trail \194\183 Combat Sequence (sample)"]
-        or L["Combat Trail \194\183 Combat Sequence"])
+    -- Folded (or with no strip to show) the title carries the mode's tag (preview-mode; TS-1).
+    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \194\183 Combat Sequence"],
+        L["Combat Trail \194\183 Combat Sequence \194\183 %s"], want and (down or not own)))
     if ui.stripMode == want and ui.folded == down then return end
     ui.stripMode, ui.folded, ui.stamp = want, down, nil
     if windowShown() then

@@ -309,9 +309,9 @@ test("window chrome: with no library the HUD and Results titles carry the test w
     assertTrue(NS.Preview.Start({ mode = "test" }), "test mode started")
     local hud, res = NS.Hud.__ui(), NS.Results.__ui()
     assertEqual(hud.testStrip, nil, "the HUD: no strip")
-    assertEqual(hud.frame.title:GetText(), NS.L["Combat Trail (sample)"], "the HUD's title says it")
+    assertEqual(hud.frame.title:GetText(), "Combat Trail \194\183 TEST", "the HUD's title says it (TS-1)")
     assertEqual(res.testStrip, nil, "the Results window: no strip")
-    assertEqual(res.frame.title:GetText(), NS.L["Combat Trail \226\128\148 Results \194\183 Test"],
+    assertEqual(res.frame.title:GetText(), "Combat Trail \226\128\148 Results \194\183 TEST",
         "the Results title says it")
     NS.Preview.Stop()
     assertEqual(hud.frame.title:GetText(), NS.L["Combat Trail"], "the HUD's title back")
@@ -328,7 +328,7 @@ test("window chrome: with no library the Race window's title carries the sample 
     assertTrue(NS.Preview.Start({ mode = "test", race = "running" }), "the sample race started")
     assertTrue(NS.RaceSample.On(), "the sample race stands in")
     assertEqual(ui.testStrip, nil, "no strip")
-    assertEqual(ui.frame.title:GetText(), NS.L["Race (sample)"], "the title says it")
+    assertEqual(ui.frame.title:GetText(), "Race \194\183 TEST", "the title says it (TS-1)")
     NS.Preview.Stop()
     assertEqual(ui.frame.title:GetText(), NS.L["Race"], "the title back")
 end)
