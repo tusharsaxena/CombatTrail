@@ -13,5 +13,11 @@ return {
         -- that field, so it must spell it the way the mock writes it, or a canceled beat would still
         -- read as armed.
         ["tests/test_race_clock.lua"] = { cancelled = true },
+        -- A LIBRARY'S CATALOG KEY. LibKa0s-Media-1.0 ships the minimize mark's art as
+        -- `libs/LibKa0s/media/icons/minimise.tga` and catalogs it under `minimise`; the stock
+        -- HeaderButtons mark (the debug console's from LibKa0s v1.133.0, and every window that
+        -- adopts spec.minimize) looks it up by that key. CLAUDE.md's `LibKa0s icons:` declaration
+        -- lists the key so the prune keeps minimise.tga; a respelling would prune it and draw blank.
+        ["CLAUDE.md"] = { minimis = true },
     },
 }

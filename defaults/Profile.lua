@@ -143,7 +143,6 @@ NS.defaults = {
             locked      = false,
             lanesLocked = false,
             hudInCombat = true,
-            fontScale   = 1,
         },
         -- The Player and Pet lanes, one block per lane (spec §4). The Pet lane docks under the Player
         -- lane by default (the mockup), with its own colors and a smaller icon.
@@ -185,7 +184,9 @@ NS.defaults = {
         -- and the zero line. Spell rows: their height (how many is the Layout's `bars`), the icons and the
         -- pet's paw, the player's bar, the pet's color and the rows' font. Window: the title bar and its
         -- title, the background and border, the footer, the strata and the opacity. ("Lock position" is
-        -- general.locked.)
+        -- general.locked.) `window.folded` is the minimize mark's state (WowAddonStandards#31, ruling D4):
+        -- the HUD folded to its title band, stored like the lock; an older profile has none, so it opens
+        -- expanded.
         hud = {
             show = "auto", fadeAfter = 8, holdOnMouse = true, instancesOnly = false,
             paceAgainst = "best", paceRange = 1.5, overCard = true, showSkipReason = true,
@@ -226,10 +227,10 @@ NS.defaults = {
                        font = "Ka0s Prototype", fontSize = 10, fontColor = rgba(1, 1, 1, 1),
                        useClassColorFont = false, fontFlags = "@skin", fontShadow = true, fontFromSkin = true,
                        fontColorFromSkin = true, fontShadowFromSkin = true },
-            window = { titleBar = true, title = true,
+            window = { title = true,
                        bg = rgba(0.06, 0.06, 0.08, 0.94), useClassColorBg = false, bgFromSkin = true,
                        border = rgba(0.24, 0.24, 0.27, 1), useClassColorBorder = false, borderFromSkin = true,
-                       footer = true, strata = "MEDIUM", alpha = 1 },
+                       footer = true, strata = "MEDIUM", alpha = 1, folded = false },
         },
         -- The recording filters and retention (spec §5; modules/Filters.lua, modules/Retention.lua):
         -- the minimum length in seconds (30 on Retail, 15 on WoW Forever, where fights run shorter),
@@ -263,7 +264,8 @@ NS.defaults = {
         -- (owner feedback item 11: no attached state, so no side, HUD-height match or pin, schema step 6),
         -- its filter chips hidden until its title bar's eye or the row shows them (`chips`, as the
         -- drawer's: owner feedback round 4, R4-CT-04), its rows filling its height (`fill`) or `rows` (3-40), its `width` and `height` (0: its least)
-        -- set by its grip, `locked`, its `scale` and its `alpha` (0.1-1). Then the Results fight detail's Combat Sequence section (CL-11c,
+        -- set by its grip, `locked`, its `scale` and its `alpha` (0.1-1), and `folded`, its minimize mark's state
+        -- (WowAddonStandards#31: folded to its title band, stored like the lock). Then the Results fight detail's Combat Sequence section (CL-11c,
         -- modules/Results_Log.lua): the chips each fight opens on, and whether a click on a CAST row jumps
         -- the ability timeline to that cast.
         sequence = {
@@ -272,6 +274,7 @@ NS.defaults = {
             drawer = { shown = true, rows = 5, chips = false },
             window = {
                 chips = false, fill = true, rows = 12, width = 460, height = 0, locked = false, scale = 1, alpha = 1,
+                folded = false,
                 position = { point = "CENTER", relPoint = "CENTER", x = -360, y = 0 },
             },
             view = {
@@ -295,7 +298,9 @@ NS.defaults = {
         -- (the filters, the grouping and the sort Save view stores; "current" is the logged-in
         -- character, `days` 0 is all time), where the window stands, its list's width and its height,
         -- and its fold (the detail in the list's place, "collapsed", or beside it, "expanded"), written
-        -- by its drag, its grip and its fold arrow and put back by Master controls' Reset position;
+        -- by its drag, its grip and its view arrow and put back by Master controls' Reset position, and
+        -- `folded`, its minimize mark's state (WowAddonStandards#31: folded to its title band, kept by Reset
+        -- position);
         -- its scale, its list's row height (px); whether Share appends the fight's talents link; whether
         -- it closes when combat starts (v0.2 Task C1); and `columns`, the widths a header's edge was
         -- dragged to (`{ character = px }`; empty is the shipped width), put back by Reset position. The
@@ -320,7 +325,7 @@ NS.defaults = {
             insights = { character = "all", spec = "all", content = "all", days = 0, kind = "all",
                          length = "all", dummyKind = "all", cleanOnly = false, includeIncomplete = false },
             window = { point = "CENTER", relPoint = "CENTER", x = 0, y = 0, height = 520,
-                       view = "collapsed" },
+                       view = "collapsed", folded = false },
             scale = 1, rowHeight = 18,
             shareTalents = true, closeInCombat = true,
             columns = {},
@@ -350,9 +355,10 @@ NS.defaults = {
         -- detached, it stands at `position` (modules/RaceWindow.lua, Task C1), written by its title
         -- bar's drag and put back by Master controls' Reset position. Its `width` (260-600 px) and,
         -- when its height is not the HUD's, its `height` (0-1000 px, never less than it needs: 0 is
-        -- that least) are written by its grip (owner, 2026-11-13).
+        -- that least) are written by its grip (owner, 2026-11-13). `folded` is its minimize mark's state while
+        -- it stands detached (WowAddonStandards#31, ruling D2); attached, it follows the DPS HUD's.
         raceWindow = NS.Compat.ForClient({ "retail" }) and { attached = true, side = "RIGHT", matchHud = true,
-            width = 260, height = 0,
+            width = 260, height = 0, folded = false,
             position = { point = "CENTER", relPoint = "CENTER", x = 0, y = 160 } } or nil,
         -- No `callout` key is written here: the race call-out's look, voice and words are schema rows
         -- (LibKa0s-Callout-1.0's SchemaRows), and settings/Race.lua seeds `callout` from those rows

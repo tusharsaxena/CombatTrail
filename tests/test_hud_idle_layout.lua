@@ -174,7 +174,10 @@ test("hud idle layout: the idle placeholders are muted and say what is missing",
     local ui = Hud.__ui()
     -- The footer names you now, as a fight's names you at its entry (the client's own read).
     local who, parts = inst.NS.Identity.Who(), {}
-    for _, s in ipairs({ who.specName, who.name }) do if s then parts[#parts + 1] = s end end
+    -- Each part on its own: WoW Forever's mock reads no talent tree, so no spec name, and the name
+    -- still draws (CT-REV; an ipairs over { specName, name } stopped at that hole).
+    if who.specName then parts[#parts + 1] = who.specName end
+    if who.name then parts[#parts + 1] = who.name end
     assertEqual(ui.footLeft.__text or "", table.concat(parts, " \194\183 "), "the footer names the character")
     assertEqual(ui.footRight.__text, "waiting for a fight")
     assertTrue(inst.NS.Hud.State() ~= "hidden")

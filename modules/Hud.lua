@@ -117,7 +117,7 @@ local _, NS = ...
 -- through NS.MakeCloseButton, in UISpecialFrames, clamped, toplevel in the MEDIUM tier
 -- (LAYERS.STRATA.HUD, or `hud.window.strata`). Its width is `hud.width`; its scale is `hud.scale`, its
 -- opacity `hud.window.alpha`; its title bar and footer (the library's W.Footer, NS.FOOTER_HEIGHT
--- tall) follow `hud.window.titleBar` and `footer`; its
+-- tall): the title bar always shows (owner ruling D3, TB-CT), the footer follows `footer`; its
 -- place is `hud.position`, written by the title bar's drag (not while `general.locked`) and put back
 -- by Master controls' Reset position. Built on first show, or by Hud.Dock for an attached Race window
 -- (placed and sized where it would stand, still hidden).
@@ -364,14 +364,14 @@ local function width()
     return math.max(Hud.MIN_WIDTH, tonumber(NS.GetSetting("hud.width")) or Hud.MIN_WIDTH)
 end
 
--- The content's insets from the window's top and bottom: the title bar's and the footer's, each
--- only while shown (`hud.window.titleBar`, `hud.window.footer`), and the docked strip's BodyOffset (its
+-- The content's insets from the window's top and bottom: the title bar's (always shown, ruling D3) and
+-- the footer's while shown (`hud.window.footer`), and the docked strip's BodyOffset (its
 -- height while it shows, 0 while hidden).
 local function stripHeight()
     local strip = ui and ui.stripMode and ui[ui.stripMode .. "Strip"]
     return strip and strip:BodyOffset() or 0
 end
-local function contentTop() return (setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD) + stripHeight() end
+local function contentTop() return HEADER_H + 10 + stripHeight() end
 local function footInset() return setting("hud.window.footer") ~= false and NS.FOOTER_HEIGHT + 8 or PAD end
 local function contentBottom() return footInset() + NS.HudLog.Height() end
 
@@ -447,7 +447,7 @@ local function canResize() return not locked end
 
 -- The grip shown while it may size the window (not locked), and its bounds (heightBounds).
 local function applyGrip()
-    local f, on = ui.frame, canResize()
+    local f, on = ui.frame, canResize() and not Hud.IsFolded()
     if f.resizeGrip then f.resizeGrip:SetShown(on) end
     -- The footer's right line clears the grip's corner while the grip shows (a relayout: only on a change).
     if ui.footGrip ~= on then
@@ -527,14 +527,14 @@ local function tellHeight()
     if W and W.OnHudResized then W.OnHudResized() end
 end
 
--- The Race control (Retail) while Race mode is on and the Combat Sequence control while the Combat Sequence is, each
--- shown with the title bar, the strip laid again when either changes.
+-- The Race control (Retail) while Race mode is on and the Combat Sequence control while the Combat Sequence is,
+-- the strip laid again when either changes.
 local function applyRace()
-    local b, bar = ui.race, setting("hud.window.titleBar") ~= false
+    local b = ui.race
     local on, log = b ~= nil and NS.RaceMode.On() == true, NS.HudLog.ControlShown()
     if ui.header.withRace ~= on or ui.header.withLog ~= log then NS.HudChrome.LayoutHeader(ui, on, log) end
-    if b then b:SetShown(on and bar) end
-    ui.log:SetShown(log and bar)
+    if b then b:SetShown(on) end
+    ui.log:SetShown(log)
 end
 
 -- Every size change the grip makes: its size, in range, that a drag lays out from (plain numbers only),
@@ -588,6 +588,7 @@ local function ensureWindow()
         size = trackSize, layout = function() render() end, redraw = function() end,
         done = function(w, h) resized(w, h) end,
     })
+    NS.HudChrome.BuildFold(ui, f, canResize)
     applyPlacement()
     debug("window built")
     return ui
@@ -600,7 +601,7 @@ end
 
 -- The strip a sample fight wears: the sim's while a sim runs, else test mode's; nil before it is
 -- built or with no Widgets library (the title then says it). Born hidden, and docked by the library
--- under the title bar (on the window's top edge while it is hidden): the HUD is a window
+-- under the title bar (always shown, ruling D3): the HUD is a window
 -- (preview-mode, *Where the strip sits*), and the content moves down by the strip's BodyOffset.
 local STRIP_TEXT = { test = "Test mode: sample data. Nothing here is saved.",
                      sim = "Sim: a made-up fight, not your data. /ct sim ends it." }
@@ -620,10 +621,10 @@ end
 -- window's look is laid out again (applyWindow moves the content by the strip's BodyOffset).
 local function applyStrip()
     local P = NS.Preview
-    local want = cur and cur.sample and P and P.Mode() or nil
-    if want == ui.stripMode then return end
-    ui.stripMode, ui.stamp = want, nil
-    local shown = want and stripFor(want) or nil
+    local want, down = cur and cur.sample and P and P.Mode() or nil, Hud.IsFolded()
+    if want == ui.stripMode and down == ui.folded then return end
+    ui.stripMode, ui.folded, ui.stamp = want, down, nil
+    local shown = want and not down and stripFor(want) or nil   -- folded: the title carries the word
     for _, which in ipairs({ "test", "sim" }) do
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
@@ -638,13 +639,10 @@ local function applyWindow()
     if ui.stamp == A.stamp and ui.logH == logH then return end
     ui.stamp, ui.logH = A.stamp, logH
     local f = ui.frame
-    local bar, foot = A.On("hud.window.titleBar"), A.On("hud.window.footer")
-    for _, part in ipairs({ ui.close, ui.lock, ui.settings, ui.results, ui.drag, NS.Style.Band(f) }) do
-        part:SetShown(bar)
-    end
+    local foot = A.On("hud.window.footer")
     applyRace()
-    f.title:SetShown(bar and A.On("hud.window.title"))
-    ui.foot:SetShown(foot)
+    f.title:SetShown(A.On("hud.window.title"))
+    ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())
     ui.content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -PAD, contentBottom())
@@ -809,12 +807,13 @@ function render()
     local body = showBody(v.key)
     body:Update(v)
     -- The grip owns the size while it is held.
+    -- Folded, the title band's height; `ui.height` stays the expanded one (the Race window's match).
     if not sizing() then
         ui.height = Hud.FixedHeight()
-        ui.frame:SetSize(width(), ui.height)
+        ui.frame:SetSize(width(), ui.folded and NS.FoldHeight() or ui.height)
     end
     footer(v)
-    NS.HudLog.Place(ui.frame, PAD, footInset(), Hud.LogWidth())
+    NS.HudLog.Place(ui.frame, PAD, footInset(), Hud.LogWidth(), ui.folded)
     tellHeight()
     return v
 end
@@ -890,6 +889,7 @@ function Hud.Refresh()
         return syncRace(false)
     end
     ensureWindow()
+    if ui.fold then ui.fold:Apply() end
     applyLock()
     applyPlacement()
     render()
@@ -986,6 +986,16 @@ function Hud.SetLocked(on)
 end
 
 function Hud.IsLocked() return locked end
+
+--- Whether the HUD is folded to its title band (`hud.window.folded`; never without the library's fold).
+function Hud.IsFolded() return ui ~= nil and ui.fold ~= nil and NS.GetSetting("hud.window.folded") == true end
+
+--- The minimize mark's click: fold the HUD to its title band or expand it (an attached Race window
+--- follows; nothing saved about its size or place moves). Answers whether it changed.
+function Hud.SetFolded(on)
+    if not (ui and ui.fold) then return false end
+    return ui.fold:Set(on == true)
+end
 
 --- Back to the default place (the Master controls' Reset position).
 function Hud.ResetPosition()
@@ -1445,7 +1455,7 @@ function Hud.Dock()
             ui.frame:SetWidth(width())
         else
             ui.height = Hud.FixedHeight()
-            ui.frame:SetSize(width(), ui.height)
+            ui.frame:SetSize(width(), Hud.IsFolded() and NS.FoldHeight() or ui.height)
         end
         ui.docked = true
     end

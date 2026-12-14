@@ -274,12 +274,15 @@ fontBlock("spells", true, { font = L["The face the spell names and amounts are d
 
 -- Window
 at(TAB.window, L["Title bar and footer"])
-row("window.titleBar", { type = "bool", label = L["Show title bar"], startsLine = true,
-    tooltip = L["Show the bar along the top with the HUD's buttons, where you drag it from."] })
-row("window.title", { type = "bool", label = L["Show title"],
-    tooltip = L["Write Combat Trail in the title bar. Needs Show title bar."] })
+-- The title bar always shows (owner ruling D3, 2026-12-14, TB-CT): `window.titleBar` is retired, its
+-- stored value dropped by schema step 14 (core/Database.lua).
+row("window.title", { type = "bool", label = L["Show title"], startsLine = true,
+    tooltip = L["Write Combat Trail in the title bar."] })
 row("window.footer", { type = "bool", label = L["Show footer"], startsLine = true,
     tooltip = L["Show the line along the bottom that says what the HUD is doing."] })
+-- The minimize mark's state (WowAddonStandards#31, ruling D4): skipRender, the title bar's mark is its
+-- control; the tab's Defaults and the CLI reach it like any row, so Defaults expands the HUD.
+row("window.folded", { type = "bool", label = L["Minimized"], skipRender = true })
 at(TAB.window, L["Background"])
 colorPair("window", "bg", L["Background color"], L["The fill behind the whole HUD."], {
     companion("window", "bgFromSkin", L["Use the skin's background"],

@@ -727,10 +727,13 @@ test("race window: it wears the HUD's skin and appearance", function()
     NS.HudAppearance.Changed()
     assertEqual(strata, "HIGH", "the HUD's strata")
     F.near(ui.frame:GetAlpha(), 0.6, "the HUD's opacity")
+    -- The title bar always shows (owner ruling D3, TB-CT): a stale stored Show title bar off hides
+    -- nothing; Show title still hides the words.
     NS.db.profile.hud.window.titleBar = false
+    NS.db.profile.hud.window.title = false
     NS.HudAppearance.Changed()
-    assertFalse(ui.lock:IsShown(), "the HUD's title bar switch")
-    assertFalse(ui.frame.title:IsShown())
+    assertTrue(ui.lock:IsShown(), "the title bar stays")
+    assertFalse(ui.frame.title:IsShown(), "the HUD's Show title")
 end)
 
 test("race window: attached, it stands flush beside the HUD on each side and moves with it", function()
@@ -989,9 +992,6 @@ test("race window: the matched height follows the HUD's resizes, its parts, the 
     NS.db.profile.hud.window.footer = false
     NS.HudAppearance.Changed()
     assertEqual(win.h, hud.h, "the footer off on both: still level")
-    NS.db.profile.hud.window.titleBar = false
-    NS.HudAppearance.Changed()
-    assertEqual(win.h, hud.h, "the title bar off on both: still level")
     -- The grip, held: the window follows the dragged height; released, the snapped one.
     local f = Hud.Frame()
     f.resizeGrip:__fire("OnMouseDown", "LeftButton")

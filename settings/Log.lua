@@ -14,6 +14,9 @@ local _, NS = ...
 -- modules/CombatLog.lua's, modules/LogTable.lua's, modules/LogTable_View.lua's, modules/Hud_Log.lua's,
 -- modules/LogWindow.lua's and modules/Results_Log.lua's (defaults/Profile.lua).
 --
+-- `sequence.window.folded`, the window's minimize mark's state (WowAddonStandards#31), is a skipRender row:
+-- the mark is its control, and the Detached window tab's Defaults expands the window.
+--
 -- NOT HERE: `sequence.window.position`, `sequence.window.width` and `sequence.window.height`, the detached window's
 -- geometry, which only its drag and its grip choose (written raw, as the Race window's own place is).
 --
@@ -119,6 +122,7 @@ row("window.scale", { type = "number", label = L["Window scale"], min = 0.5, max
     tooltip = L["The size of the window, its text included. Multiplied by Master scale on the General page > Master controls."] })
 row("window.alpha", { type = "number", label = L["Window opacity"], min = 0.1, max = 1, step = 0.05, isPercent = true,
     tooltip = L["How opaque the window is, its background and its text together. Multiplied by Master opacity on the General page > Master controls."] })
+row("window.folded", { type = "bool", label = L["Minimized"], skipRender = true })
 
 -- Order and display
 at(TAB.display, L["Order"])

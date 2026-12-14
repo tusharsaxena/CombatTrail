@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1970%2F1970_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1992%2F1992_passing-green)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2390/500/combattrail-showcase-gif.gif)
 
@@ -87,7 +87,10 @@ addons, so there are no live percentages or "ahead by" figure; when the fight en
 your final damage and DPS, each spell's share, a **New best** chip and whether the fight was saved. A
 new best can also pop up a toast, off by default for fights (History → New-best toast). `/ct hud show`
 and `/ct hud hide` open and close the HUD, and `/ct hud pin` stops it fading. Its title bar opens
-Results, the Combat Sequence, the settings and, on Retail, the Race window. Unlock it and drag its
+Results, the Combat Sequence, the settings and, on Retail, the Race window, and its minimize button
+folds the HUD (and the Race window beside it) down to its title bar until you click it again. The
+Results window and the detached Combat Sequence window have the same button, and so does the Race
+window once you detach it. Unlock it and drag its
 corner to change the width and the number of spell rows (260 wide with five rows to start); the mouse
 wheel scrolls the rest.
 

@@ -248,13 +248,16 @@ end
 --- A window's title-bar marks: W.HeaderButtons on `f`, unplaced (Style.Header lays them).
 --- @param f table  the window
 --- @param spec table  { close = fn, settings = fn|nil (nil: the registered opener), settingsTip = string,
----                      hideOnSettings = frame|nil, companion = true|nil,
+---                      hideOnSettings = frame|nil, companion = true|nil, minimize = table|nil,
 ---                      extras = { { key, icon, glyph, tip, onClick }, ... } } (extras left to right)
+---                      `minimize` (WidgetsHeader minor 5; standalone-windows, *The minimize mark*): the
+---                      library's stock minimize mark, inward of settings, `{ get, onClick, shown }`;
+---                      no mark without the library (a degraded window never folds).
 ---                      `companion` (FB-CTR-02; WidgetsHeader minor 2; standalone-windows, *Settings is on
 ---                      every window but a companion*, v2.119.0): a window that belongs to one other and
 ---                      exists only for it draws the close alone, no settings mark and no waiver.
---- @return table hb  { close, settings (nil on a companion), companion, extras = { [key] = btn },
----                     order = { keys, left to right } }
+--- @return table hb  { close, settings (nil on a companion), companion, minimize (or nil),
+---                     extras = { [key] = btn }, order = { keys, left to right } }
 function NS.MakeHeader(f, spec)
     if not (W and type(W.HeaderButtons) == "function") then return bareHeader(f, spec) end
     local extras = {}
@@ -265,11 +268,35 @@ function NS.MakeHeader(f, spec)
         owner = addonName, frame = f, place = false, close = spec.close,
         makeClose = function(parent, onClick) return NS.MakeCloseButton(parent, onClick) end,
         settings = spec.settings, settingsTip = spec.settingsTip, hideOnSettings = spec.hideOnSettings,
-        companion = spec.companion, extras = extras,
+        companion = spec.companion, extras = extras, minimize = spec.minimize,
     })
     dress(hb.settings, "settings", spec.settingsTip)
     for _, x in ipairs(spec.extras or {}) do dress(hb.extras[x.key], x.icon, x.tip) end
     return hb
+end
+
+-- ── the fold (LibKa0s-Widgets-1.0 WidgetsHeader 5, LibKa0s#137; standalone-windows, *The minimize
+-- mark*) ─────────────────────────────────────────────────────────────────────────────────────────
+-- Every titled window this addon owns folds to its title band through one W.Fold, its minimize mark
+-- built by NS.MakeHeader's `minimize`. Each window keeps its own geometry (`resize = false`): it draws
+-- at NS.FoldHeight while folded and gives its saved size back on expand, and its folded state is a
+-- profile key, like the lock. With no library there is no fold and no mark: the window never folds.
+
+--- The height a folded window takes: its title band and the band's inset above and below it.
+--- The band's geometry is the skin's, the same for every window.
+--- @return number
+function NS.FoldHeight()
+    local inset, bandH = NS.Style.BandGeometry()
+    return bandH + 2 * inset
+end
+
+--- A window's fold: W.Fold(f, spec), or nil with no library.
+--- @param f table  the window
+--- @param spec table  W.Fold's spec (host, body, grip, gripShown, get, set, resize, onFold)
+--- @return table|nil
+function NS.MakeFold(f, spec)
+    if not (W and type(W.Fold) == "function") then return nil end
+    return W.Fold(f, spec)
 end
 
 --- Close the shared popup menu behind every dropdown in the process, if one is open. Safe when none

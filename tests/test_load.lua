@@ -100,8 +100,8 @@ local function count(t)
     return c
 end
 
-test("load: the settings stamp is 12 and the fight record's format is 6", function()
-    assertEqual(T.NS.SCHEMA_VERSION, 12)
+test("load: the settings stamp is 14 and the fight record's format is 6", function()
+    assertEqual(T.NS.SCHEMA_VERSION, 14)
     assertEqual(T.NS.Recorder.CT_SCHEMA, 6)
 end)
 
@@ -420,4 +420,46 @@ test("load: step 12 drops the Combat Sequence's who colors (LG27)", function()
     NS.DropWhoColors(sv.Default)
     NS.DropWhoColors({})
     NS.DropWhoColors(nil)
+end)
+
+test("load: step 13 drops the retired Global font scale (LibKa0s#135, CT S-1)", function()
+    local function stored()
+        return { general = { fontScale = 1.25, locked = true } }
+    end
+    local NS = boot({ global = { schemaVersion = 12 }, profiles = { Default = stored(), Other = stored(), Bare = {} } })
+    local sv = _G.CombatTrailDB.profiles
+    -- red under: no step 13, or one over the active profile alone
+    for _, name in ipairs({ "Default", "Other" }) do
+        assertEqual(rawget(sv[name].general, "fontScale"), nil, name .. ": general.fontScale gone")
+        assertEqual(sv[name].general.locked, true, name .. ": the rest of general kept")
+    end
+    assertEqual(rawget(sv.Bare, "general"), nil, "a profile with no general table is left alone")
+    assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
+    assertEqual(NS.db.profile.general.fontScale, nil, "no default brings it back")
+    assertEqual(NS.FindSchemaRow("general.fontScale"), nil, "and no row draws it")
+    NS.DropFontScale(sv.Default)
+    NS.DropFontScale({})
+    NS.DropFontScale(nil)
+end)
+
+test("load: step 14 drops the retired Show title bar, so every window shows its bar (ruling D3, TB-CT)", function()
+    local function stored()
+        return { hud = { window = { titleBar = false, title = false, footer = false } } }
+    end
+    local NS = boot({ global = { schemaVersion = 13 }, profiles = { Default = stored(), Other = stored(), Bare = {} } })
+    local sv = _G.CombatTrailDB.profiles
+    -- red under: no step 14, or one over the active profile alone
+    for _, name in ipairs({ "Default", "Other" }) do
+        assertEqual(rawget(sv[name].hud.window, "titleBar"), nil, name .. ": hud.window.titleBar gone")
+        assertEqual(sv[name].hud.window.title, false, name .. ": Show title kept")
+        assertEqual(sv[name].hud.window.footer, false, name .. ": Show footer kept")
+    end
+    assertEqual(rawget(sv.Bare, "hud"), nil, "a profile with no hud table is left alone")
+    assertEqual(NS.db.global.schemaVersion, NS.SCHEMA_VERSION)
+    assertEqual(NS.db.profile.hud.window.titleBar, nil, "no default brings it back")
+    assertEqual(NS.FindSchemaRow("hud.window.titleBar"), nil, "and no row draws it")
+    NS.DropTitleBarSwitch(sv.Default)
+    NS.DropTitleBarSwitch({ hud = {} })
+    NS.DropTitleBarSwitch({})
+    NS.DropTitleBarSwitch(nil)
 end)

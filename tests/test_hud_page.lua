@@ -215,8 +215,9 @@ test("hud page: the words follow options-ui-§21: (px), (seconds), never (s)", f
     for _, p in ipairs({ "hud.fadeAfter", "hud.chart.cooldownMin" }) do
         assertTrue(NS.FindSchemaRow(p).label:find("(seconds", 1, true) ~= nil, p .. " says (seconds)")
     end
-    assertTrue(NS.FindSchemaRow("hud.window.title").tooltip:find(L["Needs Show title bar."], 1, true) ~= nil,
-        "a dependent row names the row it needs")
+    -- The title bar always shows (owner ruling D3, TB-CT): no row hides it, and Show title names none.
+    assertEqual(NS.FindSchemaRow("hud.window.titleBar"), nil, "no Show title bar row")
+    assertEqual(NS.FindSchemaRow("hud.window.title").tooltip, L["Write Combat Trail in the title bar."])
 end)
 
 test("hud page: no subsection restates its tab (options-ui-§7) and no row names a Retail-only feature (clients-§4)", function()

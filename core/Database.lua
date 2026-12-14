@@ -74,7 +74,7 @@ end
 -- format version (modules/Recorder.lua's CT_SCHEMA, spec §5), which never migrates settings. A
 -- CT_SCHEMA bump takes no step: CT_SCHEMA 3 -> 4 (Race mode's optional `race` part) leaves every stored
 -- record as it is, and an older one simply reads as a fight.
-NS.SCHEMA_VERSION = 12
+NS.SCHEMA_VERSION = 14
 
 -- Each step is idempotent against a fresh default profile. A profile-scoped step sets
 -- `perProfile = true` and runs once for every stored profile, handed `(sv, profile, fresh)`: `fresh`
@@ -166,6 +166,16 @@ local STEPS = {
     -- skin tokens `ct.log.hostile` and `ct.log.friendly` go too, and LibKa0s stores no per-token
     -- override, so no stored value names them. Idempotent: a fresh profile stores none.
     { to = 12, perProfile = true, run = function(_, profile) NS.DropWhoColors(profile) end },
+    -- 12 -> 13, per profile: *Global font scale* is retired (LibKa0s#135, CombatTrail S-1). Nothing
+    -- ever read `general.fontScale`, though its tooltip said it scaled every text, so the row, its
+    -- default and its strings go, and so does the stored value. Nothing is carried across: no text
+    -- drew at it. Idempotent: a fresh profile stores none.
+    { to = 13, perProfile = true, run = function(_, profile) NS.DropFontScale(profile) end },
+    -- 13 -> 14, per profile: the title bar can no longer be hidden (owner ruling D3, 2026-12-14,
+    -- TB-CT: "I never want the title bar to be hidden"). `hud.window.titleBar` (the DPS HUD's, read by
+    -- the Race window and the Combat Sequence window too) goes with its row; a stored false is
+    -- dropped, so every window shows its bar. Idempotent: a fresh profile stores none.
+    { to = 14, perProfile = true, run = function(_, profile) NS.DropTitleBarSwitch(profile) end },
 }
 NS.__migrationSteps = STEPS   -- test seam only
 
@@ -305,6 +315,20 @@ end
 function NS.DropWhoColors(profile)
     local seq = type(profile) == "table" and rawget(profile, "sequence")
     if type(seq) == "table" then seq.colors = nil end
+end
+
+--- Step 13's body: `profile.general.fontScale` dropped. A profile with no `general` table is left alone.
+function NS.DropFontScale(profile)
+    local g = type(profile) == "table" and rawget(profile, "general")
+    if type(g) == "table" then g.fontScale = nil end
+end
+
+--- Step 14's body: `profile.hud.window.titleBar` dropped. A profile with no `hud.window` table is left
+--- alone.
+function NS.DropTitleBarSwitch(profile)
+    local hud = type(profile) == "table" and rawget(profile, "hud")
+    local w = type(hud) == "table" and rawget(hud, "window")
+    if type(w) == "table" then w.titleBar = nil end
 end
 
 --- Step 7's body: `profile.general.locked`, when stored true, copied to `general.lanesLocked` where

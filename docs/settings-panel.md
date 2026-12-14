@@ -90,7 +90,6 @@ gear opens it.
 | Texture | `skin.texture` |
 | Font outline | `skin.outline` |
 | Skin picker seen | `skin.pickerSeen` |
-| Global font scale | `general.fontScale` |
 
 ### Keybindings
 
@@ -433,7 +432,6 @@ have no texture row and always draw the skin's (AF-CT-TEX).
 
 | Row | Key |
 |---|---|
-| Show title bar | `hud.window.titleBar` |
 | Show title | `hud.window.title` |
 | Show footer | `hud.window.footer` |
 | Background color | `hud.window.bg` |
@@ -448,6 +446,7 @@ have no texture row and always draw the skin's (AF-CT-TEX).
 | Y offset | `hud.position.y` |
 | Frame strata | `hud.window.strata` |
 | HUD opacity | `hud.window.alpha` |
+| Minimized | `hud.window.folded` (skipRender: the title bar's minimize mark is its control, MIN-CT) |
 
 ## Combat Sequence
 
@@ -503,6 +502,7 @@ controls, which locks it too.
 | Lock the window | `sequence.window.locked` |
 | Window scale | `sequence.window.scale` |
 | Window opacity | `sequence.window.alpha` |
+| Minimized | `sequence.window.folded` (skipRender: the window's minimize mark is its control, MIN-CT) |
 
 ### Order and display
 
@@ -535,7 +535,7 @@ item 3), and the owner removed them (2026-11-26, SM-CT-LG27): schema step 12 dro
 
 One subject, so no subsection heading. The live views' filter: the drawer and the window. These rows are the defaults of each view's chips
 (Casts, Pet, Buffs, Debuffs: the window's under its status line, the drawer's under its
-heading while *Show the filter chips* is on, the default). Each view seeds its chips from them when it is built, when the Combat Sequence is opened or
+heading while *Show the filter chips* is on: the chips are off by default, and the eye shows them). Each view seeds its chips from them when it is built, when the Combat Sequence is opened or
 moved, at each fight's start and at a write here; a click on a chip turns it in that view alone, for the
 session, and is never stored. What is saved is the Storage tab's, apart from it. A buff or debuff row
 covers both ends: the gain (BUFF+, DEBUFF+) and the fade (BUFF-, DEBUFF-). The *Hits taken*, *Heals
@@ -830,17 +830,18 @@ Attached (on), the Race window stands flush against the DPS HUD on the side pick
 its top or left edge level with the HUD's, and moves with it; off, it stands where its title bar was
 dragged to, and General's *Lock frame* holds it. *Match the DPS HUD's height* (on) applies on the left
 or right: the Race window takes the HUD's height and follows each HUD resize (the grip, the docked Combat Sequence opened or closed, a
-part or the title bar or footer shown or hidden), never shorter than the height its tallest screen
+part or the footer shown or hidden), never shorter than the height its tallest screen
 needs. Above or below the HUD, detached, or with the row off, it keeps its own height. Both windows
 take the DPS HUD's scale, so equal heights line up.
 
-Its size has two hidden rows (skipRender; the window's resize grip is their control, and the tab's
+Its size and fold have three hidden rows (skipRender; the window's resize grip and its minimize mark are their controls, and the tab's
 Defaults and `/ct set` reach them like any row):
 
 | Row | Key |
 |---|---|
 | Race window width (px) | `raceWindow.width` (skipRender: set by the grip; 260 to 600, default 260) |
 | Race window height (px) | `raceWindow.height` (skipRender: set by the grip; 0 to 1000, default 0, the content height) |
+| Minimized | `raceWindow.folded` (skipRender: set by the detached window's minimize mark, MIN-CT) |
 
 The grip shows only while the frames are unlocked. Matched left or right of the HUD it drags the width
 alone (the height is the HUD's); otherwise it drags both. It never goes below 260 wide or below the

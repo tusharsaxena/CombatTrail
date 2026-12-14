@@ -200,6 +200,8 @@ local SUITES = {
     "test_title_bar",
     "test_tooltip_place",
     "test_window_chrome",
+    -- The minimize mark and the fold (WowAddonStandards#31, MIN-CT).
+    "test_minimize",
     "test_master",
     "test_usage_edit",
     "test_usage_buffs",
@@ -212,6 +214,8 @@ local SUITES = {
     "test_showcase",
     -- One source of sample names: no Sample*/Mock* name outside tests/ (FB2-CTR-01, LibKa0s#104).
     "test_sample_names",
+    -- Test mode and the sim draw no real name (LibKa0s#138, kit revision 75).
+    "test_real_name",
     "test_bindings",
     "test_diagnostics",
     "test_skin_surfaces",

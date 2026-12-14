@@ -23,6 +23,13 @@ local _, NS = ...
 -- width is the LIST's in both: expanded adds the detail's width beside it, so each view keeps its own
 -- minimum (Results.MinWidth) and neither view's size is lost to the other.
 --
+-- THE FOLD (WowAddonStandards#31). The stock minimize mark folds the window to its title band through
+-- one W.Fold (NS.MakeFold): the tabs, their rule, the body, the footer and the grip hide and the window
+-- draws at NS.FoldHeight, its top left pinned where it stands first (as the view arrow's switch does),
+-- so the band never moves. Its state is `results.window.folded`, written raw beside the place, kept by
+-- Reset position; a fold never writes the window's width or height. The view arrow is not a fold: it
+-- sets the detail beside the list or in its place, and its tooltips say so.
+--
 -- WHAT RUNS. Nothing while hidden but its bus receiver: FIGHT_SAVED and FIGHTS_CHANGED redraw a
 -- shown list and detail (a hidden one redraws in full on its next show), SETTINGS_CHANGED redraws
 -- the footer or, on a profile change, takes the new profile's view, and COMBAT_ENTERED (the regen
@@ -113,6 +120,14 @@ local function storedSize()
 end
 
 -- The shell frame never displays a meter value, so its own anchor is read back here, after a drag.
+-- Whether the window is folded to its title band (`results.window.folded`; never without the library's
+-- fold), and the height the frame takes: the band's folded, else the tracked size's.
+local function folded()
+    local w = store()
+    return ui ~= nil and ui.fold ~= nil and w ~= nil and w.folded == true
+end
+local function frameHeight() return folded() and NS.FoldHeight() or ui.height end
+
 local function savePosition()
     local w = store()
     if not (w and ui) then return end
@@ -135,7 +150,7 @@ end
 
 -- ── the parts ───────────────────────────────────────────────────────────────────────────────────
 
-local layout, resize, render, renderDetail, footer, applyScale, buildTabs
+local layout, resize, render, renderDetail, footer, applyScale, buildTabs, applySampleMarker
 
 local function fight(id)
     return id and Source.Get(id) or nil
@@ -157,8 +172,8 @@ local function paintToggle()
     if not b then return end
     local expanded = Results.View() == "expanded"
     Style.SetControlIcon(b, expanded and "chevron-left" or "chevron-right", expanded and "<" or ">")
-    Style.SetControlTip(b, expanded and L["Fold the detail away: the list alone (a click opens a fight in its place)"]
-        or L["Unfold the detail beside the list"])
+    Style.SetControlTip(b, expanded and L["Hide the detail: the list alone (a click opens a fight in its place)"]
+        or L["Show the detail beside the list"])
 end
 
 -- LootHistory's tab (its Browser tabs, not the skin's Tab primitive, which would lay a backing under
@@ -213,8 +228,9 @@ local function buildChrome(f)
     -- W.HeaderButtons (NS.MakeHeader; LibKa0s#86): the view toggle, Settings (the launcher's registered
     -- opener; the window sits in the HIGH tier beside the panel, so it stays up), the Close.
     local hb = NS.MakeHeader(f, { close = function() Results.Hide() end, settingsTip = L["Settings"],
+        minimize = { get = function() return folded() end, onClick = function() Results.SetFolded(not folded()) end },
         extras = { { key = "view", icon = "chevron-right", glyph = ">", tip = "", onClick = function() Results.ToggleView() end } } })
-    ui.close, ui.settings, ui.viewToggle = hb.close, hb.settings, hb.extras.view
+    ui.close, ui.settings, ui.viewToggle, ui.minimize = hb.close, hb.settings, hb.extras.view, hb.minimize
     local drag = CreateFrame("Frame", nil, f)
     drag:EnableMouse(true)
     drag:RegisterForDrag("LeftButton")
@@ -224,7 +240,10 @@ local function buildChrome(f)
         savePosition()
     end)
     ui.drag = drag
-    Style.Header(f, { title = f.title, drag = drag, right = { ui.close, ui.settings, ui.viewToggle }, n = 3 })
+    local right = { ui.close, ui.settings }
+    if ui.minimize then right[#right + 1] = ui.minimize end
+    right[#right + 1] = ui.viewToggle
+    Style.Header(f, { title = f.title, drag = drag, right = right, n = #right })
     buildTabs(f)
 end
 
@@ -254,9 +273,10 @@ local function applyPlacement()
     ui.width, ui.height = storedSize()
     f:ClearAllPoints()
     f:SetPoint(w.point or d.point, UIParent, w.relPoint or d.relPoint, tonumber(w.x) or d.x, tonumber(w.y) or d.y)
-    f:SetSize(ui.width, ui.height)
+    f:SetSize(ui.width, frameHeight())
     applyBounds()
     paintToggle()
+    if ui.fold then ui.fold:Apply() end
 end
 
 local function buildList()
@@ -329,6 +349,18 @@ local function ensureWindow()
     NS.Sizing.MakeResizable(f, {
         minWidth = Results.MinWidth(), minHeight = Results.MIN_HEIGHT,
         size = trackSize, layout = function() resize() end, redraw = function() layout() end, done = saveSize,
+    })
+    ui.fold = NS.MakeFold(f, {
+        host = ui, body = { ui.body, ui.tabs.fights, ui.tabs.insights, ui.tabRule, ui.foot },
+        grip = f.resizeGrip, resize = false,
+        get = function() return (store() or {}).folded == true end,
+        set = function(_, down)
+            local w = store()
+            if w then w.folded = down == true end
+        end,
+        onFold = function(_, down, changed)
+            if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
+        end,
     })
     applyPlacement()
     debug("window built")
@@ -454,7 +486,7 @@ function Results.SetView(view)
     local left, top = NS.Secrets.PlainNumber(f:GetLeft()), NS.Secrets.PlainNumber(f:GetTop())
     ui.width, ui.height = storedSize()
     applyBounds()
-    f:SetSize(ui.width, ui.height)
+    f:SetSize(ui.width, frameHeight())
     if left and top then
         f:ClearAllPoints()
         f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
@@ -466,7 +498,32 @@ function Results.SetView(view)
     return true
 end
 
---- The title bar's fold arrow.
+--- The minimize mark's click: fold the window to its title band, or expand it to its saved size. Its
+--- top left is pinned where it stands first (as SetView does), so the band stays put; the width and
+--- height are never written. Answers whether it changed.
+--- @param on boolean
+--- @return boolean
+function Results.SetFolded(on)
+    if not (ui and ui.fold) then return false end
+    local f = ui.frame
+    local left, top = NS.Secrets.PlainNumber(f:GetLeft()), NS.Secrets.PlainNumber(f:GetTop())
+    if left and top then
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+        savePosition()
+    end
+    local changed = ui.fold:Set(on == true)
+    ui.width, ui.height = storedSize()
+    f:SetSize(ui.width, frameHeight())
+    applySampleMarker()
+    if not folded() then layout() end
+    return changed
+end
+
+--- Whether the window is folded to its title band.
+function Results.IsFolded() return folded() end
+
+--- The title bar's view arrow.
 function Results.ToggleView()
     return Results.SetView(Results.View() == "expanded" and "collapsed" or "expanded")
 end
@@ -582,9 +639,9 @@ local function showStrip(mode)
     return mode == "test" and test or nil
 end
 
-local function applySampleMarker()
+function applySampleMarker()
     local mode = sampleMode()
-    local strip = showStrip(mode)
+    local strip = showStrip(not folded() and mode or nil)   -- folded: the title carries the word
     local drop = strip and strip:BodyOffset() or 0
     if ui.drop ~= drop then
         ui.drop = drop
@@ -863,8 +920,10 @@ end
 function Results.ResetPosition()
     local w = store()
     if w then
+        local wasFolded = w.folded   -- the fold is the mark's, not the place's: kept
         for k in pairs(w) do w[k] = nil end
         for k, v in pairs(shippedWindow()) do w[k] = v end
+        w.folded = wasFolded
     end
     -- The columns' dragged widths go back to the shipped ones with the window's size.
     NS.ResultsFights.ClearColumnWidths()

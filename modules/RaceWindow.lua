@@ -108,6 +108,15 @@ local _, NS = ...
 -- history (Results_Source, and Bests' sample-aware Before and Ranked). ShowSample and EndSample open and let go a window the preview opened.
 -- While it stands in the window wears its own test or sim strip under its title bar (applyStrip).
 --
+-- THE FOLD (WowAddonStandards#31, ruling D2). Detached, the window carries the stock minimize mark and
+-- folds to its title band on its own (`raceWindow.folded`, stored like the lock): the body, the
+-- footer, the strip and the grip hide and the window draws at NS.FoldHeight, its top left pinned where
+-- it stands first (keepWhereItStands, as Detach and the grip do), so the band never moves; its width,
+-- its height and its place are never written by a fold. Attached, the mark hides (the strip of marks
+-- closes up) and the window follows the DPS HUD's fold instead (ruling D4): folded beside a folded HUD,
+-- back at the HUD's height (`matchHud`) when the HUD expands. One W.Fold (NS.MakeFold) whose `get` is
+-- that rule; its face turns only on a change.
+--
 -- RETAIL ONLY (clients-§4): nothing here loads on WoW Forever, so NS.RaceWindow is absent there.
 
 if not NS.Compat.ForClient({ "retail" }) then return end
@@ -221,6 +230,15 @@ local function matched()
     return s == "LEFT" or s == "RIGHT"
 end
 
+-- Whether the window is folded to its title band: attached, the DPS HUD's fold (ruling D4); detached,
+-- its own `raceWindow.folded` (ruling D2). Never without the library's fold. Read per beat, so through
+-- the schema's non-allocating reader.
+local function folded()
+    if not (ui and ui.fold) then return false end
+    if attached() then return NS.Hud.IsFolded ~= nil and NS.Hud.IsFolded() == true end
+    return NS.GetSetting("raceWindow.folded") == true
+end
+
 local function applyPlacement()
     local f = ui.frame
     local hud = attached() and NS.Hud.Dock() or nil
@@ -281,12 +299,16 @@ local function buildHeader(f)
     local hb = NS.MakeHeader(f, {
         close = function() Act.close() end,
         settings = function() Act.settings() end, settingsTip = L["Race mode settings"],
+        -- The stock minimize mark, shown only while detached (ruling D2; applyControls).
+        minimize = { get = function() return folded() end, shown = not attached(),
+                     onClick = function() RW.SetFolded(not folded()) end },
         extras = {
             { key = "lock", icon = "unlock", glyph = "U", tip = L["Lock or unlock the Race window"], onClick = function() Act.lock() end },
             { key = "attach", icon = "move", glyph = "A", tip = L["Attach to or detach from the DPS HUD"], onClick = function() Act.attach() end },
         },
     })
     ui.close, ui.settings, ui.lock, ui.attach = hb.close, hb.settings, hb.extras.lock, hb.extras.attach
+    ui.minimize = hb.minimize
     local drag = CreateFrame("Frame", nil, f)
     drag:EnableMouse(true)
     drag:RegisterForDrag("LeftButton")
@@ -296,8 +318,20 @@ local function buildHeader(f)
         if not attached() then savePosition() end
     end)
     ui.drag = drag
-    Style.Header(f, { title = f.title, align = "LEFT", drag = drag,
-        right = { ui.close, ui.settings, ui.attach, ui.lock }, n = 4 })
+    RW.LayHeader()
+end
+
+--- The marks on the band, outermost first: Close, Settings, the minimize mark while detached (ruling
+--- D2), Attach, Lock; laid again when the window attaches or detaches, so the strip closes up.
+function RW.LayHeader()
+    local right = { ui.close, ui.settings }
+    local withMin = ui.minimize ~= nil and not attached()
+    if withMin then right[#right + 1] = ui.minimize end
+    right[#right + 1] = ui.attach
+    right[#right + 1] = ui.lock
+    ui.withMin = withMin
+    if ui.minimize and ui.minimize.SetShownState then ui.minimize:SetShownState(withMin) end
+    NS.Style.Header(ui.frame, { title = ui.frame.title, align = "LEFT", drag = ui.drag, right = right, n = #right })
 end
 
 -- The library's footer (NS.MakeFooter: W.Footer, its hairline and its two muted lines; applyGrip
@@ -337,6 +371,15 @@ local function ensureWindow()
         size = function(w, h) trackSize(w, h) end, layout = function() render() end, redraw = function() end,
         done = function(w, h) resized(w, h) end,
     })
+    ui.fold = NS.MakeFold(f, {
+        host = ui, body = ui.content, grip = f.resizeGrip, resize = false,
+        gripShown = function() return canResize() end,
+        get = function() return folded() end,
+        set = function(_, down) NS.SetByPath("raceWindow.folded", down and true or false) end,
+        onFold = function(_, down, changed)
+            if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
+        end,
+    })
     debug("race window built")
     return ui
 end
@@ -347,10 +390,10 @@ local function stripHeight()
     return strip and strip:BodyOffset() or 0
 end
 
--- The content's insets from the window's top and bottom: the title bar's and the footer's, each only
--- while shown, and the docked strip's BodyOffset under the title bar.
+-- The content's insets from the window's top and bottom: the title bar's (always shown, owner ruling
+-- D3, TB-CT), the footer's while shown, and the docked strip's BodyOffset under the title bar.
 local function contentTop()
-    return (setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD) + stripHeight()
+    return HEADER_H + 10 + stripHeight()
 end
 local function contentBottom() return setting("hud.window.footer") ~= false and NS.FOOTER_HEIGHT + 8 or PAD end
 
@@ -385,10 +428,10 @@ end
 -- The strip for the race on screen shown (and the other hidden); a change moves the body, so the
 -- window's look is laid out again (applyWindow places the content at contentTop).
 local function applyStrip()
-    local want = stripMode()
-    if want == ui.stripMode then return end
-    ui.stripMode, ui.stamp = want, nil
-    local shown = want and stripFor(want) or nil
+    local want, down = stripMode(), folded()
+    if want == ui.stripMode and down == ui.folded then return end
+    ui.stripMode, ui.folded, ui.stamp = want, down, nil
+    local shown = want and not down and stripFor(want) or nil   -- folded: the title carries the word
     for _, which in ipairs({ "test", "sim" }) do
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
@@ -403,12 +446,10 @@ local function applyWindow()
     if ui.stamp == A.stamp then return end
     ui.stamp = A.stamp
     local f = ui.frame
-    local bar, foot = A.On("hud.window.titleBar"), A.On("hud.window.footer")
-    for _, part in ipairs({ ui.close, ui.attach, ui.lock, ui.settings, ui.drag, NS.Style.Band(f) }) do
-        if part then part:SetShown(bar) end
-    end
-    f.title:SetShown(bar and A.On("hud.window.title"))
-    ui.foot:SetShown(foot)
+    local foot = A.On("hud.window.footer")
+    if ui.minimize then ui.minimize:SetShown(ui.withMin == true) end
+    f.title:SetShown(A.On("hud.window.title"))
+    ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())
     ui.content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -PAD, contentBottom())
@@ -428,6 +469,7 @@ local function applyControls()
         ui.attachIcon = attachKey
         Style.SetControlIcon(ui.attach, attachKey, "A")
     end
+    if ui.minimize and ui.withMin ~= not attached() then RW.LayHeader() end
 end
 
 --- The window's least height: the chrome and the content every body fits in.
@@ -469,7 +511,7 @@ end
 -- height, the width alone; else both, from the least size.
 local function applyGrip()
     local f = ui.frame
-    local on = canResize()
+    local on = canResize() and not ui.folded
     if f.resizeGrip then f.resizeGrip:SetShown(on) end
     -- The footer's right line clears the grip's corner while the grip shows (a relayout: only on a change).
     if ui.footGrip ~= on then
@@ -796,8 +838,8 @@ function render()
     local body = showBody(v.key)
     body.width = v.width
     body:Update(v)
-    -- The grip owns the size while it is held.
-    if not sizing() then ui.frame:SetSize(w, h) end
+    -- The grip owns the size while it is held; folded, the title band's height.
+    if not sizing() then ui.frame:SetSize(w, ui.folded and NS.FoldHeight() or h) end
     applyGrip()
     footer(v)
     view = v
@@ -920,6 +962,7 @@ function RW.Refresh()
         hideWindow()
     else
         ensureWindow()
+        if ui.fold then ui.fold:Apply() end
         applyPlacement()
         render()
         if not windowShown() then ui.frame:Show() end
@@ -1055,6 +1098,18 @@ function RW.Detach()
 end
 
 function RW.IsAttached() return attached() end
+
+--- Whether the window is folded to its title band (attached: the DPS HUD's fold; detached: its own).
+function RW.IsFolded() return folded() end
+
+--- The minimize mark's click: fold the detached window to its title band, or expand it. Its top left is
+--- kept where it stands first, so the band stays put. Attached it follows the DPS HUD and refuses
+--- (ruling D2). Answers whether it changed.
+function RW.SetFolded(on)
+    if not (ui and ui.fold) or attached() then return false end
+    if windowShown() then keepWhereItStands() end
+    return ui.fold:Set(on == true)
+end
 
 --- The Lock frame row's reaction: no drag while locked.
 function RW.SetLocked(on)

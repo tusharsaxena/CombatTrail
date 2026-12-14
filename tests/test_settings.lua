@@ -113,7 +113,6 @@ local GENERAL = {
     { "general.hudInCombat",   "false", false },
     { "general.minimap.shown", "false", false },
     { "general.debug",         "true",  true  },
-    { "general.fontScale",     "1.25",  1.25  },
 }
 
 for _, case in ipairs(GENERAL) do
@@ -181,11 +180,9 @@ test("settings: Reset all settings puts every general row back", function()
     local inst = T.load()
     local NS = inst.NS
     NS.SetByPath("general.locked", true)
-    NS.SetByPath("general.fontScale", 1.5)
     NS.SetByPath("general.minimap.shown", false)
     NS.Helpers.RestoreAllDefaults()
     assertEqual(NS.GetSetting("general.locked"), false)
-    assertEqual(NS.GetSetting("general.fontScale"), 1)
     assertEqual(NS.GetSetting("general.minimap.shown"), false, "the minimap button is never reset")
 end)
 

@@ -302,10 +302,12 @@ end
 --- @param who table
 --- @return string
 function Identity.WhoLine(who)
+    -- Each part on its own: a list with a nil hole (no spec name yet, a low-level WoW Forever
+    -- character) would stop ipairs before the name (CT-REV).
     local parts = {}
-    for _, s in ipairs({ Secrets.PlainString(who.specName), Secrets.PlainString(who.name) }) do
-        if s then parts[#parts + 1] = s end
-    end
+    local spec, name = Secrets.PlainString(who.specName), Secrets.PlainString(who.name)
+    if spec then parts[#parts + 1] = spec end
+    if name then parts[#parts + 1] = name end
     return table.concat(parts, " \194\183 ")
 end
 

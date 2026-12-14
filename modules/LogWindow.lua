@@ -56,6 +56,13 @@ local _, NS = ...
 --
 -- THE SAMPLE MARKER (test-sim 2026-12-09 TS-2): while the sample seam is up the window wears the
 -- library's test or sim strip under its title band (applyStrip, below).
+--
+-- THE FOLD (WowAddonStandards#31): the stock minimize mark folds the window to its title band through
+-- one W.Fold (NS.MakeFold), its state `sequence.window.folded`, stored like the lock. Folded, the body,
+-- the footer, the strip and the grip hide and the window draws at NS.FoldHeight, its top left pinned
+-- where it stands first (keepWhereItStands, as the grip's release does), so the band never moves; its
+-- width, its height and its place are never written by a fold. Its repaint timer stops while folded
+-- (nothing to paint), and the log stays open: the mark is not the close.
 
 local LW = {}
 NS.LogWindow = LW
@@ -109,6 +116,10 @@ end
 
 local function fill() return setting("sequence.window.fill") ~= false end
 
+--- Whether the window is folded to its title band (`sequence.window.folded`; never without the
+--- library's fold).
+function LW.IsFolded() return ui ~= nil and ui.fold ~= nil and setting("sequence.window.folded") == true end
+
 -- ── the decision ────────────────────────────────────────────────────────────────────────────────
 
 --- Whether the log is wanted here: open (`sequence.drawer.shown`, the Combat Sequence on) and detached.
@@ -137,7 +148,7 @@ local function stripDrop()
     return strip and strip:BodyOffset() or 0
 end
 
-local function contentTop() return (setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD) + stripDrop() end
+local function contentTop() return HEADER_H + 10 + stripDrop() end
 local function contentBottom() return setting("hud.window.footer") ~= false and NS.FOOTER_HEIGHT + 8 or PAD end
 
 --- Whether the chips show under the status line (`sequence.window.chips`, the title bar's eye): only
@@ -243,6 +254,7 @@ local function buildHeader(f)
     local hb = NS.MakeHeader(f, {
         close = function() Act.close() end, settings = function() Act.settings() end,
         settingsTip = L["Combat Sequence settings"],
+        minimize = { get = function() return LW.IsFolded() end, onClick = function() LW.SetFolded(not LW.IsFolded()) end },
         extras = {
             { key = "dock", icon = "chevron-left", glyph = "<", tip = L["Dock the Combat Sequence back in the DPS HUD"],
               onClick = function() Act.dock() end },
@@ -251,6 +263,7 @@ local function buildHeader(f)
         },
     })
     ui.close, ui.settings, ui.dock, ui.filter = hb.close, hb.settings, hb.extras.dock, hb.extras.filter
+    ui.minimize = hb.minimize
     local drag = CreateFrame("Frame", nil, f)
     drag:EnableMouse(true)
     drag:RegisterForDrag("LeftButton")
@@ -260,8 +273,11 @@ local function buildHeader(f)
         savePosition()
     end)
     ui.drag = drag
-    Style.Header(f, { title = f.title, align = "LEFT", drag = drag,
-        right = { ui.close, ui.settings, ui.dock, ui.filter }, n = 4 })
+    local right = { ui.close, ui.settings }
+    if ui.minimize then right[#right + 1] = ui.minimize end
+    right[#right + 1] = ui.dock
+    right[#right + 1] = ui.filter
+    Style.Header(f, { title = f.title, align = "LEFT", drag = drag, right = right, n = #right })
 end
 
 local function onSort()
@@ -322,6 +338,15 @@ local function ensureWindow()
         size = function(w, h) trackSize(w, h) end, layout = function() layout() end,
         redraw = function() redraw() end, done = function(w, h) resized(w, h) end,
     })
+    ui.fold = NS.MakeFold(f, {
+        host = ui, body = ui.content, grip = f.resizeGrip, resize = false,
+        gripShown = function() return not locked end,
+        get = function() return setting("sequence.window.folded") == true end,
+        set = function(_, down) write("sequence.window.folded", down and true or false) end,
+        onFold = function(_, down, changed)
+            if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
+        end,
+    })
     return ui
 end
 
@@ -332,12 +357,9 @@ local function applyWindow()
     if ui.stamp == A.stamp then return end
     ui.stamp = A.stamp
     local f = ui.frame
-    local bar, foot = A.On("hud.window.titleBar"), A.On("hud.window.footer")
-    for _, part in ipairs({ ui.close, ui.settings, ui.dock, ui.filter, ui.drag, Style.Band(f) }) do
-        if part then part:SetShown(bar) end
-    end
-    f.title:SetShown(bar and A.On("hud.window.title"))
-    ui.foot:SetShown(foot)
+    local foot = A.On("hud.window.footer")
+    f.title:SetShown(A.On("hud.window.title"))
+    ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())
     ui.content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -PAD, contentBottom())
@@ -360,7 +382,7 @@ end
 -- rows'); else both, from the least size.
 local function applyGrip()
     local f = ui.frame
-    if f.resizeGrip then f.resizeGrip:SetShown(not locked) end
+    if f.resizeGrip then f.resizeGrip:SetShown(not locked and not ui.folded) end
     if ui.footGrip ~= not locked then
         ui.footGrip = not locked
         if ui.foot.SetGrip then ui.foot:SetGrip(not locked) end
@@ -378,7 +400,7 @@ end
 -- columns and its visible rows, all from the configured or tracked size. Nothing is painted here.
 function layout()
     local w, h = LW.Width(), LW.WindowHeight()
-    if not sizing() then ui.frame:SetSize(w, h) end
+    if not sizing() then ui.frame:SetSize(w, ui.folded and NS.FoldHeight() or h) end
     if LW.ChipsShown() then
         LogTable.LayChips(ui.chips, ui.content, 0, -LW.LINE_H, w - 2 * PAD)
     else
@@ -466,7 +488,7 @@ function LW.Paint()
 end
 
 local function onScreen()
-    return windowShown() and ui.frame:IsVisible() and not isDown()
+    return windowShown() and ui.frame:IsVisible() and not isDown() and not ui.folded
 end
 
 local function tick()
@@ -492,8 +514,8 @@ function LW.Ticking() return timer ~= nil end
 -- ── the sample marker (test-sim 2026-12-09 TS-2) ───────────────────────────────────────────────
 -- While the window reads the sample ring (CombatLog's sample seam, test mode or a sim) it says so, as
 -- the HUD and the Results window do: the library's strip docked directly under the title band (dock =
--- "title"; preview-mode, *Where the strip sits*), on the window's top edge while the title bar is
--- hidden; the content moves down by its BodyOffset. A running sim wears the cyan sim strip, test mode
+-- "title"; preview-mode, *Where the strip sits*; the title bar always shows, ruling D3); the content
+-- moves down by its BodyOffset. A running sim wears the cyan sim strip, test mode
 -- the amber test strip, never both. Built on first need; none with no Widgets library.
 
 local STRIP_TEXT = { test = "Test mode: sample data. Nothing here is saved.",
@@ -513,14 +535,17 @@ end
 local function applyStrip()
     if not ui then return end
     local P = NS.Preview
-    local want = CL.SampleActive() and (P and P.Mode() == "sim" and "sim" or "test") or nil
+    local want, down = CL.SampleActive() and (P and P.Mode() == "sim" and "sim" or "test") or nil, LW.IsFolded()
     if want then stripFor(want) end
     for _, m in ipairs({ "test", "sim" }) do
         local strip = ui[m .. "Strip"]
-        if strip then strip:SetShown(m == want) end
+        if strip then strip:SetShown(m == want and not down) end
     end
-    if ui.stripMode == want then return end
-    ui.stripMode, ui.stamp = want, nil
+    -- Folded, the strip hides with the body and the title carries the mode's word (preview-mode).
+    ui.frame.title:SetText(want and down and L["Combat Trail \194\183 Combat Sequence (sample)"]
+        or L["Combat Trail \194\183 Combat Sequence"])
+    if ui.stripMode == want and ui.folded == down then return end
+    ui.stripMode, ui.folded, ui.stamp = want, down, nil
     if windowShown() then
         applyWindow()
         layout()
@@ -552,6 +577,7 @@ function LW.Refresh()
         hideWindow()
     else
         ensureWindow()
+        if ui.fold then ui.fold:Apply() end
         applyStrip()
         applyWindow()
         applyPlacement()
@@ -572,6 +598,14 @@ end
 
 --- The place applied last: { point, relativeTo, relPoint, x, y } (the suites read it), or nil.
 function LW.Anchor() return anchor end
+
+--- The minimize mark's click: fold the window to its title band, or expand it; its top left is kept
+--- where it stands first, so the band stays put. Answers whether it changed.
+function LW.SetFolded(on)
+    if not (ui and ui.fold) then return false end
+    if windowShown() then keepWhereItStands() end
+    return ui.fold:Set(on == true)
+end
 
 --- Master controls' Reset position (core/CombatTrail.lua's PLACED): back to the shipped place. Its
 --- size, scale and lock stay; the lock follows `general.locked` through LW.Refresh already.

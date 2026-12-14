@@ -234,9 +234,11 @@ end
 
 --- Place the drawer on the HUD's window `hud` (the HUD's draw calls it): `pad` in from each side, its
 --- bottom `bottom` up from the window's (the footer's inset; the content's is that plus HudLog.Height()), `w` wide,
---- shown while wanted; its top is HudLog.GAP under the content. Builds it on its first want.
-function HudLog.Place(hud, pad, bottom, w)
-    if not HudLog.Wanted() then
+--- shown while wanted; its top is HudLog.GAP under the content. Builds it on its first want. `folded`
+--- (the HUD folded to its title band, WowAddonStandards#31 ruling D4) hides it with the HUD's body, its
+--- rows kept, and its repaint timer stops (it is not on screen).
+function HudLog.Place(hud, pad, bottom, w, folded)
+    if folded or not HudLog.Wanted() then
         if d then d.frame:Hide() end
         return HudLog.Sync()
     end
