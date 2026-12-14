@@ -75,8 +75,8 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 |---|---|---|---|
 | TS-1 | Folded titles carry TEST or SIM; SM-CT-MN8 amended | done | 5ddf72c |
 | TS-2 | Show title off still shows the folded tag; SM-CT-M20 | done | 0960bb8 |
-| TS-3 | `/ct test notree` on WoW Forever; SM-CT-M21 | done | (this row's `TS-3:` commit) |
-| TS-4 | Why no step folds a window; SM-CT-M22 | open | |
+| TS-3 | `/ct test notree` on WoW Forever; SM-CT-M21 | done | f5b240d |
+| TS-4 | Why no step folds a window; SM-CT-M22 | done | (this row's `TS-4:` commit) |
 | TS-5 | A sim under a folded HUD and Combat Sequence | open | |
 | TS-6 | The Race window's fold under a sample race (Retail) | open | |
 | TS-7 | A folded session writes nothing; Results opens folded | open | |

@@ -112,6 +112,15 @@ every release*: an event the player can meet has a scenario, or this list says w
 - *On Retail, the call-out's CANCELED and TIME_UP, and a race restart.* Deferred (TS-10): a
   `race-canceled` and a `race-restart` scenario cost more than the rare state they would show, and
   TIME_UP needs a race that never reads, which a sample may not reach.
+- *Folding or expanding a window* (the minimize mark on the DPS HUD, the Race window, the Results
+  window and the detached Combat Sequence). The fold is a stored profile key
+  (`hud.window.folded`, `raceWindow.folded`, `results.window.folded`, `sequence.window.folded`;
+  standalone-windows, *The minimize mark*), and a sim never writes SavedVariables (preview-mode, *The
+  in-game simulator*), so folding stays the player's own act during any scenario, never a step
+  (test-sim 2026-12-14 TS-4). The scenario plays on under a fold and the step panel stays; a folded
+  window's title carries the mode's tag, *SIM*; expanding catches up with every line and the card the
+  fight reached; and the *Results window* step opens a folded Results window folded. Covered by
+  `tests/test_sim.lua`, `tests/test_sim_race.lua` and `tests/test_minimize.lua`, and by SM-CT-M22.
 Both verbs draw one fixed showcase (modules/MockFights.lua, modules/MockRaces.lua), the same on every
 character, and the alerts a scenario earns (callout plan row C6). Bare `/ct test` stays the HUD's,
 the lanes' and the Results window's alone: no toast, no call-out. `/ct test race result` adds the
