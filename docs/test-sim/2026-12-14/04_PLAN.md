@@ -67,6 +67,12 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
   It passed before any change (the behavior was right, only unpinned), so it was seen red under a
   mutation instead: a fold that ends the sample seam (`CombatLog.EndSample` in `Hud.SetFolded`)
   turns it red, *expected 5 shown, got* nothing.
+- **TS-6, the end of the scenario.** 03 asked the sim race case to see the session end with reason
+  `done`. A scenario that plays to its end parks in the `results` phase with its session still up
+  until the player stops it (`tests/test_sim.lua`'s byte-for-byte case stops it by hand), so there is
+  no `done` stop reason to read; the case asserts the `results` phase instead, after the race read
+  under the fold and the result card showed on expand. Both cases passed once TS-1 had landed and were
+  seen red against the Race window before it (`c53d1e7`): *expected Race · TEST, got Race (sample)*.
 
 ## Rows left for later
 
@@ -83,7 +89,7 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 | TS-2 | Show title off still shows the folded tag; SM-CT-M20 | done | 0960bb8 |
 | TS-3 | `/ct test notree` on WoW Forever; SM-CT-M21 | done | f5b240d |
 | TS-4 | Why no step folds a window; SM-CT-M22 | done | 6d1cad4 |
-| TS-5 | A sim under a folded HUD and Combat Sequence | done | (this row's `TS-5:` commit) |
-| TS-6 | The Race window's fold under a sample race (Retail) | open | |
+| TS-5 | A sim under a folded HUD and Combat Sequence | done | 74455fe |
+| TS-6 | The Race window's fold under a sample race (Retail); SM-CT-M23 | done | (this row's `TS-6:` commit) |
 | TS-7 | A folded session writes nothing; Results opens folded | open | |
 | TS-8 | The detached Combat Sequence's strips, stale title bar off | open | |

@@ -277,6 +277,39 @@ test("race preview: the sample history holds races beside the fights, every stat
     for i, r in ipairs(data.fights) do assertEqual(again.fights[i].race and again.fights[i].race.score, r.race and r.race.score) end
 end)
 
+-- The Race window's fold under each held state word (test-sim 2026-12-14 TS-6; standalone-windows, *The
+-- minimize mark*): folded (attached with the HUD, then detached on its own), the band reads the test
+-- tag and the body waits; expanded, the state's own body shows.
+-- red under: the fixed "Race (sample)" word, or a state switched under a fold that never reaches its body.
+test("race preview: each held state word draws under a folded Race window, its title tagged TEST", function()
+    if forever() then return end
+    local S = fresh()
+    local NS, RW = S.NS, S.NS.RaceWindow
+    slash(S, "test race")
+    local ui = RW.__ui()
+    for _, detached in ipairs({ false, true }) do
+        local what = detached and "detached" or "attached"
+        if detached then RW.Detach() end
+        local function fold(on)
+            if detached then return RW.SetFolded(on) end
+            return NS.Hud.SetFolded(on)
+        end
+        for _, word in ipairs(NS.Preview.RACE_STATES) do
+            assertTrue(fold(true), what .. " " .. word .. ": folds")
+            slash(S, "test race " .. word)
+            assertEqual(NS.Preview.RaceState(), word, what .. ": held " .. word)
+            assertTrue(RW.IsFolded(), what .. " " .. word .. ": still folded")
+            assertFalse(ui.content:IsShown(), what .. " " .. word .. ": the body waits")
+            assertEqual(ui.frame.title:GetText(), "Race \194\183 TEST", what .. " " .. word .. ": the test tag")
+            assertTrue(fold(false) ~= false, what .. " " .. word .. ": expands")
+            assertEqual(current(S), word, what .. ": the " .. word .. " body on expand")
+            assertEqual(ui.frame.title:GetText(), "Race", what .. " " .. word .. ": the strip says it")
+        end
+    end
+    untouched(S)
+    NS.Preview.Stop()
+end)
+
 test("race preview: on WoW Forever there is no sample race, no race word and no race in the history", function()
     if not forever() then return end
     local S = fresh()

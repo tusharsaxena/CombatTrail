@@ -2042,7 +2042,7 @@ Total.
 - sim: a whole newbest session leaves CombatTrailDB byte for byte as it was
 - sim: the stand-down stops a running session with reason standDown
 
-### test_race_preview.lua (9)
+### test_race_preview.lua (10)
 
 - race preview: /ct test race holds the sample race running on the Race window and the HUD
 - race preview: each state word holds its body, and in test mode switches it in place
@@ -2052,9 +2052,10 @@ Total.
 - race preview: a start during a real race is refused
 - race preview: the sample card's acts never touch the real race
 - race preview: the sample history holds races beside the fights, every status, kind and length
+- race preview: each held state word draws under a folded Race window, its title tagged TEST
 - race preview: on WoW Forever there is no sample race, no race word and no race in the history
 
-### test_sim_race.lua (16)
+### test_sim_race.lua (17)
 
 - sim race: race-newbest arms, races on its clock, buzzes, reads after the quiet; nothing on the bus
 - sim race: the running body's Current and Checkpoints come from the sample's plan, never the meter
@@ -2071,6 +2072,7 @@ Total.
 - sim race: attached LEFT the Race window is left of the HUD, so the sim window docks beside the HUD
 - sim race: attached TOP or BOTTOM the sim window docks beside the frame reaching further right
 - sim race: the Race window's show and hide never show a hidden sim window, nor move a dragged one
+- sim race: race-newbest plays to its result card under a folded HUD with the Race window attached, and under a folded detached Race window
 - sim race: WoW Forever has no race scenario
 
 ### test_showcase.lua (19)
@@ -2419,8 +2421,8 @@ Total.
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 22 |
 | test_sim.lua | 22 |
-| test_race_preview.lua | 9 |
-| test_sim_race.lua | 16 |
+| test_race_preview.lua | 10 |
+| test_sim_race.lua | 17 |
 | test_showcase.lua | 19 |
 | test_sample_names.lua | 2 |
 | test_real_name.lua | 5 |
@@ -2439,4 +2441,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1997** |
+| **Total** | **1999** |
