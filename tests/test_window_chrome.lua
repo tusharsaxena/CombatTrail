@@ -284,6 +284,48 @@ local function bareFresh()
     return inst, NS
 end
 
+-- The detached Combat Sequence's strips with a stale stored Show title bar off (test-sim 2026-12-14
+-- TS-8; TB-CT, owner ruling D3): as the HUD's and the Race window's cases above, the strip stays docked
+-- under the band, the content under the strip, and the band's marks show, in test mode and in a sim.
+-- red under: a contentTop that reads the retired hud.window.titleBar key again (PAD on the window's
+-- top edge instead of the band's height).
+test("window chrome: the detached Combat Sequence's strips stay under the title bar with a stale Show title bar off", function()
+    local inst = H.fresh()
+    local NS, M = inst.NS, inst.mocks
+    M.__now = 1000
+    NS.SetByPath("sequence.home", "detached")
+    NS.SetByPath("sequence.drawer.shown", true)
+    H.setHud(inst, "window.titleBar", false)
+    local LW = NS.LogWindow
+    local function check(which, what)
+        local ui = LW.__ui()
+        local strip = ui[which .. "Strip"]
+        assertTrue(strip ~= nil and strip:IsShown(), what .. ": the strip shows")
+        local band = NS.Style.Band(ui.frame)
+        dockedUnder(strip, band, what)
+        strip:__setGeom(260, 18)
+        track(ui.content)
+        H.setHud(inst, "window.alpha", which == "test" and 0.9 or 0.8)   -- a new Appearance stamp
+        LW.Refresh()
+        assertEqual(point(ui.content, "TOPLEFT")[5], -(NS.Style.TITLE_BAR_H + 10 + 18), what .. ": the content under it")
+        assertTrue(band:IsShown() and ui.close:IsShown() and ui.settings:IsShown(), what .. ": the band and its marks show")
+    end
+    NS.ToggleTestMode()
+    M.__fireTimers()
+    assertTrue(LW.Visible(), "the detached window is up")
+    check("test", "test mode")
+    NS.ToggleTestMode()
+    assertTrue(NS.Preview.Start({ mode = "sim", scenario = "newbest" }), "the sim started")
+    assertTrue(NS.Sim.Unpark())
+    for _ = 1, 8 do
+        M.__now = M.__now + 0.25
+        M.__fireTimers()
+    end
+    check("sim", "a sim")
+    NS.Preview.Stop()
+    H.setHud(inst, "window.titleBar", nil)
+end)
+
 test("window chrome: with no library the footers are the bare stand-in, FOOTER_HEIGHT (24) tall", function()
     local inst, NS = bareFresh()
     assertEqual(NS.FOOTER_HEIGHT, 24, "the library's figure with no library")

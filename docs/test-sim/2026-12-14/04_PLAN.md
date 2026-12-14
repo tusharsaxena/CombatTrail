@@ -78,6 +78,21 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
   folded and then closed, so the *Results window* step is the one that opens it. The case passed
   first (the behavior was right); it was seen red under a step that expands the window
   (`Results.SetFolded(false)` in `Preview.OpenResults`): *folded, as the player left it*.
+- **TS-8.** The case passed first (TB-CT had already fixed the window); it was seen red under the
+  pre-TB-CT `contentTop` that read `hud.window.titleBar`: *expected -58, got -30*. The run's doc
+  updates land with it: `docs/testing.md`'s counts and a line on the test and sim cases.
+  `docs/test-sim/` was already registered in `docs/ARCHITECTURE.md`'s Documentation map as a
+  repo-own frozen store, so the hub is unchanged.
+
+## Result
+
+- Gate after the last fix: Retail 2001 passed, 0 failed, 1 skipped; WoW Forever 1991 passed,
+  0 failed, 1 skipped; luacheck 0 warnings / 0 errors in 232 files. Nine new cases (TS-1, TS-2,
+  TS-3 twice, TS-5, TS-6 twice, TS-7, TS-8), the README badge at 2001.
+- Smoke rows owed, Results blank in `docs/smoke-tests.md`'s sign-off table: SM-CT-MN8 (amended),
+  SM-CT-M20, M21 (WoW Forever), M22 and M23 (Retail).
+- Upstream item left for the owner (03): a `TestStrip` folded word in LibKa0s, so each host stops
+  writing its own.
 
 ## Rows left for later
 
@@ -96,5 +111,5 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 | TS-4 | Why no step folds a window; SM-CT-M22 | done | 6d1cad4 |
 | TS-5 | A sim under a folded HUD and Combat Sequence | done | 74455fe |
 | TS-6 | The Race window's fold under a sample race (Retail); SM-CT-M23 | done | 3bcc37d |
-| TS-7 | A folded session writes nothing; Results opens folded | done | (this row's `TS-7:` commit) |
-| TS-8 | The detached Combat Sequence's strips, stale title bar off | open | |
+| TS-7 | A folded session writes nothing; Results opens folded | done | c03aaaa |
+| TS-8 | The detached Combat Sequence's strips, stale title bar off; the docs | done | (this row's `TS-8:` commit) |

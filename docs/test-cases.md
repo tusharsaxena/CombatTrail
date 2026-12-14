@@ -1892,7 +1892,7 @@ Total.
 - tooltip growth: the item hovers follow GameTooltip by the hovered element after placing it
 - tooltip guard: the addon's own code names no cursor or corner anchor
 
-### test_window_chrome.lua (13)
+### test_window_chrome.lua (14)
 
 - window chrome: the footer height is the library's FOOTER.HEIGHT, 24
 - window chrome: the DPS HUD's footer is W.Footer, the content FOOTER.HEIGHT + 8 above the bottom
@@ -1904,6 +1904,7 @@ Total.
 - window chrome: the Results strip sits under the title bar, above the tabs, which move down
 - window chrome: the Race window's test strip docks under its title bar for the sample race, the body below it
 - window chrome: a sim race-* scenario docks the Race window's sim strip, never the test strip
+- window chrome: the detached Combat Sequence's strips stay under the title bar with a stale Show title bar off
 - window chrome: with no library the footers are the bare stand-in, FOOTER_HEIGHT (24) tall
 - window chrome: with no library the HUD and Results titles carry the test word, no strip
 - window chrome: with no library the Race window's title carries the sample word, no strip
@@ -2413,7 +2414,7 @@ Total.
 | test_bar_textures.lua | 18 |
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
-| test_window_chrome.lua | 13 |
+| test_window_chrome.lua | 14 |
 | test_minimize.lua | 18 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
@@ -2442,4 +2443,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2000** |
+| **Total** | **2001** |
