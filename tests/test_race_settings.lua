@@ -38,6 +38,7 @@ local ROWS = {
     { "raceWindow.matchHud",  "bool",   true },
     { "raceWindow.width",     "number", 260, 260, 600, 1 },
     { "raceWindow.height",    "number", 0, 0, 1000, 1 },
+    { "raceWindow.folded",    "bool",   false },
 }
 
 local function pageKeys(NS)

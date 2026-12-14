@@ -225,6 +225,13 @@ local LIVE_CASES = join(
             assertFalse(Hud.__ui().drag:IsShown())
         end },
         { "window.footer", false, function(_, Hud) assertFalse(Hud.__ui().foot:IsShown()) end },
+        -- The minimize mark's state (WowAddonStandards#31): folded, the body hides; expanded again before
+        -- the next case (tests/test_minimize.lua has the rest).
+        { "window.folded", true, function(inst, Hud)
+            assertFalse(Hud.__ui().content:IsShown(), "the body folds away")
+            H.setHud(inst, "window.folded", false)
+            assertTrue(Hud.__ui().content:IsShown(), "and comes back")
+        end },
         { "window.strata", "HIGH", function(_, Hud) assertEqual(Hud.Frame():GetFrameStrata(), "HIGH") end },
         { "window.alpha", 0.5, function(_, Hud) near(Hud.Frame():GetAlpha(), 0.5) end },
     },

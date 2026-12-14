@@ -118,3 +118,216 @@ test("minimize characterization: the Race window, attached, shows its body at th
     assertTrue(ui.content:IsShown() and ui.foot:IsShown(), "the body and the footer")
     assertEqual(inst.geom.CombatTrailRaceWindow.h, NS.RaceWindow.WindowHeight(), "matched to the HUD")
 end)
+
+-- ── the fold ────────────────────────────────────────────────────────────────────────────────────
+
+local function inCombat(inst, on)
+    inst.mocks.InCombatLockdown = function() return on end
+end
+
+test("minimize: the DPS HUD's mark sits inward of Settings, the stock face, and folds the HUD to its title band", function()
+    local inst, NS = fresh()
+    NS.Hud.Show()
+    local ui = NS.Hud.__ui()
+    local mark = ui.minimize
+    assertTrue(mark ~= nil and ui.frame.headerButtons.minimize == mark, "the library's stock mark")
+    assertFalse(mark:GetMinimized(), "expanded: the minimize face")
+    assertEqual(mark.__tip, "Minimize window")
+    local saved = { width = NS.GetSetting("hud.width"), bars = NS.GetSetting("hud.bars"),
+                    rows = NS.GetSetting("sequence.drawer.rows"), position = copy(NS.db.profile.hud.position) }
+    click(mark)
+    assertTrue(NS.Hud.IsFolded(), "folded")
+    assertEqual(NS.GetSetting("hud.window.folded"), true, "stored in the profile, like the lock")
+    assertFalse(ui.content:IsShown(), "the body hides")
+    assertFalse(ui.foot:IsShown(), "the footer hides")
+    assertFalse(ui.frame.resizeGrip:IsShown(), "the grip hides")
+    assertTrue(ui.close:IsShown() and ui.frame:IsShown(), "the title bar and the window stay")
+    assertEqual(inst.geom.CombatTrailHud.h, NS.FoldHeight(), "the title band's height")
+    assertTrue(mark:GetMinimized(), "folded: the expand face")
+    assertEqual(mark.__tip, "Expand window")
+    assertEqual(NS.GetSetting("hud.width"), saved.width, "the width is not written")
+    assertEqual(NS.GetSetting("hud.bars"), saved.bars, "the spell rows are not written")
+    assertEqual(NS.GetSetting("sequence.drawer.rows"), saved.rows, "the drawer's rows are not written")
+    same(saved.position, NS.db.profile.hud.position, "hud.position")
+    click(mark)
+    assertFalse(NS.Hud.IsFolded(), "expanded")
+    assertTrue(ui.content:IsShown() and ui.foot:IsShown(), "the body and the footer back")
+    assertTrue(ui.frame.resizeGrip:IsShown(), "the grip back, unlocked")
+    assertEqual(inst.geom.CombatTrailHud.h, NS.Hud.FixedHeight(), "its one static height back (the split kept)")
+end)
+
+test("minimize: the DPS HUD keeps the grip hidden expanded while locked", function()
+    local _, NS = fresh()
+    NS.Hud.Show()
+    local ui = NS.Hud.__ui()
+    NS.Hud.SetFolded(true)
+    assertTrue(NS.SetByPath("general.locked", true))
+    NS.Hud.SetFolded(false)
+    assertFalse(ui.frame.resizeGrip:IsShown(), "the lock is the grip's other author")
+end)
+
+test("minimize: the docked Combat Sequence drawer hides with the HUD's body and its repaint stops", function()
+    local _, NS = fresh()
+    NS.Hud.Show()
+    NS.HudLog.SetShown(true)
+    local d = NS.HudLog.__ui()
+    assertTrue(d.frame:IsShown(), "the drawer docked open")
+    assertTrue(NS.HudLog.Ticking(), "its repaint timer")
+    NS.Hud.SetFolded(true)
+    assertFalse(d.frame:IsShown(), "folded away with the body")
+    assertFalse(NS.HudLog.Ticking(), "nothing to repaint")
+    assertTrue(NS.HudLog.Open(), "the log stays open: the mark is not its close")
+    NS.Hud.SetFolded(false)
+    assertTrue(d.frame:IsShown() and NS.HudLog.Ticking(), "back with the body")
+end)
+
+test("minimize: a profile stored folded opens folded; one with no key opens expanded", function()
+    local _, NS = fresh()
+    assertEqual(NS.defaults.profile.hud.window.folded, false, "the default: expanded")
+    local row = NS.FindSchemaRow("hud.window.folded")
+    assertTrue(row ~= nil and row.skipRender == true, "a row the mark is the control of")
+    NS.db.profile.hud.window.folded = nil
+    NS.Hud.Show()
+    assertFalse(NS.Hud.IsFolded(), "no key: expanded")
+    NS.Hud.Hide()
+    assertTrue(NS.SetByPath("hud.window.folded", true))
+    NS.Hud.Show()
+    assertTrue(NS.Hud.IsFolded(), "stored folded: comes back folded")
+    assertFalse(NS.Hud.__ui().content:IsShown())
+    assertTrue(NS.Hud.__ui().minimize:GetMinimized(), "the expand face")
+end)
+
+test("minimize: no adopting window hosts a secure child, so each folds in combat", function()
+    local inst, NS = fresh()
+    NS.Hud.Show()
+    NS.Results.Show()
+    inCombat(inst, true)
+    assertTrue(NS.Hud.SetFolded(true), "the HUD folds in combat")
+    assertTrue(NS.Results.SetFolded(true), "the Results window folds in combat")
+    inCombat(inst, false)
+end)
+
+test("minimize: the Race window follows the DPS HUD while attached; its own mark hides (Retail)", function()
+    if not retail() then return end
+    local inst, NS = fresh()
+    NS.Hud.Show()
+    NS.SetRaceWindowShown("show")
+    local RW = NS.RaceWindow
+    local ui = RW.__ui()
+    assertFalse(ui.minimize:IsShown(), "attached: no mark of its own (ruling D2)")
+    assertFalse(RW.SetFolded(true), "attached: its own fold is refused")
+    NS.Hud.SetFolded(true)
+    assertTrue(RW.IsFolded(), "folded with the HUD (ruling D4)")
+    assertFalse(ui.content:IsShown() or ui.foot:IsShown(), "its body and footer hide")
+    assertEqual(inst.geom.CombatTrailRaceWindow.h, NS.FoldHeight(), "its band beside the HUD's")
+    assertEqual(NS.GetSetting("raceWindow.folded"), false, "its own state untouched")
+    NS.Hud.SetFolded(false)
+    assertFalse(RW.IsFolded())
+    assertTrue(ui.content:IsShown())
+    assertEqual(inst.geom.CombatTrailRaceWindow.h, RW.WindowHeight(), "the HUD's height matched again")
+end)
+
+test("minimize: the detached Race window folds on its own, its size and place never written (Retail)", function()
+    if not retail() then return end
+    local inst, NS = fresh()
+    NS.Hud.Show()
+    NS.SetRaceWindowShown("show")
+    local RW = NS.RaceWindow
+    RW.Detach()
+    local ui = RW.__ui()
+    assertTrue(ui.minimize:IsShown(), "detached: the mark")
+    local p = NS.db.profile.raceWindow
+    p.position = { point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = 300, y = 700 }
+    RW.Refresh()
+    local saved = { width = p.width, height = p.height, position = copy(p.position) }
+    click(ui.minimize)
+    assertTrue(RW.IsFolded() and NS.GetSetting("raceWindow.folded") == true, "folded, stored")
+    assertFalse(NS.Hud.IsFolded(), "the HUD stays as it was")
+    assertFalse(ui.content:IsShown() or ui.frame.resizeGrip:IsShown(), "the body and the grip hide")
+    assertEqual(inst.geom.CombatTrailRaceWindow.h, NS.FoldHeight())
+    assertEqual(p.width, saved.width)
+    assertEqual(p.height, saved.height)
+    same(saved.position, p.position, "raceWindow.position")
+    click(ui.minimize)
+    assertFalse(RW.IsFolded())
+    assertEqual(inst.geom.CombatTrailRaceWindow.h, RW.WindowHeight(), "its own height back")
+end)
+
+test("minimize: the Results window folds to its band; its saved size, place and view stay", function()
+    local inst, NS = fresh()
+    NS.Results.Show()
+    local ui = NS.Results.__ui()
+    local w = NS.db.profile.results.window
+    w.point, w.relPoint, w.x, w.y = "TOPLEFT", "BOTTOMLEFT", 200, 800
+    local saved = copy(w)
+    click(ui.minimize)
+    assertTrue(NS.Results.IsFolded() and w.folded == true, "folded, stored in results.window")
+    assertFalse(ui.body:IsShown() or ui.foot:IsShown(), "the body and the footer hide")
+    assertFalse(ui.tabs.fights:IsShown() or ui.tabRule:IsShown(), "the tabs and their rule hide")
+    assertFalse(ui.frame.resizeGrip:IsShown(), "the grip hides")
+    assertEqual(inst.geom.CombatTrailResults.h, NS.FoldHeight())
+    for _, k in ipairs({ "point", "relPoint", "x", "y", "height", "width", "view" }) do
+        assertEqual(w[k], saved[k], "results.window." .. k)
+    end
+    NS.Results.ResetPosition()
+    assertTrue(NS.Results.IsFolded(), "Reset position keeps the fold")
+    assertEqual(inst.geom.CombatTrailResults.h, NS.FoldHeight(), "and the band's height")
+    click(ui.minimize)
+    assertFalse(NS.Results.IsFolded())
+    assertTrue(ui.body:IsShown() and ui.tabs.fights:IsShown() and ui.frame.resizeGrip:IsShown(), "all back")
+    assertEqual(inst.geom.CombatTrailResults.h, w.height, "the saved height back")
+end)
+
+test("minimize: the Results view arrow's tooltips say Hide and Show the detail, never fold", function()
+    local _, NS = fresh()
+    NS.Results.Show()
+    local b = NS.Results.__ui().viewToggle
+    for _ = 1, 2 do
+        assertFalse(tostring(b.__tip):lower():find("fold", 1, true) ~= nil, "no fold in: " .. tostring(b.__tip))
+        assertFalse(tostring(b.__tip):lower():find("minimi", 1, true) ~= nil, "no minimize in: " .. tostring(b.__tip))
+        NS.Results.ToggleView()
+    end
+end)
+
+test("minimize: the detached Combat Sequence folds; its timer stops, the log stays open and its size is kept", function()
+    local inst, NS = fresh()
+    local ui = detachLog(NS)
+    local w = NS.db.profile.sequence.window
+    w.position = { point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = 100, y = 600 }
+    local saved = copy(w)
+    click(ui.minimize)
+    assertTrue(NS.LogWindow.IsFolded() and NS.GetSetting("sequence.window.folded") == true, "folded, stored")
+    assertTrue(NS.LogWindow.Visible() and NS.HudLog.Open(), "still up, the log still open")
+    assertFalse(ui.content:IsShown() or ui.foot:IsShown() or ui.frame.resizeGrip:IsShown(), "body, footer, grip hide")
+    assertFalse(NS.LogWindow.Ticking(), "nothing to repaint")
+    assertEqual(inst.geom.CombatTrailLogWindow.h, NS.FoldHeight())
+    for _, k in ipairs({ "width", "height", "rows" }) do assertEqual(w[k], saved[k], "sequence.window." .. k) end
+    same(saved.position, w.position, "sequence.window.position")
+    click(ui.minimize)
+    assertTrue(ui.content:IsShown() and NS.LogWindow.Ticking(), "back, painting")
+    assertEqual(inst.geom.CombatTrailLogWindow.h, NS.LogWindow.WindowHeight())
+end)
+
+test("minimize: a folded window in test mode hides its strip and names the mode in its title", function()
+    local _, NS = fresh()
+    NS.Hud.Show()
+    NS.Hud.SetFolded(true)
+    NS.ToggleTestMode()
+    local ui = NS.Hud.__ui()
+    assertTrue(ui.testStrip == nil or not ui.testStrip:IsShown(), "no strip under a folded band")
+    assertEqual(ui.frame.title:GetText(), NS.L["Combat Trail (sample)"], "the title carries the word")
+    NS.Hud.SetFolded(false)
+    assertTrue(ui.testStrip ~= nil and ui.testStrip:IsShown(), "the strip back on expand")
+    NS.ToggleTestMode()
+end)
+
+test("minimize: the Fight Timeline companion carries no minimize mark (ruling D7)", function()
+    local _, NS = fresh()
+    for _, name in ipairs({ "ResultsTimeline", "ResultsCompare", "ResultsGear" }) do
+        local mod = NS[name]
+        assertTrue(mod ~= nil, name)
+    end
+    -- Their headers are companions (tests/test_title_bar.lua: the close alone): no minimize key there.
+    local src = assert(io.open(T.root .. "/modules/Results_Timeline.lua", "rb")):read("*a")
+    assertFalse(src:find("minimize", 1, true) ~= nil, "the timeline builds no minimize mark")
+end)

@@ -535,6 +535,8 @@ L["Show title"] = "Show title"
 L["Write Combat Trail in the title bar. Needs Show title bar."] =
     "Write Combat Trail in the title bar. Needs Show title bar."
 L["Show footer"] = "Show footer"
+-- The minimize mark's state rows (hud.window.folded, raceWindow.folded, sequence.window.folded).
+L["Minimized"] = "Minimized"
 L["Show the line along the bottom that says what the HUD is doing."] =
     "Show the line along the bottom that says what the HUD is doing."
 L["The fill behind the whole HUD."] = "The fill behind the whole HUD."
@@ -908,9 +910,9 @@ L["%d spells, highest first, each with its share of the fight's damage."] =
 L["Your pet's spells carry the paw."] = "Your pet's spells carry the paw."
 L["Click a fight for its detail \194\183 right-click for options"] =
     "Click a fight for its detail \194\183 right-click for options"
-L["Fold the detail away: the list alone (a click opens a fight in its place)"] =
-    "Fold the detail away: the list alone (a click opens a fight in its place)"
-L["Unfold the detail beside the list"] = "Unfold the detail beside the list"
+L["Hide the detail: the list alone (a click opens a fight in its place)"] =
+    "Hide the detail: the list alone (a click opens a fight in its place)"
+L["Show the detail beside the list"] = "Show the detail beside the list"
 L["Timeline"] = "Timeline"
 L["Every cast of the fight along its length, beside the fight it is compared with."] =
     "Every cast of the fight along its length, beside the fight it is compared with."
@@ -1297,6 +1299,7 @@ L["The Combat Sequence is off (sequence.enabled)."] = "The Combat Sequence is of
 L["Usage: /ct sequence show, hide, toggle, detach or dock"] = "Usage: /ct sequence show, hide, toggle, detach or dock"
 L["Detach the Combat Sequence into its own window"] = "Detach the Combat Sequence into its own window"
 L["Combat Trail \194\183 Combat Sequence"] = "Combat Trail \194\183 Combat Sequence"
+L["Combat Trail \194\183 Combat Sequence (sample)"] = "Combat Trail \194\183 Combat Sequence (sample)"
 L["Dock the Combat Sequence back in the DPS HUD"] = "Dock the Combat Sequence back in the DPS HUD"
 L["Combat Sequence settings"] = "Combat Sequence settings"
 L["Following the newest line"] = "Following the newest line"

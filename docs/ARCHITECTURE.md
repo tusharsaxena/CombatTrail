@@ -168,14 +168,14 @@ AD-86-CT):
 
   | Window | Marks, left to right | Settings opens |
   |---|---|---|
-  | DPS HUD | Results, Race (Retail), Lock, Settings, Close | the launcher's registered opener (`NS.OpenSettings`); the HUD (MEDIUM) stays up |
-  | Race window (Retail) | Lock, Attach, Settings, Close | its own opener, the Race mode page (`Act.settings`); it stays up |
-  | Combat Sequence window ("Combat Trail · Combat Sequence") | Dock, Settings, Close (the Attach mark went with the attached state, owner feedback item 11) | its own opener, the Combat Sequence page (`Act.settings`, modules/LogWindow.lua); it stays up |
-  | Results | the view toggle, Settings, Close | the registered opener; the window (HIGH) stays beside the panel |
+  | DPS HUD | Results, Race (Retail), Lock, Minimize, Settings, Close | the launcher's registered opener (`NS.OpenSettings`); the HUD (MEDIUM) stays up |
+  | Race window (Retail) | Lock, Attach, Minimize (detached only, ruling D2), Settings, Close | its own opener, the Race mode page (`Act.settings`); it stays up |
+  | Combat Sequence window ("Combat Trail · Combat Sequence") | Dock, Minimize, Settings, Close (the Attach mark went with the attached state, owner feedback item 11) | its own opener, the Combat Sequence page (`Act.settings`, modules/LogWindow.lua); it stays up |
+  | Results | the view toggle, Minimize, Settings, Close | the registered opener; the window (HIGH) stays beside the panel |
   | Compare, gear view, timeline | Close | none: each is a companion of the Results window (`companion = true`, FB-CTR-02, standalone-windows v2.119.0): it opens only from the Results detail, shows its fight and keeps no position |
 
-  No other window goes without the settings mark. The addon builds no LibKa0s `DragHandle`, so the drag
-  strip's settings mark has nothing to turn on.
+  No other window goes without the settings mark. The addon builds no LibKa0s `DragHandle`, so the drag strip's settings mark has nothing to turn on.
+- **The minimize mark and the fold** (WowAddonStandards#31, MIN-CT; LibKa0s WidgetsHeader 5 and `W.Fold`): the DPS HUD, the Race window (detached only, ruling D2), the Results window and the detached Combat Sequence carry the stock `spec.minimize` mark (`NS.MakeHeader`'s `minimize`) and one `W.Fold` each (`NS.MakeFold`, `core/WidgetsSetup.lua`) over the body, footer or tabs and grip, with `resize = false`: the host lays `NS.FoldHeight()` (the title band) while folded and its saved size otherwise, so a fold never writes a size or a place; the marks are not `fold:Attach`ed, `onFold` turns the face only on a change. The state is a profile key like the lock ([`schema.md`](schema.md)). The HUD's fold hides the docked Combat Sequence (its timer stops) and folds an attached Race window beside it (ruling D4); the detached windows pin their top left first so the band stays put. No secure child, so each folds in combat; folded, a test or sim strip hides and the title carries the mode word. The Fight Timeline, Compare, gear view and the cast lanes carry no mark (ruling D7).
 
 ### Tooltip placement (standalone-windows, *Tooltip placement*)
 

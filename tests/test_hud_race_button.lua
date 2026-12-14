@@ -48,21 +48,22 @@ test("hud race button: built and shown on Retail with Race mode on, the plain fl
     assertEqual(ui.race.tip, "Race window")
 end)
 
-test("hud race button: Results, Log, Race, Lock, Settings, Close left to right; off, the strip closes up", function()
+-- The minimize mark (WowAddonStandards#31, ruling D4) sits inward of Settings.
+test("hud race button: Results, Log, Race, Lock, Minimize, Settings, Close left to right; off, the strip closes up", function()
     if forever() then return end
     local S, ui = fresh()
     local right = ui.header.right
-    assertEqual(#right, 6)
-    local want = { ui.close, ui.settings, ui.lock, ui.race, ui.log, ui.results }
+    assertEqual(#right, 7)
+    local want = { ui.close, ui.settings, ui.minimize, ui.lock, ui.race, ui.log, ui.results }
     for i, b in ipairs(want) do assertTrue(right[i] == b, "slot " .. i .. " outermost first") end
     assertTrue(S.NS.SetByPath("race.enabled", false))
     assertFalse(ui.race:IsShown(), "hidden with Race mode off")
     right = ui.header.right
-    assertEqual(#right, 5, "the strip closed up")
-    assertTrue(right[4] == ui.log and right[5] == ui.results, "the Log control takes the Race control's place")
+    assertEqual(#right, 6, "the strip closed up")
+    assertTrue(right[5] == ui.log and right[6] == ui.results, "the Log control takes the Race control's place")
     assertTrue(S.NS.SetByPath("race.enabled", true))
     assertTrue(ui.race:IsShown(), "back with Race mode on")
-    assertEqual(#ui.header.right, 6)
+    assertEqual(#ui.header.right, 7)
 end)
 
 test("hud race button: hidden with the title bar", function()

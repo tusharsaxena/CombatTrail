@@ -447,6 +447,7 @@ have no texture row and always draw the skin's (AF-CT-TEX).
 | Y offset | `hud.position.y` |
 | Frame strata | `hud.window.strata` |
 | HUD opacity | `hud.window.alpha` |
+| Minimized | `hud.window.folded` (skipRender: the title bar's minimize mark is its control, MIN-CT) |
 
 ## Combat Sequence
 
@@ -502,6 +503,7 @@ controls, which locks it too.
 | Lock the window | `sequence.window.locked` |
 | Window scale | `sequence.window.scale` |
 | Window opacity | `sequence.window.alpha` |
+| Minimized | `sequence.window.folded` (skipRender: the window's minimize mark is its control, MIN-CT) |
 
 ### Order and display
 
@@ -833,13 +835,14 @@ part or the title bar or footer shown or hidden), never shorter than the height 
 needs. Above or below the HUD, detached, or with the row off, it keeps its own height. Both windows
 take the DPS HUD's scale, so equal heights line up.
 
-Its size has two hidden rows (skipRender; the window's resize grip is their control, and the tab's
+Its size and fold have three hidden rows (skipRender; the window's resize grip and its minimize mark are their controls, and the tab's
 Defaults and `/ct set` reach them like any row):
 
 | Row | Key |
 |---|---|
 | Race window width (px) | `raceWindow.width` (skipRender: set by the grip; 260 to 600, default 260) |
 | Race window height (px) | `raceWindow.height` (skipRender: set by the grip; 0 to 1000, default 0, the content height) |
+| Minimized | `raceWindow.folded` (skipRender: set by the detached window's minimize mark, MIN-CT) |
 
 The grip shows only while the frames are unlocked. Matched left or right of the HUD it drags the width
 alone (the height is the HUD's); otherwise it drags both. It never goes below 260 wide or below the

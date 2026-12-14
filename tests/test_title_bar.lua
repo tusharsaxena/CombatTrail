@@ -298,21 +298,21 @@ end
 
 local function click(b) b:GetScript("OnClick")(b, "LeftButton") end
 
-test("header strip: the DPS HUD reads Results, Log, Race, Lock, Settings, Close; Race off, it closes up", function()
+test("header strip: the DPS HUD reads Results, Log, Race, Lock, Minimize, Settings, Close; Race off, it closes up", function()
     local S, NS = fresh()
     local seen = watchHeaders(NS)
     NS.Hud.Show()
     local ui = NS.Hud.__ui()
     if retail() then
-        checkStrip(S, seen, ui.frame, { order = { "results", "log", "race", "lock", "settings", "close" },
-            right = { ui.close, ui.settings, ui.lock, ui.race, ui.log, ui.results } }, "HUD")
+        checkStrip(S, seen, ui.frame, { order = { "results", "log", "race", "lock", "minimize", "settings", "close" },
+            right = { ui.close, ui.settings, ui.minimize, ui.lock, ui.race, ui.log, ui.results } }, "HUD")
         assertTrue(NS.SetByPath("race.enabled", false))
     else
         assertTrue(ui.race == nil, "no Race mark on WoW Forever")
     end
-    checkStrip(S, seen, ui.frame, { order = retail() and { "results", "log", "race", "lock", "settings", "close" }
-            or { "results", "log", "lock", "settings", "close" },
-        right = { ui.close, ui.settings, ui.lock, ui.log, ui.results } }, "HUD without Race")
+    checkStrip(S, seen, ui.frame, { order = retail() and { "results", "log", "race", "lock", "minimize", "settings", "close" }
+            or { "results", "log", "lock", "minimize", "settings", "close" },
+        right = { ui.close, ui.settings, ui.minimize, ui.lock, ui.log, ui.results } }, "HUD without Race")
 end)
 
 test("header strip: the HUD's settings mark opens the settings panel and leaves the HUD up", function()
@@ -324,6 +324,8 @@ test("header strip: the HUD's settings mark opens the settings panel and leaves 
     assertTrue(NS.Hud.IsShown(), "the HUD stays: it does not cover the panel")
 end)
 
+-- Attached, the minimize mark hides and the strip closes up; detached, it shows inward of Settings
+-- (WowAddonStandards#31, ruling D2).
 test("header strip: the Race window reads Lock, Attach, Settings, Close; settings opens Race mode (Retail)", function()
     if not retail() then return end
     local S, NS = fresh()
@@ -331,21 +333,27 @@ test("header strip: the Race window reads Lock, Attach, Settings, Close; setting
     NS.Hud.Show()
     NS.SetRaceWindowShown("show")
     local ui = NS.RaceWindow.__ui()
-    checkStrip(S, seen, ui.frame, { order = { "lock", "attach", "settings", "close" },
+    checkStrip(S, seen, ui.frame, { order = { "lock", "attach", "minimize", "settings", "close" },
         right = { ui.close, ui.settings, ui.attach, ui.lock } }, "Race window")
+    assertTrue(not ui.minimize:IsShown(), "attached: no minimize mark")
+    NS.RaceWindow.Detach()
+    checkStrip(S, seen, ui.frame, { order = { "lock", "attach", "minimize", "settings", "close" },
+        right = { ui.close, ui.settings, ui.minimize, ui.attach, ui.lock } }, "Race window detached")
+    assertTrue(ui.minimize:IsShown(), "detached: the minimize mark")
+    NS.RaceWindow.Attach()
     local calls = opens(S, function() click(ui.settings) end)
     assertEqual(#calls, 1, "one open")
     assertEqual(calls[1][1] .. ":" .. tostring(calls[1][2]), "page:race", "the Race mode page")
     assertTrue(NS.RaceWindow.IsShown(), "the Race window stays")
 end)
 
-test("header strip: the Results window reads the view toggle, Settings, Close; settings opens the panel", function()
+test("header strip: the Results window reads the view toggle, Minimize, Settings, Close; settings opens the panel", function()
     local S, NS = fresh()
     local seen = watchHeaders(NS)
     results(NS)
     local ui = NS.Results.__ui()
-    checkStrip(S, seen, ui.frame, { order = { "view", "settings", "close" },
-        right = { ui.close, ui.settings, ui.viewToggle } }, "Results")
+    checkStrip(S, seen, ui.frame, { order = { "view", "minimize", "settings", "close" },
+        right = { ui.close, ui.settings, ui.minimize, ui.viewToggle } }, "Results")
     local calls = opens(S, function() click(ui.settings) end)
     assertEqual(#calls, 1, "one open")
     assertEqual(calls[1][1], "panel", "the settings panel")

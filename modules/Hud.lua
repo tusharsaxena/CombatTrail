@@ -447,7 +447,7 @@ local function canResize() return not locked end
 
 -- The grip shown while it may size the window (not locked), and its bounds (heightBounds).
 local function applyGrip()
-    local f, on = ui.frame, canResize()
+    local f, on = ui.frame, canResize() and not Hud.IsFolded()
     if f.resizeGrip then f.resizeGrip:SetShown(on) end
     -- The footer's right line clears the grip's corner while the grip shows (a relayout: only on a change).
     if ui.footGrip ~= on then
@@ -588,6 +588,7 @@ local function ensureWindow()
         size = trackSize, layout = function() render() end, redraw = function() end,
         done = function(w, h) resized(w, h) end,
     })
+    NS.HudChrome.BuildFold(ui, f, canResize)
     applyPlacement()
     debug("window built")
     return ui
@@ -620,10 +621,10 @@ end
 -- window's look is laid out again (applyWindow moves the content by the strip's BodyOffset).
 local function applyStrip()
     local P = NS.Preview
-    local want = cur and cur.sample and P and P.Mode() or nil
-    if want == ui.stripMode then return end
-    ui.stripMode, ui.stamp = want, nil
-    local shown = want and stripFor(want) or nil
+    local want, down = cur and cur.sample and P and P.Mode() or nil, Hud.IsFolded()
+    if want == ui.stripMode and down == ui.folded then return end
+    ui.stripMode, ui.folded, ui.stamp = want, down, nil
+    local shown = want and not down and stripFor(want) or nil   -- folded: the title carries the word
     for _, which in ipairs({ "test", "sim" }) do
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
@@ -639,12 +640,12 @@ local function applyWindow()
     ui.stamp, ui.logH = A.stamp, logH
     local f = ui.frame
     local bar, foot = A.On("hud.window.titleBar"), A.On("hud.window.footer")
-    for _, part in ipairs({ ui.close, ui.lock, ui.settings, ui.results, ui.drag, NS.Style.Band(f) }) do
+    for _, part in ipairs({ ui.close, ui.lock, ui.settings, ui.results, ui.drag, NS.Style.Band(f), ui.minimize }) do
         part:SetShown(bar)
     end
     applyRace()
     f.title:SetShown(bar and A.On("hud.window.title"))
-    ui.foot:SetShown(foot)
+    ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())
     ui.content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -PAD, contentBottom())
@@ -809,12 +810,13 @@ function render()
     local body = showBody(v.key)
     body:Update(v)
     -- The grip owns the size while it is held.
+    -- Folded, the title band's height; `ui.height` stays the expanded one (the Race window's match).
     if not sizing() then
         ui.height = Hud.FixedHeight()
-        ui.frame:SetSize(width(), ui.height)
+        ui.frame:SetSize(width(), ui.folded and NS.FoldHeight() or ui.height)
     end
     footer(v)
-    NS.HudLog.Place(ui.frame, PAD, footInset(), Hud.LogWidth())
+    NS.HudLog.Place(ui.frame, PAD, footInset(), Hud.LogWidth(), ui.folded)
     tellHeight()
     return v
 end
@@ -890,6 +892,7 @@ function Hud.Refresh()
         return syncRace(false)
     end
     ensureWindow()
+    if ui.fold then ui.fold:Apply() end
     applyLock()
     applyPlacement()
     render()
@@ -986,6 +989,16 @@ function Hud.SetLocked(on)
 end
 
 function Hud.IsLocked() return locked end
+
+--- Whether the HUD is folded to its title band (`hud.window.folded`; never without the library's fold).
+function Hud.IsFolded() return ui ~= nil and ui.fold ~= nil and NS.GetSetting("hud.window.folded") == true end
+
+--- The minimize mark's click: fold the HUD to its title band or expand it (an attached Race window
+--- follows; nothing saved about its size or place moves). Answers whether it changed.
+function Hud.SetFolded(on)
+    if not (ui and ui.fold) then return false end
+    return ui.fold:Set(on == true)
+end
 
 --- Back to the default place (the Master controls' Reset position).
 function Hud.ResetPosition()
@@ -1445,7 +1458,7 @@ function Hud.Dock()
             ui.frame:SetWidth(width())
         else
             ui.height = Hud.FixedHeight()
-            ui.frame:SetSize(width(), ui.height)
+            ui.frame:SetSize(width(), Hud.IsFolded() and NS.FoldHeight() or ui.height)
         end
         ui.docked = true
     end

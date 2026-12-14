@@ -254,6 +254,9 @@ row("raceWindow.width", { type = "number", label = L["Race window width (px)"], 
 row("raceWindow.height", { type = "number", label = L["Race window height (px)"], min = 0,
     max = NS.RaceWindow.MAX_HEIGHT, step = 1, validate = within(0, NS.RaceWindow.MAX_HEIGHT, 1),
     skipRender = true })
+-- The detached window's minimize mark's state (WowAddonStandards#31, ruling D2): skipRender, the mark is
+-- its control; attached, the window follows the DPS HUD's instead.
+row("raceWindow.folded", { type = "bool", label = L["Minimized"], skipRender = true })
 
 for i, r in ipairs(out) do r.order = i end
 NS.RegisterSchemaRows(out)
