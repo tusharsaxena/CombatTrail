@@ -52,6 +52,15 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
   (`ui.tagDue`) and lays the window out again when the mode or the fold moves. The rule is "the mode's
   word is due", not "folded", so the no-Widgets load with *Show title* off (03's first side finding)
   is covered too: there is no strip, so the title shows the tag alone.
+- **TS-3, the held view.** `MockFights.Character(key, noTree)` drops the talent read (`specID`,
+  `specName`, `specIcon`, `trees`) from the library's protagonist, never a second person, and
+  `MockFights.Sample` passes `o.noTree` through. The board key moves with the spec (`Bests.Key`), so
+  the sample history holds no best for the tree-less fight: the DPS HUD holds the `noBest` view, the
+  pace bar reading as on a first fight (03 asked which; the case pins it). The Results window, the
+  sample history and the lanes are plain test mode's. `Preview.SetRace` and `Preview.TestNoTree`
+  share one in-place release (`releaseHeld`). The WoW Forever help line names the word, and
+  `docs/slash-dispatch.md` records it per client (the hub, `docs/ARCHITECTURE.md`, is at its
+  400-line cap, so its per-client table gains no row).
 
 ## Rows left for later
 
@@ -65,8 +74,8 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 | Row | What | Status | Commit |
 |---|---|---|---|
 | TS-1 | Folded titles carry TEST or SIM; SM-CT-MN8 amended | done | 5ddf72c |
-| TS-2 | Show title off still shows the folded tag; SM-CT-M20 | done | (this row's `TS-2:` commit) |
-| TS-3 | `/ct test notree` on WoW Forever | open | |
+| TS-2 | Show title off still shows the folded tag; SM-CT-M20 | done | 0960bb8 |
+| TS-3 | `/ct test notree` on WoW Forever; SM-CT-M21 | done | (this row's `TS-3:` commit) |
 | TS-4 | Why no step folds a window; SM-CT-M22 | open | |
 | TS-5 | A sim under a folded HUD and Combat Sequence | open | |
 | TS-6 | The Race window's fold under a sample race (Retail) | open | |

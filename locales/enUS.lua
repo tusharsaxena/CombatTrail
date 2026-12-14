@@ -146,8 +146,8 @@ L["Usage: /ct lanes lock|unlock|toggle"] = "Usage: /ct lanes lock|unlock|toggle"
 L["Lock the lanes"] = "Lock the lanes"
 L["Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."] =
     "Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."
-L["Test mode: sample data in the lanes, the HUD and the Results window"] =
-    "Test mode: sample data in the lanes, the HUD and the Results window"
+L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test notree holds a fight read with no talent tree"] =
+    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test notree holds a fight read with no talent tree"
 L["Sim mode: a made-up fight played in real time"] = "Sim mode: a made-up fight played in real time"
 L["Delete stored fights older than the History page's limit"] =
     "Delete stored fights older than the History page's limit"

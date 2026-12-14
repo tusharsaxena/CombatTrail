@@ -246,6 +246,44 @@ test("preview: a sample fight is the same each time, and its parts agree", funct
     assertTrue(#r.usage.used >= 2, "the trinket or the potion, and the food")
 end)
 
+-- `/ct test notree` (test-sim 2026-12-14 TS-3; CT-REV, Identity.WhoLine): on WoW Forever test mode's
+-- held fight read with no talent tree, as a low-level character's is, so the HUD's footer names the
+-- sample hunter alone; the person is still the library's (Sim.Sample, First Surname). On Retail the
+-- word is absent and `test` ignores it, as it ignores `test race` on WoW Forever.
+-- red under: no notree word, so the WoW Forever footer reads "Beast Mastery · <name>".
+test("preview: on WoW Forever, /ct test notree holds a fight read with no talent tree, and the footer names the hunter alone", function()
+    local NS = fresh()
+    local name = NS.MockFights.Character("me").name
+    local function foot()
+        NS.Hud.Refresh()
+        return NS.Hud.__ui().footLeft:GetText()
+    end
+    NS.Slash:OnSlash("test notree")
+    assertEqual(NS.Preview.Mode(), "test", "test mode on")
+    assertTrue(NS.IsTestMode(), "through the Test mode row, so the box follows")
+    if not NS.Compat.IsForever() then
+        assertEqual(foot(), "Beast Mastery \194\183 " .. name, "Retail: the word is ignored, plain test mode")
+        assertEqual(NS.Preview.Diagnose().phase, "held")
+        NS.Preview.Stop()
+        return
+    end
+    assertEqual(foot(), name, "the hunter's name alone, no tree and no middle dot")
+    assertTrue(name:find(" ", 1, true) ~= nil and not name:find("-", 1, true), "First Surname, no realm")
+    assertEqual(NS.Preview.Diagnose().phase, "notree", "the held state")
+    -- The board key moves with the spec (Bests.Key reads who.specID), so the sample history holds no best
+    -- for a fight with no tree: the pace bar reads as on a first fight on that board.
+    assertEqual(NS.Hud.State(), "noBest", "nothing on the tree-less board to pace against")
+    NS.Slash:OnSlash("test")
+    assertFalse(NS.Preview.IsActive(), "a bare /ct test turns it off as before")
+    NS.Slash:OnSlash("test")
+    assertEqual(foot(), "Beast Mastery \194\183 " .. name, "plain test mode: the tree and the name")
+    NS.Slash:OnSlash("test notree")
+    assertEqual(NS.Preview.Mode(), "test", "in test mode the word switches the held fight in place")
+    assertEqual(foot(), name, "switched: the name alone")
+    untouched(NS)
+    NS.Preview.Stop()
+end)
+
 test("preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back", function()
     local inst = T.load{ loginPicker = true, mutate = function(m) installPaint(m) end }
     local NS = inst.NS

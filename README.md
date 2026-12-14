@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1994%2F1994_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1996%2F1996_passing-green)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2390/500/combattrail-showcase-gif.gif)
 
@@ -133,7 +133,7 @@ page sets auto-arm near a dummy, the countdown and the scoring rules.
 
 To set things up without fighting, type `/ct test`: the lanes, the HUD and the Results window show
 samples until combat starts. On Retail `/ct test race result` (or `idle`, `armed`, `running`) holds a
-sample race. `/ct sim` plays a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short`
+sample race; on WoW Forever `/ct test notree` shows a character with no talent tree yet. `/ct sim` plays a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short`
 or `lost` picks the ending, and on Retail `race-newbest`, `race-died` and six more play a race. The sim
 won't run in combat, in test mode, in an instance or in a group, and nothing from either mode is saved.
 `/ct skin` opens the skin picker: while it's up the lanes and the HUD show in test mode so you can see

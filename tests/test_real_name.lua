@@ -77,6 +77,20 @@ test("real name: test mode draws no real name in any view, the Test toast includ
     guard:restore()
 end)
 
+-- The notree state (test-sim 2026-12-14 TS-3, WoW Forever): the footer then names the sample hunter
+-- alone, so the person must still be the library's.
+test("real name: test mode's notree state draws no real name (WoW Forever)", function()
+    if not T.NS.Compat.IsForever() then return end   -- the word is WoW Forever's
+    local NS, M, guard = fresh()
+    clean(NS, M, guard, "test notree", function()
+        NS.Hud.Show()
+        assertTrue(NS.Preview.TestNoTree(), "the fight with no talent tree is held")
+        assertEqual(NS.Preview.Diagnose().phase, "notree")
+        play(M, 2)
+    end)
+    guard:restore()
+end)
+
 test("real name: test mode's sample race draws no real name in any state (Retail)", function()
     if T.NS.Compat.IsForever() then return end   -- Race mode is Retail's (clients-§4)
     local NS, M, guard = fresh()
