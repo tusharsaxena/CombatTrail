@@ -2017,7 +2017,7 @@ Total.
 - preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
 - preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
 
-### test_sim.lua (22)
+### test_sim.lua (23)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -2040,6 +2040,7 @@ Total.
 - sim: refused in test mode, in an instance and in a group; test mode refused during a sim
 - sim: the seam wraps every Compat member: Unwrapped() is empty after load
 - sim: a whole newbest session leaves CombatTrailDB byte for byte as it was
+- sim: a whole session with the HUD, the Results window and the Combat Sequence folded leaves CombatTrailDB byte for byte, and the Results step opens the window folded
 - sim: the stand-down stops a running session with reason standDown
 
 ### test_race_preview.lua (10)
@@ -2420,7 +2421,7 @@ Total.
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 22 |
-| test_sim.lua | 22 |
+| test_sim.lua | 23 |
 | test_race_preview.lua | 10 |
 | test_sim_race.lua | 17 |
 | test_showcase.lua | 19 |
@@ -2441,4 +2442,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1999** |
+| **Total** | **2000** |

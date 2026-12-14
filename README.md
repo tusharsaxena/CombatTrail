@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1999%2F1999_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2000%2F2000_passing-green)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2390/500/combattrail-showcase-gif.gif)
 

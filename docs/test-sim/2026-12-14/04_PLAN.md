@@ -73,6 +73,11 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
   no `done` stop reason to read; the case asserts the `results` phase instead, after the race read
   under the fold and the result card showed on expand. Both cases passed once TS-1 had landed and were
   seen red against the Race window before it (`c53d1e7`): *expected Race · TEST, got Race (sample)*.
+- **TS-7, the snapshot.** The player's own folds (the three `*.folded` keys) are written before the
+  snapshot, so the byte-for-byte compare reads only what the session did. The Results window is
+  folded and then closed, so the *Results window* step is the one that opens it. The case passed
+  first (the behavior was right); it was seen red under a step that expands the window
+  (`Results.SetFolded(false)` in `Preview.OpenResults`): *folded, as the player left it*.
 
 ## Rows left for later
 
@@ -90,6 +95,6 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 | TS-3 | `/ct test notree` on WoW Forever; SM-CT-M21 | done | f5b240d |
 | TS-4 | Why no step folds a window; SM-CT-M22 | done | 6d1cad4 |
 | TS-5 | A sim under a folded HUD and Combat Sequence | done | 74455fe |
-| TS-6 | The Race window's fold under a sample race (Retail); SM-CT-M23 | done | (this row's `TS-6:` commit) |
-| TS-7 | A folded session writes nothing; Results opens folded | open | |
+| TS-6 | The Race window's fold under a sample race (Retail); SM-CT-M23 | done | 3bcc37d |
+| TS-7 | A folded session writes nothing; Results opens folded | done | (this row's `TS-7:` commit) |
 | TS-8 | The detached Combat Sequence's strips, stale title bar off | open | |

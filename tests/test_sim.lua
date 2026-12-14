@@ -483,6 +483,37 @@ test("sim: a whole newbest session leaves CombatTrailDB byte for byte as it was"
     assertEqual(savedBytes(), before, "nothing the sim did reached the saved variables")
 end)
 
+-- The same with the windows folded (test-sim 2026-12-14 TS-7; the Sim document's H4): the fold is a
+-- stored profile key the player set, and no step writes or expands it. The Results window step opens
+-- a folded window folded, its band tagged SIM (TS-1).
+-- red under: any step that expands a window or writes a fold key.
+test("sim: a whole session with the HUD, the Results window and the Combat Sequence folded leaves CombatTrailDB byte for byte, and the Results step opens the window folded", function()
+    local NS, M = fresh()
+    NS.SetByPath("sequence.home", "detached")
+    NS.SetByPath("sequence.drawer.shown", true)
+    NS.Hud.Show()
+    NS.Results.Show()
+    M.__fireTimers()
+    assertTrue(NS.Hud.SetFolded(true) and NS.Results.SetFolded(true) and NS.LogWindow.SetFolded(true),
+        "the player folds the three windows")
+    NS.Results.Hide()
+    local before = savedBytes()
+    assertTrue(NS.Sim.Start("newbest"))
+    play(M, NS.Sim.STEP_DELAY * 6 + NS.Sim.LENGTH + NS.Sim.SETTLE + NS.Sim.RESULT_HOLD + 2)
+    assertEqual(NS.Sim.Diagnose().phase, "results", "the session played to its end")
+    assertTrue(NS.Results.IsShown(), "the Results window step opened the window")
+    assertTrue(NS.Results.IsFolded(), "folded, as the player left it")
+    assertEqual(NS.Results.__ui().frame.title:GetText(), "Combat Trail \226\128\148 Results \194\183 SIM",
+        "its band tagged SIM")
+    assertTrue(NS.Hud.IsFolded() and NS.LogWindow.IsFolded(), "the HUD and the Combat Sequence still folded")
+    NS.RunSimVerb("stop")
+    NS.Preview.Stop()
+    for _, key in ipairs({ "hud.window.folded", "results.window.folded", "sequence.window.folded" }) do
+        assertEqual(NS.GetSetting(key), true, key .. " still true")
+    end
+    assertEqual(savedBytes(), before, "nothing the sim did reached the saved variables, the folds included")
+end)
+
 -- The stand-down stops a running session with reason "standDown" (test-sim 2026-12-09 TS-12; the Sim
 -- document's H6), so the library's own stand-down path runs and a stop listener can tell it from the
 -- player's Stop.
