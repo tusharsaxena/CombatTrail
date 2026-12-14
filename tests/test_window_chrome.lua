@@ -134,13 +134,13 @@ test("window chrome: the HUD's strip is docked under the title bar, the content 
     H.setHud(inst, "window.alpha", 0.9)
     Hud.Refresh()
     assertEqual(point(ui.content, "TOPLEFT")[5], -(NS.Style.TITLE_BAR_H + 10 + 18), "the content under the strip")
-    -- With the title bar hidden the strip sits on the window's top edge.
+    -- The title bar always shows (owner ruling D3, TB-CT): a stale stored Show title bar off moves
+    -- neither the strip nor the content off the band.
     H.setHud(inst, "window.titleBar", false)
+    H.setHud(inst, "window.alpha", 0.8)
     Hud.Refresh()
-    ui.testStrip:Place()
-    local tl = point(ui.testStrip, "TOPLEFT")
-    assertTrue(tl[2] == ui.frame and tl[3] == "TOPLEFT", "headerless: on the window's top edge")
-    assertEqual(point(ui.content, "TOPLEFT")[5], -(PAD + 18), "the content under it")
+    dockedUnder(ui.testStrip, band, "still under the band")
+    assertEqual(point(ui.content, "TOPLEFT")[5], -(NS.Style.TITLE_BAR_H + 10 + 18), "the content still under it")
     NS.ToggleTestMode()
 end)
 
@@ -229,14 +229,12 @@ test("window chrome: the Race window's test strip docks under its title bar for 
     RW.Refresh()
     assertEqual(point(ui.content, "TOPLEFT")[5], -(top + 18), "the body under the strip")
     assertEqual(RW.Height(), plain + 18, "the least height takes the strip")
-    -- With the title bar hidden the strip sits on the window's top edge, the body under it.
+    -- The title bar always shows (owner ruling D3, TB-CT): a stale stored off moves nothing.
     H.setHud(S.inst, "window.titleBar", false)
+    H.setHud(S.inst, "window.alpha", 0.8)
     RW.Refresh()
-    ui.testStrip:Place()
-    local tl = point(ui.testStrip, "TOPLEFT")
-    assertTrue(tl[2] == ui.frame and tl[3] == "TOPLEFT", "headerless: on the window's top edge")
-    assertEqual(point(ui.content, "TOPLEFT")[5], -(PAD + 18), "the body under it")
-    H.setHud(S.inst, "window.titleBar", true)
+    assertEqual(point(ui.content, "TOPLEFT")[5], -(top + 18), "the body still under the strip")
+    H.setHud(S.inst, "window.titleBar", nil)
     NS.Preview.Stop()
     assertTrue(RW.IsShown(), "the player's window stays up")
     assertFalse(ui.testStrip:IsShown(), "the strip goes with the sample race")

@@ -220,10 +220,6 @@ local LIVE_CASES = join(
             assertFalse(Hud.Frame().title:IsShown())
             assertTrue(Hud.__ui().close:IsShown(), "the title bar stays")
         end },
-        { "window.titleBar", false, function(_, Hud)
-            assertFalse(Hud.__ui().close:IsShown())
-            assertFalse(Hud.__ui().drag:IsShown())
-        end },
         { "window.footer", false, function(_, Hud) assertFalse(Hud.__ui().foot:IsShown()) end },
         -- The minimize mark's state (WowAddonStandards#31): folded, the body hides; expanded again before
         -- the next case (tests/test_minimize.lua has the rest).

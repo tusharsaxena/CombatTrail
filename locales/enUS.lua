@@ -528,12 +528,8 @@ L["The color of your pet's spell rows, and of its casts' names in the Combat Seq
 L["Row font"] = "Row font"
 L["The face the spell names and amounts are drawn in."] = "The face the spell names and amounts are drawn in."
 L["Title bar and footer"] = "Title bar and footer"
-L["Show title bar"] = "Show title bar"
-L["Show the bar along the top with the HUD's buttons, where you drag it from."] =
-    "Show the bar along the top with the HUD's buttons, where you drag it from."
 L["Show title"] = "Show title"
-L["Write Combat Trail in the title bar. Needs Show title bar."] =
-    "Write Combat Trail in the title bar. Needs Show title bar."
+L["Write Combat Trail in the title bar."] = "Write Combat Trail in the title bar."
 L["Show footer"] = "Show footer"
 -- The minimize mark's state rows (hud.window.folded, raceWindow.folded, sequence.window.folded).
 L["Minimized"] = "Minimized"

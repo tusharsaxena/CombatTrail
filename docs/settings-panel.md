@@ -432,7 +432,6 @@ have no texture row and always draw the skin's (AF-CT-TEX).
 
 | Row | Key |
 |---|---|
-| Show title bar | `hud.window.titleBar` |
 | Show title | `hud.window.title` |
 | Show footer | `hud.window.footer` |
 | Background color | `hud.window.bg` |
@@ -831,7 +830,7 @@ Attached (on), the Race window stands flush against the DPS HUD on the side pick
 its top or left edge level with the HUD's, and moves with it; off, it stands where its title bar was
 dragged to, and General's *Lock frame* holds it. *Match the DPS HUD's height* (on) applies on the left
 or right: the Race window takes the HUD's height and follows each HUD resize (the grip, the docked Combat Sequence opened or closed, a
-part or the title bar or footer shown or hidden), never shorter than the height its tallest screen
+part or the footer shown or hidden), never shorter than the height its tallest screen
 needs. Above or below the HUD, detached, or with the row off, it keeps its own height. Both windows
 take the DPS HUD's scale, so equal heights line up.
 

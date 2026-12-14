@@ -66,13 +66,16 @@ test("hud race button: Results, Log, Race, Lock, Minimize, Settings, Close left 
     assertEqual(#ui.header.right, 7)
 end)
 
-test("hud race button: hidden with the title bar", function()
+-- The title bar can no longer be hidden (owner ruling D3, TB-CT): no row, and a stale stored off hides
+-- neither the bar nor the Race control.
+test("hud race button: the title bar can no longer hide it", function()
     if forever() then return end
     local S, ui = fresh()
-    assertTrue(S.NS.SetByPath("hud.window.titleBar", false))
-    assertFalse(ui.race:IsShown())
-    assertTrue(S.NS.SetByPath("hud.window.titleBar", true))
-    assertTrue(ui.race:IsShown())
+    assertFalse(S.NS.SetByPath("hud.window.titleBar", false), "no Show title bar row")
+    S.NS.db.profile.hud.window.titleBar = false
+    S.NS.HudAppearance.Changed()
+    assertTrue(ui.race:IsShown(), "the Race control stays")
+    assertTrue(ui.close:IsShown(), "and the bar's close")
 end)
 
 local function painted(S, b, which)

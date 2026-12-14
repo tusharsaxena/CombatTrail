@@ -8,7 +8,7 @@ Total.
 
 **Generated — do not hand-edit.** Regenerate with `lua tests/run.lua --list > docs/test-cases.md`.
 
-### test_load.lua (24)
+### test_load.lua (25)
 
 - load: NS is the AceAddon object named CombatTrail
 - load: the identity constants
@@ -19,7 +19,7 @@ Total.
 - load: NS.Compat.ForClient keeps a declared feature on its clients only
 - load: NS.Print tags its line with the chat prefix
 - load: the library-absent load still loads and initializes
-- load: the settings stamp is 13 and the fight record's format is 6
+- load: the settings stamp is 14 and the fight record's format is 6
 - load: a schema 1 store loads empty at the current version, keeping the account's other state
 - load: a store already at version 2 keeps its fights
 - load: a fresh install runs step 2 harmlessly
@@ -34,6 +34,7 @@ Total.
 - load: step 11 carries the Combat Sequence's Open when a fight starts to the DPS HUD's (LG22)
 - load: step 12 drops the Combat Sequence's who colors (LG27)
 - load: step 13 drops the retired Global font scale (LibKa0s#135, CT S-1)
+- load: step 14 drops the retired Show title bar, so every window shows its bar (ruling D3, TB-CT)
 
 ### test_loadorder.lua (5)
 
@@ -1442,8 +1443,8 @@ Total.
 
 - hud race button: absent on WoW Forever
 - hud race button: built and shown on Retail with Race mode on, the plain flag
-- hud race button: Results, Log, Race, Lock, Settings, Close left to right; off, the strip closes up
-- hud race button: hidden with the title bar
+- hud race button: Results, Log, Race, Lock, Minimize, Settings, Close left to right; off, the strip closes up
+- hud race button: the title bar can no longer hide it
 - hud race button: a click toggles the Race window as /ct race toggle does
 - hud race button: lit only under the pointer, never for the Race window being open
 - hud toggle: closing the HUD closes an open Race window with it, each a player's close
@@ -1858,10 +1859,10 @@ Total.
 - title bar: the compare's close, its one control
 - title bar: the gear view's close, its one control
 - title bar: the ability timeline's close, its one control
-- header strip: the DPS HUD reads Results, Log, Race, Lock, Settings, Close; Race off, it closes up
+- header strip: the DPS HUD reads Results, Log, Race, Lock, Minimize, Settings, Close; Race off, it closes up
 - header strip: the HUD's settings mark opens the settings panel and leaves the HUD up
 - header strip: the Race window reads Lock, Attach, Settings, Close; settings opens Race mode (Retail)
-- header strip: the Results window reads the view toggle, Settings, Close; settings opens the panel
+- header strip: the Results window reads the view toggle, Minimize, Settings, Close; settings opens the panel
 - header strip: the compare is a companion: the close alone, no settings mark
 - header strip: the gear view is a companion: the close alone, no settings mark
 - header strip: the ability timeline is a companion: the close alone, no settings mark
@@ -1906,6 +1907,25 @@ Total.
 - window chrome: with no library the footers are the bare stand-in, FOOTER_HEIGHT (24) tall
 - window chrome: with no library the HUD and Results titles carry the test word, no strip
 - window chrome: with no library the Race window's title carries the sample word, no strip
+
+### test_minimize.lua (16)
+
+- minimize characterization: the DPS HUD shows its body, footer and grip at its one static height
+- minimize characterization: the Results window shows its tabs, body, footer and grip at its saved size
+- minimize characterization: the detached Combat Sequence shows its body, footer and grip, its timer running
+- minimize characterization: the Race window, attached, shows its body at the DPS HUD's height (Retail)
+- minimize: the DPS HUD's mark sits inward of Settings, the stock face, and folds the HUD to its title band
+- minimize: the DPS HUD keeps the grip hidden expanded while locked
+- minimize: the docked Combat Sequence drawer hides with the HUD's body and its repaint stops
+- minimize: a profile stored folded opens folded; one with no key opens expanded
+- minimize: no adopting window hosts a secure child, so each folds in combat
+- minimize: the Race window follows the DPS HUD while attached; its own mark hides (Retail)
+- minimize: the detached Race window folds on its own, its size and place never written (Retail)
+- minimize: the Results window folds to its band; its saved size, place and view stay
+- minimize: the Results view arrow's tooltips say Hide and Show the detail, never fold
+- minimize: the detached Combat Sequence folds; its timer stops, the log stays open and its size is kept
+- minimize: a folded window in test mode hides its strip and names the mode in its title
+- minimize: the Fight Timeline companion carries no minimize mark (ruling D7)
 
 ### test_master.lua (8)
 
@@ -2306,7 +2326,7 @@ Total.
 
 | Suite | Cases |
 |-------|------:|
-| test_load.lua | 24 |
+| test_load.lua | 25 |
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 19 |
@@ -2386,6 +2406,7 @@ Total.
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 13 |
+| test_minimize.lua | 16 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2413,4 +2434,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1975** |
+| **Total** | **1992** |

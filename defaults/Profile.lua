@@ -227,7 +227,7 @@ NS.defaults = {
                        font = "Ka0s Prototype", fontSize = 10, fontColor = rgba(1, 1, 1, 1),
                        useClassColorFont = false, fontFlags = "@skin", fontShadow = true, fontFromSkin = true,
                        fontColorFromSkin = true, fontShadowFromSkin = true },
-            window = { titleBar = true, title = true,
+            window = { title = true,
                        bg = rgba(0.06, 0.06, 0.08, 0.94), useClassColorBg = false, bgFromSkin = true,
                        border = rgba(0.24, 0.24, 0.27, 1), useClassColorBorder = false, borderFromSkin = true,
                        footer = true, strata = "MEDIUM", alpha = 1, folded = false },

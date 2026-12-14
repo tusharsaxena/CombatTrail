@@ -390,10 +390,10 @@ local function stripHeight()
     return strip and strip:BodyOffset() or 0
 end
 
--- The content's insets from the window's top and bottom: the title bar's and the footer's, each only
--- while shown, and the docked strip's BodyOffset under the title bar.
+-- The content's insets from the window's top and bottom: the title bar's (always shown, owner ruling
+-- D3, TB-CT), the footer's while shown, and the docked strip's BodyOffset under the title bar.
 local function contentTop()
-    return (setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD) + stripHeight()
+    return HEADER_H + 10 + stripHeight()
 end
 local function contentBottom() return setting("hud.window.footer") ~= false and NS.FOOTER_HEIGHT + 8 or PAD end
 
@@ -446,12 +446,9 @@ local function applyWindow()
     if ui.stamp == A.stamp then return end
     ui.stamp = A.stamp
     local f = ui.frame
-    local bar, foot = A.On("hud.window.titleBar"), A.On("hud.window.footer")
-    for _, part in ipairs({ ui.close, ui.attach, ui.lock, ui.settings, ui.drag, NS.Style.Band(f) }) do
-        if part then part:SetShown(bar) end
-    end
-    if ui.minimize then ui.minimize:SetShown(bar and ui.withMin) end
-    f.title:SetShown(bar and A.On("hud.window.title"))
+    local foot = A.On("hud.window.footer")
+    if ui.minimize then ui.minimize:SetShown(ui.withMin == true) end
+    f.title:SetShown(A.On("hud.window.title"))
     ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())

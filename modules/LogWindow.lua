@@ -148,7 +148,7 @@ local function stripDrop()
     return strip and strip:BodyOffset() or 0
 end
 
-local function contentTop() return (setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD) + stripDrop() end
+local function contentTop() return HEADER_H + 10 + stripDrop() end
 local function contentBottom() return setting("hud.window.footer") ~= false and NS.FOOTER_HEIGHT + 8 or PAD end
 
 --- Whether the chips show under the status line (`sequence.window.chips`, the title bar's eye): only
@@ -357,11 +357,8 @@ local function applyWindow()
     if ui.stamp == A.stamp then return end
     ui.stamp = A.stamp
     local f = ui.frame
-    local bar, foot = A.On("hud.window.titleBar"), A.On("hud.window.footer")
-    for _, part in ipairs({ ui.close, ui.settings, ui.dock, ui.filter, ui.drag, Style.Band(f), ui.minimize }) do
-        part:SetShown(bar)
-    end
-    f.title:SetShown(bar and A.On("hud.window.title"))
+    local foot = A.On("hud.window.footer")
+    f.title:SetShown(A.On("hud.window.title"))
     ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())
@@ -517,8 +514,8 @@ function LW.Ticking() return timer ~= nil end
 -- ── the sample marker (test-sim 2026-12-09 TS-2) ───────────────────────────────────────────────
 -- While the window reads the sample ring (CombatLog's sample seam, test mode or a sim) it says so, as
 -- the HUD and the Results window do: the library's strip docked directly under the title band (dock =
--- "title"; preview-mode, *Where the strip sits*), on the window's top edge while the title bar is
--- hidden; the content moves down by its BodyOffset. A running sim wears the cyan sim strip, test mode
+-- "title"; preview-mode, *Where the strip sits*; the title bar always shows, ruling D3); the content
+-- moves down by its BodyOffset. A running sim wears the cyan sim strip, test mode
 -- the amber test strip, never both. Built on first need; none with no Widgets library.
 
 local STRIP_TEXT = { test = "Test mode: sample data. Nothing here is saved.",

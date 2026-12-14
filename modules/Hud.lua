@@ -117,7 +117,7 @@ local _, NS = ...
 -- through NS.MakeCloseButton, in UISpecialFrames, clamped, toplevel in the MEDIUM tier
 -- (LAYERS.STRATA.HUD, or `hud.window.strata`). Its width is `hud.width`; its scale is `hud.scale`, its
 -- opacity `hud.window.alpha`; its title bar and footer (the library's W.Footer, NS.FOOTER_HEIGHT
--- tall) follow `hud.window.titleBar` and `footer`; its
+-- tall): the title bar always shows (owner ruling D3, TB-CT), the footer follows `footer`; its
 -- place is `hud.position`, written by the title bar's drag (not while `general.locked`) and put back
 -- by Master controls' Reset position. Built on first show, or by Hud.Dock for an attached Race window
 -- (placed and sized where it would stand, still hidden).
@@ -364,14 +364,14 @@ local function width()
     return math.max(Hud.MIN_WIDTH, tonumber(NS.GetSetting("hud.width")) or Hud.MIN_WIDTH)
 end
 
--- The content's insets from the window's top and bottom: the title bar's and the footer's, each
--- only while shown (`hud.window.titleBar`, `hud.window.footer`), and the docked strip's BodyOffset (its
+-- The content's insets from the window's top and bottom: the title bar's (always shown, ruling D3) and
+-- the footer's while shown (`hud.window.footer`), and the docked strip's BodyOffset (its
 -- height while it shows, 0 while hidden).
 local function stripHeight()
     local strip = ui and ui.stripMode and ui[ui.stripMode .. "Strip"]
     return strip and strip:BodyOffset() or 0
 end
-local function contentTop() return (setting("hud.window.titleBar") ~= false and HEADER_H + 10 or PAD) + stripHeight() end
+local function contentTop() return HEADER_H + 10 + stripHeight() end
 local function footInset() return setting("hud.window.footer") ~= false and NS.FOOTER_HEIGHT + 8 or PAD end
 local function contentBottom() return footInset() + NS.HudLog.Height() end
 
@@ -527,14 +527,14 @@ local function tellHeight()
     if W and W.OnHudResized then W.OnHudResized() end
 end
 
--- The Race control (Retail) while Race mode is on and the Combat Sequence control while the Combat Sequence is, each
--- shown with the title bar, the strip laid again when either changes.
+-- The Race control (Retail) while Race mode is on and the Combat Sequence control while the Combat Sequence is,
+-- the strip laid again when either changes.
 local function applyRace()
-    local b, bar = ui.race, setting("hud.window.titleBar") ~= false
+    local b = ui.race
     local on, log = b ~= nil and NS.RaceMode.On() == true, NS.HudLog.ControlShown()
     if ui.header.withRace ~= on or ui.header.withLog ~= log then NS.HudChrome.LayoutHeader(ui, on, log) end
-    if b then b:SetShown(on and bar) end
-    ui.log:SetShown(log and bar)
+    if b then b:SetShown(on) end
+    ui.log:SetShown(log)
 end
 
 -- Every size change the grip makes: its size, in range, that a drag lays out from (plain numbers only),
@@ -601,7 +601,7 @@ end
 
 -- The strip a sample fight wears: the sim's while a sim runs, else test mode's; nil before it is
 -- built or with no Widgets library (the title then says it). Born hidden, and docked by the library
--- under the title bar (on the window's top edge while it is hidden): the HUD is a window
+-- under the title bar (always shown, ruling D3): the HUD is a window
 -- (preview-mode, *Where the strip sits*), and the content moves down by the strip's BodyOffset.
 local STRIP_TEXT = { test = "Test mode: sample data. Nothing here is saved.",
                      sim = "Sim: a made-up fight, not your data. /ct sim ends it." }
@@ -639,12 +639,9 @@ local function applyWindow()
     if ui.stamp == A.stamp and ui.logH == logH then return end
     ui.stamp, ui.logH = A.stamp, logH
     local f = ui.frame
-    local bar, foot = A.On("hud.window.titleBar"), A.On("hud.window.footer")
-    for _, part in ipairs({ ui.close, ui.lock, ui.settings, ui.results, ui.drag, NS.Style.Band(f), ui.minimize }) do
-        part:SetShown(bar)
-    end
+    local foot = A.On("hud.window.footer")
     applyRace()
-    f.title:SetShown(bar and A.On("hud.window.title"))
+    f.title:SetShown(A.On("hud.window.title"))
     ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())

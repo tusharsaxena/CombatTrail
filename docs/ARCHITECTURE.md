@@ -140,8 +140,8 @@ through the `core/WidgetsSetup.lua` seam (LibKa0s#88, #89 and #86, items AD-88-C
 AD-86-CT):
 
 - **The strip is docked by the library** (`NS.MakeTestStrip` / `NS.MakeSimStrip` with a
-  `{ titleBar, window }` dock, `dock = "title"`): directly under the title band, full width, and on the
-  window's top edge while the title bar is hidden. The host never anchors it. Everything below
+  `{ titleBar, window }` dock, `dock = "title"`): directly under the title band, full width (the title bar can
+  no longer be hidden: owner ruling D3, TB-CT, schema step 14). The host never anchors it. Everything below
   the title bar moves down by the strip's `BodyOffset()`: the HUD's content, the Race window's body
   (whose least height grows by it), and the Results window's tabs, tab rule and body. The Race window
   wears its own strip while it draws the sample race (`RaceWindow.ShowSample`: `/ct test race`, the
