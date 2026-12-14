@@ -1,0 +1,7 @@
+TS-REV CombatTrail (feat/2026-12-14-test-sim): PASS, no defects.
+- Gate re-run: Retail 2001 passed/0 failed/1 skipped; Forever 1991/0/1; luacheck 0/0 in 232 files.
+- Folded tag reaches the live title path in all four windows (HUD, Race, Results, detached Combat Sequence) via Preview.TitleText/WriteTitle; tagDue recomputed in applyStrip and the stamp reset on mode or fold move, so applyWindow rewrites it; Show title off shows the tag alone (TS-2).
+- /ct test notree: Forever-gated in Slash and Preview.TestNoTree; noTree drops only the protagonist's spec fields (MockFights.Character); sample name stays the library's; mutation (Sample ignoring o.noTree) turns the notree case red.
+- Race fold cases Retail-gated; sim fold/no-write cases (TS-5/TS-7) assert render-side counts and byte-for-byte SavedVariables.
+- No libs/ or tests/_kit/ edits; CRLF kept on every touched file; retired title keys gone from locales and code; docs counts (README 2001, testing.md 2001/1991, test-cases total 2001) right; new smoke rows SM-CT-M20..M23 plus amended MN8 with a blank sign-off row.
+- Note (not a defect): docs/test-cases.md is 2446 lines, a generated doc already over 1500 on master and passing the layoutcap census test.
