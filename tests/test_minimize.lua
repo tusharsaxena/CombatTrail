@@ -388,6 +388,45 @@ test("minimize: folded, each window names its mode, TEST in test mode and SIM in
     assertEqual(got.sequence, "Combat Trail \194\183 Combat Sequence", "off: the Combat Sequence's own words")
 end)
 
+-- With *Show title* off (TS-2; anti-pattern #97, a marker a layout hides): folded, the strip is gone,
+-- so the title shows anyway and reads the tag alone; expanded, the strip says it and the title hides
+-- again. The Results window has no Show title option.
+-- red under: applyWindow's plain SetShown(A.On("hud.window.title")), which hides the folded word.
+test("minimize: folded with Show title off, the title still carries the mode's tag", function()
+    local inst, NS = fresh()
+    assertTrue(NS.SetByPath("hud.window.title", false))
+    detachLog(NS)
+    local bands = { hud = NS.Hud.__ui().frame.title, sequence = NS.LogWindow.__ui().frame.title }
+    if retail() then
+        NS.SetRaceWindowShown("show")
+        NS.RaceWindow.Detach()
+        assertTrue(NS.RaceWindow.SetFolded(true))
+        bands.race = NS.RaceWindow.__ui().frame.title
+    end
+    assertTrue(NS.Hud.SetFolded(true) and NS.LogWindow.SetFolded(true))
+    for k, title in pairs(bands) do assertFalse(title:IsShown(), k .. ": no mode, Show title off: hidden") end
+    if retail() then NS.Slash:OnSlash("test race") else NS.ToggleTestMode() end
+    for k, title in pairs(bands) do
+        assertTrue(title:IsShown(), k .. ": folded in test mode, the title shows")
+        assertEqual(title:GetText(), "TEST", k .. ": the tag alone")
+    end
+    NS.Preview.Stop()
+    assertTrue(NS.Preview.Start({ mode = "sim", scenario = retail() and "race-newbest" or "newbest" }))
+    assertTrue(NS.Sim.Unpark())
+    inst.mocks.__now = inst.mocks.__now + 1
+    inst.mocks.__fireTimers()
+    NS.Hud.Refresh()
+    for k, title in pairs(bands) do
+        assertTrue(title:IsShown(), k .. ": folded in a sim, the title shows")
+        assertEqual(title:GetText(), "SIM", k .. ": the tag alone")
+    end
+    NS.Hud.SetFolded(false)
+    NS.LogWindow.SetFolded(false)
+    if retail() then NS.RaceWindow.SetFolded(false) end
+    for k, title in pairs(bands) do assertFalse(title:IsShown(), k .. ": expanded, the strip says it") end
+    NS.Preview.Stop()
+end)
+
 test("minimize: the Fight Timeline companion carries no minimize mark (ruling D7)", function()
     local _, NS = fresh()
     for _, name in ipairs({ "ResultsTimeline", "ResultsCompare", "ResultsGear" }) do

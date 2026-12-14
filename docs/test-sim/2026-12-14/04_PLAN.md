@@ -46,6 +46,13 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
   Test`, `Combat Trail · Combat Sequence (sample)`) give way to four `… · %s` keys in their places.
   The no-Widgets cases in `tests/test_window_chrome.lua` move with them.
 
+- **TS-2, where the title is written.** `Preview.WriteTitle` sets the text and the shown state
+  together, and each window with a *Show title* option (the DPS HUD, the Race window, the detached
+  Combat Sequence) calls it from `applyWindow`; `applyStrip` only records whether the tag is due
+  (`ui.tagDue`) and lays the window out again when the mode or the fold moves. The rule is "the mode's
+  word is due", not "folded", so the no-Widgets load with *Show title* off (03's first side finding)
+  is covered too: there is no strip, so the title shows the tag alone.
+
 ## Rows left for later
 
 | Row | Why |
@@ -57,8 +64,8 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 
 | Row | What | Status | Commit |
 |---|---|---|---|
-| TS-1 | Folded titles carry TEST or SIM; SM-CT-MN8 amended | done | (this row's `TS-1:` commit) |
-| TS-2 | Show title off still shows the folded tag | open | |
+| TS-1 | Folded titles carry TEST or SIM; SM-CT-MN8 amended | done | 5ddf72c |
+| TS-2 | Show title off still shows the folded tag; SM-CT-M20 | done | (this row's `TS-2:` commit) |
 | TS-3 | `/ct test notree` on WoW Forever | open | |
 | TS-4 | Why no step folds a window; SM-CT-M22 | open | |
 | TS-5 | A sim under a folded HUD and Combat Sequence | open | |

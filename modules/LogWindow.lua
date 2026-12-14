@@ -358,7 +358,8 @@ local function applyWindow()
     ui.stamp = A.stamp
     local f = ui.frame
     local foot = A.On("hud.window.footer")
-    f.title:SetShown(A.On("hud.window.title"))
+    NS.Preview.WriteTitle(f.title, L["Combat Trail \194\183 Combat Sequence"],
+        L["Combat Trail \194\183 Combat Sequence \194\183 %s"], ui.tagDue, A.On("hud.window.title"))
     ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())
@@ -541,9 +542,9 @@ local function applyStrip()
         local strip = ui[m .. "Strip"]
         if strip then strip:SetShown(m == want and not down) end
     end
-    -- Folded (or with no strip to show) the title carries the mode's tag (preview-mode; TS-1).
-    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \194\183 Combat Sequence"],
-        L["Combat Trail \194\183 Combat Sequence \194\183 %s"], want and (down or not own)))
+    -- Folded (or with no strip to show) the title carries the mode's tag (preview-mode; TS-1, TS-2):
+    -- applyWindow writes it, laid out again below whenever the mode or the fold moves.
+    ui.tagDue = want and (down or not own) and true or false
     if ui.stripMode == want and ui.folded == down then return end
     ui.stripMode, ui.folded, ui.stamp = want, down, nil
     if windowShown() then

@@ -629,7 +629,7 @@ local function applyStrip()
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
     end
-    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail"], L["Combat Trail \194\183 %s"], want and not shown))
+    ui.tagDue = want and not shown   -- folded (or no strip): the title carries the tag (applyWindow)
 end
 
 -- The window's configured look (modules/Hud_Appearance.lua), once per Appearance stamp: the title
@@ -641,7 +641,7 @@ local function applyWindow()
     local f = ui.frame
     local foot = A.On("hud.window.footer")
     applyRace()
-    f.title:SetShown(A.On("hud.window.title"))
+    NS.Preview.WriteTitle(f.title, L["Combat Trail"], L["Combat Trail \194\183 %s"], ui.tagDue, A.On("hud.window.title"))
     ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())

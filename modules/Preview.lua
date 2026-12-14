@@ -108,6 +108,21 @@ function Preview.TitleText(plain, tagged, due)
     return due and tagged:format(Preview.ModeTag()) or plain
 end
 
+--- A window's title written with its shown state, for a window with a *Show title* option (the DPS
+--- HUD's `hud.window.title`, which the Race window and the detached Combat Sequence share): off hides
+--- the words, but while the mode's word is due the title shows anyway and reads the tag alone, so a
+--- folded window is never left with no marker (test-sim 2026-12-14 TS-2; preview-mode, the marker in
+--- every layout; anti-pattern #97).
+--- @param title table  the title FontString
+--- @param plain string
+--- @param tagged string
+--- @param due boolean|nil
+--- @param showTitle boolean|nil
+function Preview.WriteTitle(title, plain, tagged, due, showTitle)
+    title:SetText(due and not showTitle and Preview.ModeTag() or Preview.TitleText(plain, tagged, due))
+    title:SetShown((showTitle or due) and true or false)
+end
+
 --- The sample history the Results window reads while the preview is on (nil when off).
 function Preview.Dataset() return Preview.active and dataset or nil end
 
