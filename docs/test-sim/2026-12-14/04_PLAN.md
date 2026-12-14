@@ -112,4 +112,4 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 | TS-5 | A sim under a folded HUD and Combat Sequence | done | 74455fe |
 | TS-6 | The Race window's fold under a sample race (Retail); SM-CT-M23 | done | 3bcc37d |
 | TS-7 | A folded session writes nothing; Results opens folded | done | c03aaaa |
-| TS-8 | The detached Combat Sequence's strips, stale title bar off; the docs | done | (this row's `TS-8:` commit) |
+| TS-8 | The detached Combat Sequence's strips, stale title bar off; the docs | done | e6964fc |
