@@ -200,6 +200,8 @@ local SUITES = {
     "test_title_bar",
     "test_tooltip_place",
     "test_window_chrome",
+    -- The minimize mark and the fold (WowAddonStandards#31, MIN-CT).
+    "test_minimize",
     "test_master",
     "test_usage_edit",
     "test_usage_buffs",
