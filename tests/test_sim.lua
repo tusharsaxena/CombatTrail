@@ -260,6 +260,59 @@ test("sim: the fight plays a sample Combat Sequence as it goes, and its end leav
     assertEqual(CL.__ringCount(), 0, "no sample line reached it")
 end)
 
+-- ── a sim under a fold (test-sim 2026-12-14 TS-5; standalone-windows, *The minimize mark*) ───────
+-- Folding is the player's act during any scenario, never a step (docs/slash-dispatch.md). The fight
+-- plays on under a folded DPS HUD and a folded Combat Sequence (the HUD's docked drawer, then the
+-- detached window): nothing repaints while folded, and expanding catches up with every sample line and
+-- the card the fight reached, the same as a run never folded.
+-- red under: a fold that dropped the sample seam's lines, or a body left on the live view.
+
+--- `newbest` played to its fight-over card with the Combat Sequence at `home`, folded at Combat starts
+--- when `fold`; answers NS and the Combat Sequence's shown count after expanding.
+local function cardRun(home, fold)
+    local NS, M = fresh()
+    NS.SetByPath("sequence.home", home)
+    NS.SetByPath("sequence.drawer.shown", true)
+    NS.Hud.Show()
+    sim(NS, "newbest")
+    local detached = home == "detached"
+    if fold then
+        assertTrue(NS.Hud.SetFolded(true), home .. ": the HUD folds mid-sim")
+        if detached then assertTrue(NS.LogWindow.SetFolded(true), "the detached window folds mid-sim") end
+    end
+    play(M, NS.Sim.LENGTH + NS.Sim.SETTLE + 0.5)
+    assertEqual(NS.Hud.State(), "over", home .. ": the fight reached its card")
+    assertEqual(NS.Preview.Mode(), "sim", home .. ": the sim plays on")
+    if fold then
+        assertFalse(NS.Hud.__ui().content:IsShown(), home .. ": the HUD's body stays folded away")
+        if detached then
+            assertFalse(NS.LogWindow.Ticking(), "the folded window's repaint stopped")
+            assertFalse(NS.LogWindow.__ui().content:IsShown(), "its body hidden")
+        else
+            assertFalse(NS.HudLog.__ui().frame:IsShown(), "the drawer hidden with the HUD's body")
+            assertFalse(NS.HudLog.Ticking(), "its repaint stopped")
+        end
+        NS.Hud.SetFolded(false)
+        if detached then NS.LogWindow.SetFolded(false) end
+    end
+    play(M, 0.5)
+    assertEqual(NS.Hud.State(), "over", home .. ": expanded, the body is the over card")
+    assertTrue(NS.Hud.__ui().content:IsShown(), home .. ": the body back")
+    assertTrue(NS.Hud.Chips()[1]:find("New best", 1, true) == 1, home .. ": the card's New best chip")
+    local count = detached and NS.LogWindow.__ui().footLeft:GetText() or NS.HudLog.__ui().count:GetText()
+    NS.Preview.Stop()
+    return count
+end
+
+test("sim: a fight played under a folded HUD and Combat Sequence window catches up on expand", function()
+    for _, home in ipairs({ "docked", "detached" }) do
+        local plain = cardRun(home, false)
+        assertTrue(tostring(plain):match("^%d+") ~= nil and tonumber(plain:match("^%d+")) > 0,
+            home .. ": the unfolded run draws its lines: " .. tostring(plain))
+        assertEqual(cardRun(home, true), plain, home .. ": expanded, every line the fight played is drawn")
+    end
+end)
+
 -- ── the step window's show and hide repaint the settings (LIB-ABT-13, Sim minor 7) ─────────────────
 -- Master controls' Sim mode box reads "window shown or running", so every change of the window's own
 -- shown flag repaints an open settings page once: the bare verb's idle show, HidePanel, the close mark.

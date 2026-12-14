@@ -61,6 +61,12 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
   share one in-place release (`releaseHeld`). The WoW Forever help line names the word, and
   `docs/slash-dispatch.md` records it per client (the hub, `docs/ARCHITECTURE.md`, is at its
   400-line cap, so its per-client table gains no row).
+- **TS-5, the reference.** The case plays `newbest` to its card twice per home (the HUD's docked
+  drawer, then the detached window), once never folded and once folded at *Combat starts* and
+  expanded after the card, and holds the folded run's Combat Sequence count to the unfolded one's.
+  It passed before any change (the behavior was right, only unpinned), so it was seen red under a
+  mutation instead: a fold that ends the sample seam (`CombatLog.EndSample` in `Hud.SetFolded`)
+  turns it red, *expected 5 shown, got* nothing.
 
 ## Rows left for later
 
@@ -76,8 +82,8 @@ wording, *Show title* off, the `notree` word, no fold step), and this phase foll
 | TS-1 | Folded titles carry TEST or SIM; SM-CT-MN8 amended | done | 5ddf72c |
 | TS-2 | Show title off still shows the folded tag; SM-CT-M20 | done | 0960bb8 |
 | TS-3 | `/ct test notree` on WoW Forever; SM-CT-M21 | done | f5b240d |
-| TS-4 | Why no step folds a window; SM-CT-M22 | done | (this row's `TS-4:` commit) |
-| TS-5 | A sim under a folded HUD and Combat Sequence | open | |
+| TS-4 | Why no step folds a window; SM-CT-M22 | done | 6d1cad4 |
+| TS-5 | A sim under a folded HUD and Combat Sequence | done | (this row's `TS-5:` commit) |
 | TS-6 | The Race window's fold under a sample race (Retail) | open | |
 | TS-7 | A folded session writes nothing; Results opens folded | open | |
 | TS-8 | The detached Combat Sequence's strips, stale title bar off | open | |

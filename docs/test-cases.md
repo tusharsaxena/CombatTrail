@@ -2017,7 +2017,7 @@ Total.
 - preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
 - preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
 
-### test_sim.lua (21)
+### test_sim.lua (22)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -2034,6 +2034,7 @@ Total.
 - sim: the session's own start (Sim.Open without arm) shows the step window
 - sim: the window's own Start, a typed start after a close and a restart show the step window
 - sim: the fight plays a sample Combat Sequence as it goes, and its end leaves the real ring alone
+- sim: a fight played under a folded HUD and Combat Sequence window catches up on expand
 - sim: the idle window's show and hide each repaint the settings once
 - sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
 - sim: refused in test mode, in an instance and in a group; test mode refused during a sim
@@ -2417,7 +2418,7 @@ Total.
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
 | test_preview.lua | 22 |
-| test_sim.lua | 21 |
+| test_sim.lua | 22 |
 | test_race_preview.lua | 9 |
 | test_sim_race.lua | 16 |
 | test_showcase.lua | 19 |
@@ -2438,4 +2439,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1996** |
+| **Total** | **1997** |
