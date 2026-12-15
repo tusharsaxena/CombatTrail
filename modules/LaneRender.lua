@@ -662,7 +662,7 @@ function LaneRender.Apply(laneKey)
     if not enabledNow(laneKey) then
         if lanes[laneKey] then
             LaneRender.Clear(laneKey)
-            lanes[laneKey].frame:Hide()
+            NS.FadeHide(lanes[laneKey].frame)
         end
         return
     end
@@ -688,18 +688,19 @@ function LaneRender.Apply(laneKey)
 end
 
 --- Show or hide a built lane, and set its opacity, as modules/LaneVisibility.lua decides. A lane
---- that hides lets go of its icons.
+--- that hides lets go of its icons. The lane is a HUD display, so it fades in and out (the fader,
+--- core/WidgetsSetup.lua), its opacity the fader's resting alpha; the icons in it never fade (C8).
 --- @param laneKey string
 function LaneRender.ApplyVisibility(laneKey)
     local st = lanes[laneKey]
     if not (st and st.cfg) or not enabledNow(laneKey) then return end
     local shown, alpha = visibleNow(laneKey)
-    st.frame:SetAlpha(alpha * NS.Master.Alpha())
+    NS.FadeAlpha(st.frame, alpha * NS.Master.Alpha())
     if shown then
-        if not st.frame:IsShown() then st.frame:Show() end
-    elseif st.frame:IsShown() or #st.icons > 0 then
+        if not NS.FadeShown(st.frame) then NS.FadeShow(st.frame) end
+    elseif NS.FadeShown(st.frame) or #st.icons > 0 then
         LaneRender.Clear(laneKey)
-        st.frame:Hide()
+        NS.FadeHide(st.frame)
     end
     -- The test or sim strip on its edge follows (modules/LaneAnchor.lua, test-sim 2026-12-09 TS-1).
     if NS.LaneAnchor then NS.LaneAnchor.ApplyStrip(laneKey) end
@@ -745,9 +746,9 @@ function LaneRender.Push(laneKey, item)
         if not (st and st.cfg) then return end
     end
     -- A hidden lane takes no push, unless the cast itself changed the answer (the pull's first cast).
-    if not st.frame:IsShown() then
+    if not NS.FadeShown(st.frame) then   -- logically: a lane fading out takes no cast
         LaneRender.ApplyVisibility(laneKey)
-        if not st.frame:IsShown() then return end
+        if not NS.FadeShown(st.frame) then return end
     end
     local t0 = Perf.on and debugprofilestop()
     if not stackOnto(st, item) then
@@ -769,7 +770,7 @@ end
 function LaneRender.Suspend()
     for _, st in pairs(lanes) do
         LaneRender.Clear(st.key)
-        st.frame:Hide()
+        NS.FadeHide(st.frame)
     end
 end
 

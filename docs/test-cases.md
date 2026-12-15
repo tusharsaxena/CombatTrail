@@ -55,7 +55,7 @@ Total.
 - settings: the pages register in the panel's order, General first and Profiles last
 - settings: every page is a subcategory under its player-facing name
 - settings: every page renders without printing
-- settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings
+- settings: the General page's tabs are Master controls, Window, Skin (key Appearance) and Keybindings
 - settings: Master controls carries no extras; the lanes' lock and the HUD's in-combat row are drawn on their own pages
 - settings: general.enabled round-trips through /ct set and /ct get
 - settings: general.locked round-trips through /ct set and /ct get
@@ -1909,7 +1909,7 @@ Total.
 - window chrome: with no library the HUD and Results titles carry the test word, no strip
 - window chrome: with no library the Race window's title carries the sample word, no strip
 
-### test_minimize.lua (18)
+### test_minimize.lua (19)
 
 - minimize characterization: the DPS HUD shows its body, footer and grip at its one static height
 - minimize characterization: the Results window shows its tabs, body, footer and grip at its saved size
@@ -1925,10 +1925,32 @@ Total.
 - minimize: the Results window folds to its band; its saved size, place and view stay
 - minimize: the Results view arrow's tooltips say Hide and Show the detail, never fold
 - minimize: the detached Combat Sequence folds; its timer stops, the log stays open and its size is kept
-- minimize: a folded window in test mode hides its strip and names the mode in its title
-- minimize: folded, each window names its mode, TEST in test mode and SIM in a sim
-- minimize: folded with Show title off, the title still carries the mode's tag
+- minimize: a folded window in test mode hides its strip and the fold's marker names the mode
+- minimize: folded, each window's marker names its mode, TEST in test mode and SIM in a sim
+- minimize: folded with Show title off, the fold's marker still names the mode
+- minimize: the fold's marker wears the strip's color, amber in test mode and cyan in a sim
 - minimize: the Fight Timeline companion carries no minimize mark (ruling D7)
+
+### test_fade.lua (18)
+
+- fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
+- fade: the fader reads the profile's Window rows, a write at once
+- fade: the DPS HUD fades in, out, and a show during its fade-out turns it back
+- fade: the HUD's toggle during a fade-out opens it again
+- fade: the HUD hidden by General visibility comes back once it allows; the fade's Hide is not a close
+- fade: Escape during the HUD's fade-in is still the player's close
+- fade: the Results window fades in, out, and turns back
+- fade: the detached Combat Sequence fades in, out, and turns back
+- fade: the Combat Sequence hidden by General visibility keeps the log open
+- fade: the Race window fades in, out, and turns back (Retail)
+- fade: the compare fades in, out, and turns back
+- fade: the gear view fades in, out, and turns back
+- fade: the timeline fades in, out, and turns back
+- fade: a cast lane fades in, out, and turns back
+- fade: a lane fades in to its own opacity
+- fade: a cast on a lane fading out is dropped
+- fade: the HUD, the Results window and the Combat Sequence fade in to their opacity after a change
+- fade: 0 s hides at once, and with the fade off windows show and hide at once
 
 ### test_master.lua (8)
 
@@ -2054,7 +2076,7 @@ Total.
 - race preview: a start during a real race is refused
 - race preview: the sample card's acts never touch the real race
 - race preview: the sample history holds races beside the fights, every status, kind and length
-- race preview: each held state word draws under a folded Race window, its title tagged TEST
+- race preview: each held state word draws under a folded Race window, its fold's marker reading TEST
 - race preview: on WoW Forever there is no sample race, no race word and no race in the history
 
 ### test_sim_race.lua (17)
@@ -2415,7 +2437,8 @@ Total.
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 14 |
-| test_minimize.lua | 18 |
+| test_minimize.lua | 19 |
+| test_fade.lua | 18 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2443,4 +2466,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2001** |
+| **Total** | **2020** |

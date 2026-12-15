@@ -409,7 +409,7 @@ end
 
 local function onHide()
     Tbl.HideTip()
-    if hiding or (ui and ui.frame:IsShown()) then return end
+    if hiding or (ui and NS.FadeShown(ui.frame)) then return end
     -- Escape (UISpecialFrames): the player closed it. The cover stays until the close stack is done,
     -- so the Results window, hidden by the same Escape, still sees it and shows again.
     Gear.wanted = false
@@ -433,7 +433,7 @@ local function ensureWindow()
     ui.body:SetSize(1, 1)
     buildStats(ui.body)
     NS.Skin.Shell(f, TL.SHELL)
-    f:SetScript("OnHide", onHide)
+    f:SetScript("OnHide", function() if not NS.FadeEnded(f) then onHide() end end)   -- the fade's own Hide is no close
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, Gear.FRAME_NAME) end
     debug("window built")
     return ui
@@ -691,7 +691,7 @@ function Gear.Open(p)
     Gear.wanted = true
     ensureWindow()
     applyPlacement()
-    ui.frame:Show()
+    NS.FadeShow(ui.frame)
     if ui.frame.Raise then ui.frame:Raise() end
     NS.RaiseStaticPopups()
     NS.Results.SetCovered(true)
@@ -703,9 +703,9 @@ end
 function Gear.Hide()
     local was = Gear.wanted
     Gear.wanted = false
-    if ui and ui.frame:IsShown() then
+    if ui and NS.FadeShown(ui.frame) then
         hiding = true
-        ui.frame:Hide()
+        NS.FadeHide(ui.frame)
         hiding = false
     end
     if was then
@@ -716,7 +716,7 @@ end
 
 --- Whether the view is open.
 function Gear.IsShown()
-    return Gear.wanted and ui ~= nil and ui.frame:IsShown() == true
+    return Gear.wanted and ui ~= nil and NS.FadeShown(ui.frame)   -- logically: not while it fades out
 end
 
 --- The detail pane `p` drew a fight or changed its compare target: redraw while open on it. A pane
@@ -734,7 +734,7 @@ Style.OnLooks(function() if Gear.IsShown() then draw() end end)
 function Gear.ApplyScale()
     local scale = tonumber(NS.GetSetting("results.scale"))
     if ui and scale and scale > 0 then ui.frame:SetScale(scale * NS.Master.Scale()) end
-    if ui then ui.frame:SetAlpha(NS.Master.Alpha()) end
+    if ui then NS.FadeAlpha(ui.frame, NS.Master.Alpha()) end
 end
 
 --- The Master controls' Reset position: nothing is stored, so an open view centers again.

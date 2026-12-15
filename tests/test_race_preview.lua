@@ -278,10 +278,10 @@ test("race preview: the sample history holds races beside the fights, every stat
 end)
 
 -- The Race window's fold under each held state word (test-sim 2026-12-14 TS-6; standalone-windows, *The
--- minimize mark*): folded (attached with the HUD, then detached on its own), the band reads the test
--- tag and the body waits; expanded, the state's own body shows.
+-- minimize mark*): folded (attached with the HUD, then detached on its own), the fold's marker reads
+-- TEST (FF-3) and the body waits; expanded, the state's own body shows.
 -- red under: the fixed "Race (sample)" word, or a state switched under a fold that never reaches its body.
-test("race preview: each held state word draws under a folded Race window, its title tagged TEST", function()
+test("race preview: each held state word draws under a folded Race window, its fold's marker reading TEST", function()
     if forever() then return end
     local S = fresh()
     local NS, RW = S.NS, S.NS.RaceWindow
@@ -300,10 +300,11 @@ test("race preview: each held state word draws under a folded Race window, its t
             assertEqual(NS.Preview.RaceState(), word, what .. ": held " .. word)
             assertTrue(RW.IsFolded(), what .. " " .. word .. ": still folded")
             assertFalse(ui.content:IsShown(), what .. " " .. word .. ": the body waits")
-            assertEqual(ui.frame.title:GetText(), "Race \194\183 TEST", what .. " " .. word .. ": the test tag")
+            assertTrue(ui.fold:MarkerShown() and ui.fold:Marker():GetText() == "TEST", what .. " " .. word .. ": the fold's marker reads TEST")
+            assertEqual(ui.frame.title:GetText(), "Race", what .. " " .. word .. ": the title its own words")
             assertTrue(fold(false) ~= false, what .. " " .. word .. ": expands")
             assertEqual(current(S), word, what .. ": the " .. word .. " body on expand")
-            assertEqual(ui.frame.title:GetText(), "Race", what .. " " .. word .. ": the strip says it")
+            assertFalse(ui.fold:MarkerShown(), what .. " " .. word .. ": the strip says it, the marker gone")
         end
     end
     untouched(S)

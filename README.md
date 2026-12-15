@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2001%2F2001_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2020%2F2020_passing-green)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2390/500/combattrail-showcase-gif.gif)
 
@@ -142,7 +142,8 @@ picker puts everything back.
 
 The minimap button opens the settings; right-click it for on/off, lock, the HUD, skins, test mode and
 the sim. Key bindings for the HUD, the Results window, the lanes and (on Retail) the Race window are
-under Options → Keybindings or General → Keybindings. `/ct config` opens the settings, `/ct version`
+under Options → Keybindings or General → Keybindings. Every window and the lanes fade in and out (0.2
+seconds each way to start); General → Window turns the fade off or sets how long it takes. `/ct config` opens the settings, `/ct version`
 prints the version, and `/ct enable` and `/ct disable` switch the addon without a reload. `/ct list`,
 `/ct get`, `/ct set` and `/ct reset` work on settings by name (`/ct set history.days 14`), and
 `/ct resetall` restores every one after asking. `/ct perf` measures what the addon costs in a fight, and

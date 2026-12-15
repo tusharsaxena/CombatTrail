@@ -150,7 +150,7 @@ end
 
 -- ── the parts ───────────────────────────────────────────────────────────────────────────────────
 
-local layout, resize, render, renderDetail, footer, applyScale, buildTabs, applySampleMarker
+local layout, resize, render, renderDetail, footer, applyScale, buildTabs, applySampleMarker, sampleMode
 
 local function fight(id)
     return id and Source.Get(id) or nil
@@ -341,7 +341,7 @@ local function ensureWindow()
     buildList()
     buildDetail()
     NS.ApplySkin(f)
-    f:SetScript("OnHide", function() onHide() end)
+    f:SetScript("OnHide", function() if not NS.FadeEnded(f) then onHide() end end)   -- the fade's own Hide is no close
     -- Escape closes it with the standard close stack (standalone-windows).
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, Results.FRAME_NAME) end
     -- Smooth resizing (modules/Sizing.lua): while the grip is dragged only `resize` runs, once a frame;
@@ -361,6 +361,7 @@ local function ensureWindow()
         onFold = function(_, down, changed)
             if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
         end,
+        marker = NS.FoldMarker(function() return sampleMode() end),   -- folded: TEST or SIM after the title
     })
     applyPlacement()
     debug("window built")
@@ -597,8 +598,8 @@ function render(reveal)
     footer()
 end
 
-local function windowShown()
-    return ui ~= nil and ui.frame:IsShown() == true
+local function windowShown()   -- logically (NS.FadeShown): false from the start of a fade-out
+    return ui ~= nil and NS.FadeShown(ui.frame)
 end
 
 -- ── the sample marker (test mode, the sim) ──────────────────────────────────────────────────────
@@ -622,7 +623,7 @@ local function ensureStrip(sim)
 end
 
 -- What the window shows now: nil (the player's fights), "test" or "sim".
-local function sampleMode()
+function sampleMode()
     if not Source.IsMock() then return nil end
     local P = NS.Preview
     local sim = P ~= nil and type(P.Mode) == "function" and P.Mode() == "sim"
@@ -641,16 +642,18 @@ end
 
 function applySampleMarker()
     local mode = sampleMode()
-    local strip = showStrip(not folded() and mode or nil)   -- folded: the title carries the word
+    local strip = showStrip(not folded() and mode or nil)   -- folded: the fold's marker says it
     local drop = strip and strip:BodyOffset() or 0
     if ui.drop ~= drop then
         ui.drop = drop
         placeTabs(drop)
         ui.body:SetPoint("TOPLEFT", Style.Band(ui.frame), "BOTTOMLEFT", 0, -(1 + TAB_H + drop))
     end
-    local marked = mode ~= nil and not strip
+    -- No library, no strip: the title says it. Folded, the fold's marker does (NS.FoldMarker).
+    local bare = mode ~= nil and not (mode == "sim" and ensureStrip(true) or ensureStrip(false))
     ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \226\128\148 Results"],
-        L["Combat Trail \226\128\148 Results \194\183 %s"], marked))
+        L["Combat Trail \226\128\148 Results \194\183 %s"], bare))
+    if ui.fold then ui.fold:RefreshMarker() end
 end
 
 -- The popups the window opened close with it (frame-layering-§4).
@@ -669,7 +672,7 @@ local function hideWindow()
     hideFollowers()
     if windowShown() then
         hiding = true
-        ui.frame:Hide()
+        NS.FadeHide(ui.frame)
         hiding = false
     end
     closePopups()
@@ -741,9 +744,9 @@ end
 -- goes once the timeline's own hide settles, modules/Results_Timeline.lua).
 function onHide()
     NS.CloseMenu()
-    if hiding or (ui and ui.frame:IsShown()) then return end
+    if hiding or (ui and NS.FadeShown(ui.frame)) then return end
     if Results.wanted and Results.IsCovered() then
-        ui.frame:Show()
+        NS.FadeShow(ui.frame)
         debug("Escape went to the timeline first")
         return
     end
@@ -819,7 +822,7 @@ end
 function applyScale()
     local scale = tonumber(NS.GetSetting("results.scale"))
     if ui and scale and scale > 0 then ui.frame:SetScale(scale * NS.Master.Scale()) end
-    if ui then ui.frame:SetAlpha(NS.Master.Alpha()) end
+    if ui then NS.FadeAlpha(ui.frame, NS.Master.Alpha()) end
 end
 
 --- A change to Window scale: the window and every follower open over it take it at once.
@@ -841,7 +844,7 @@ function Results.Refresh(reveal)
     ensureWindow()
     applyScale()
     local opening = not windowShown()
-    if opening then ui.frame:Show() end
+    if opening then NS.FadeShow(ui.frame) end
     applySampleMarker()
     render(reveal or opening)
 end

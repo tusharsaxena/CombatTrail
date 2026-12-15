@@ -40,7 +40,7 @@ end)
 
 -- skinning-§3: the library's Skin tab is labeled exactly "Skin" and keyed "Appearance".
 -- red under: the tab relabeled and re-keyed "Look and skin"
-test("settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings", function()
+test("settings: the General page's tabs are Master controls, Window, Skin (key Appearance) and Keybindings", function()
     local inst = T.load()
     local NS, M = inst.NS, inst.mocks
     M.__subcategories["General"]:__fire("OnShow")
@@ -50,7 +50,7 @@ test("settings: the General page's tabs are Master controls, Skin (key Appearanc
     end
     assertTrue(ctx ~= nil, "the General page's ctx")
     local _, keys = NS.Helpers.RenderTabbedSchema(ctx, "general", nil, nil, { tabs = NS.GENERAL_TABS })
-    assertEqual(table.concat(keys or {}, ","), "Master controls,Appearance,Keybindings")
+    assertEqual(table.concat(keys or {}, ","), "Master controls,Window,Appearance,Keybindings")
     assertEqual(NS.GENERAL_TABS[1].key, "Appearance")
     assertEqual(NS.GENERAL_TABS[1].label, "Skin", "the library's label, not the host's")
     assertEqual(NS.SkinPickerSpec().tab, "Appearance", "the picker's gear opens the Skin tab")

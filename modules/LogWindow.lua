@@ -95,7 +95,8 @@ local function setting(path) return NS.GetSetting and NS.GetSetting(path) end
 local function write(path, value) if NS.SetByPath then NS.SetByPath(path, value) end end
 local function clamp(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 local function isDown() return NS.IsStoodDown ~= nil and NS.IsStoodDown() end
-local function windowShown() return ui ~= nil and ui.frame:IsShown() == true end
+-- Logically (NS.FadeShown): false from the start of a fade-out, so a show during one turns it back.
+local function windowShown() return ui ~= nil and NS.FadeShown(ui.frame) end
 local function accept(e) return LogTable.Shows(e, show) end
 
 -- The stored geometry the drag and the grip write (geometry only they determine, architecture-§5),
@@ -329,7 +330,7 @@ local function ensureWindow()
     ui.footLeft, ui.footRight = ui.foot.left, ui.foot.right
     buildBody(f)
     NS.ApplySkin(f)
-    f:SetScript("OnHide", function() onHide() end)
+    f:SetScript("OnHide", function() if not NS.FadeEnded(f) then onHide() end end)   -- the fade's own Hide is no close
     -- Escape closes it with the standard close stack (standalone-windows).
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, LW.FRAME_NAME) end
     NS.Sizing.MakeResizable(f, {
@@ -346,6 +347,7 @@ local function ensureWindow()
         onFold = function(_, down, changed)
             if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
         end,
+        marker = NS.FoldMarker(function() return ui.stripMode end),   -- folded: TEST or SIM after the title
     })
     return ui
 end
@@ -376,7 +378,7 @@ local function applyPlacement()
     f:SetScale(clamp(Secrets.PlainNumber(setting("sequence.window.scale")) or 1, 0.5, 2) * NS.Master.Scale())
     f:ClearAllPoints()
     f:SetPoint(anchor[1], anchor[2], anchor[3], anchor[4], anchor[5])
-    f:SetAlpha(clamp(Secrets.PlainNumber(setting("sequence.window.alpha")) or 1, 0.1, 1) * NS.Master.Alpha())
+    NS.FadeAlpha(f, clamp(Secrets.PlainNumber(setting("sequence.window.alpha")) or 1, 0.1, 1) * NS.Master.Alpha())
 end
 
 -- The grip shown while unlocked, and its bounds: with `fill` off, the width alone (the height is the
@@ -542,11 +544,12 @@ local function applyStrip()
         local strip = ui[m .. "Strip"]
         if strip then strip:SetShown(m == want and not down) end
     end
-    -- Folded (or with no strip to show) the title carries the mode's tag (preview-mode; TS-1, TS-2):
-    -- applyWindow writes it, laid out again below whenever the mode or the fold moves.
-    ui.tagDue = want and (down or not own) and true or false
+    -- Folded, the fold's marker carries the mode's word (NS.FoldMarker; preview-mode, TS-1, TS-2); with no
+    -- library there is no strip, and the title carries it (applyWindow).
+    ui.tagDue = want ~= nil and not own
     if ui.stripMode == want and ui.folded == down then return end
     ui.stripMode, ui.folded, ui.stamp = want, down, nil
+    if ui.fold then ui.fold:RefreshMarker() end
     if windowShown() then
         applyWindow()
         layout()
@@ -558,7 +561,7 @@ end
 local function hideWindow()
     if windowShown() then
         hiding = true
-        ui.frame:Hide()
+        NS.FadeHide(ui.frame)
         hiding = false
     end
 end
@@ -566,7 +569,7 @@ end
 -- The frame went away by Escape (or the close mark): the player closed the log. A frame still shown in
 -- its own right was hidden with its parent (the interface hidden), which is not.
 function onHide()
-    if hiding or (ui and ui.frame:IsShown()) then return end
+    if hiding or (ui and NS.FadeShown(ui.frame)) then return end
     LW.Sync()
     if LW.Wanted() and not isDown() then write("sequence.drawer.shown", false) end
 end
@@ -584,7 +587,7 @@ function LW.Refresh()
         applyPlacement()
         layout()
         applyGrip()
-        if not windowShown() then ui.frame:Show() end
+        if not windowShown() then NS.FadeShow(ui.frame) end
         dirty = true
         LW.Paint()
     end

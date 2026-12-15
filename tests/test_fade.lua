@@ -1,0 +1,371 @@
+-- tests/test_fade.lua — the fade (LibKa0s#98; Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER,
+-- item FF-2, calls C1 to C5 and C8). General > Window's three rows, the config the library's fader reads,
+-- and every window this addon builds and the two cast lanes routed through the fader
+-- (core/WidgetsSetup.lua NS.FadeShow, NS.FadeHide, NS.FadeShown, NS.FadeEnded, NS.FadeAlpha).
+--
+-- The kit runs every fade instant (LIBKA0S_FADE_MODE, kit revision 76), so the other suites assert end
+-- states unchanged. These cases switch the library to "live" and step it (W.FadeStep, W.FadeFinish),
+-- then put the mode back. Each family's case asserts the three end states the plan names: shown at its
+-- resting alpha after the fade-in, hidden after the fade-out (the real Hide only at its end), and a
+-- show during a fade-out turning it back without the frame ever hiding.
+
+local T = _G.CT_TEST
+local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local installPaint = dofile(T.root .. "/tests/_kit/mock_paint.lua")
+
+local function retail() return not T.NS.Compat.IsForever() end
+
+-- A fresh instance whose named frames (every window and lane here) fire OnHide when a Hide takes a
+-- shown frame down, as the client does (the kit's Hide fires no script): the case the windows' OnHide
+-- must tell apart, the fade-out's own Hide from Escape's.
+local function fresh()
+    local inst = T.load{ mutate = function(m)
+        installPaint(m)
+        m.StaticPopup_Show = function() end
+        m.StaticPopup_Hide = function() end
+        local create = m.CreateFrame
+        m.CreateFrame = function(kind, name, ...)
+            local f = create(kind, name, ...)
+            if type(name) ~= "string" then return f end
+            local hide = f.Hide
+            rawset(f, "Hide", function(self)
+                local was = self:IsShown()
+                hide(self)
+                if was and self.__fire then self:__fire("OnHide") end
+            end)
+            return f
+        end
+    end }
+    inst.W = inst.mocks.LibStub("LibKa0s-Widgets-1.0")
+    if retail() then
+        inst.NS.SetByPath("race.autoShow", false)
+        inst.NS.SetByPath("race.autoShowHud", false)
+    end
+    return inst, inst.NS
+end
+
+-- Run `body(W)` with the fade live, the mode restored whatever happens.
+local function live(inst, body)
+    local W = inst.W
+    W.FadeMode("live")
+    local ok, err = pcall(body, W)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
+end
+
+local function near(a, b) return math.abs((a or -1) - b) < 1e-6 end
+
+-- The three end states for one family. `open()` and `close()` are the addon's own paths, `frame()`
+-- answers the window's frame and `up()` the window's own "is it up".
+local function threeStates(inst, what, open, close, frame, up)
+    live(inst, function(W)
+        open()
+        local f = frame()
+        assertTrue(f:IsShown(), what .. ": shown at once")
+        assertEqual(W.FadeIsFading(f), "in", what .. ": fading in")
+        assertTrue(f:GetAlpha() < 0.01, what .. ": from alpha 0")
+        local rest = W.FaderOf(f):RestingAlpha()
+        W.FadeFinish()
+        assertTrue(near(f:GetAlpha(), rest), what .. ": at its resting alpha after the fade-in")
+        close()
+        assertTrue(f:IsShown(), what .. ": still drawn while it fades out")
+        assertFalse(up(), what .. ": logically hidden from the start of the fade-out")
+        assertEqual(W.FadeIsFading(f), "out", what .. ": fading out")
+        W.FadeStep(0.1)
+        assertTrue(f:GetAlpha() < rest and f:GetAlpha() > 0, what .. ": half way down")
+        -- A show during the fade-out turns it back: the frame never hides.
+        open()
+        assertTrue(f:IsShown() and up(), what .. ": reversed, up again")
+        assertEqual(W.FadeIsFading(f), "in", what .. ": fading back in from where it stood")
+        W.FadeFinish()
+        assertTrue(f:IsShown() and near(f:GetAlpha(), rest), what .. ": reversed to its resting alpha")
+        close()
+        W.FadeFinish()
+        assertFalse(f:IsShown(), what .. ": hidden once the fade-out ends")
+        assertFalse(up(), what .. ": and down")
+        assertTrue(near(f:GetAlpha(), rest), what .. ": its resting alpha back on the hidden frame")
+    end)
+end
+
+-- ── the Window tab ─────────────────────────────────────────────────────────────────────────────
+
+-- red under: no Window rows (General's three tabs only) or the rows under another path.
+test("fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05", function()
+    local _, NS = fresh()
+    local want = { ["general.fade"] = "bool", ["general.fadeIn"] = "number", ["general.fadeOut"] = "number" }
+    local got = {}
+    for _, row in ipairs(NS.SchemaForPage("general")) do
+        if want[row.path] then
+            got[#got + 1] = row.path
+            assertEqual(row.type, want[row.path], row.path)
+            assertEqual(row.group, "Window", row.path .. ": on the Window tab")
+        end
+    end
+    assertEqual(table.concat(got, ","), "general.fade,general.fadeIn,general.fadeOut", "the rows, in order")
+    assertEqual(NS.FindSchemaRow("general.fade").label, "Fade windows and displays")
+    local fin = NS.FindSchemaRow("general.fadeIn")
+    assertEqual(fin.label, "Fade-in duration (s)")
+    assertEqual(fin.min, 0)
+    assertEqual(fin.max, 1)
+    assertEqual(fin.step, 0.05)
+    assertEqual(NS.FindSchemaRow("general.fadeOut").label, "Fade-out duration (s)")
+    assertEqual(NS.GetSetting("general.fade"), true)
+    assertEqual(NS.GetSetting("general.fadeIn"), 0.2)
+    assertEqual(NS.GetSetting("general.fadeOut"), 0.2)
+end)
+
+-- red under: no W.RegisterFade (the library's defaults stand whatever the rows say).
+test("fade: the fader reads the profile's Window rows, a write at once", function()
+    local inst, NS = fresh()
+    local W = inst.W
+    local on, fin, fout = W.FadeConfig("CombatTrail")
+    assertTrue(on == true and near(fin, 0.2) and near(fout, 0.2), "the defaults")
+    NS.SetByPath("general.fadeIn", 0.5)
+    NS.SetByPath("general.fadeOut", 0)
+    NS.SetByPath("general.fade", false)
+    on, fin, fout = W.FadeConfig("CombatTrail")
+    assertFalse(on, "off")
+    assertTrue(near(fin, 0.5) and near(fout, 0), "the durations written")
+end)
+
+-- ── the windows ────────────────────────────────────────────────────────────────────────────────
+
+-- red under: Hud.Refresh's plain ui.frame:Show() and hideWindow's ui.frame:Hide(), which never fade.
+test("fade: the DPS HUD fades in, out, and a show during its fade-out turns it back", function()
+    local inst, NS = fresh()
+    threeStates(inst, "HUD", function() NS.Hud.Show() end, function() NS.Hud.Hide() end,
+        function() return NS.Hud.__ui().frame end, function() return NS.Hud.IsShown() and NS.FadeShown(NS.Hud.__ui().frame) end)
+end)
+
+-- red under: a toggle reading the frame's own IsShown (true while it fades out), so its second press
+-- hides it again instead of turning it back (C5).
+test("fade: the HUD's toggle during a fade-out opens it again", function()
+    local inst, NS = fresh()
+    live(inst, function(W)
+        NS.Hud.Show()
+        W.FadeFinish()
+        local f = NS.Hud.__ui().frame
+        NS.Hud.Toggle()
+        assertEqual(W.FadeIsFading(f), "out", "the first press fades it out")
+        NS.Hud.Toggle()
+        assertEqual(W.FadeIsFading(f), "in", "the second turns it back")
+        W.FadeFinish()
+        assertTrue(f:IsShown() and NS.Hud.IsShown(), "up")
+    end)
+end)
+
+-- red under: the OnHide that the fade-out's own Hide reaches taken for the player's close (Escape),
+-- which drops `wanted`, so the HUD stays closed when General visibility lets it back.
+test("fade: the HUD hidden by General visibility comes back once it allows; the fade's Hide is not a close", function()
+    local inst, NS = fresh()
+    live(inst, function(W)
+        NS.Hud.Show()
+        W.FadeFinish()
+        local f = NS.Hud.__ui().frame
+        NS.SetByPath("general.visibility", "never")
+        W.FadeFinish()
+        assertFalse(f:IsShown(), "hidden by visibility")
+        NS.SetByPath("general.visibility", "always")
+        W.FadeFinish()
+        assertTrue(f:IsShown(), "back: still wanted")
+    end)
+end)
+
+-- red under: Escape (a plain Hide by the close stack) mid-fade-in not counted as the player's close.
+test("fade: Escape during the HUD's fade-in is still the player's close", function()
+    local inst, NS = fresh()
+    live(inst, function()
+        NS.Hud.Show()
+        NS.Hud.__ui().frame:Hide()   -- the close stack
+        assertFalse(NS.Hud.IsShown(), "closed by the player")
+    end)
+end)
+
+-- red under: Results.Refresh's plain ui.frame:Show() and hideWindow's ui.frame:Hide().
+test("fade: the Results window fades in, out, and turns back", function()
+    local inst, NS = fresh()
+    threeStates(inst, "Results", function() NS.Results.Show() end, function() NS.Results.Hide() end,
+        function() return NS.Results.__ui().frame end, function() return NS.Results.IsShown() and NS.FadeShown(NS.Results.__ui().frame) end)
+end)
+
+-- The Combat Sequence detached by the drawer's own mark (the log open, the HUD up).
+local function detachLog(NS)
+    NS.Hud.Show()
+    NS.HudLog.SetShown(true)
+    local d = NS.HudLog.__ui().detach
+    d:GetScript("OnClick")(d, "LeftButton")
+end
+
+-- red under: LW.Refresh's plain Show and hideWindow's plain Hide.
+test("fade: the detached Combat Sequence fades in, out, and turns back", function()
+    local inst, NS = fresh()
+    detachLog(NS)
+    NS.HudLog.SetShown(false)
+    threeStates(inst, "Combat Sequence", function() NS.HudLog.SetShown(true) end, function() NS.HudLog.SetShown(false) end,
+        function() return NS.LogWindow.__ui().frame end, function() return NS.LogWindow.Visible() end)
+end)
+
+-- red under: the fade-out's own Hide taken for Escape, which writes sequence.drawer.shown false.
+test("fade: the Combat Sequence hidden by General visibility keeps the log open", function()
+    local inst, NS = fresh()
+    detachLog(NS)
+    live(inst, function(W)
+        W.FadeFinish()
+        NS.SetByPath("general.visibility", "never")
+        W.FadeFinish()
+        assertFalse(NS.LogWindow.__ui().frame:IsShown(), "hidden by visibility")
+        assertTrue(NS.GetSetting("sequence.drawer.shown") == true, "the log still open")
+        NS.SetByPath("general.visibility", "always")
+        W.FadeFinish()
+        assertTrue(NS.LogWindow.__ui().frame:IsShown(), "back")
+    end)
+end)
+
+-- red under: RW.Refresh's plain Show and hideWindow's plain Hide. Retail: WoW Forever has no Race window.
+test("fade: the Race window fades in, out, and turns back (Retail)", function()
+    if not retail() then return end
+    local inst, NS = fresh()
+    NS.Hud.Show()
+    threeStates(inst, "Race window", function() NS.RaceWindow.Show() end, function() NS.RaceWindow.Hide() end,
+        function() return NS.RaceWindow.__ui().frame end, function() return NS.RaceWindow.Visible() end)
+end)
+
+-- ── the Results window's companions ─────────────────────────────────────────────────────────────
+
+local NOW = os.time()
+local n = 0
+local function rec(NS, id, dps)
+    n = n + 1
+    local me = NS.Identity.Who()
+    local who = { name = me.name, realm = me.realm, client = me.client, class = me.class or "HUNTER",
+                  specID = me.specID, specName = me.specName, ilvl = 721.4 }
+    local ident = { content = "raid", targetName = "Vorasius", encounterID = 3176, encounterName = "Vorasius",
+                    instanceName = "The Voidspire", difficultyID = 15, difficultyName = "Heroic", isBoss = true }
+    return {
+        schema = 1, id = id, t = NOW - n * 60, duration = 60, status = "final",
+        who = who, identity = ident, boardKey = NS.Identity.BoardKey(ident),
+        damage = { merged = dps * 60, player = dps * 60 }, dps = dps, meterDps = dps,
+        build = "120105", version = "0.1.0", gearSet = NS.Loadouts.StoreGear({ [1] = "212002:7000" }),
+        spells = NS.CastCodec.EncodeSpells({ { spellID = 34026, total = dps * 60, isPet = false } }),
+    }
+end
+
+local function detailOn(NS)
+    assertTrue(NS.Recorder.Save(rec(NS, "best", 3000)))
+    assertTrue(NS.Recorder.Save(rec(NS, "this", 2000)))
+    NS.Results.ShowFight("this")
+    return NS.Results.__ui().detail
+end
+
+-- red under: each companion's Open with a plain ui.frame:Show() and its Hide with a plain Hide, or
+-- its IsShown reading the frame's own IsShown (true while it fades out).
+for _, c in ipairs({ { "ResultsCompare", "compare" }, { "ResultsGear", "gear view" }, { "ResultsTimeline", "timeline" } }) do
+    test("fade: the " .. c[2] .. " fades in, out, and turns back", function()
+        local inst, NS = fresh()
+        local pane = detailOn(NS)
+        local mod = NS[c[1]]
+        threeStates(inst, c[2], function() mod.Open(pane) end, function() mod.Hide() end,
+            function() return mod.__ui().frame end, function() return mod.IsShown() end)
+        assertFalse(NS.Results.IsCovered(), c[2] .. ": the cover went with it")
+    end)
+end
+
+-- ── the cast lanes (HUD displays, C8: the icons inside them never fade) ─────────────────────────
+
+local function setVis(NS, key, value)
+    NS.db.profile.lanes.player.visibility[key] = value
+    NS.AnnounceSettingsChanged("lanes.player.visibility." .. key, value)
+end
+
+-- red under: LaneRender.ApplyVisibility's plain Show and Hide.
+test("fade: a cast lane fades in, out, and turns back", function()
+    local inst, NS = fresh()
+    local f = NS.LaneRender.Get("player")
+    setVis(NS, "show", "never")   -- the lane starts shown: hidden first, so the case opens it
+    threeStates(inst, "Player lane", function() setVis(NS, "show", "always") end, function() setVis(NS, "show", "never") end,
+        function() return f end, function() return NS.FadeShown(f) end)
+end)
+
+-- red under: ApplyVisibility's bare SetAlpha, which the next fade-in overwrites with the alpha the
+-- fader read when it attached (a display's opacity MUST reach the fader).
+test("fade: a lane fades in to its own opacity", function()
+    local inst, NS = fresh()
+    local f = NS.LaneRender.Get("player")
+    setVis(NS, "alphaOOC", 0.5)
+    live(inst, function(W)
+        setVis(NS, "show", "never")
+        W.FadeFinish()
+        assertFalse(f:IsShown())
+        setVis(NS, "show", "always")
+        W.FadeFinish()
+        assertTrue(near(f:GetAlpha(), 0.5), "out of combat: 0.5, got " .. tostring(f:GetAlpha()))
+    end)
+end)
+
+-- red under: Push reading the lane frame's own IsShown, which takes a cast onto a lane fading out.
+test("fade: a cast on a lane fading out is dropped", function()
+    local inst, NS = fresh()
+    live(inst, function(W)
+        W.FadeFinish()
+        setVis(NS, "show", "never")
+        assertEqual(W.FadeIsFading(NS.LaneRender.Get("player")), "out")
+        NS.LaneRender.Push("player", { texture = 1, spellID = 133, t = 0, interrupted = false })
+        assertEqual(#NS.LaneRender.__icons("player"), 0)
+    end)
+end)
+
+-- A window's opacity set while it is up is the fader's resting alpha: the next fade-in ends at it.
+-- red under: Hud_Appearance.ApplyWindow's, Results applyScale's or LogWindow applyPlacement's bare
+-- SetAlpha, which the next fade-in overwrites with the alpha the fader read when it attached.
+test("fade: the HUD, the Results window and the Combat Sequence fade in to their opacity after a change", function()
+    local inst, NS = fresh()
+    detachLog(NS)
+    NS.Results.Show()
+    live(inst, function(W)
+        W.FadeFinish()
+        local frames = { hud = NS.Hud.__ui().frame, results = NS.Results.__ui().frame,
+                         sequence = NS.LogWindow.__ui().frame }
+        NS.SetByPath("hud.window.alpha", 0.5)
+        NS.SetByPath("sequence.window.alpha", 0.5)
+        NS.SetByPath("general.alpha", 0.8)
+        local want = { hud = 0.4, results = 0.8, sequence = 0.4 }
+        for k, f in pairs(frames) do
+            assertTrue(near(W.FaderOf(f):RestingAlpha(), want[k]), k .. ": resting alpha "
+                .. tostring(want[k]) .. ", got " .. tostring(W.FaderOf(f):RestingAlpha()))
+        end
+        NS.Hud.Hide()
+        NS.Results.Hide()
+        W.FadeFinish()
+        NS.Hud.Show()
+        NS.Results.Show()
+        W.FadeFinish()
+        for k, f in pairs(frames) do
+            if f:IsShown() then
+                assertTrue(near(f:GetAlpha(), want[k]), k .. ": faded in to " .. tostring(want[k])
+                    .. ", got " .. tostring(f:GetAlpha()))
+            end
+        end
+    end)
+end)
+
+-- ── the settings ───────────────────────────────────────────────────────────────────────────────
+
+-- red under: the fader not reading `general` (a 0 s fade-out or the switch off still fades).
+test("fade: 0 s hides at once, and with the fade off windows show and hide at once", function()
+    local inst, NS = fresh()
+    live(inst, function(W)
+        NS.Results.Show()
+        W.FadeFinish()
+        local f = NS.Results.__ui().frame
+        NS.SetByPath("general.fadeOut", 0)
+        NS.Results.Hide()
+        assertFalse(f:IsShown(), "0 s: hidden in the call")
+        NS.SetByPath("general.fadeOut", 0.2)
+        NS.SetByPath("general.fade", false)
+        NS.Results.Show()
+        assertTrue(f:IsShown() and W.FadeIsFading(f) == nil, "off: shown at once")
+        NS.Results.Hide()
+        assertFalse(f:IsShown(), "off: hidden at once")
+    end)
+end)

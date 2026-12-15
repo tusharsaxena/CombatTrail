@@ -39,7 +39,7 @@ same popup and keeps the slash verb's own rule, so its accept still resets in co
 
 ## General
 
-Tabs: *Master controls*, *Skin*, *Keybindings* (settings/General.lua).
+Tabs: *Master controls*, *Window*, *Skin*, *Keybindings* (settings/General.lua).
 
 ### Master controls
 
@@ -74,6 +74,25 @@ locks them."
 *Debug logging* (`general.debug`) is a developer knob, so it is not one of the tab's extras
 (options-ui-§15): the row stays in the schema, drawn on no tab, and `/ct debug on|off` or
 `/ct set general.debug` sets it.
+
+### Window
+
+The fade (LibKa0s#98; LibKa0s-Options-1.0's `FadeRows` in this addon's words, under `general.`). Every
+window this addon builds (the DPS HUD, the Race window on Retail, the Results window and its compare,
+gear view and timeline, the detached Combat Sequence window) and the two cast lanes fade in when they
+open and out when they close, and so do the library's own windows (the debug console, the copy window,
+the perf panel, the sim step panel). On by default, 0.2 s each way. The sliders run 0 to 1 s in 0.05 s
+steps; 0 shows or hides at once, and while the fade is off both are disabled. Profile-scoped, read at
+every show and hide (core/WidgetsSetup.lua registers `general` with the fader), so no row has a reaction.
+
+| Row | Key |
+|---|---|
+| Fade windows and displays | `general.fade` |
+| Fade-in duration (s) | `general.fadeIn` |
+| Fade-out duration (s) | `general.fadeOut` |
+
+A show during a fade-out turns it back from where it stands, and a toggle reads the window's logical
+state, so a second press while one fades out opens it again. Escape still closes a window at once.
 
 ### Skin
 

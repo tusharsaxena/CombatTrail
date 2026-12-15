@@ -299,6 +299,91 @@ function NS.MakeFold(f, spec)
     return W.Fold(f, spec)
 end
 
+--- A fold's mode marker (WidgetsHeader 6, LK-FOLD; preview-mode, *A minimized window keeps a marker*):
+--- the docked test or sim strip hides with a folded window's body, so while it is folded and `mode()`
+--- answers "test" or "sim" the fold writes the mode's word after the title, TEST or SIM (the words the
+--- toast and the call-out carry, NS.Preview.ModeTag), in the strip's own color from this addon's skin
+--- (amber or cyan). Expanded, the word goes and the strip says it. The window's strip logic calls
+--- fold:RefreshMarker() when its mode moves; every fold lay-out runs it too.
+--- @param mode function  () -> "test" | "sim" | nil: the mode the window's content is in now
+--- @return table  W.Fold's `spec.marker`
+function NS.FoldMarker(mode)
+    return { mode = mode, owner = addonName,
+             word = function(_, kind) return kind == "sim" and NS.L["SIM"] or NS.L["TEST"] end }
+end
+
+-- ── the fade (LibKa0s-Widgets-1.0 WidgetsFade 1, LibKa0s#98; standalone-windows, the fade) ─────────
+-- Every window this addon builds (the DPS HUD, the Race window, the Results window and its three
+-- companions, the detached Combat Sequence) and the two cast lanes fade in on show and out on hide,
+-- through these four calls. The config is General > Window (`general.fade`, `general.fadeIn`,
+-- `general.fadeOut`), registered once here: the library reads it at every show and hide, so a write
+-- or a profile switch needs nothing else, and the library's own windows (the debug console, the copy
+-- window, the perf panel, the sim step panel) follow it too.
+--
+-- A fade-out ends in a real Hide some frames later, and each window's OnHide tells the player's close
+-- (Escape) from the addon's own hide. NS.FadeHide marks the frame first, and the window's OnHide
+-- script asks NS.FadeEnded, which consumes the mark: true is this addon's own hide ending, never the
+-- player's. A toggle and each window's "is it up" read NS.FadeShown, the LOGICAL state, false from the
+-- start of a fade-out, so a second press during one reverses it. Without the library (or a copy older
+-- than v1.134.0) every call is the plain Show, Hide, IsShown and SetAlpha.
+
+if W and type(W.RegisterFade) == "function" then
+    W.RegisterFade(addonName, function()
+        local db = NS.db
+        return db and db.profile and db.profile.general or nil
+    end)
+end
+
+local function fades() return W ~= nil and type(W.FadeShow) == "function" end
+
+--- Show `f` with a fade-in (a show during its fade-out reverses it).
+--- @param f table
+function NS.FadeShow(f)
+    f.__ctFadeOut = nil
+    if fades() then return W.FadeShow(f, addonName) end
+    f:Show()
+    return true
+end
+
+--- Hide `f` with a fade-out (the real Hide after it), marked as this addon's own hide.
+--- @param f table
+function NS.FadeHide(f)
+    if not fades() then
+        f:Hide()
+        return true
+    end
+    if f:IsShown() then f.__ctFadeOut = true end
+    local done = W.FadeHide(f, addonName)
+    if not f:IsShown() then f.__ctFadeOut = nil end   -- ended inside the call (0 s, or instant)
+    return done
+end
+
+--- Whether `f` is up: logically, so false from the start of a fade-out.
+--- @param f table
+--- @return boolean
+function NS.FadeShown(f)
+    if fades() then return W.FadeShown(f) == true end
+    return f:IsShown() == true
+end
+
+--- In a window's OnHide: whether this hide is this addon's own fade-out ending (consumes the mark).
+--- @param f table
+--- @return boolean
+function NS.FadeEnded(f)
+    local own = f.__ctFadeOut == true
+    f.__ctFadeOut = nil
+    return own
+end
+
+--- A window's or a lane's opacity, its resting alpha: the fader's, so the next fade-in ends at it.
+--- @param f table
+--- @param a number
+function NS.FadeAlpha(f, a)
+    local fd = fades() and W.Fader(f, { owner = addonName }) or nil
+    if fd then return fd:SetRestingAlpha(a) end
+    f:SetAlpha(a)
+end
+
 --- Close the shared popup menu behind every dropdown in the process, if one is open. Safe when none
 --- ever opened, and a no-op on a degraded install.
 function NS.CloseMenu()

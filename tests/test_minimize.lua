@@ -308,55 +308,64 @@ test("minimize: the detached Combat Sequence folds; its timer stops, the log sta
     assertEqual(inst.geom.CombatTrailLogWindow.h, NS.LogWindow.WindowHeight())
 end)
 
-test("minimize: a folded window in test mode hides its strip and names the mode in its title", function()
+-- The fold's marker word now (LibKa0s WidgetsHeader 6, FF-3): its text while shown, else nil.
+local function marker(ui)
+    local fold = ui and ui.fold
+    if not (fold and fold:MarkerShown()) then return nil end
+    return fold:Marker():GetText()
+end
+
+-- red under: the hand-built "<title> · TEST" title word the fold's marker replaced (FF-3), which left
+-- the title's own words changed and no marker in the strip's color.
+test("minimize: a folded window in test mode hides its strip and the fold's marker names the mode", function()
     local _, NS = fresh()
     NS.Hud.Show()
     NS.Hud.SetFolded(true)
     NS.ToggleTestMode()
     local ui = NS.Hud.__ui()
     assertTrue(ui.testStrip == nil or not ui.testStrip:IsShown(), "no strip under a folded band")
-    assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 TEST", "the title carries the mode's tag")
+    assertEqual(marker(ui), "TEST", "the fold's marker carries the mode's word")
+    assertEqual(ui.frame.title:GetText(), "Combat Trail", "the title keeps its own words")
     NS.Hud.SetFolded(false)
     assertTrue(ui.testStrip ~= nil and ui.testStrip:IsShown(), "the strip back on expand")
-    assertEqual(ui.frame.title:GetText(), "Combat Trail", "and the title its own words")
+    assertEqual(marker(ui), nil, "and the marker gone")
     NS.ToggleTestMode()
 end)
 
 -- ── the folded mode word (docs/test-sim/2026-12-14 TS-1; preview-mode, *A minimized window keeps a
 -- marker*) ─────────────────────────────────────────────────────────────────────────────────────────
--- Folded, each window hides its strip and its title carries the mode's tag (Preview.ModeTag, the word
--- the toast and the call-out carry): TEST in test mode, SIM in a sim, never the same word for both.
--- red under: the fixed "(sample)" and "· Test" title words, which read no SIM in a sim.
+-- Folded, each window hides its strip and its fold's marker (NS.FoldMarker, LibKa0s WidgetsHeader 6,
+-- FF-3) carries the mode's tag (the word the toast and the call-out carry): TEST in test mode, SIM in
+-- a sim, never the same word for both; the title keeps its own words.
+-- red under: the fixed "(sample)" and "· Test" title words, which read no SIM in a sim; a marker
+-- spec with no `word`, which reads the library's TEST MODE.
 
--- Each folded window's title now: the HUD, the Results window, the detached Combat Sequence and, on
+-- Each folded window's ui now: the HUD, the Results window, the detached Combat Sequence and, on
 -- Retail, the detached Race window.
-local function titles(NS)
-    local out = {
-        hud = NS.Hud.__ui().frame.title:GetText(),
-        results = NS.Results.__ui().frame.title:GetText(),
-        sequence = NS.LogWindow.__ui().frame.title:GetText(),
-    }
-    if NS.RaceWindow and NS.RaceWindow.IsShown() then out.race = NS.RaceWindow.__ui().frame.title:GetText() end
+local function uis(NS)
+    local out = { hud = NS.Hud.__ui(), results = NS.Results.__ui(), sequence = NS.LogWindow.__ui() }
+    if NS.RaceWindow and NS.RaceWindow.IsShown() then out.race = NS.RaceWindow.__ui() end
     return out
 end
 
-local TAGGED = {
-    hud = "Combat Trail \194\183 %s",
-    results = "Combat Trail \226\128\148 Results \194\183 %s",
-    sequence = "Combat Trail \194\183 Combat Sequence \194\183 %s",
-    race = "Race \194\183 %s",
+local OWN = {
+    hud = "Combat Trail",
+    results = "Combat Trail \226\128\148 Results",
+    sequence = "Combat Trail \194\183 Combat Sequence",
+    race = "Race",
 }
 
 local function assertTagged(NS, tag, what)
-    local got = titles(NS)
+    local got = uis(NS)
     for _, k in ipairs({ "hud", "results", "sequence", "race" }) do
         if k ~= "race" or retail() then
-            assertEqual(got[k], TAGGED[k]:format(tag), what .. ": the " .. k .. " title")
+            assertEqual(marker(got[k]), tag, what .. ": the " .. k .. " marker")
+            assertEqual(got[k].frame.title:GetText(), OWN[k], what .. ": the " .. k .. " title's own words")
         end
     end
 end
 
-test("minimize: folded, each window names its mode, TEST in test mode and SIM in a sim", function()
+test("minimize: folded, each window's marker names its mode, TEST in test mode and SIM in a sim", function()
     local inst, NS = fresh()
     detachLog(NS)
     NS.Results.Show()
@@ -383,32 +392,37 @@ test("minimize: folded, each window names its mode, TEST in test mode and SIM in
     NS.Results.Show()
     assertTagged(NS, "SIM", "a sim")
     NS.Preview.Stop()
-    local got = titles(NS)
-    assertEqual(got.hud, "Combat Trail", "off: the HUD's own words")
-    assertEqual(got.sequence, "Combat Trail \194\183 Combat Sequence", "off: the Combat Sequence's own words")
+    local got = uis(NS)
+    assertEqual(marker(got.hud), nil, "off: no marker on the HUD")
+    assertEqual(marker(got.sequence), nil, "off: none on the Combat Sequence")
+    assertEqual(got.hud.frame.title:GetText(), "Combat Trail", "off: the HUD's own words")
 end)
 
 -- With *Show title* off (TS-2; anti-pattern #97, a marker a layout hides): folded, the strip is gone,
--- so the title shows anyway and reads the tag alone; expanded, the strip says it and the title hides
--- again. The Results window has no Show title option.
--- red under: applyWindow's plain SetShown(A.On("hud.window.title")), which hides the folded word.
-test("minimize: folded with Show title off, the title still carries the mode's tag", function()
+-- so the fold's marker shows though the title is hidden (and empty, so the word sits where the title
+-- starts); expanded, the strip says it and the marker goes. The Results window has no Show title option.
+-- red under: a marker parented to the title, which hides with it.
+test("minimize: folded with Show title off, the fold's marker still names the mode", function()
     local inst, NS = fresh()
     assertTrue(NS.SetByPath("hud.window.title", false))
     detachLog(NS)
-    local bands = { hud = NS.Hud.__ui().frame.title, sequence = NS.LogWindow.__ui().frame.title }
+    local wins = { hud = NS.Hud.__ui(), sequence = NS.LogWindow.__ui() }
     if retail() then
         NS.SetRaceWindowShown("show")
         NS.RaceWindow.Detach()
         assertTrue(NS.RaceWindow.SetFolded(true))
-        bands.race = NS.RaceWindow.__ui().frame.title
+        wins.race = NS.RaceWindow.__ui()
     end
     assertTrue(NS.Hud.SetFolded(true) and NS.LogWindow.SetFolded(true))
-    for k, title in pairs(bands) do assertFalse(title:IsShown(), k .. ": no mode, Show title off: hidden") end
+    for k, ui in pairs(wins) do
+        assertFalse(ui.frame.title:IsShown(), k .. ": no mode, Show title off: hidden")
+        assertEqual(marker(ui), nil, k .. ": no mode, no marker")
+    end
     if retail() then NS.Slash:OnSlash("test race") else NS.ToggleTestMode() end
-    for k, title in pairs(bands) do
-        assertTrue(title:IsShown(), k .. ": folded in test mode, the title shows")
-        assertEqual(title:GetText(), "TEST", k .. ": the tag alone")
+    for k, ui in pairs(wins) do
+        assertEqual(marker(ui), "TEST", k .. ": folded in test mode, the marker shows")
+        assertFalse(ui.frame.title:IsShown(), k .. ": the title stays hidden")
+        assertEqual(ui.frame.title:GetText(), "", k .. ": and empty, so the word sits where it starts")
     end
     NS.Preview.Stop()
     assertTrue(NS.Preview.Start({ mode = "sim", scenario = retail() and "race-newbest" or "newbest" }))
@@ -416,15 +430,44 @@ test("minimize: folded with Show title off, the title still carries the mode's t
     inst.mocks.__now = inst.mocks.__now + 1
     inst.mocks.__fireTimers()
     NS.Hud.Refresh()
-    for k, title in pairs(bands) do
-        assertTrue(title:IsShown(), k .. ": folded in a sim, the title shows")
-        assertEqual(title:GetText(), "SIM", k .. ": the tag alone")
-    end
+    for k, ui in pairs(wins) do assertEqual(marker(ui), "SIM", k .. ": folded in a sim, SIM") end
     NS.Hud.SetFolded(false)
     NS.LogWindow.SetFolded(false)
     if retail() then NS.RaceWindow.SetFolded(false) end
-    for k, title in pairs(bands) do assertFalse(title:IsShown(), k .. ": expanded, the strip says it") end
+    for k, ui in pairs(wins) do assertEqual(marker(ui), nil, k .. ": expanded, the strip says it") end
     NS.Preview.Stop()
+end)
+
+-- The marker's paint (WidgetsHeader 6): the strip's own color at full strength from this addon's
+-- skin (`strip.test`, `strip.sim`), amber in test mode and cyan in a sim, so the word reads as the strip
+-- it stands in for.
+-- red under: the hand-built title word, drawn in the title's own color whatever the mode.
+test("minimize: the fold's marker wears the strip's color, amber in test mode and cyan in a sim", function()
+    local inst, NS = fresh()
+    NS.Hud.Show()
+    NS.Hud.SetFolded(true)
+    local ui = NS.Hud.__ui()
+    local Skin = inst.mocks.LibStub("LibKa0s-Skin-1.0")
+    local function painted(token, what)
+        local want = Skin:Token("CombatTrail", token)
+        local r, g, b, a = ui.fold:Marker():GetTextColor()
+        assertTrue(type(want) == "table" and math.abs(r - want[1]) < 1e-6 and math.abs(g - want[2]) < 1e-6
+            and math.abs(b - want[3]) < 1e-6, what .. ": the skin's " .. token)
+        assertEqual(a, 1, what .. ": at full strength")
+    end
+    NS.ToggleTestMode()
+    assertEqual(marker(ui), "TEST")
+    painted("strip.test", "test mode")
+    NS.Preview.Stop()
+    assertTrue(NS.Preview.Start({ mode = "sim", scenario = retail() and "race-newbest" or "newbest" }))
+    assertTrue(NS.Sim.Unpark())
+    inst.mocks.__now = inst.mocks.__now + 1
+    inst.mocks.__fireTimers()
+    NS.Hud.Refresh()
+    assertEqual(marker(ui), "SIM")
+    painted("strip.sim", "a sim")
+    NS.Preview.Stop()
+    assertEqual(marker(ui), nil, "off: no word")
 end)
 
 test("minimize: the Fight Timeline companion carries no minimize mark (ruling D7)", function()
