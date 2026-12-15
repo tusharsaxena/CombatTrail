@@ -1,0 +1,6 @@
+FF review (CombatTrail, independent): PASS_AFTER_FIX
+- test-coverage: windows' resting alpha via the fader (HUD/Results/Combat Sequence) was untested (mutation to bare SetAlpha stayed green); fixed in FF-REV with a test_fade case, counts 2020/2010
+- checked OK: all 8 top-level windows/displays routed (HUD, Race, Results, Compare, Gear, Timeline, detached Combat Sequence, both lanes); per-update panes and pooled icons not faded (C8); toggles and onHide read logical state; no secure frames
+- checked OK: General > Window after Master controls, library labels, defaults on/0.2/0.2, general.* paths, page reset covers it; W.RegisterFade(addonName, profile.general) for library windows
+- checked OK: fold marker (TEST/SIM, skin strip colors) on HUD/Race/Results/Combat Sequence; title suffix only on no-library installs; strip hidden while folded
+- checked OK: libs/ and tests/_kit/ byte-identical to LibKa0s v1.134.0 (a7d4b3a); smoke rows unrun; luacheck 0/0; Retail 2020 pass, Forever 2010 pass; file cap held
