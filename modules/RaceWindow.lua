@@ -380,6 +380,7 @@ local function ensureWindow()
         onFold = function(_, down, changed)
             if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
         end,
+        marker = NS.FoldMarker(function() return ui.stripMode end),   -- folded: TEST or SIM after the title
     })
     debug("race window built")
     return ui
@@ -432,12 +433,13 @@ local function applyStrip()
     local want, down = stripMode(), folded()
     if want == ui.stripMode and down == ui.folded then return end
     ui.stripMode, ui.folded, ui.stamp = want, down, nil
-    local shown = want and not down and stripFor(want) or nil   -- folded: the title carries the word
+    local shown = want and not down and stripFor(want) or nil   -- folded: the fold's marker says it
     for _, which in ipairs({ "test", "sim" }) do
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
     end
-    ui.tagDue = want and not shown   -- folded (or no strip): the title carries the tag (applyWindow)
+    ui.tagDue = want ~= nil and stripFor(want) == nil   -- no library, no strip: the title says it
+    if ui.fold then ui.fold:RefreshMarker() end
 end
 
 -- The window's configured look, once per Appearance stamp: the title bar, the footer, the content's

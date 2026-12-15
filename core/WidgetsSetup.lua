@@ -299,6 +299,19 @@ function NS.MakeFold(f, spec)
     return W.Fold(f, spec)
 end
 
+--- A fold's mode marker (WidgetsHeader 6, LK-FOLD; preview-mode, *A minimized window keeps a marker*):
+--- the docked test or sim strip hides with a folded window's body, so while it is folded and `mode()`
+--- answers "test" or "sim" the fold writes the mode's word after the title, TEST or SIM (the words the
+--- toast and the call-out carry, NS.Preview.ModeTag), in the strip's own color from this addon's skin
+--- (amber or cyan). Expanded, the word goes and the strip says it. The window's strip logic calls
+--- fold:RefreshMarker() when its mode moves; every fold lay-out runs it too.
+--- @param mode function  () -> "test" | "sim" | nil: the mode the window's content is in now
+--- @return table  W.Fold's `spec.marker`
+function NS.FoldMarker(mode)
+    return { mode = mode, owner = addonName,
+             word = function(_, kind) return kind == "sim" and NS.L["SIM"] or NS.L["TEST"] end }
+end
+
 -- ── the fade (LibKa0s-Widgets-1.0 WidgetsFade 1, LibKa0s#98; standalone-windows, the fade) ─────────
 -- Every window this addon builds (the DPS HUD, the Race window, the Results window and its three
 -- companions, the detached Combat Sequence) and the two cast lanes fade in on show and out on hide,

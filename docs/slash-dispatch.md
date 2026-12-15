@@ -118,7 +118,7 @@ every release*: an event the player can meet has a scenario, or this list says w
   standalone-windows, *The minimize mark*), and a sim never writes SavedVariables (preview-mode, *The
   in-game simulator*), so folding stays the player's own act during any scenario, never a step
   (test-sim 2026-12-14 TS-4). The scenario plays on under a fold and the step panel stays; a folded
-  window's title carries the mode's tag, *SIM*; expanding catches up with every line and the card the
+  window's band carries the fold's marker, *SIM* (FF-3); expanding catches up with every line and the card the
   fight reached; and the *Results window* step opens a folded Results window folded. Covered by
   `tests/test_sim.lua`, `tests/test_sim_race.lua` and `tests/test_minimize.lua`, and by SM-CT-M22.
 Both verbs draw one fixed showcase (modules/MockFights.lua, modules/MockRaces.lua), the same on every

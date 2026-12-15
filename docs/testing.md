@@ -77,7 +77,7 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   `test_sim_race.lua`, `test_real_name.lua`, and the strip and fold cases in `test_window_chrome.lua`
   and `test_minimize.lua`) feed the samples through the views' own render paths. Each re-look under
   [`test-sim/`](test-sim/) records which case pins which gap; the 2026-12-14 one pins the folded
-  windows' mode tag (TEST or SIM, with *Show title* off too), `/ct test notree` on WoW Forever, and
+  windows' mode tag (TEST or SIM, with *Show title* off too; the fold's own marker since FF-3), `/ct test notree` on WoW Forever, and
   a sim played under folded windows.
 - `tests/test_fade.lua` is the fade's suite (LibKa0s#98, FF-2): the Window tab's three rows and the
   config the fader reads, then one case per routed family (the DPS HUD, the Results window, the
@@ -96,9 +96,9 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 2018 cases after the fade (LibKa0s#98, FF-2, LibKa0s v1.134.0),
-  plus one declared skip. `KA0S_KIT_CLIENT=forever lua
-  tests/run.lua` runs 2008, without the Retail-only cases. In a
+  listed under the Retail profile: 2019 cases after the fade and the fold's mode marker (LibKa0s#98,
+  FF-2 and FF-3, LibKa0s v1.134.0), plus one declared skip. `KA0S_KIT_CLIENT=forever lua
+  tests/run.lua` runs 2009, without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row

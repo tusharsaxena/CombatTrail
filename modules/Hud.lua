@@ -601,8 +601,8 @@ local function applyLock()
 end
 
 -- The strip a sample fight wears: the sim's while a sim runs, else test mode's; nil before it is
--- built or with no Widgets library (the title then says it). Born hidden, and docked by the library
--- under the title bar (always shown, ruling D3): the HUD is a window
+-- built or with no Widgets library. Folded, the fold's marker says it (Hud_Chrome.BuildFold). Born
+-- hidden, and docked by the library under the title bar (always shown, ruling D3): the HUD is a window
 -- (preview-mode, *Where the strip sits*), and the content moves down by the strip's BodyOffset.
 local STRIP_TEXT = { test = "Test mode: sample data. Nothing here is saved.",
                      sim = "Sim: a made-up fight, not your data. /ct sim ends it." }
@@ -625,12 +625,13 @@ local function applyStrip()
     local want, down = cur and cur.sample and P and P.Mode() or nil, Hud.IsFolded()
     if want == ui.stripMode and down == ui.folded then return end
     ui.stripMode, ui.folded, ui.stamp = want, down, nil
-    local shown = want and not down and stripFor(want) or nil   -- folded: the title carries the word
+    local shown = want and not down and stripFor(want) or nil   -- folded: the fold's marker says it
     for _, which in ipairs({ "test", "sim" }) do
         local strip = ui[which .. "Strip"]
         if strip then strip:SetShown(strip == shown) end
     end
-    ui.tagDue = want and not shown   -- folded (or no strip): the title carries the tag (applyWindow)
+    ui.tagDue = want ~= nil and stripFor(want) == nil   -- no library, no strip: the title says it
+    if ui.fold then ui.fold:RefreshMarker() end
 end
 
 -- The window's configured look (modules/Hud_Appearance.lua), once per Appearance stamp: the title

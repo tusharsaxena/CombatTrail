@@ -485,7 +485,7 @@ end)
 
 -- The same with the windows folded (test-sim 2026-12-14 TS-7; the Sim document's H4): the fold is a
 -- stored profile key the player set, and no step writes or expands it. The Results window step opens
--- a folded window folded, its band tagged SIM (TS-1).
+-- a folded window folded, its fold's marker reading SIM (TS-1; FF-3, LibKa0s WidgetsHeader 6).
 -- red under: any step that expands a window or writes a fold key.
 test("sim: a whole session with the HUD, the Results window and the Combat Sequence folded leaves CombatTrailDB byte for byte, and the Results step opens the window folded", function()
     local NS, M = fresh()
@@ -503,8 +503,10 @@ test("sim: a whole session with the HUD, the Results window and the Combat Seque
     assertEqual(NS.Sim.Diagnose().phase, "results", "the session played to its end")
     assertTrue(NS.Results.IsShown(), "the Results window step opened the window")
     assertTrue(NS.Results.IsFolded(), "folded, as the player left it")
-    assertEqual(NS.Results.__ui().frame.title:GetText(), "Combat Trail \226\128\148 Results \194\183 SIM",
-        "its band tagged SIM")
+    local fold = NS.Results.__ui().fold
+    assertTrue(fold:MarkerShown(), "its band marked")
+    assertEqual(fold:Marker():GetText(), "SIM", "the fold's marker reads SIM")
+    assertEqual(NS.Results.__ui().frame.title:GetText(), "Combat Trail \226\128\148 Results", "the title its own words")
     assertTrue(NS.Hud.IsFolded() and NS.LogWindow.IsFolded(), "the HUD and the Combat Sequence still folded")
     NS.RunSimVerb("stop")
     NS.Preview.Stop()

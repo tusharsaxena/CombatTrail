@@ -102,10 +102,11 @@ function Preview.Mode() return Preview.active and mode or nil end
 --- @return string
 function Preview.ModeTag() return mode == "sim" and Preview.active and L["SIM"] or L["TEST"] end
 
---- A window's title: while the mode's word is due on it (a mode on and no strip showing, so folded
---- or with no Widgets library) `tagged`, the window's "<title> · %s" key, carrying the mode's tag,
---- else its own words `plain` (test-sim 2026-12-14 TS-1; preview-mode, *A minimized window keeps a
---- marker*: TEST in test mode, SIM in a sim, the toast's and the call-out's own words).
+--- A window's title: while the mode's word is due on it (a mode on and no strip to show it, which is
+--- an install with no Widgets library) `tagged`, the window's "<title> · %s" key, carrying the mode's
+--- tag, else its own words `plain` (test-sim 2026-12-14 TS-1; preview-mode: TEST in test mode, SIM in
+--- a sim, the toast's and the call-out's own words). A FOLDED window says it through its fold's marker
+--- (NS.FoldMarker, LibKa0s WidgetsHeader 6; FF-3), never through its title.
 --- @param plain string
 --- @param tagged string
 --- @param due boolean|nil
@@ -116,16 +117,17 @@ end
 
 --- A window's title written with its shown state, for a window with a *Show title* option (the DPS
 --- HUD's `hud.window.title`, which the Race window and the detached Combat Sequence share): off hides
---- the words, but while the mode's word is due the title shows anyway and reads the tag alone, so a
---- folded window is never left with no marker (test-sim 2026-12-14 TS-2; preview-mode, the marker in
---- every layout; anti-pattern #97).
+--- the words and empties them, so a folded window's mode marker, anchored after the title, sits where
+--- the title starts (TS-2; preview-mode, the marker in every layout; anti-pattern #97); while the
+--- mode's word is due (no library) the title shows anyway and reads the tag alone.
 --- @param title table  the title FontString
 --- @param plain string
 --- @param tagged string
 --- @param due boolean|nil
 --- @param showTitle boolean|nil
 function Preview.WriteTitle(title, plain, tagged, due, showTitle)
-    title:SetText(due and not showTitle and Preview.ModeTag() or Preview.TitleText(plain, tagged, due))
+    local words = showTitle and Preview.TitleText(plain, tagged, due) or ""
+    title:SetText(due and not showTitle and Preview.ModeTag() or words)
     title:SetShown((showTitle or due) and true or false)
 end
 

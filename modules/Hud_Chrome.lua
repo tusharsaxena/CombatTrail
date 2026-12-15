@@ -69,7 +69,9 @@ end
 -- window at NS.FoldHeight (`resize = false`: the shell keeps its own geometry, so `hud.width`,
 -- `hud.bars` and the drawer's rows, the grip's split, are never written and come back on expand). The
 -- mark's face turns only when the state changed (a profile change too), never on a lay that moved
--- nothing (Multi Meters' lesson: no repaint per pass).
+-- nothing (Multi Meters' lesson: no repaint per pass). Folded in test mode or a sim, the fold's marker
+-- writes TEST or SIM after the title (NS.FoldMarker, LibKa0s WidgetsHeader 6), the mode the shell's
+-- strip logic last chose (`ui.stripMode`).
 --- @param ui table
 --- @param f table
 --- @param gripShown function  whether the grip may show expanded (the lock)
@@ -82,6 +84,7 @@ function Chrome.BuildFold(ui, f, gripShown)
         onFold = function(_, down, changed)
             if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
         end,
+        marker = NS.FoldMarker(function() return ui.stripMode end),
     })
 end
 

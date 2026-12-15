@@ -347,6 +347,7 @@ local function ensureWindow()
         onFold = function(_, down, changed)
             if changed and ui.minimize and ui.minimize.SetMinimized then ui.minimize:SetMinimized(down) end
         end,
+        marker = NS.FoldMarker(function() return ui.stripMode end),   -- folded: TEST or SIM after the title
     })
     return ui
 end
@@ -543,11 +544,12 @@ local function applyStrip()
         local strip = ui[m .. "Strip"]
         if strip then strip:SetShown(m == want and not down) end
     end
-    -- Folded (or with no strip to show) the title carries the mode's tag (preview-mode; TS-1, TS-2):
-    -- applyWindow writes it, laid out again below whenever the mode or the fold moves.
-    ui.tagDue = want and (down or not own) and true or false
+    -- Folded, the fold's marker carries the mode's word (NS.FoldMarker; preview-mode, TS-1, TS-2); with no
+    -- library there is no strip, and the title carries it (applyWindow).
+    ui.tagDue = want ~= nil and not own
     if ui.stripMode == want and ui.folded == down then return end
     ui.stripMode, ui.folded, ui.stamp = want, down, nil
+    if ui.fold then ui.fold:RefreshMarker() end
     if windowShown() then
         applyWindow()
         layout()
