@@ -85,14 +85,28 @@ test("window chrome: the DPS HUD's footer is W.Footer, the content FOOTER.HEIGHT
     assertEqual(point(ui.content, "BOTTOMRIGHT")[5], PAD, "and gives its height back to the content")
 end)
 
+-- The footer follows the grip itself (LibKa0s Widgets 33, R8B-GRIP): the grip is the footer's
+-- (`foot.grip`), and its right line's inset reads the grip's shown state, which the library sets from
+-- the lock (Core 22 `isLocked`).
+local function rightInset(foot)
+    local p = foot.right.__points and foot.right.__points[1]
+    return p and p[4]
+end
+
 test("window chrome: the HUD footer's right line clears the grip while the grip shows", function()
     local inst, _, Hud = H.fresh()
     Hud.Show()
     local ui = Hud.__ui()
-    assertEqual(ui.foot.__grip, true, "unlocked: the grip shows, the right line clears it")
+    assertTrue(ui.foot.grip == ui.frame.resizeGrip, "the footer holds the window's grip")
+    local open = rightInset(ui.foot)
+    assertTrue(open ~= nil, "the right line is anchored")
     inst.NS.SetByPath("general.locked", true)
     Hud.Refresh()
-    assertTrue(ui.foot.__grip ~= true, "locked: no grip, the right line on the footer's padding")
+    local shut = rightInset(ui.foot)
+    assertTrue(shut > open, "locked: no grip, the right line on the footer's padding (" .. tostring(open) .. " -> " .. tostring(shut) .. ")")
+    inst.NS.SetByPath("general.locked", false)
+    Hud.Refresh()
+    assertEqual(rightInset(ui.foot), open, "unlocked: the right line clears the grip again")
 end)
 
 test("window chrome: the Results footer is W.Footer with the grip's corner, the body over it", function()

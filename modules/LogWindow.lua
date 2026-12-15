@@ -335,13 +335,12 @@ local function ensureWindow()
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, LW.FRAME_NAME) end
     NS.Sizing.MakeResizable(f, {
         minWidth = LW.MIN_WIDTH, minHeight = LW.MinHeight(),
-        canResize = function() return not locked end,
+        isLocked = function() return locked end, foot = ui.foot,
         size = function(w, h) trackSize(w, h) end, layout = function() layout() end,
         redraw = function() redraw() end, done = function(w, h) resized(w, h) end,
     })
     ui.fold = NS.MakeFold(f, {
-        host = ui, body = ui.content, grip = f.resizeGrip, resize = false,
-        gripShown = function() return not locked end,
+        host = ui, body = ui.content, grip = f.resizeGrip, resize = false,   -- the grip keeps its own lock
         get = function() return setting("sequence.window.folded") == true end,
         set = function(_, down) write("sequence.window.folded", down and true or false) end,
         onFold = function(_, down, changed)
@@ -381,15 +380,12 @@ local function applyPlacement()
     NS.FadeAlpha(f, clamp(Secrets.PlainNumber(setting("sequence.window.alpha")) or 1, 0.1, 1) * NS.Master.Alpha())
 end
 
--- The grip shown while unlocked, and its bounds: with `fill` off, the width alone (the height is the
--- rows'); else both, from the least size.
+-- The grip re-read against the lock (the library shows it unlocked and expanded, and the footer's right
+-- line follows it: modules/Sizing.lua), and its bounds: with `fill` off, the width alone (the height is
+-- the rows'); else both, from the least size.
 local function applyGrip()
     local f = ui.frame
-    if f.resizeGrip then f.resizeGrip:SetShown(not locked and not ui.folded) end
-    if ui.footGrip ~= not locked then
-        ui.footGrip = not locked
-        if ui.foot.SetGrip then ui.foot:SetGrip(not locked) end
-    end
+    NS.Sizing.SyncGrip(f)
     if type(f.SetResizeBounds) ~= "function" then return end
     if not fill() then
         local h = LW.WindowHeight()

@@ -31,6 +31,7 @@ owner runs them; an agent never marks a row passed. Every check names its client
 | (not run yet) | 2.0.0, branch `feat/2026-12-13-issue-batch` (LibKa0s v1.133.0, RV133-CT: the debug console's minimize mark, SM-CT-L11; MIN-CT, WowAddonStandards#31: every titled window folds through the stock minimize mark, SM-CT-MN1 to SM-CT-MN9; amended SM-CT-H17, R17, R27 and RM95; TB-CT, owner ruling D3: the title bar can no longer be hidden, SM-CT-S22; amended SM-CT-H8, M11, RM49, RM50 and RM94) | |
 | (not run yet) | 2.0.0, branch `feat/2026-12-14-test-sim` (test and sim mode re-look 2026-12-14, `docs/test-sim/2026-12-14/`: the folded windows' mode tag, amended SM-CT-MN8; the tag with *Show title* off, SM-CT-M20; `/ct test notree`, SM-CT-M21; folding during a sim, SM-CT-M22; the Race window folded under a sample race, SM-CT-M23) | |
 | (not run yet) | 2.0.0, branch `feat/2026-12-15-fade-fold-marker` (LibKa0s v1.134.0, standard v2.133.0; FF-2, LibKa0s#98: General > Window and every window and lane fading, SM-CT-FD1 to SM-CT-FD12; FF-3: the fold's own mode marker, SM-CT-MN10, amended SM-CT-MN8, M20, M22 and M23) | |
+| (not run yet) | 2.0.0, branch `feat/2026-12-16-owner-feedback-r8b` (LibKa0s v1.135.0, standard v2.134.0; R8B-GRIP, owner ruling 2026-12-16: a locked window hides its resize grip, SM-CT-GL1 to SM-CT-GL4) | |
 | (not run yet) | 0.1.0, branch `feat/2026-11-13-callout` (the center call-out: SM-CT-RM12, RM14, RM31, RM77 to RM92; the showcase and the samples' alerts: SM-CT-M6, M7; WoW Forever's live Pet figure: SM-CT-P8, SM-CT-H15; the sim window beside the Race window: SM-CT-M4; the Forever Multi-Shot ID: SM-CT-M5; LibKa0s v1.102.0's call-out look and the one tab with no sample line: SM-CT-RM82, RM84, RM85, RM91, RM92) | |
 
 ## How to run it
@@ -338,6 +339,20 @@ Window (FF-2, Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, c
 | SM-CT-FD10 | Both | General → Window: untick *Fade windows and displays*; open and close the HUD, the Results window, the debug console (`/ct debug`), the perf panel (`/ct perf`) and the sim step window (`/ct sim`); tick it again and repeat | Unticked, every one of them shows and hides at once. Ticked, all of them fade, the library's windows included |
 | SM-CT-FD11 | Both | General visibility *Only out of combat* with the HUD and the detached Combat Sequence up; pull a dummy, then leave combat | At the pull both fade out; after combat both fade back in by themselves (they were never closed): the Combat Sequence is still open, not turned off |
 | SM-CT-FD12 | Both | Set fade-in to 0.5 on one profile and leave the default on another; switch between them (Profiles page) and open the HUD on each | Each profile fades at its own speed, with no `/reload` |
+
+### The locked grip (owner ruling 2026-12-16)
+
+A locked window hides its resize grip, and its corner does not resize (R8B-GRIP, Ka0sAddonsCommonTasks
+`docs/2026-12-15-OWNER_FEEDBACK_ROUND8/plan-data/grip-brief.md`; LibKa0s v1.135.0 Core 22, standard v2.134.0).
+The three lockable resizable windows hand their lock to the library's grip; the Results window and the Fight
+Timeline have no lock and keep their grips. Branch `feat/2026-12-16-owner-feedback-r8b`. Every row is written unrun.
+
+| ID | Client | Check | Expect |
+|---|---|---|---|
+| SM-CT-GL1 | Both | `/ct hud show`, unlocked; `/ct lock`, then press and drag the HUD's bottom-right corner; `/ct unlock`; lock again with the title bar's lock mark, fold the HUD with its minimize mark and expand it; then `/ct hud hide`, `/ct unlock`, `/ct lock`, `/ct hud show` | Locked, the grip is gone and the corner does not resize; the footer's right line moves into the corner the grip left. Unlocked, the grip is back and the right line clears it again. Folded and expanded while locked, the grip stays hidden. Locked while the HUD was closed, it opens with no grip. No Lua error |
+| SM-CT-GL2 | Both | Detach the Combat Sequence (`/ct sequence detach`), unlocked; tick Combat Sequence > Detached window > *Lock the window*, then press and drag its corner; untick it; then General > Master controls > *Lock frame* on and off; lock it, fold it with its minimize mark and expand it; then `/ct sequence` off, unlock and lock again, `/ct sequence` on | Locked by either row, the grip is gone and the corner does not resize; unlocked, it is back. Folded and expanded while locked, the grip stays hidden. Locked while closed, it opens with no grip. No Lua error |
+| SM-CT-GL3 | Retail | Race mode on: `/ct race show`, attached on the right, unlocked; `/ct lock` and press its corner; `/ct unlock`; detach it, lock with the launcher's Locked toggle, fold it with its minimize mark and expand it; then `/ct race hide`, unlock, lock, `/ct race show`; switch to another profile that is unlocked and back (Profiles page) | Locked, attached or detached, the Race window's grip is gone and the corner does not resize; unlocked, it is back. Folded and expanded while locked, it stays hidden. Locked while closed, it opens with no grip. The other profile, unlocked, shows the grip; back on the locked one it hides. No Lua error |
+| SM-CT-GL4 | Both | `/ct results` with the frames locked (`/ct lock`); drag its corner; open a fight's Timeline and drag its corner; then hover General > Master controls > *Lock frame* | The Results window and the Timeline keep their grips while locked and still resize (they have no lock). *Lock frame*'s tooltip opens "Stop the frame being dragged or resized." and goes on "It leaves the lanes alone: ..." |
 
 ## 5. Results
 

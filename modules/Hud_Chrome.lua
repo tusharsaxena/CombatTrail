@@ -72,13 +72,13 @@ end
 -- nothing (Multi Meters' lesson: no repaint per pass). Folded in test mode or a sim, the fold's marker
 -- writes TEST or SIM after the title (NS.FoldMarker, LibKa0s WidgetsHeader 6), the mode the shell's
 -- strip logic last chose (`ui.stripMode`).
+-- No `gripShown`: the grip carries the lock itself (`isLocked`, LibKa0s Core 22), so the fold keeps
+-- it hidden on expand while locked (WidgetsHeader 7).
 --- @param ui table
 --- @param f table
---- @param gripShown function  whether the grip may show expanded (the lock)
-function Chrome.BuildFold(ui, f, gripShown)
+function Chrome.BuildFold(ui, f)
     ui.fold = NS.MakeFold(f, {
         host = ui, body = ui.content, grip = f.resizeGrip, resize = false,
-        gripShown = function() return gripShown() end,
         get = function() return NS.GetSetting("hud.window.folded") == true end,
         set = function(_, down) NS.SetByPath("hud.window.folded", down and true or false) end,
         onFold = function(_, down, changed)

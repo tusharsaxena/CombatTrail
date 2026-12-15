@@ -15,7 +15,13 @@ local addonName, NS = ...
 --   redraw()     the full layout
 --   done(w, h)   once when the grip is released, after redraw: persist the size (and anything else a
 --                finished resize owes)
---   canResize()  optional, the grip's gate
+--   canResize()  optional, the grip's gate for a reason other than the lock
+--   isLocked()   optional, the window's lock (LibKa0s Core 22, the owner's ruling of 2026-12-16): the
+--                library hides the grip while it answers true, refuses its press, keeps it hidden on a
+--                fold's expand and re-reads it on the window's show; the window calls Sizing.SyncGrip
+--                from every lock change
+--   foot         optional, the window's footer (NS.MakeFooter): its right line clears the grip's corner
+--                while the grip shows and gives the corner back while it is hidden
 -- While the grip is held a size change runs `layout`, at most once a frame: GetTime() names the frame,
 -- and a second change in the same frame waits for one NS.NextFrame (a handle the stand-down cancels). The release runs `redraw` once,
 -- then `done`; so does a hide while the grip is held, which no mouse-up follows. A size change the
@@ -53,12 +59,15 @@ local function whileDragging(s, opts)
     end) then return cheap(s, opts) end
 end
 
--- The grip's own mouse-down and mouse-up, hooked after the library's: a left press the gate allows
--- starts a drag, any release ends one (the library has already run `released` by then).
-local function hookGrip(grip, frame, s, canResize)
+-- The grip's own mouse-down and mouse-up, hooked after the library's: a left press the lock and the
+-- gate allow starts a drag (the library asks both in that order), any release ends one (the library
+-- has already run `released` by then).
+local function hookGrip(grip, frame, s, opts)
     if type(grip) ~= "table" or type(grip.HookScript) ~= "function" then return end
+    local isLocked, canResize = opts.isLocked, opts.canResize
     grip:HookScript("OnMouseDown", function(_, button)
         if button ~= nil and button ~= "LeftButton" then return end
+        if isLocked and isLocked(frame) then return end
         if canResize and not canResize(frame) then return end
         s.dragging, s.pending, s.stamp = true, false, nil
     end)
@@ -79,13 +88,26 @@ local function hookHide(frame, s, opts)
     end)
 end
 
+-- The footer's right line follows the grip (LibKa0s Widgets 33): the footer is told it holds a grip
+-- (SetGrip, once) and which (`foot.grip`), so its layout clears the corner only while the grip shows;
+-- the grip's show and hide re-lay it (the client fires both on the library's Sync).
+local function followGrip(foot, grip)
+    if type(foot.SetGrip) == "function" then foot:SetGrip(true) end
+    foot.grip = grip
+    if type(foot.Relayout) ~= "function" or type(grip.HookScript) ~= "function" then return end
+    grip:HookScript("OnShow", function() foot:Relayout() end)
+    grip:HookScript("OnHide", function() foot:Relayout() end)
+    foot:Relayout()
+end
+
 --- Make `frame` resizable from the library's grip, laid out cheaply while the grip is dragged and in
 --- full once when it is released. Answers the grip (nil with no library, as NS.MakeResizable does).
 --- @param frame table
---- @param opts table  { minWidth, minHeight, size(w, h), layout(), redraw(), done(w, h), canResize()? }
+--- @param opts table  { minWidth, minHeight, size(w, h), layout(), redraw(), done(w, h), canResize()?,
+---                     isLocked()?, foot? }
 --- @return table|nil grip
 function Sizing.MakeResizable(frame, opts)
-    local s = { dragging = false, pending = false }
+    local s = { dragging = false, pending = false, foot = opts.foot }
     states[frame] = s
     local function changed(w, h)
         s.w, s.h = w, h
@@ -102,11 +124,24 @@ function Sizing.MakeResizable(frame, opts)
     -- library's own windows.
     local grip = NS.MakeResizable and NS.MakeResizable(frame, {
         minWidth = opts.minWidth, minHeight = opts.minHeight, canResize = opts.canResize,
-        onResize = changed, onResizeStop = released, owner = addonName,
+        isLocked = opts.isLocked, onResize = changed, onResizeStop = released, owner = addonName,
     }) or nil
-    hookGrip(grip, frame, s, opts.canResize)
+    hookGrip(grip, frame, s, opts)
     if grip then hookHide(frame, s, opts) end
+    if grip and opts.foot then followGrip(opts.foot, grip) end
     return grip
+end
+
+--- Re-read the window's lock now (its lock reaction calls it: the Lock frame row, `/ct lock`, the
+--- launcher's Locked, a profile switch, Reset all): the library shows or hides the grip, and the
+--- footer's right line follows. Feature-detected: under an older Core that wins LibStub the grip has
+--- no Sync and stays as built (its press still refused by the lock).
+--- @param frame table
+function Sizing.SyncGrip(frame)
+    local grip = frame and frame.resizeGrip
+    if grip and type(grip.Sync) == "function" then grip:Sync() end
+    local s = states[frame]
+    if s and s.foot and type(s.foot.Relayout) == "function" then s.foot:Relayout() end
 end
 
 --- Whether `frame`'s grip is being dragged now.
