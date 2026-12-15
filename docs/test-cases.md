@@ -1931,7 +1931,7 @@ Total.
 - minimize: the fold's marker wears the strip's color, amber in test mode and cyan in a sim
 - minimize: the Fight Timeline companion carries no minimize mark (ruling D7)
 
-### test_fade.lua (17)
+### test_fade.lua (18)
 
 - fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
 - fade: the fader reads the profile's Window rows, a write at once
@@ -1949,6 +1949,7 @@ Total.
 - fade: a cast lane fades in, out, and turns back
 - fade: a lane fades in to its own opacity
 - fade: a cast on a lane fading out is dropped
+- fade: the HUD, the Results window and the Combat Sequence fade in to their opacity after a change
 - fade: 0 s hides at once, and with the fade off windows show and hide at once
 
 ### test_master.lua (8)
@@ -2437,7 +2438,7 @@ Total.
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 14 |
 | test_minimize.lua | 19 |
-| test_fade.lua | 17 |
+| test_fade.lua | 18 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2465,4 +2466,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2019** |
+| **Total** | **2020** |

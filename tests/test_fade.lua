@@ -315,6 +315,40 @@ test("fade: a cast on a lane fading out is dropped", function()
     end)
 end)
 
+-- A window's opacity set while it is up is the fader's resting alpha: the next fade-in ends at it.
+-- red under: Hud_Appearance.ApplyWindow's, Results applyScale's or LogWindow applyPlacement's bare
+-- SetAlpha, which the next fade-in overwrites with the alpha the fader read when it attached.
+test("fade: the HUD, the Results window and the Combat Sequence fade in to their opacity after a change", function()
+    local inst, NS = fresh()
+    detachLog(NS)
+    NS.Results.Show()
+    live(inst, function(W)
+        W.FadeFinish()
+        local frames = { hud = NS.Hud.__ui().frame, results = NS.Results.__ui().frame,
+                         sequence = NS.LogWindow.__ui().frame }
+        NS.SetByPath("hud.window.alpha", 0.5)
+        NS.SetByPath("sequence.window.alpha", 0.5)
+        NS.SetByPath("general.alpha", 0.8)
+        local want = { hud = 0.4, results = 0.8, sequence = 0.4 }
+        for k, f in pairs(frames) do
+            assertTrue(near(W.FaderOf(f):RestingAlpha(), want[k]), k .. ": resting alpha "
+                .. tostring(want[k]) .. ", got " .. tostring(W.FaderOf(f):RestingAlpha()))
+        end
+        NS.Hud.Hide()
+        NS.Results.Hide()
+        W.FadeFinish()
+        NS.Hud.Show()
+        NS.Results.Show()
+        W.FadeFinish()
+        for k, f in pairs(frames) do
+            if f:IsShown() then
+                assertTrue(near(f:GetAlpha(), want[k]), k .. ": faded in to " .. tostring(want[k])
+                    .. ", got " .. tostring(f:GetAlpha()))
+            end
+        end
+    end)
+end)
+
 -- ── the settings ───────────────────────────────────────────────────────────────────────────────
 
 -- red under: the fader not reading `general` (a 0 s fade-out or the switch off still fades).
