@@ -250,6 +250,12 @@ function NS.TestRace(word)
     return NS.Preview.TestRace(word)
 end
 
+--- `/ct test notree` (WoW Forever, test-sim 2026-12-14 TS-3): test mode's fight read with no talent tree.
+function NS.TestNoTree()
+    if refused() then return false end
+    return NS.Preview.TestNoTree()
+end
+
 --- Whether Sim mode reads on: the sim's step window shown or a sim running (modules/Sim.lua).
 function NS.IsSimMode()
     return NS.Sim.IsOn()

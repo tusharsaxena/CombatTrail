@@ -41,6 +41,11 @@ local _, NS = ...
 -- Race window's idle body on the sample's dummy board, its best and Top races the sample history's. With Race mode off
 -- the race word is refused with one line (the switch stops new races; a sample race is one).
 --
+-- NO TALENT TREE (WoW Forever, test-sim 2026-12-14 TS-3). `/ct test notree` holds test mode's own
+-- sample fight with its `who` read with no talent tree (MockFights.Character's noTree), as a low-level
+-- character's is: the HUD's footer names the sample hunter alone (CT-REV), and since the board key
+-- moves with the spec the pace bar reads as on a first fight. In test mode the word switches in place.
+--
 -- THE ALERTS (callout plan row C6, owner 2026-11-14). Plain `/ct test` stays the HUD's alone. The
 -- race word's result, a new best over the sample history, also shows the call-out's NEW_BEST
 -- (Countdown.SampleSay of Countdown.ResultWord, a real race's rule). Its running body is a still frame
@@ -79,6 +84,7 @@ local resultsOpened   -- the Results window was opened by the preview (closed ag
 local dataset         -- the sample history the Results window reads meanwhile
 local still           -- test mode's held sample: { fight, plan }
 local raceWord        -- the sample race's held state word, while test mode holds one
+local noTree          -- test mode's held fight is read with no talent tree (`/ct test notree`)
 local queued          -- the next argument-less Start's options (Preview.Queue)
 local laneTimer, laneAt, laneZero
 
@@ -95,6 +101,33 @@ function Preview.Mode() return Preview.active and mode or nil end
 --- carry a strip (preview-mode, the toast and call-out bullet): SIM in a simulation, TEST otherwise.
 --- @return string
 function Preview.ModeTag() return mode == "sim" and Preview.active and L["SIM"] or L["TEST"] end
+
+--- A window's title: while the mode's word is due on it (a mode on and no strip showing, so folded
+--- or with no Widgets library) `tagged`, the window's "<title> · %s" key, carrying the mode's tag,
+--- else its own words `plain` (test-sim 2026-12-14 TS-1; preview-mode, *A minimized window keeps a
+--- marker*: TEST in test mode, SIM in a sim, the toast's and the call-out's own words).
+--- @param plain string
+--- @param tagged string
+--- @param due boolean|nil
+--- @return string
+function Preview.TitleText(plain, tagged, due)
+    return due and tagged:format(Preview.ModeTag()) or plain
+end
+
+--- A window's title written with its shown state, for a window with a *Show title* option (the DPS
+--- HUD's `hud.window.title`, which the Race window and the detached Combat Sequence share): off hides
+--- the words, but while the mode's word is due the title shows anyway and reads the tag alone, so a
+--- folded window is never left with no marker (test-sim 2026-12-14 TS-2; preview-mode, the marker in
+--- every layout; anti-pattern #97).
+--- @param title table  the title FontString
+--- @param plain string
+--- @param tagged string
+--- @param due boolean|nil
+--- @param showTitle boolean|nil
+function Preview.WriteTitle(title, plain, tagged, due, showTitle)
+    title:SetText(due and not showTitle and Preview.ModeTag() or Preview.TitleText(plain, tagged, due))
+    title:SetShown((showTitle or due) and true or false)
+end
 
 --- The sample history the Results window reads while the preview is on (nil when off).
 function Preview.Dataset() return Preview.active and dataset or nil end
@@ -248,7 +281,8 @@ end
 local function holdFight()
     local at = Preview.STILL_AT + NS.MockFights.FIRST_HIT
     holdLive(NS.MockFights.Sample({ id = "test", board = Preview.BOARD, length = Preview.TEST_LENGTH,
-                                    factor = Preview.TEST_FACTOR, cut = { at - Preview.LANE_BACK, at } }, dataset),
+                                    factor = Preview.TEST_FACTOR, cut = { at - Preview.LANE_BACK, at },
+                                    noTree = noTree }, dataset),
              Preview.STILL_AT)
 end
 
@@ -298,7 +332,7 @@ end
 local function stopTest()
     stopLanes()
     if still then NS.Slices.Forget(still.fight.id) end
-    still = nil
+    still, noTree = nil, nil
     if raceWord then
         raceWord = nil
         NS.RaceSample.Clear()
@@ -366,6 +400,7 @@ end
 local function enter(opts)
     if mode == "sim" then return NS.Sim.Enter(opts.scenario) end
     if opts.race and NS.RaceSample then return startRaceTest(opts.race) end
+    noTree = opts.noTree == true or nil
     startTest()
 end
 
@@ -408,7 +443,7 @@ function Preview.Start(opts)
     clearLanes()
     enter(opts)
     repaintPanel()
-    debug("%s on (%s)", mode, tostring(mode == "sim" and NS.Sim.Scenario() or raceWord or "held"))
+    debug("%s on (%s)", mode, tostring(mode == "sim" and NS.Sim.Scenario() or raceWord or noTree and "notree" or "held"))
     return true
 end
 
@@ -428,10 +463,8 @@ end
 --- The sample race's held state word while test mode holds one, else nil.
 function Preview.RaceState() return Preview.Mode() == "test" and raceWord or nil end
 
---- Test mode's sample race switched to `word` in place (test mode only).
---- @return boolean switched
-function Preview.SetRace(word)
-    if Preview.Mode() ~= "test" or not isRaceWord(word) or not NS.RaceSample then return false end
+-- Test mode's held views let go in place, before a state word holds another (SetRace, TestNoTree).
+local function releaseHeld()
     stopTest()
     endAlerts()
     Preview.EndSequence()
@@ -439,6 +472,13 @@ function Preview.SetRace(word)
     clearLanes()
     dataset = NS.MockFights.Dataset()
     NS.ResultsSource.Use(dataset)
+end
+
+--- Test mode's sample race switched to `word` in place (test mode only).
+--- @return boolean switched
+function Preview.SetRace(word)
+    if Preview.Mode() ~= "test" or not isRaceWord(word) or not NS.RaceSample then return false end
+    releaseHeld()
     startRaceTest(word)
     debug("test race %s", word)
     return true
@@ -465,6 +505,26 @@ function Preview.TestRace(word)
     NS.SetByPath("general.testMode", true)
     queued = nil
     return Preview.RaceState() == word
+end
+
+--- `/ct test notree` (WoW Forever; test-sim 2026-12-14 TS-3): test mode's held fight read with no
+--- talent tree, as a low-level character's is (CT-REV), so the HUD's footer names the sample hunter
+--- alone. Through the Test mode row so the box follows; in test mode it switches the held fight in
+--- place. Absent on Retail, where every character has a spec.
+--- @return boolean held
+function Preview.TestNoTree()
+    if not NS.Compat.ForClient({ "forever" }) then return false end
+    if Preview.Mode() == "test" then
+        releaseHeld()
+        noTree = true
+        holdFight()
+        debug("test notree")
+        return true
+    end
+    Preview.Queue({ mode = "test", noTree = true })
+    NS.SetByPath("general.testMode", true)
+    queued = nil
+    return noTree == true
 end
 
 -- Give the windows back: the store to the Results window, each window let go if the preview opened
@@ -511,7 +571,9 @@ end
 function Preview.Diagnose()
     local sim = NS.Sim and NS.Sim.Diagnose() or {}
     local phase = "none"
-    if Preview.active then phase = mode == "sim" and sim.phase or (raceWord and "race " .. raceWord) or "held" end
+    if Preview.active then
+        phase = mode == "sim" and sim.phase or (raceWord and "race " .. raceWord) or (noTree and "notree") or "held"
+    end
     return { active = Preview.active, mode = Preview.Mode() or "none", phase = phase,
              scenario = Preview.active and mode == "sim" and sim.scenario or "none",
              ticking = sim.ticking == true or laneTimer ~= nil }

@@ -512,6 +512,47 @@ test("sim race: the Race window's show and hide never show a hidden sim window, 
     NS.Preview.Stop()
 end)
 
+-- ── the Race window's fold under a race scenario (test-sim 2026-12-14 TS-6; standalone-windows, *The
+-- minimize mark*, ruling D2 and D4) ───────────────────────────────────────────────────────────────
+-- Attached, the Race window folds with the HUD; detached, with its own mark. Either way the race plays
+-- on under the fold to its read, the band carries the sim's tag, and expanding shows the result card.
+-- red under: a race beat that stops while folded, or the attached window ignoring the HUD's fold in a
+-- sample race.
+test("sim race: race-newbest plays to its result card under a folded HUD with the Race window attached, and under a folded detached Race window", function()
+    if forever() then return end
+    for _, detached in ipairs({ false, true }) do
+        local what = detached and "detached" or "attached"
+        local S = fresh()
+        local NS, RW = S.NS, S.NS.RaceWindow
+        local t0 = sim(S, "race-newbest")
+        local ui = RW.__ui()
+        if detached then
+            RW.Detach()
+            assertTrue(RW.SetFolded(true), "detached: its own mark folds it")
+        else
+            assertTrue(RW.IsAttached(), "attached by default")
+            assertTrue(NS.Hud.SetFolded(true), "attached: the HUD folds")
+        end
+        assertTrue(RW.IsFolded(), what .. ": folded")
+        assertFalse(ui.content:IsShown(), what .. ": its body hidden")
+        assertEqual(ui.frame.title:GetText(), "Race \194\183 SIM", what .. ": the band carries the sim's tag")
+        local readAt = NS.MockRaces.LENGTH + math.max(3.1, 4.2) + NS.RaceScoring.QUIET_BEFORE_READ
+        playTo(S, t0, readAt + 0.1)
+        assertTrue(RW.IsFolded(), what .. ": still folded at the read")
+        local record = NS.ResultsSource.Get("sim-race-newbest")
+        assertTrue(record ~= nil and record.race.status == "complete", what .. ": the race read under the fold")
+        if detached then RW.SetFolded(false) else NS.Hud.SetFolded(false) end
+        assertFalse(RW.IsFolded(), what .. ": expanded")
+        assertTrue(ui.content:IsShown(), what .. ": the body back")
+        assertEqual(current(S), "result", what .. ": the result card")
+        assertEqual(ui.frame.title:GetText(), "Race", what .. ": the strip says it, the title its own words")
+        playTo(S, t0, readAt + NS.SimRace.RESULT_HOLD + 0.3)
+        assertEqual(NS.Sim.Diagnose().phase, "results", what .. ": the scenario played to its end")
+        untouched(S)
+        NS.Preview.Stop()
+    end
+end)
+
 test("sim race: WoW Forever has no race scenario", function()
     if not forever() then return end
     local NS = T.load().NS

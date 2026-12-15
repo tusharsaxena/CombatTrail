@@ -59,7 +59,7 @@ this page must agree with it (`tests/test_docs.lua` checks that every verb is he
 | `sequence` | `show`, `hide`, `toggle` or nothing (toggles), `detach`, `dock`: the Combat Sequence in its home, the DPS HUD's drawer or its own standalone window (`sequence.drawer.shown`, `sequence.home`, each a Combat Sequence page row written through `NS.SetByPath`); `/ct log` reaches it through the descriptor's `aliases` (`log = "sequence"`), and help lists `sequence` alone; opening it docked opens the HUD too; `pin` and `unpin` went with the attached state (owner feedback item 11); any other word prints the usage | no | `HudLog.OnVerb` |
 | `lock` | none | no | writes `general.locked` true; `NS.ApplyLocked`: the DPS HUD and the windows, never the lanes (owner feedback item 15) |
 | `unlock` | none | no | writes `general.locked` false; the HUD's and the windows' drag. The lanes stay as they are |
-| `test` | none; on Retail `race [idle\|armed\|running\|result]` (test mode holding a sample race in that state, running when none; Race mode off refuses it in one line) | no | `NS.ToggleTestMode`; `NS.TestRace` (modules/Preview.lua) |
+| `test` | none; on Retail `race [idle\|armed\|running\|result]` (test mode holding a sample race in that state, running when none; Race mode off refuses it in one line); on WoW Forever `notree` (test mode's sample fight read with no talent tree, so the DPS HUD's footer names the sample hunter alone and the pace bar reads as on a first fight; in test mode it switches the held fight in place; test-sim 2026-12-14 TS-3). Each word is absent on the other client, where `test` ignores it | no | `NS.ToggleTestMode`; `NS.TestRace`, `NS.TestNoTree` (modules/Preview.lua) |
 | `sim` | nothing (the step panel), `start scenario`, a scenario, or `stop` | no | `NS.RunSimVerb` (modules/Sim.lua, the library's sim grammar) |
 | `purge` | none | no | `Retention.OnVerb` |
 | `probe` | nothing, `start`, `stop` | no | `Probe.OnVerb` |
@@ -112,6 +112,15 @@ every release*: an event the player can meet has a scenario, or this list says w
 - *On Retail, the call-out's CANCELED and TIME_UP, and a race restart.* Deferred (TS-10): a
   `race-canceled` and a `race-restart` scenario cost more than the rare state they would show, and
   TIME_UP needs a race that never reads, which a sample may not reach.
+- *Folding or expanding a window* (the minimize mark on the DPS HUD, the Race window, the Results
+  window and the detached Combat Sequence). The fold is a stored profile key
+  (`hud.window.folded`, `raceWindow.folded`, `results.window.folded`, `sequence.window.folded`;
+  standalone-windows, *The minimize mark*), and a sim never writes SavedVariables (preview-mode, *The
+  in-game simulator*), so folding stays the player's own act during any scenario, never a step
+  (test-sim 2026-12-14 TS-4). The scenario plays on under a fold and the step panel stays; a folded
+  window's title carries the mode's tag, *SIM*; expanding catches up with every line and the card the
+  fight reached; and the *Results window* step opens a folded Results window folded. Covered by
+  `tests/test_sim.lua`, `tests/test_sim_race.lua` and `tests/test_minimize.lua`, and by SM-CT-M22.
 Both verbs draw one fixed showcase (modules/MockFights.lua, modules/MockRaces.lua), the same on every
 character, and the alerts a scenario earns (callout plan row C6). Bare `/ct test` stays the HUD's,
 the lanes' and the Results window's alone: no toast, no call-out. `/ct test race result` adds the

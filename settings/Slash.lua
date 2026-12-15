@@ -15,6 +15,7 @@ local doResults, doHud, doLock, doLanes, doTest, doSim, doPurge, doProbe, doLane
 -- Race mode's verb is Retail's (clients-§4): declared on its triple, which the library gates, and
 -- gated the same way on the library-absent stub and NS.RunVerb below.
 local RETAIL = { "retail" }
+local FOREVER = { "forever" }
 
 --- Whether a COMMANDS triple is a verb on this client: none declared serves both.
 local function onClient(entry)
@@ -70,7 +71,7 @@ NS.COMMANDS = {
                                                                    feature(function() doLock(false) end) },
     { "test",        NS.Compat.ForClient(RETAIL)
                          and L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"]
-                         or L["Test mode: sample data in the lanes, the HUD and the Results window"],
+                         or L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test notree holds a fight read with no talent tree"],
                                                                    feature(function(rest) doTest(rest) end) },
     { "sim",         L["Sim mode: a made-up fight played in real time"],
                                                                    feature(function(rest) doSim(rest) end) },
@@ -311,9 +312,12 @@ end
 
 --- `test`: test mode on or off, through the Master controls' row. On Retail `test race [state]` holds
 --- a sample race (Race mode, plan Task E1); the word is absent on WoW Forever, where `test` ignores it.
+--- On WoW Forever `test notree` holds the fight read with no talent tree (test-sim 2026-12-14 TS-3);
+--- the word is absent on Retail, where `test` ignores it the same way.
 function doTest(rest)
     local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(%S*)")
     if word:lower() == "race" and NS.Compat.ForClient(RETAIL) then return NS.TestRace(more) end
+    if word:lower() == "notree" and NS.Compat.ForClient(FOREVER) then return NS.TestNoTree() end
     NS.ToggleTestMode()
 end
 

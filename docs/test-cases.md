@@ -1892,7 +1892,7 @@ Total.
 - tooltip growth: the item hovers follow GameTooltip by the hovered element after placing it
 - tooltip guard: the addon's own code names no cursor or corner anchor
 
-### test_window_chrome.lua (13)
+### test_window_chrome.lua (14)
 
 - window chrome: the footer height is the library's FOOTER.HEIGHT, 24
 - window chrome: the DPS HUD's footer is W.Footer, the content FOOTER.HEIGHT + 8 above the bottom
@@ -1904,11 +1904,12 @@ Total.
 - window chrome: the Results strip sits under the title bar, above the tabs, which move down
 - window chrome: the Race window's test strip docks under its title bar for the sample race, the body below it
 - window chrome: a sim race-* scenario docks the Race window's sim strip, never the test strip
+- window chrome: the detached Combat Sequence's strips stay under the title bar with a stale Show title bar off
 - window chrome: with no library the footers are the bare stand-in, FOOTER_HEIGHT (24) tall
 - window chrome: with no library the HUD and Results titles carry the test word, no strip
 - window chrome: with no library the Race window's title carries the sample word, no strip
 
-### test_minimize.lua (16)
+### test_minimize.lua (18)
 
 - minimize characterization: the DPS HUD shows its body, footer and grip at its one static height
 - minimize characterization: the Results window shows its tabs, body, footer and grip at its saved size
@@ -1925,6 +1926,8 @@ Total.
 - minimize: the Results view arrow's tooltips say Hide and Show the detail, never fold
 - minimize: the detached Combat Sequence folds; its timer stops, the log stays open and its size is kept
 - minimize: a folded window in test mode hides its strip and names the mode in its title
+- minimize: folded, each window names its mode, TEST in test mode and SIM in a sim
+- minimize: folded with Show title off, the title still carries the mode's tag
 - minimize: the Fight Timeline companion carries no minimize mark (ruling D7)
 
 ### test_master.lua (8)
@@ -1990,7 +1993,7 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (21)
+### test_preview.lua (22)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -2001,6 +2004,7 @@ Total.
 - preview: one sample note is at the note limit
 - preview: the sample history spans the client's content kinds (clients-§4)
 - preview: a sample fight is the same each time, and its parts agree
+- preview: on WoW Forever, /ct test notree holds a fight read with no talent tree, and the footer names the hunter alone
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
 - preview: the first-run skin picker closed with no choice leaves the client's default skin
 - preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
@@ -2014,7 +2018,7 @@ Total.
 - preview: test mode puts a strip on each free lane, and the sim its cyan one; a docked lane carries none
 - preview: the detached Combat Sequence window carries the test strip, and the sim's in a sim
 
-### test_sim.lua (21)
+### test_sim.lua (23)
 
 - sim newbest ends with New best chip
 - sim short ends Not saved
@@ -2031,14 +2035,16 @@ Total.
 - sim: the session's own start (Sim.Open without arm) shows the step window
 - sim: the window's own Start, a typed start after a close and a restart show the step window
 - sim: the fight plays a sample Combat Sequence as it goes, and its end leaves the real ring alone
+- sim: a fight played under a folded HUD and Combat Sequence window catches up on expand
 - sim: the idle window's show and hide each repaint the settings once
 - sim: the window's shown edge comes from the descriptor's panel.onShown, not a wrapped ShowPanel
 - sim: refused in test mode, in an instance and in a group; test mode refused during a sim
 - sim: the seam wraps every Compat member: Unwrapped() is empty after load
 - sim: a whole newbest session leaves CombatTrailDB byte for byte as it was
+- sim: a whole session with the HUD, the Results window and the Combat Sequence folded leaves CombatTrailDB byte for byte, and the Results step opens the window folded
 - sim: the stand-down stops a running session with reason standDown
 
-### test_race_preview.lua (9)
+### test_race_preview.lua (10)
 
 - race preview: /ct test race holds the sample race running on the Race window and the HUD
 - race preview: each state word holds its body, and in test mode switches it in place
@@ -2048,9 +2054,10 @@ Total.
 - race preview: a start during a real race is refused
 - race preview: the sample card's acts never touch the real race
 - race preview: the sample history holds races beside the fights, every status, kind and length
+- race preview: each held state word draws under a folded Race window, its title tagged TEST
 - race preview: on WoW Forever there is no sample race, no race word and no race in the history
 
-### test_sim_race.lua (16)
+### test_sim_race.lua (17)
 
 - sim race: race-newbest arms, races on its clock, buzzes, reads after the quiet; nothing on the bus
 - sim race: the running body's Current and Checkpoints come from the sample's plan, never the meter
@@ -2067,6 +2074,7 @@ Total.
 - sim race: attached LEFT the Race window is left of the HUD, so the sim window docks beside the HUD
 - sim race: attached TOP or BOTTOM the sim window docks beside the frame reaching further right
 - sim race: the Race window's show and hide never show a hidden sim window, nor move a dragged one
+- sim race: race-newbest plays to its result card under a folded HUD with the Race window attached, and under a folded detached Race window
 - sim race: WoW Forever has no race scenario
 
 ### test_showcase.lua (19)
@@ -2096,10 +2104,11 @@ Total.
 - sample names: the matcher sees the convention's names and nothing else
 - sample names: no Sample*/Mock* name lives outside tests/ (LibKa0s#104)
 
-### test_real_name.lua (4)
+### test_real_name.lua (5)
 
 - real name: the check sees the live DPS HUD's footer, which names the player
 - real name: test mode draws no real name in any view, the Test toast included
+- real name: test mode's notree state draws no real name (WoW Forever)
 - real name: test mode's sample race draws no real name in any state (Retail)
 - real name: every sim scenario draws no real name, through its card and the Results window
 
@@ -2405,20 +2414,20 @@ Total.
 | test_bar_textures.lua | 18 |
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
-| test_window_chrome.lua | 13 |
-| test_minimize.lua | 16 |
+| test_window_chrome.lua | 14 |
+| test_minimize.lua | 18 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 18 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 21 |
-| test_sim.lua | 21 |
-| test_race_preview.lua | 9 |
-| test_sim_race.lua | 16 |
+| test_preview.lua | 22 |
+| test_sim.lua | 23 |
+| test_race_preview.lua | 10 |
+| test_sim_race.lua | 17 |
 | test_showcase.lua | 19 |
 | test_sample_names.lua | 2 |
-| test_real_name.lua | 4 |
+| test_real_name.lua | 5 |
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
 | test_skin_surfaces.lua | 5 |
@@ -2434,4 +2443,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1992** |
+| **Total** | **2001** |

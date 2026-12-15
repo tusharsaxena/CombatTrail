@@ -255,14 +255,21 @@ MockFights.HISTORY = HISTORY
 -- ── who ─────────────────────────────────────────────────────────────────────────────────────────
 
 --- A made-up hunter as a record's `who` carries it ("me", the main one, or "alt"), on the sample
---- realm and the player's client.
+--- realm and the player's client. `noTree`: the same person read with no talent tree (no specID,
+--- specName, specIcon or trees), as a low-level WoW Forever character is (`/ct test notree`, test-sim
+--- 2026-12-14 TS-3; CT-REV).
 --- @param key string|nil
+--- @param noTree boolean|nil
 --- @return table who
-function MockFights.Character(key)
+function MockFights.Character(key, noTree)
     local c = CHARS[key] or CHARS.me
-    return { name = c.name, realm = MockFights.REALM, client = NS.Compat.ClientKey(), class = "HUNTER",
-             level = CLIENT.level, specID = CLIENT.specID, specName = CLIENT.specName and L[CLIENT.specName],
-             specIcon = CLIENT.specIcon, trees = CLIENT.trees, ilvl = c.ilvl, petName = c.pet, petFamily = "Wolf" }
+    local who = { name = c.name, realm = MockFights.REALM, client = NS.Compat.ClientKey(), class = "HUNTER",
+                  level = CLIENT.level, ilvl = c.ilvl, petName = c.pet, petFamily = "Wolf" }
+    if not noTree then
+        who.specID, who.specName = CLIENT.specID, CLIENT.specName and L[CLIENT.specName]
+        who.specIcon, who.trees = CLIENT.specIcon, CLIENT.trees
+    end
+    return who
 end
 
 --- The identity a fight against board `key` (a key or a board table) resolves to (modules/Identity.lua's
@@ -722,11 +729,11 @@ end
 --- A sample fight against `data` (the sample history) on board `o.board`: its DPS set `o.factor`
 --- against the main hunter's best there (a board with none fights at the main hunter's best DPS of
 --- the history's first row).
---- @param o table  { id, board, length, factor?, cut? (Plan's) }
+--- @param o table  { id, board, length, factor?, cut? (Plan's), noTree? (Character's) }
 --- @param data table  MockFights.Dataset's
 --- @return table sample  { fight, plan, who, ident, best|nil, dps }
 function MockFights.Sample(o, data)
-    local who = MockFights.Character("me")
+    local who = MockFights.Character("me", o.noTree)
     local ident = MockFights.Identity(o.board) or MockFights.Identity("vorasius")
     local probe = { who = who, boardKey = NS.Identity.BoardKey(ident), identity = ident, status = "final" }
     local key = NS.Bests.Key(probe)
