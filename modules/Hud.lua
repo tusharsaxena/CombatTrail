@@ -353,8 +353,9 @@ end
 
 -- ── the window ──────────────────────────────────────────────────────────────────────────────────
 
+-- Logically (NS.FadeShown): false from the start of a fade-out, so a show during one turns it back.
 local function windowShown()
-    return ui ~= nil and ui.frame:IsShown() == true
+    return ui ~= nil and NS.FadeShown(ui.frame)
 end
 
 -- Through the schema's reader, which walks a row's path without allocating: the docked log reads the
@@ -575,7 +576,7 @@ local function ensureWindow()
     applyRace()
     ui.content = CreateFrame("Frame", nil, f)
     NS.ApplySkin(f)
-    f:SetScript("OnHide", function() onHide() end)
+    f:SetScript("OnHide", function() if not NS.FadeEnded(f) then onHide() end end)   -- the fade's own Hide is no close
     hookPointer(f)
     -- Escape closes it with the standard close stack (standalone-windows).
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, Hud.FRAME_NAME) end
@@ -838,7 +839,7 @@ end
 local function hideWindow()
     if windowShown() then
         hiding = true
-        ui.frame:Hide()
+        NS.FadeHide(ui.frame)
         hiding = false
     end
 end
@@ -855,7 +856,7 @@ end
 -- The frame went away by Escape or the close control: the player closed it. A frame still shown in
 -- its own right was hidden with its parent (the interface hidden, a cinematic), which is not.
 function onHide()
-    if hiding or (ui and ui.frame:IsShown()) then return end
+    if hiding or (ui and NS.FadeShown(ui.frame)) then return end
     if wanted then closes = closes + 1 end
     wanted, byPlayer, pinned, hovering, dummyShown, raceShown, pullShown = false, false, false, false, false, false, false
     cancelFade()
@@ -895,7 +896,7 @@ function Hud.Refresh()
     render()
     applyRace()
     applyGrip()   -- after the strip is placed: its height is in the bounds
-    if not windowShown() then ui.frame:Show() end
+    if not windowShown() then NS.FadeShow(ui.frame) end
     -- A stored point off the top edge (arriving with a profile): moved onto it once the window is
     -- placed and sized (a no-op while it already sits on the edge).
     normalizeAnchor(false)
@@ -1398,7 +1399,7 @@ end
 -- The close control (not Escape: the Race window hides with the HUD, still wanted, W29).
 function Act.close()
     closing = true
-    if windowShown() then ui.frame:Hide() end
+    if windowShown() then NS.FadeHide(ui.frame) end
     if wanted then onHide() end
     closing = false
 end

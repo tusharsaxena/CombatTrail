@@ -1,5 +1,6 @@
 local addonName, NS = ...
--- settings/General.lua — the General page: `Master controls` first (options-ui-§15), then `Skin` (the
+-- settings/General.lua — the General page: `Master controls` first (options-ui-§15), then `Window`
+-- (the fade, LibKa0s#98), then `Skin` (the
 -- library's tab, key `Appearance`, with the global font scale under it, skinning-§3), and `Keybindings`
 -- last (options-ui-§20, its rows NS.BINDINGS, core/LauncherSetup.lua's); and the landing page's
 -- spec, NS.LANDING (options-ui-§5).
@@ -146,6 +147,28 @@ for _, row in ipairs(masterRows) do
 end
 NS.RegisterSchemaRows(masterRows)
 
+-- ── Window ── (LibKa0s#98, options-ui: the Window tab after Master controls, before Skin) the fade:
+-- every window this addon builds and the two cast lanes fade in on show and out on hide, as do the
+-- library's own windows (core/WidgetsSetup.lua registers `general` with the fader). The library's
+-- three rows (Options FadeRows) under `general.`, in this addon's words; registered here, so the tab
+-- takes its place between Master controls and the Skin tab. The fader reads them at every show and
+-- hide, so no row needs a reaction.
+NS.WINDOW_GROUP = L["Window"]
+NS.RegisterSchemaRows(H.FadeRows and H.FadeRows({
+    base = "general", page = PAGE, group = NS.WINDOW_GROUP,
+    strings = {
+        TAB = NS.WINDOW_GROUP,
+        FADE = L["Fade windows and displays"],
+        FADE_TIP = NS.Compat.ForClient({ "retail" })
+            and L["Fade the DPS HUD, the Race window, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."]
+            or L["Fade the DPS HUD, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."],
+        FADE_IN = L["Fade-in duration (s)"],
+        FADE_IN_TIP = L["How long a window or a lane takes to fade in, in seconds. 0 shows it at once."],
+        FADE_OUT = L["Fade-out duration (s)"],
+        FADE_OUT_TIP = L["How long a window or a lane takes to fade out, in seconds. 0 hides it at once."],
+    },
+}) or {})
+
 -- ── Skin ── (skinning-§2/§3, core/SkinSetup.lua) the skin this addon wears, per profile. The tab is
 -- the library's O.AppearanceTab, under its own label and key, which draws every `skin.*` row below
 -- itself (its choice grids, the Scope's check boxes, the Font and texture dropdowns), so each carries
@@ -243,7 +266,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset (options-ui-§13). Defaults never reaches a key: the game keeps them, not the
         -- profile (options-ui-§20).
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls and the skin."]
+        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls, the window fade and the skin."]
             .. " " .. H.KEYBINDS_UNCHANGED,
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

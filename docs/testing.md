@@ -79,6 +79,14 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   [`test-sim/`](test-sim/) records which case pins which gap; the 2026-12-14 one pins the folded
   windows' mode tag (TEST or SIM, with *Show title* off too), `/ct test notree` on WoW Forever, and
   a sim played under folded windows.
+- `tests/test_fade.lua` is the fade's suite (LibKa0s#98, FF-2): the Window tab's three rows and the
+  config the fader reads, then one case per routed family (the DPS HUD, the Results window, the
+  detached Combat Sequence, the Race window on Retail, the compare, gear view and timeline, a cast
+  lane) with the fade switched to `live` and stepped (`W.FadeStep`, `W.FadeFinish`): shown at its
+  resting alpha, hidden only once the fade-out ends, and a show during a fade-out turning it back.
+  Its named frames fire OnHide on a Hide, as the client does (the kit's do not), so the cases that
+  tell the fade's own Hide from Escape's run as they would in game. Every other suite runs the fade
+  instant (kit revision 76) and asserts end states unchanged.
 - `tests/test_flow_report.lua` opens every tab of every settings page with a recording
   `geterrorhandler` installed. It fails if the flow engine reports a row with no subgroup that draws
   under the previous subsection's heading (LibKa0s OptionsFlow minor 4, options-ui-§7). The kit's
@@ -88,9 +96,9 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 2001 cases after the test and sim mode re-look of 2026-12-14
-  (`test-sim/2026-12-14/`, LibKa0s v1.133.0), plus one declared skip. `KA0S_KIT_CLIENT=forever lua
-  tests/run.lua` runs 1991, without the Retail-only cases. In a
+  listed under the Retail profile: 2018 cases after the fade (LibKa0s#98, FF-2, LibKa0s v1.134.0),
+  plus one declared skip. `KA0S_KIT_CLIENT=forever lua
+  tests/run.lua` runs 2008, without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row

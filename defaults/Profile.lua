@@ -143,6 +143,12 @@ NS.defaults = {
             locked      = false,
             lanesLocked = false,
             hudInCombat = true,
+            -- General > Window (LibKa0s#98, the library's FadeRows): every window and the cast lanes
+            -- fade in on show and out on hide, on and 0.2 s each way by default (0 is no fade);
+            -- core/WidgetsSetup.lua registers this table with the fader. Additive keys: no schema step.
+            fade        = true,
+            fadeIn      = 0.2,
+            fadeOut     = 0.2,
         },
         -- The Player and Pet lanes, one block per lane (spec §4). The Pet lane docks under the Player
         -- lane by default (the mockup), with its own colors and a smaller icon.

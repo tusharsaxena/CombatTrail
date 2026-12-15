@@ -202,6 +202,8 @@ local SUITES = {
     "test_window_chrome",
     -- The minimize mark and the fold (WowAddonStandards#31, MIN-CT).
     "test_minimize",
+    -- The fade (LibKa0s#98, FF-2): General > Window and every window and lane through the fader.
+    "test_fade",
     "test_master",
     "test_usage_edit",
     "test_usage_buffs",

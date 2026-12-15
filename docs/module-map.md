@@ -47,7 +47,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `core/Secrets.lua` | The only file that inspects a value that may be secret |
 | `core/Bus.lua` | Every message name, declared once, and the record of the bus receivers |
 | `core/PoolSetup.lua` | `NS.Pool`, the widget pool the lanes, the HUD and the Results window use |
-| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), from LibKa0s-Widgets |
+| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), the fold (`NS.MakeFold`) and the fade seam every window and lane shows and hides through (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.FadeEnded`, `NS.FadeAlpha`; `general.fade*` registered with the fader, LibKa0s#98), from LibKa0s-Widgets |
 | `core/ToastSetup.lua` | `NS.NewToast`, the alert-toast shell from LibKa0s-Toast, and its degraded stub |
 | `core/CalloutSetup.lua` | `NS.NewCallout`, the center-screen call-out from LibKa0s-Callout, its degraded stub and the shipped voice packs |
 | `core/ChartsSetup.lua` | `NS.Charts` (LibKa0s-Charts) and `NS.ChartsHost()`, the Results window's look for the Insights charts |
@@ -64,7 +64,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `defaults/BuffSeeds.lua` | The buffs the Used column lists, the Well Fed auras and the Food & Drink subclass, per client, derived by `tools/seeds/seeds.py` |
 | `modules/LaneCasts.lua` | The lanes' cast capture: one `LANE_PUSH` per shown cast, dedupe and interrupt marks |
 | `modules/LaneLayout.lua` | The lanes' layout math, pure |
-| `modules/LaneRender.lua` | Each lane's frame, ticks, label and pooled icons, and its `OnUpdate` while icons show |
+| `modules/LaneRender.lua` | Each lane's frame, ticks, label and pooled icons, and its `OnUpdate` while icons show; the lane fades in and out (the icons never do) |
 | `modules/LaneAnchor.lua` | Where a lane sits (free, docked, unit frame), its strata and level, and the edit overlay |
 | `modules/LaneVisibility.lua` | When a lane shows and how opaque it is |
 | `modules/LaneIgnore.lua` | Each lane's ignore list and the `/ct ignore` verb |

@@ -55,7 +55,7 @@ Total.
 - settings: the pages register in the panel's order, General first and Profiles last
 - settings: every page is a subcategory under its player-facing name
 - settings: every page renders without printing
-- settings: the General page's tabs are Master controls, Skin (key Appearance) and Keybindings
+- settings: the General page's tabs are Master controls, Window, Skin (key Appearance) and Keybindings
 - settings: Master controls carries no extras; the lanes' lock and the HUD's in-combat row are drawn on their own pages
 - settings: general.enabled round-trips through /ct set and /ct get
 - settings: general.locked round-trips through /ct set and /ct get
@@ -1930,6 +1930,26 @@ Total.
 - minimize: folded with Show title off, the title still carries the mode's tag
 - minimize: the Fight Timeline companion carries no minimize mark (ruling D7)
 
+### test_fade.lua (17)
+
+- fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
+- fade: the fader reads the profile's Window rows, a write at once
+- fade: the DPS HUD fades in, out, and a show during its fade-out turns it back
+- fade: the HUD's toggle during a fade-out opens it again
+- fade: the HUD hidden by General visibility comes back once it allows; the fade's Hide is not a close
+- fade: Escape during the HUD's fade-in is still the player's close
+- fade: the Results window fades in, out, and turns back
+- fade: the detached Combat Sequence fades in, out, and turns back
+- fade: the Combat Sequence hidden by General visibility keeps the log open
+- fade: the Race window fades in, out, and turns back (Retail)
+- fade: the compare fades in, out, and turns back
+- fade: the gear view fades in, out, and turns back
+- fade: the timeline fades in, out, and turns back
+- fade: a cast lane fades in, out, and turns back
+- fade: a lane fades in to its own opacity
+- fade: a cast on a lane fading out is dropped
+- fade: 0 s hides at once, and with the fade off windows show and hide at once
+
 ### test_master.lua (8)
 
 - master: Master controls carries General visibility, Master scale and Master opacity
@@ -2416,6 +2436,7 @@ Total.
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 14 |
 | test_minimize.lua | 18 |
+| test_fade.lua | 17 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2443,4 +2464,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2001** |
+| **Total** | **2018** |

@@ -214,7 +214,8 @@ local function position()
     return rw.position
 end
 
-local function windowShown() return ui ~= nil and ui.frame:IsShown() == true end
+-- Logically (NS.FadeShown): false from the start of a fade-out, so a show during one turns it back.
+local function windowShown() return ui ~= nil and NS.FadeShown(ui.frame) end
 
 local function clamp(n, lo, hi) return math.max(lo, math.min(hi, n)) end
 
@@ -359,7 +360,7 @@ local function ensureWindow()
     buildFooter(f)
     ui.content = CreateFrame("Frame", nil, f)
     NS.ApplySkin(f)
-    f:SetScript("OnHide", function() onHide() end)
+    f:SetScript("OnHide", function() if not NS.FadeEnded(f) then onHide() end end)   -- the fade's own Hide is no close
     -- Escape closes it with the standard close stack (standalone-windows).
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, RW.FRAME_NAME) end
     -- The grip (modules/Sizing.lua): while it is held each size change lays the body out at the
@@ -902,7 +903,7 @@ end
 local function hideWindow()
     if windowShown() then
         hiding = true
-        ui.frame:Hide()
+        NS.FadeHide(ui.frame)
         hiding = false
     end
 end
@@ -911,7 +912,7 @@ end
 -- a result dismissed (the race stays in the history). A frame still shown in its own right was hidden
 -- with its parent, which is not the player closing it.
 function onHide()
-    if hiding or (ui and ui.frame:IsShown()) then return end
+    if hiding or (ui and NS.FadeShown(ui.frame)) then return end
     wanted, autoShown, dummyShown = false, false, false
     closes = closes + 1
     syncEvents()
@@ -965,7 +966,7 @@ function RW.Refresh()
         if ui.fold then ui.fold:Apply() end
         applyPlacement()
         render()
-        if not windowShown() then ui.frame:Show() end
+        if not windowShown() then NS.FadeShow(ui.frame) end
     end
     syncEvents()
     if windowShown() ~= was then redockSim() end
@@ -1297,7 +1298,7 @@ function Act.stopNow()
 end
 
 function Act.close()
-    if windowShown() then ui.frame:Hide() end
+    if windowShown() then NS.FadeHide(ui.frame) end
     if wanted then
         if ui then onHide() else wanted = false end
     end
