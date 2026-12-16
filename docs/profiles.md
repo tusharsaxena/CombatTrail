@@ -5,7 +5,8 @@ How AceDB profiles work here (documentation-§3, Tier 2: the Profiles page ships
 ## What a profile holds
 
 Everything under `CombatTrailDB.profiles[<name>]`: the master switches, both lanes, the DPS HUD, the
-recording filters and retention, the Results window's view, place and look, the player's own training
+recording filters and retention, the Results window's view, place and look, each window's minimize state (`*.folded`) and General >
+Window's fade (`general.fade`, `fadeIn`, `fadeOut`), the player's own training
 dummies (`dummies.custom`, History > Training dummies) and the skin (`defaults/Profile.lua`,
 [`schema.md`](schema.md)). The race call-out's look and voice are the profile's `callout` table
 (Retail), seeded from its schema rows and read through the instance at every call; every write to it

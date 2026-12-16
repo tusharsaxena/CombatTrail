@@ -96,7 +96,7 @@ available while a sim runs.*) and the daily purge waits for it to end (TS-13).
 **What the sim does not play, and why** (test-sim 2026-12-09 TS-18; preview-mode, *Kept current at
 every release*: an event the player can meet has a scenario, or this list says why it has none).
 
-- *The HUD opens on the pull and fades N s after.* The sim opens the HUD itself and holds it, so its
+- *The HUD opens on the pull and closes N s after.* The sim opens the HUD itself and holds it, so its
   steps stay readable beside it; the fade would start only after the card, the moment the Results
   window opens. Covered by the HUD state cases (`tests/test_hud_states.lua`).
 - *Not saved: filtered out* and *Not saved: no readable character*. The first depends on the
@@ -121,6 +121,14 @@ every release*: an event the player can meet has a scenario, or this list says w
   window's band carries the fold's marker, *SIM* (FF-3); expanding catches up with every line and the card the
   fight reached; and the *Results window* step opens a folded Results window folded. Covered by
   `tests/test_sim.lua`, `tests/test_sim_race.lua` and `tests/test_minimize.lua`, and by SM-CT-M22.
+- *Locking a window, or changing General > Window's fade.* Both are stored profile keys
+  (`general.locked`, `sequence.window.locked`; `general.fade`, `general.fadeIn`, `general.fadeOut`),
+  and a sim never writes SavedVariables (preview-mode, *The in-game simulator*), so each stays the
+  player's own act during any scenario, never a step (test-sim 2026-12-16 TS-4). Every window a step
+  opens or a stop lets go fades through the fader (standalone-windows, *Fading in and out*), and a
+  locked window's grip stays hidden in either mode (standalone-windows, *Locking*). Covered by
+  `tests/test_fade.lua` (its test mode and sim cases) and `tests/test_grip_lock.lua`, and by
+  SM-CT-M24 and SM-CT-M25.
 Both verbs draw one fixed showcase (modules/MockFights.lua, modules/MockRaces.lua), the same on every
 character, and the alerts a scenario earns (callout plan row C6). Bare `/ct test` stays the HUD's,
 the lanes' and the Results window's alone: no toast, no call-out. `/ct test race result` adds the

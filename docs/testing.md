@@ -20,11 +20,13 @@ Every suite run is bounded by the vendored kit as it loads (memory, time, proces
 
 ## The commit gate
 
-Before **every** commit, all four must hold (testing-§4: lint and the harness, plus the seed tool's tests):
+Before **every** commit, all five must hold (testing-§4: lint and the harness, plus the seed tool's tests):
 
 - `lua tests/run.lua` green;
 - `KA0S_KIT_CLIENT=forever lua tests/run.lua` green (the addon serves both clients, so the suite runs
   under both kit profiles);
+- `lua tests/run.lua --jobs auto` and `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto` green (every
+  suite stands on its own; see [Suite order and `--jobs`](#suite-order-and---jobs));
 - bounded `luacheck .` at 0/0;
 - `python3 -m pytest -q -p no:cacheprovider tools/seeds` green (the seed tool's tests; without pytest,
   `python3 -m unittest discover -s tools/seeds`). The seed contract is
@@ -79,6 +81,11 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   [`test-sim/`](test-sim/) records which case pins which gap; the 2026-12-14 one pins the folded
   windows' mode tag (TEST or SIM, with *Show title* off too; the fold's own marker since FF-3), `/ct test notree` on WoW Forever, and
   a sim played under folded windows.
+- `tests/test_grip_lock.lua` holds a locked window's resize grip (R8B-GRIP; LibKa0s Core 22's
+  `isLocked`): on the DPS HUD, the detached Combat Sequence (its own `sequence.window.locked` too) and
+  the Race window, the grip hides and refuses a press while locked, stays hidden through a fold's
+  expand and on a show while locked, and each footer follows its grip with no inset set by hand; the
+  Results window has no lock and its grip ignores it.
 - `tests/test_fade.lua` is the fade's suite (LibKa0s#98, FF-2): the Window tab's three rows and the
   config the fader reads, then one case per routed family (the DPS HUD, the Results window, the
   detached Combat Sequence, the Race window on Retail, the compare, gear view and timeline, a cast
@@ -86,19 +93,40 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   resting alpha, hidden only once the fade-out ends, and a show during a fade-out turning it back.
   Its named frames fire OnHide on a Hide, as the client does (the kit's do not), so the cases that
   tell the fade's own Hide from Escape's run as they would in game. Every other suite runs the fade
-  instant (kit revision 76) and asserts end states unchanged.
+  instant (kit revision 76) and asserts end states unchanged. Its last section (test-sim 2026-12-16)
+  watches test mode's route through the fader: `/ct test` fading the HUD, the Results window and a
+  lane in (the Race window too on Retail), its stop fading them out, a second press inside the
+  fade-out turning them back, and no fade's own Hide counted as a close; then a sim's: `newbest`
+  fading the lane in as it starts, the HUD on the fight's first hit and the Results window at its
+  step, the stop fading each out, and Escape inside the Results window's fade-in still the player's
+  close (`race-newbest`'s Race window too on Retail).
 - `tests/test_flow_report.lua` opens every tab of every settings page with a recording
   `geterrorhandler` installed. It fails if the flow engine reports a row with no subgroup that draws
   under the previous subsection's heading (LibKa0s OptionsFlow minor 4, options-ui-§7). The kit's
   mocks install no handler, so without this suite that report would be silent headless.
 
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with
+`--shard I/N` (testing-§14). Every shard loads every suite file, so what a suite publishes at load
+time is there, but runs only its own contiguous slice of `SUITES` in `tests/run.lua`. `auto` picks N
+from the machine, so the slice boundaries move from one machine to the next, and **every suite stands
+on its own**: it never leans on state an earlier suite left behind, and it leaves nothing behind that a
+later suite would trip on. A suite that needs a setting sets it and puts it back; the only hook between
+suites is the kit's `afterSuite`, and there is none before a suite. The 2026-12-16 sweep found every
+suite already self-sufficient on both profiles, so the runner carries no stand-up helper.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N` (and the same under
+`KA0S_KIT_CLIENT=forever`), where N is the number of entries in `SUITES` and I the suite's place in
+it. The commit gate's `--jobs auto` runs are what catch a new order dependency.
+
 ## Where the counts live
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 2028 cases after the locked grip (R8B-GRIP, LibKa0s v1.135.0,
-  the owner's ruling of 2026-12-16), plus one declared skip. `KA0S_KIT_CLIENT=forever lua
-  tests/run.lua` runs 2018, without the Retail-only cases. In a
+  listed under the Retail profile: 2030 cases after the 2026-12-16 test and sim re-look's fade cases
+  (TS-1, TS-2), plus one declared skip. `KA0S_KIT_CLIENT=forever lua
+  tests/run.lua` runs 2020, without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row
