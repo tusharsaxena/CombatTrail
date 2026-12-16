@@ -60,12 +60,16 @@ step or state word), and this phase follows them.
   stop (0 in the plain pass, 1 after Escape) and while the stop's fade-out ends (0 in both).
 - **TS-2, the race pass.** `race-newbest` opens the Race window on its armed body as the sim starts;
   the case reads `"in"` there and `"out"` at the stop, Retail only.
+- **TS-3, the rows.** SM-CT-M24 and SM-CT-M25 go under section 8 after SM-CT-M23 (D3), and the
+  sign-off table gains one `(not run yet)` row for this branch with its Result blank. M24's double
+  press is spelled as a stop with a start inside its fade-out, and its sim half names where each fade
+  starts as TS-2 found it (the lane as the sim starts, the HUD on the first hit).
 
 ## Ledger
 
 | Row | What | Status | Commit |
 |---|---|---|---|
 | TS-1 | Test mode's windows and lane fade in, out, and turn back | done | 4110560 |
-| TS-2 | A sim's windows fade in at their steps and out at the stop | done | |
-| TS-3 | Smoke rows SM-CT-M24, SM-CT-M25 | Not done | |
+| TS-2 | A sim's windows fade in at their steps and out at the stop | done | 5948412 |
+| TS-3 | Smoke rows SM-CT-M24, SM-CT-M25 | done | |
 | TS-4 | The lock and the fade settings in the sim's *why not* list | Not done | |
