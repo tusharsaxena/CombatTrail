@@ -20,11 +20,13 @@ Every suite run is bounded by the vendored kit as it loads (memory, time, proces
 
 ## The commit gate
 
-Before **every** commit, all four must hold (testing-§4: lint and the harness, plus the seed tool's tests):
+Before **every** commit, all five must hold (testing-§4: lint and the harness, plus the seed tool's tests):
 
 - `lua tests/run.lua` green;
 - `KA0S_KIT_CLIENT=forever lua tests/run.lua` green (the addon serves both clients, so the suite runs
   under both kit profiles);
+- `lua tests/run.lua --jobs auto` and `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto` green (every
+  suite stands on its own; see [Suite order and `--jobs`](#suite-order-and---jobs));
 - bounded `luacheck .` at 0/0;
 - `python3 -m pytest -q -p no:cacheprovider tools/seeds` green (the seed tool's tests; without pytest,
   `python3 -m unittest discover -s tools/seeds`). The seed contract is
@@ -102,6 +104,21 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   `geterrorhandler` installed. It fails if the flow engine reports a row with no subgroup that draws
   under the previous subsection's heading (LibKa0s OptionsFlow minor 4, options-ui-§7). The kit's
   mocks install no handler, so without this suite that report would be silent headless.
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with
+`--shard I/N` (testing-§14). Every shard loads every suite file, so what a suite publishes at load
+time is there, but runs only its own contiguous slice of `SUITES` in `tests/run.lua`. `auto` picks N
+from the machine, so the slice boundaries move from one machine to the next, and **every suite stands
+on its own**: it never leans on state an earlier suite left behind, and it leaves nothing behind that a
+later suite would trip on. A suite that needs a setting sets it and puts it back; the only hook between
+suites is the kit's `afterSuite`, and there is none before a suite. The 2026-12-16 sweep found every
+suite already self-sufficient on both profiles, so the runner carries no stand-up helper.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N` (and the same under
+`KA0S_KIT_CLIENT=forever`), where N is the number of entries in `SUITES` and I the suite's place in
+it. The commit gate's `--jobs auto` runs are what catch a new order dependency.
 
 ## Where the counts live
 
