@@ -9,9 +9,9 @@
 -- resting alpha after the fade-in, hidden after the fade-out (the real Hide only at its end), and a
 -- show during a fade-out turning it back without the frame ever hiding.
 --
--- The last section (test-sim 2026-12-16, docs/test-sim/2026-12-16/) watches test mode's route through
--- the fader: the windows and the lane `/ct test` opens fade in, its stop fades them out, and the fade's
--- own Hide is no close.
+-- The last section (test-sim 2026-12-16, docs/test-sim/2026-12-16/) watches test mode's and the sim's
+-- routes through the fader: the windows and the lane `/ct test` or a scenario opens fade in, the stop
+-- fades them out, and the fade's own Hide is no close.
 
 local T = _G.CT_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -449,4 +449,95 @@ end
 test("fade: test mode fades its windows and lanes in and out, and a second /ct test inside the fade-out turns them back", function()
     testModeRun(false)
     if retail() then testModeRun(true) end
+end)
+
+-- Let `secs` of the sim's clock pass a beat at a time, running the timers due (tests/test_sim.lua's play).
+local function playFor(M, secs)
+    for _ = 1, math.floor(secs / 0.25 + 0.5) do
+        M.__now = M.__now + 0.25
+        M.__fireTimers()
+    end
+end
+
+--- `newbest` from every window closed, the Player lane on In combat: stepped to Combat starts, played
+--- to the first hit, then to the Results window; `escape` presses Escape on it inside its fade-in.
+--- Answers the Results window's closes before the stop (Preview.ResultsClosed calls), its closes while
+--- the stop's fade-out ends (the stop's own Results.Hide aside), and the HUD's.
+local function simRun(escape)
+    local inst, NS = fresh()
+    local M = inst.mocks
+    M.__now = 1000
+    setVis(NS, "show", "combat")
+    local closed, before, byFade = 0, 0, 0
+    local resultsClosed = NS.Preview.ResultsClosed
+    NS.Preview.ResultsClosed = function() closed = closed + 1; return resultsClosed() end
+    local hudCloses = NS.Hud.Closes()
+    local lane = NS.LaneRender.Get("player")
+    live(inst, function(W)
+        assertTrue(NS.Preview.Start({ mode = "sim", scenario = "newbest" }), "newbest started")
+        assertEqual(NS.Sim.Diagnose().phase, "parked")
+        -- The lanes show while the preview is on (LaneVisibility.Decide), so the lane fades in at the start.
+        assertEqual(W.FadeIsFading(lane), "in", "the Player lane fades in as the sim starts")
+        assertFalse(NS.Hud.IsShown(), "the HUD waits for the fight")
+        local step = NS.Sim.session.Step()
+        assertEqual(step and step.kind, "combat", "the Combat starts step")
+        playFor(M, NS.MockFights.FIRST_HIT + 0.5)
+        local hud = NS.Hud.__ui().frame
+        assertEqual(W.FadeIsFading(hud), "in", "the HUD fades in on the fight's first hit")
+        W.FadeFinish()
+        assertFalse(NS.Results.IsShown(), "no Results window before its step")
+        playFor(M, NS.Sim.LENGTH + NS.Sim.SETTLE + NS.Sim.RESULT_HOLD + 1)
+        assertEqual(NS.Sim.Diagnose().phase, "results", "the Results window step")
+        local results = NS.Results.__ui().frame
+        assertEqual(W.FadeIsFading(results), "in", "the Results window fades in at its step")
+        if escape then
+            results:Hide()   -- the close stack, mid-fade-in
+            assertFalse(results:IsShown(), "Escape hides it at once")
+            assertFalse(NS.Results.IsShown(), "the player's close")
+        else
+            W.FadeFinish()
+        end
+        before = closed
+        NS.Preview.Stop()
+        local stopped = closed
+        for _, e in ipairs({ { "HUD", hud }, { "Player lane", lane } }) do
+            assertEqual(W.FadeIsFading(e[2]), "out", e[1] .. ": the stop fades it out")
+        end
+        if not escape then assertEqual(W.FadeIsFading(results), "out", "Results: the stop fades it out") end
+        W.FadeFinish()
+        byFade = closed - stopped
+        assertFalse(hud:IsShown() or lane:IsShown() or results:IsShown(), "each down once its fade-out ends")
+        assertFalse(NS.Results.IsShown(), "the Results window stays closed")
+    end)
+    NS.Preview.ResultsClosed = resultsClosed
+    return before, byFade, NS.Hud.Closes() - hudCloses
+end
+
+-- red under: Preview.OpenResults (or the HUD's auto open, or a lane's) showing its frame with a bare
+-- Show, so no fade-in is seen; or a Results OnHide that takes the fade's own Hide for a close
+-- (Preview.ResultsClosed then runs on the stop's fade-out, and the window's next open is the player's).
+test("fade: a sim's windows fade in at their steps and out when it stops; Escape during the Results window's fade-in is still the player's close", function()
+    local closed, byFade, hudClosed = simRun(false)
+    assertEqual(closed, 0, "no close of the Results window before the stop")
+    assertEqual(byFade, 0, "the fade-out's own Hide is no close of the Results window")
+    assertEqual(hudClosed, 0, "nor of the HUD")
+    closed, byFade, hudClosed = simRun(true)
+    assertEqual(closed, 1, "Escape inside the fade-in is the player's close")
+    assertEqual(byFade, 0, "and nothing after it")
+    assertEqual(hudClosed, 0, "the HUD's fade-out is no close")
+    if not retail() then return end
+    -- race-newbest (Retail): the Race window opens on the armed race as the sim starts.
+    local inst, NS = fresh()
+    inst.mocks.__now = 1000
+    live(inst, function(W)
+        assertTrue(NS.Preview.Start({ mode = "sim", scenario = "race-newbest" }), "race-newbest started")
+        local rw = NS.RaceWindow.__ui().frame
+        assertEqual(NS.RaceWindow.__ui().current, "armed", "the Race window's armed body")
+        assertEqual(W.FadeIsFading(rw), "in", "the Race window fades in at Armed")
+        W.FadeFinish()
+        NS.Preview.Stop()
+        assertEqual(W.FadeIsFading(rw), "out", "the stop fades it out")
+        W.FadeFinish()
+        assertFalse(rw:IsShown(), "down once its fade-out ends")
+    end)
 end)

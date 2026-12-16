@@ -65,7 +65,7 @@ step or state word), and this phase follows them.
 
 | Row | What | Status | Commit |
 |---|---|---|---|
-| TS-1 | Test mode's windows and lane fade in, out, and turn back | done | |
-| TS-2 | A sim's windows fade in at their steps and out at the stop | Not done | |
+| TS-1 | Test mode's windows and lane fade in, out, and turn back | done | 4110560 |
+| TS-2 | A sim's windows fade in at their steps and out at the stop | done | |
 | TS-3 | Smoke rows SM-CT-M24, SM-CT-M25 | Not done | |
 | TS-4 | The lock and the fade settings in the sim's *why not* list | Not done | |
