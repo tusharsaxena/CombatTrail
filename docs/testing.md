@@ -79,6 +79,11 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   [`test-sim/`](test-sim/) records which case pins which gap; the 2026-12-14 one pins the folded
   windows' mode tag (TEST or SIM, with *Show title* off too; the fold's own marker since FF-3), `/ct test notree` on WoW Forever, and
   a sim played under folded windows.
+- `tests/test_grip_lock.lua` holds a locked window's resize grip (R8B-GRIP; LibKa0s Core 22's
+  `isLocked`): on the DPS HUD, the detached Combat Sequence (its own `sequence.window.locked` too) and
+  the Race window, the grip hides and refuses a press while locked, stays hidden through a fold's
+  expand and on a show while locked, and each footer follows its grip with no inset set by hand; the
+  Results window has no lock and its grip ignores it.
 - `tests/test_fade.lua` is the fade's suite (LibKa0s#98, FF-2): the Window tab's three rows and the
   config the fader reads, then one case per routed family (the DPS HUD, the Results window, the
   detached Combat Sequence, the Race window on Retail, the compare, gear view and timeline, a cast
