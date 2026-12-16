@@ -8,6 +8,10 @@
 -- then put the mode back. Each family's case asserts the three end states the plan names: shown at its
 -- resting alpha after the fade-in, hidden after the fade-out (the real Hide only at its end), and a
 -- show during a fade-out turning it back without the frame ever hiding.
+--
+-- The last section (test-sim 2026-12-16, docs/test-sim/2026-12-16/) watches test mode's route through
+-- the fader: the windows and the lane `/ct test` opens fade in, its stop fades them out, and the fade's
+-- own Hide is no close.
 
 local T = _G.CT_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -368,4 +372,81 @@ test("fade: 0 s hides at once, and with the fade off windows show and hide at on
         NS.Results.Hide()
         assertFalse(f:IsShown(), "off: hidden at once")
     end)
+end)
+
+-- ── test mode and the sim (test-sim 2026-12-16 TS-1, TS-2) ──────────────────────────────────────
+-- Every other suite runs test mode and the sim under the kit's instant fade, so the route through the
+-- fader is only seen here: each window and lane a mode opens fades in, each it lets go fades out, and
+-- the fade's own Hide at the end of a fade-out is never the player's close (NS.FadeEnded).
+
+--- The frames test mode (or a sim) opens with every window closed and the Player lane on In combat:
+--- the HUD, the Results window and the lane, plus the Race window on Retail when `race` is set.
+local function modeFrames(NS, race)
+    local list = {
+        { "HUD", NS.Hud.__ui().frame }, { "Results", NS.Results.__ui().frame },
+        { "Player lane", NS.LaneRender.Get("player") },
+    }
+    if race then list[#list + 1] = { "Race window", NS.RaceWindow.__ui().frame } end
+    return list
+end
+
+local function fadingAll(W, frames, dir, what)
+    for _, e in ipairs(frames) do
+        assertEqual(W.FadeIsFading(e[2]), dir, what .. ": " .. e[1] .. " fading " .. tostring(dir))
+    end
+end
+
+--- `/ct test` (or `/ct test race running`) from closed, off, on again inside the fade-out, then off to
+--- the end: the fade in, out, turned back, and out with no close counted.
+local function testModeRun(race)
+    local inst, NS = fresh()
+    setVis(NS, "show", "combat")
+    assertFalse(NS.LaneRender.Get("player"):IsShown(), "the Player lane is down out of combat")
+    assertFalse(NS.Hud.IsShown() or NS.Results.IsShown(), "the HUD and the Results window start closed")
+    local on = race and "test race running" or "test"
+    local hudCloses = NS.Hud.Closes()
+    local rwCloses = retail() and NS.RaceWindow.Closes() or 0
+    live(inst, function(W)
+        NS.Slash:OnSlash(on)
+        assertEqual(NS.Preview.Mode(), "test", "test mode on")
+        local frames = modeFrames(NS, race)
+        fadingAll(W, frames, "in", "on")
+        W.FadeFinish()
+        for _, e in ipairs(frames) do
+            local f = e[2]
+            assertTrue(f:IsShown() and near(f:GetAlpha(), W.FaderOf(f):RestingAlpha()),
+                e[1] .. ": at its own resting alpha")
+        end
+        NS.Slash:OnSlash("test")
+        assertFalse(NS.Preview.IsActive(), "off")
+        fadingAll(W, frames, "out", "off")
+        for _, e in ipairs(frames) do
+            assertTrue(e[2]:IsShown(), e[1] .. ": still drawn while it fades out")
+            assertFalse(NS.FadeShown(e[2]), e[1] .. ": logically hidden from the start of the fade-out")
+        end
+        W.FadeStep(0.1)
+        NS.Slash:OnSlash(on)
+        assertEqual(NS.Preview.Mode(), "test", "on again inside the fade-out")
+        fadingAll(W, frames, "in", "turned back")
+        W.FadeFinish()
+        for _, e in ipairs(frames) do assertTrue(e[2]:IsShown(), e[1] .. ": up again, never hidden") end
+        for _, ui in ipairs({ NS.Hud.__ui(), NS.Results.__ui() }) do
+            assertTrue(ui.testStrip ~= nil and ui.testStrip:IsShown(), "each window wears its test strip")
+        end
+        NS.Slash:OnSlash("test")
+        W.FadeFinish()
+        for _, e in ipairs(frames) do assertFalse(e[2]:IsShown(), e[1] .. ": hidden once the fade-out ends") end
+        assertFalse(NS.Hud.IsShown(), "the HUD test mode opened is let go: the third press kept it test mode's")
+        assertFalse(NS.Results.IsShown(), "and the Results window")
+    end)
+    assertEqual(NS.Hud.Closes(), hudCloses, "the fades' own Hides are no close of the HUD")
+    if retail() then assertEqual(NS.RaceWindow.Closes(), rwCloses, "nor of the Race window") end
+end
+
+-- red under: a preview route that shows or hides the HUD, the Results window or a lane with a bare
+-- Show/Hide (no fade observed), or an `opened` read from frame:IsShown() rather than the logical state
+-- (the third press then takes the HUD, still drawn, for the player's, and the stop leaves it up).
+test("fade: test mode fades its windows and lanes in and out, and a second /ct test inside the fade-out turns them back", function()
+    testModeRun(false)
+    if retail() then testModeRun(true) end
 end)

@@ -86,7 +86,10 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   resting alpha, hidden only once the fade-out ends, and a show during a fade-out turning it back.
   Its named frames fire OnHide on a Hide, as the client does (the kit's do not), so the cases that
   tell the fade's own Hide from Escape's run as they would in game. Every other suite runs the fade
-  instant (kit revision 76) and asserts end states unchanged.
+  instant (kit revision 76) and asserts end states unchanged. Its last section (test-sim 2026-12-16)
+  watches test mode's route through the fader: `/ct test` fading the HUD, the Results window and a
+  lane in (the Race window too on Retail), its stop fading them out, a second press inside the
+  fade-out turning them back, and no fade's own Hide counted as a close.
 - `tests/test_flow_report.lua` opens every tab of every settings page with a recording
   `geterrorhandler` installed. It fails if the flow engine reports a row with no subgroup that draws
   under the previous subsection's heading (LibKa0s OptionsFlow minor 4, options-ui-§7). The kit's
@@ -96,9 +99,9 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 2028 cases after the locked grip (R8B-GRIP, LibKa0s v1.135.0,
-  the owner's ruling of 2026-12-16), plus one declared skip. `KA0S_KIT_CLIENT=forever lua
-  tests/run.lua` runs 2018, without the Retail-only cases. In a
+  listed under the Retail profile: 2029 cases after the 2026-12-16 test and sim re-look's fade cases
+  (TS-1), plus one declared skip. `KA0S_KIT_CLIENT=forever lua
+  tests/run.lua` runs 2019, without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row
