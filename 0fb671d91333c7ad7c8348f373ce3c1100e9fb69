@@ -1,0 +1,8 @@
+TS2 review (independent, 2026-12-16): PASS
+- Gate re-run: Retail 2030 passed/0 failed/1 skip; Forever 2020/0/1; both green under --jobs auto (16 shards); luacheck 0/0 in 234 files.
+- Suite-only run (TS-1, TS-2): no data set added, no builder, sample name or id touched; nothing reaches the bus or SavedVariables.
+- Red-under verified by mutation in a scratch copy: Results.Show and Hud open with bare Show turn both new cases red.
+- test-cases.md equals lua tests/run.lua --list; README badge 2030 and testing.md counts (2030 / Forever 2020) right.
+- Smoke SM-CT-M24 (Both), M25 (Retail) have blank Results; summary row reads (not run yet).
+- No libs/ or tests/_kit/ edits; CRLF intact on every touched file; test_fade.lua 543 lines, under the cap.
+- nit: the sim case does not assert the SIM strip during the fade (strip coverage lives in test_sim/test_preview).
