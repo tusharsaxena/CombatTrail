@@ -117,7 +117,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `modules/RaceWindow.lua` | The Race window's shell: flush beside the DPS HUD (at its height on the left or right) or on its own, its size and resize grip, when it shows, the view and the acts; `RaceWindow.Frame` and `RaceWindow.DockSide`, which the sim window reads to dock beside it or the HUD while it is up, and each show and hide docking a shown sim window again (`Sim.Redock`) (Race mode, Retail) |
 | `modules/Countdown.lua` | A race's final seconds on the addon's one call-out (`NS.Callout`, its every write through `NS.SetByPath`): the center numbers counted to the race's endsAt, spoken, and STOP at the buzzer (Race mode, Retail) |
 | `modules/BestToast.lua` | The new-best toast: a race's (Retail) or a fight's (both clients) new best on its board |
-| `modules/Sizing.lua` | The one smooth-resize pattern every resizable window uses |
+| `modules/Sizing.lua` | The one smooth-resize pattern every resizable window uses; it hands a window's lock to the library's grip (`isLocked`, hidden and inert while locked; `Sizing.SyncGrip` from each lock route) and its footer the grip, so the footer's right line follows it |
 | `modules/Results_Source.lua` | Where the Results window reads fights: the store, or the sample history |
 | `modules/Results_Table.lua` | The sortable pooled list and the small drawing helpers |
 | `modules/Results_Tips.lua` | What every cell and header says on hover |

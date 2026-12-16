@@ -862,7 +862,8 @@ Defaults and `/ct set` reach them like any row):
 | Race window height (px) | `raceWindow.height` (skipRender: set by the grip; 0 to 1000, default 0, the content height) |
 | Minimized | `raceWindow.folded` (skipRender: set by the detached window's minimize mark, MIN-CT) |
 
-The grip shows only while the frames are unlocked. Matched left or right of the HUD it drags the width
+The grip shows only while the frames are unlocked (the library hides it, and refuses its press, while
+locked; a fold and expand keeps it hidden). Matched left or right of the HUD it drags the width
 alone (the height is the HUD's); otherwise it drags both. It never goes below 260 wide or below the
 height the content needs, and the screens' bodies stretch to fill what it gives them.
 

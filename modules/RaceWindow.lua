@@ -34,7 +34,7 @@ local _, NS = ...
 --
 -- ITS WIDTH AND THE GRIP (owner, 2026-11-13). Its width is `raceWindow.width` (WIDTH, the least, to
 -- MAX_WIDTH). The library's grip (modules/Sizing.lua, as the DPS HUD's) shows only while unlocked
--- (`general.locked` off). Matched to the HUD's height it drags the width alone (its bounds hold the
+-- (`general.locked` off; the library hides it, `isLocked`, LibKa0s Core 22). Matched to the HUD's height it drags the width alone (its bounds hold the
 -- height); TOP, BOTTOM, detached or `raceWindow.matchHud` off it drags both, down to the least height.
 -- While it is held the body lays out at the dragged size; the release stores the width, and the
 -- height when it is not matched (both rows skipRender: the grip is their control, the Race window
@@ -335,8 +335,8 @@ function RW.LayHeader()
     NS.Style.Header(ui.frame, { title = ui.frame.title, align = "LEFT", drag = ui.drag, right = right, n = #right })
 end
 
--- The library's footer (NS.MakeFooter: W.Footer, its hairline and its two muted lines; applyGrip
--- keeps its right line clear of the grip); the host writes the lines (footer, below) and shows it whole.
+-- The library's footer (NS.MakeFooter: W.Footer, its hairline and its two muted lines; its right line
+-- follows the grip, modules/Sizing.lua); the host writes the lines (footer, below) and shows it whole.
 local function buildFooter(f)
     ui.foot = NS.MakeFooter(f)
     ui.footLeft, ui.footRight = ui.foot.left, ui.foot.right
@@ -344,7 +344,8 @@ end
 
 local onHide, render, resized, trackSize
 
-local function canResize() return not locked end
+-- The lock the grip and the title bar's drag both read (RW.IsLocked).
+local function isLocked() return locked end
 
 local function ensureWindow()
     if ui then return ui end
@@ -368,13 +369,12 @@ local function ensureWindow()
     -- window's own SetSize, already laid out, so `redraw` has nothing to do.
     NS.Sizing.MakeResizable(f, {
         minWidth = RW.WIDTH, minHeight = RW.Height(),
-        canResize = function() return canResize() end,
+        isLocked = isLocked, foot = ui.foot,
         size = function(w, h) trackSize(w, h) end, layout = function() render() end, redraw = function() end,
         done = function(w, h) resized(w, h) end,
     })
     ui.fold = NS.MakeFold(f, {
-        host = ui, body = ui.content, grip = f.resizeGrip, resize = false,
-        gripShown = function() return canResize() end,
+        host = ui, body = ui.content, grip = f.resizeGrip, resize = false,   -- the grip keeps its own lock
         get = function() return folded() end,
         set = function(_, down) NS.SetByPath("raceWindow.folded", down and true or false) end,
         onFold = function(_, down, changed)
@@ -510,17 +510,12 @@ function trackSize(w, h)
     if h then ui.dragH = clamp(h, RW.Height(), math.max(RW.Height(), RW.MAX_HEIGHT)) end
 end
 
--- The grip shown while it may size the window (unlocked), and its bounds: matched to the HUD's
--- height, the width alone; else both, from the least size.
+-- The grip re-read against the lock (the library shows it unlocked and expanded, and the footer's right
+-- line follows it: modules/Sizing.lua), and its bounds: matched to the HUD's height, the width alone;
+-- else both, from the least size.
 local function applyGrip()
     local f = ui.frame
-    local on = canResize() and not ui.folded
-    if f.resizeGrip then f.resizeGrip:SetShown(on) end
-    -- The footer's right line clears the grip's corner while the grip shows (a relayout: only on a change).
-    if ui.footGrip ~= on then
-        ui.footGrip = on
-        ui.foot:SetGrip(on)
-    end
+    NS.Sizing.SyncGrip(f)
     if type(f.SetResizeBounds) ~= "function" then return end
     local own = RW.Height()
     if matched() then

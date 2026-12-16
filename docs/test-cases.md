@@ -1931,6 +1931,17 @@ Total.
 - minimize: the fold's marker wears the strip's color, amber in test mode and cyan in a sim
 - minimize: the Fight Timeline companion carries no minimize mark (ruling D7)
 
+### test_grip_lock.lua (8)
+
+- grip lock characterization: each lockable window's grip hides while locked and refuses a press
+- grip lock characterization: a fold and expand while locked keeps each grip hidden
+- grip lock characterization: locked while hidden, each window shows with no grip
+- grip lock: each lockable window's grip answers the lock itself (isLocked), and Sync re-hides it
+- grip lock: the Combat Sequence's own lock hides its grip through the library too
+- grip lock: no window writes its footer's grip inset by hand; each footer follows its grip
+- grip lock: the Results window has no lock, and its grip ignores it
+- grip lock: Sizing hands isLocked to the library; a locked press starts no drag and the grip hides
+
 ### test_fade.lua (18)
 
 - fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
@@ -2438,6 +2449,7 @@ Total.
 | test_tooltip_place.lua | 22 |
 | test_window_chrome.lua | 14 |
 | test_minimize.lua | 19 |
+| test_grip_lock.lua | 8 |
 | test_fade.lua | 18 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
@@ -2466,4 +2478,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2020** |
+| **Total** | **2028** |

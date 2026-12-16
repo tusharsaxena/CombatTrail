@@ -129,7 +129,7 @@ local _, NS = ...
 -- (modules/Hud_Log.lua) and the footer. Hud.FixedHeight() is their sum (HudStates.FixedStack for
 -- `hud.bars` rows, HudLog.HeightFor its rows), worked out from the configuration alone, so nothing a
 -- fight holds or does moves it: only the log opening or closing, a rows setting, or the grip. The
--- library's grip (modules/Sizing.lua), hidden while locked, sizes it: while it is held the sections
+-- library's grip (modules/Sizing.lua), hidden by the library while locked (`isLocked`, LibKa0s Core 22), sizes it: while it is held the sections
 -- lay out at the dragged size, and the release stores `hud.width` (MIN_WIDTH-MAX_WIDTH) and the whole
 -- rows the height holds, and the window snaps to them. While the log is docked open the height is split
 -- between the spell rows and the log's (Hud.SplitFor, modules/Hud_Split.lua, R4-CT-07) and both
@@ -444,17 +444,14 @@ local function sizing()
     return ui ~= nil and ui.dragH ~= nil and NS.Sizing.IsSizing(ui.frame)
 end
 
-local function canResize() return not locked end
+-- The lock the grip and the title bar's drag both read (Hud.IsLocked).
+local function isLocked() return locked end
 
--- The grip shown while it may size the window (not locked), and its bounds (heightBounds).
+-- The grip re-read against the lock (the library shows it unlocked and expanded, and the footer's right
+-- line follows it: modules/Sizing.lua), and its bounds (heightBounds).
 local function applyGrip()
-    local f, on = ui.frame, canResize() and not Hud.IsFolded()
-    if f.resizeGrip then f.resizeGrip:SetShown(on) end
-    -- The footer's right line clears the grip's corner while the grip shows (a relayout: only on a change).
-    if ui.footGrip ~= on then
-        ui.footGrip = on
-        ui.foot:SetGrip(on)
-    end
+    local f = ui.frame
+    NS.Sizing.SyncGrip(f)
     if type(f.SetResizeBounds) == "function" then
         local lo, hi = heightBounds()
         f:SetResizeBounds(Hud.MIN_WIDTH, lo, Hud.MAX_WIDTH, hi)
@@ -585,11 +582,11 @@ local function ensureWindow()
     -- grip did not start is the HUD's own SetSize, already laid out, so `redraw` has nothing to do.
     NS.Sizing.MakeResizable(f, {
         minWidth = Hud.MIN_WIDTH, minHeight = (heightBounds()),
-        canResize = function() return canResize() end,
+        isLocked = isLocked, foot = ui.foot,
         size = trackSize, layout = function() render() end, redraw = function() end,
         done = function(w, h) resized(w, h) end,
     })
-    NS.HudChrome.BuildFold(ui, f, canResize)
+    NS.HudChrome.BuildFold(ui, f)
     applyPlacement()
     debug("window built")
     return ui
