@@ -29,7 +29,8 @@ Start here, then read the docs:
 - **`docs/ARCHITECTURE.md`** — the hub: the module map, the per-client feature table, the bus
   messages, the event wiring per state, the secret-value invariants, the Documentation map and the
   deviation register. **`docs/module-map.md`** lists every file and the load order.
-- **`docs/testing.md`** — how to verify: both kit profiles, lint, complexity, the commit gate.
+- **`docs/testing.md`** — how to verify: both kit profiles, lint, complexity, the commit gate, suite
+  order and `--jobs`.
 - **`docs/smoke-tests.md`** — the in-game suite and the `/ct probe` steps the owner runs.
 - Then the topic docs the hub's Documentation map lists: `docs/scope.md`, `docs/schema.md`,
   `docs/settings-panel.md`, `docs/data-flow.md`, `docs/common-tasks.md`, `docs/slash-dispatch.md`,
@@ -44,7 +45,8 @@ Start here, then read the docs:
   ledger. A resumed session continues from the first row that is not `done`.
 
 Green gate before every commit: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua` (the
-addon serves Retail and WoW Forever, so the suite runs under both kit profiles, clients-§6) and
+addon serves Retail and WoW Forever, so the suite runs under both kit profiles, clients-§6), the same
+two with `--jobs auto` (every suite stands on its own; `docs/testing.md`, *Suite order and `--jobs`*) and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and
 `luacheck` loads no kit, so it runs through the bounded runner, testing-§15), plus the seed tool's
 tests, `python3 -m pytest -q -p no:cacheprovider tools/seeds` (the seed contract,

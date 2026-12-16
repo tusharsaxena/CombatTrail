@@ -10,7 +10,7 @@ How to verify the addon (documentation-§3; testing). What to install first is t
 |---|---|
 | `lua tests/run.lua` | The headless suite under the Retail kit profile. Exits non-zero on any failure |
 | `KA0S_KIT_CLIENT=forever lua tests/run.lua` | The same suite under the WoW Forever profile (clients-§6) |
-| `lua tests/run.lua -j auto` | The same, split across one worker per CPU (testing-§14) |
+| `lua tests/run.lua -j auto` | The same, split across one worker per CPU, capped by available memory (testing-§14; `-j` is `--jobs`'s short form) |
 | `lua tests/run.lua --list > docs/test-cases.md` | Regenerates the case inventory without running anything |
 | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | Lint, configured by `.luacheckrc`; must report 0 warnings and 0 errors. `luacheck` loads no kit, so it runs through the bounded runner (testing-§15) |
 | `luac -p path/to/file.lua` | Syntax-check one file |
