@@ -70,6 +70,23 @@ step or state word), and this phase follows them.
   verb, state word or scenario changed, so `docs/scope.md`, the README's usage lines and the hub are
   unchanged. The README's own two senses of *fade* (03, *Side findings*) stay the owner's call.
 
+## Result
+
+- Gate after the last fix: Retail 2030 passed, 0 failed, 1 skipped; WoW Forever 2020 passed,
+  0 failed, 1 skipped; luacheck 0 warnings / 0 errors in 234 files. Two new cases (TS-1, TS-2), the
+  README badge at 2030.
+- Smoke rows owed, Results blank: SM-CT-M24 (Both) and SM-CT-M25 (Retail), with a `(not run yet)`
+  row in `docs/smoke-tests.md`'s sign-off table.
+- No upstream item. Left for the owner: 03's side finding (the README's two senses of *fade*) and
+  the two carry-overs below.
+
+## Rows left for later
+
+| Row | Why |
+|---|---|
+| 2026-12-09 TS-10 | Deferred again (03, *Deferred carry-overs*): an older, unchanged feature, for the owner to choose later. |
+| 2026-12-09 TS-15 | Deferred again to the coming `/dev-copilot:bump-version` Step 1b, with SM-CT-M16 holding the in-game check. |
+
 ## Ledger
 
 | Row | What | Status | Commit |
@@ -77,4 +94,4 @@ step or state word), and this phase follows them.
 | TS-1 | Test mode's windows and lane fade in, out, and turn back | done | 4110560 |
 | TS-2 | A sim's windows fade in at their steps and out at the stop | done | 5948412 |
 | TS-3 | Smoke rows SM-CT-M24, SM-CT-M25 | done | b2bb409 |
-| TS-4 | The lock and the fade settings in the sim's *why not* list | done | |
+| TS-4 | The lock and the fade settings in the sim's *why not* list | done | 7630475 |
