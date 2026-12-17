@@ -357,7 +357,7 @@ Out of scope, named once as directories: `docs/superpowers/`, `docs/audits/`, `d
 
 | Doc | Covers |
 |---|---|
-| `testing.md` | How to run the harness and lint; the green commit gate |
+| `testing.md` | How to run the harness and lint; the green commit gate; suite order and `--jobs` |
 | `smoke-tests.md` | The in-game smoke-test suite and the in-game verification list |
 | `test-cases.md` | The generated case inventory (authoritative pass count) |
 | `performance.md` | The addon performance page |
