@@ -530,16 +530,27 @@ local function stripFor(mode)
     return ui[key] or nil
 end
 
--- The strip for what the window reads now shown, the other hidden; a change re-lays the content.
-local function applyStrip()
-    if not ui then return end
+-- The mode whose strip the window wants: "sim" or "test" while sample data is shown, else nil.
+local function wantedStrip()
+    if not CL.SampleActive() then return nil end
     local P = NS.Preview
-    local want, down = CL.SampleActive() and (P and P.Mode() == "sim" and "sim" or "test") or nil, LW.IsFolded()
-    local own = want and stripFor(want)
+    return P and P.Mode() == "sim" and "sim" or "test"
+end
+
+-- Shows the wanted mode's strip (unless folded) and hides the other.
+local function showOnlyStrip(want, down)
     for _, m in ipairs({ "test", "sim" }) do
         local strip = ui[m .. "Strip"]
         if strip then strip:SetShown(m == want and not down) end
     end
+end
+
+-- The strip for what the window reads now shown, the other hidden; a change re-lays the content.
+local function applyStrip()
+    if not ui then return end
+    local want, down = wantedStrip(), LW.IsFolded()
+    local own = want and stripFor(want)
+    showOnlyStrip(want, down)
     -- Folded, the fold's marker carries the mode's word (NS.FoldMarker; preview-mode, TS-1, TS-2); with no
     -- library there is no strip, and the title carries it (applyWindow).
     ui.tagDue = want ~= nil and not own
