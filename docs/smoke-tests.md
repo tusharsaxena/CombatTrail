@@ -33,7 +33,7 @@ owner runs them; an agent never marks a row passed. Every check names its client
 | 2026-12-16 | 2.0.0, branch `feat/2026-12-15-fade-fold-marker` (LibKa0s v1.134.0, standard v2.133.0; FF-2, LibKa0s#98: General > Window and every window and lane fading, SM-CT-FD1 to SM-CT-FD12; FF-3: the fold's own mode marker, SM-CT-MN10, amended SM-CT-MN8, M20, M22 and M23) | pass (owner-marked) |
 | 2026-12-16 | 2.0.0, branch `feat/2026-12-16-owner-feedback-r8b` (LibKa0s v1.135.0, standard v2.134.0; R8B-GRIP, owner ruling 2026-12-16: a locked window hides its resize grip, SM-CT-GL1 to SM-CT-GL4) | pass (owner-marked) |
 | 2026-12-17 | 2.0.0, branch `feat/2026-12-16-pre-release` (test and sim mode re-look 2026-12-16, `docs/test-sim/2026-12-16/`: the fade under test mode and the sim, SM-CT-M24; the Race window's fade under both, SM-CT-M25) | pass (owner-marked) |
-| (not run yet) | 2.1.0, branch `feat/2026-12-18-window-titles` (WT-CT, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`: the library windows' titles read the plain name, SM-CT-L12) | |
+| 2026-12-19 | 2.1.0, branch `feat/2026-12-18-window-titles` (WT-CT, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`: the library windows' titles read the plain name, SM-CT-L12) | pass (owner-marked) |
 | (not run yet) | 0.1.0, branch `feat/2026-11-13-callout` (the center call-out: SM-CT-RM12, RM14, RM31, RM77 to RM92; the showcase and the samples' alerts: SM-CT-M6, M7; WoW Forever's live Pet figure: SM-CT-P8, SM-CT-H15; the sim window beside the Race window: SM-CT-M4; the Forever Multi-Shot ID: SM-CT-M5; LibKa0s v1.102.0's call-out look and the one tab with no sample line: SM-CT-RM82, RM84, RM85, RM91, RM92) | |
 
 ## How to run it
