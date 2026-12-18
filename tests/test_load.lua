@@ -463,3 +463,21 @@ test("load: step 14 drops the retired Show title bar, so every window shows its 
     NS.DropTitleBarSwitch({})
     NS.DropTitleBarSwitch(nil)
 end)
+
+test("load: the debug console and perf panel titles read the plain name, without Ka0s", function()
+    -- WT-CT (the owner's ruling of 2026-12-18): a window title bar reads the addon's name without the
+    -- brand word. NS.BRAND keeps "Ka0s Combat Trail" for the launcher, the key-binding header, the
+    -- settings category and the diagnostics markers; the library windows take NS.BRAND_SHORT.
+    -- red under: title = NS.BRAND in core/DebugLogSetup.lua or core/PerfSetup.lua
+    local inst = T.load()
+    local NS = inst.NS
+    assertEqual(NS.BRAND_SHORT, "Combat Trail", "the plain name constant")
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    NS.DebugLog:Hide()
+    assertTrue(f ~= nil, "the library did not expose the console frame")
+    assertEqual(f.titleText, "Combat Trail \226\128\148 Debug")
+    -- The perf panel composes its title bar as `P.title .. " — Perf Run"` (libs/LibKa0s/PerfPanel.lua);
+    -- the kit's font strings are the frame itself, so the composed text is read off its source.
+    assertEqual(NS.Perf.title, "Combat Trail", "the perf panel's title")
+end)

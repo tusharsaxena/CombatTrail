@@ -68,7 +68,7 @@ end
 NS.DebugLog = lib:New({
     name      = addonName,                    -- seeds the frame globals and UISpecialFrames entries
     addonName = addonName,                    -- the FOLDER: the console's close/copy/clear marks
-    title     = NS.BRAND,
+    title     = NS.BRAND_SHORT,               -- the plain name: a title bar reads no "Ka0s" (WT-CT)
     font      = NS.Constants.FONT_MONO,
     slash     = NS.SLASH_CMD,
 

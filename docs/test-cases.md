@@ -8,7 +8,7 @@ Total.
 
 **Generated — do not hand-edit.** Regenerate with `lua tests/run.lua --list > docs/test-cases.md`.
 
-### test_load.lua (25)
+### test_load.lua (26)
 
 - load: NS is the AceAddon object named CombatTrail
 - load: the identity constants
@@ -35,6 +35,7 @@ Total.
 - load: step 12 drops the Combat Sequence's who colors (LG27)
 - load: step 13 drops the retired Global font scale (LibKa0s#135, CT S-1)
 - load: step 14 drops the retired Show title bar, so every window shows its bar (ruling D3, TB-CT)
+- load: the debug console and perf panel titles read the plain name, without Ka0s
 
 ### test_loadorder.lua (5)
 
@@ -2370,7 +2371,7 @@ Total.
 
 | Suite | Cases |
 |-------|------:|
-| test_load.lua | 25 |
+| test_load.lua | 26 |
 | test_loadorder.lua | 5 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 19 |
@@ -2480,4 +2481,4 @@ Total.
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2030** |
+| **Total** | **2031** |

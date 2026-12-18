@@ -22,7 +22,7 @@ end
 NS.Perf = lib:New({
     name      = addonName,
     addonName = addonName,
-    title     = NS.BRAND,
+    title     = NS.BRAND_SHORT,  -- the plain name: a title bar reads no "Ka0s" (WT-CT)
     slash     = NS.SLASH_CMD,
     sv        = "CombatTrailPerfDB",  -- declared in the TOC (toc-file-§2)
     version   = NS.Version(),
