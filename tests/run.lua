@@ -67,6 +67,23 @@ local function settleSkinLogin(mocks)
     if retry and retry.__fire then retry:__fire("OnEvent", "PLAYER_LOGIN") end
 end
 
+--- The library's shared idle frames (LibKa0s v1.137.0): LibKa0s-Stepper-1.0's idle queue
+--- (`__idleFrame`, made on the first WhenIdle job, Options' font preload) and LibKa0s-ForeverDB-1.0's
+--- load scheduler (`__loadFrame`, made at file load) hear PLAYER_ENTERING_WORLD until it first fires,
+--- then let go of it. Every real session has fired it long before a suite's first action, so it is
+--- delivered here to those frames alone (the addon's own PLAYER_ENTERING_WORLD handlers are not
+--- run). The idle moment it arms is seconds away and no suite reaches it, so that timer is dropped:
+--- the suites see the timer queue they saw before the re-vendor.
+local function settleLibraryWorld(mocks)
+    local queued = #mocks.__timers
+    for major, field in pairs({ ["LibKa0s-Stepper-1.0"] = "__idleFrame", ["LibKa0s-ForeverDB-1.0"] = "__loadFrame" }) do
+        local lib = mocks.LibStub(major, true)
+        local frame = lib and lib[field]
+        if frame and frame.__fire then frame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+    end
+    for i = #mocks.__timers, queued + 1, -1 do mocks.__timers[i] = nil end
+end
+
 --- Mark the skin notice and this profile's first-run picker seen, before the login fuse asks.
 local function seenPicker(NS, mocks)
     local O = mocks.LibStub("LibKa0s-Options-1.0", true)
@@ -111,6 +128,7 @@ local function loadInstance(opts)
             if not opts.loginPicker then seenPicker(NS, mocks) end
             settleSkinLogin(mocks)                   -- PLAYER_LOGIN, to the skin's retry frame
             AceAddon:EnableAddon(NS)                 -- OnEnable: the game events
+            settleLibraryWorld(mocks)                -- PLAYER_ENTERING_WORLD, to the library's idle frames
             if mocks.__fireTimers then mocks.__fireTimers() end
         end
     end
@@ -235,6 +253,8 @@ local SUITES = {
     { name = "test_diagnostics_contract", dir = "tests/_kit/" },
     { name = "test_skin_switch", dir = "tests/_kit/" },
     { name = "test_skin_values", dir = "tests/_kit/" },
+    -- No ForeverDB load outside the library's scheduler (LibKa0s#150, kit revision 78).
+    { name = "test_foreverdb_loads", dir = "tests/_kit/" },
 }
 
 _G.CT_TEST = Kit.expose{
