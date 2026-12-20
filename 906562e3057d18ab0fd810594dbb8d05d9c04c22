@@ -1,0 +1,5 @@
+PL-R-CombatTrail review (lenses: correctness, cache invalidation, perf budgets).
+F1 Results_Table.lua:869 kept sorted list stale under Delta sort across Group by change: CONFIRMED (red test b,c,a vs b,a,c). Fix: Table:measure drops sortedFor when the sort column has a scan.
+F2 Results_Table.lua:874 same defect as F1: CONFIRMED, same fix and test.
+F3 Results.lua:604 MarkPainted takes a moved Seq as painted without a list refresh: CONFIRMED (red test: click between save and NextFrame redraw left Count 1). Fix: paint key split into listKey; MarkPainted only when paintedList == listKey; listKey computed once per render (perf API counts unchanged).
+Gate: default 2051/0/1, forever 2041/0/1, luacheck 0/0, perf.lua exit 0 both (55/49 checks, 0 over), files under 1500.
