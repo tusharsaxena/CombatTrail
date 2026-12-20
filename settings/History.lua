@@ -226,10 +226,19 @@ function HistoryPage.SizeText(bytes)
     return L["%.1f MB"]:format(bytes / MB)
 end
 
---- "Stored now: 142 fights, about 640.0 KB of saved variables."
+local repaint   -- the page's repaint, below: a stepped size count lands through it
+
+--- "Stored now: 142 fights, about 640.0 KB of saved variables." With the size still being counted
+--- (a cold store, Retention.StoreBytes): "Stored now: 142 fights, counting…", and the page repaints
+--- when the count lands.
 function HistoryPage.StoredLine()
     local n = NS.Recorder.Count()
-    local size = HistoryPage.SizeText(NS.Retention.EstimateBytes())
+    local bytes = NS.Retention.StoreBytes(function() if repaint then repaint() end end)
+    if bytes == nil then
+        if n == 1 then return L["Stored now: 1 fight, counting\226\128\166"] end
+        return L["Stored now: %d fights, counting\226\128\166"]:format(n)
+    end
+    local size = HistoryPage.SizeText(bytes)
     if n == 1 then return L["Stored now: 1 fight, about %s of saved variables."]:format(size) end
     return L["Stored now: %d fights, about %s of saved variables."]:format(n, size)
 end
@@ -419,7 +428,7 @@ NS.RegisterTabbedPage({
 -- anywhere (the detail's right-click, `/ct set` or `reset`), and the training dummies when they change
 -- (`/ct dummy`, `/ct set`) or the profile does (another profile, another list); a hidden page is only
 -- flagged, and repaints on its next show (the library's RefreshPanel).
-local function repaint()
+repaint = function()
     local ctx = NS.pageCtx[PAGE]
     if ctx and NS.Helpers.RefreshPanel then NS.Helpers.RefreshPanel(ctx, true) end
 end

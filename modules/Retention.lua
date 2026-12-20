@@ -40,6 +40,14 @@ Retention.RETRY = 60
 
 local timer
 
+-- The size cache (THE SIZE CACHE, below).
+local recBytes = setmetatable({}, { __mode = "k" })   -- record -> sizeOf(record, 2)
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+local counter                                         -- the stepper, made on first use
+local queue, cursor                                   -- the records still to count, and where we are
+local dearest = 0                                     -- the dearest record's ms in this count
+local waiting = {}                                    -- onReady callbacks for the running count
+
 local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Retention", fmt, ...) end
 end
@@ -201,6 +209,8 @@ end
 --- The stand-down: the timer went with CancelAllTimers; forget its handle.
 function Retention.Suspend()
     timer = nil
+    if counter then counter:Cancel() end
+    queue, cursor, waiting = nil, nil, {}
 end
 
 --- The daily timer's handle, or nil while none is armed (the suites).
@@ -269,12 +279,171 @@ function Retention.SizeOf(v)
     return sizeOf(v, 1)
 end
 
+-- THE SIZE CACHE (PL-R-CombatTrail F1, the 2026-12-19 perf audit's row 1). Sizing the whole store
+-- costs 130 to 150 ms at 500 to 1000 fights, so each record's size is counted once and kept, weakly
+-- keyed by the record: SizeOf(fights) is then a walk of the keys and a sum. FIGHT_SAVED adds a record
+-- and moves no other (the cache stays; the new one is counted on the next ask); FIGHTS_CHANGED (a
+-- note, a usage edit, a delete, a purge, whose log strip changes records in place) drops every count.
+-- The fight order, the loadouts and the equipment sets are small and sized fresh on every ask. A cold
+-- store is counted in steps (LibKa0s-Stepper-1.0, at most 5 ms a step, paused in combat, canceled at
+-- the stand-down), and Retention.StoreBytes answers nil meanwhile: the History page says
+-- "counting…" and repaints when the count lands, and `/ct diag` says so.
+
+-- (The cache's locals are declared beside the daily timer's, above: Retention.Suspend reaches them.)
+
+--- A record misses fewer than this many counts: the ask counts them in its own frame.
+Retention.WARM_MAX = 8
+--- At most this many records a step, whatever the clock says (a client with no debugprofilestop).
+Retention.COUNT_PER_STEP = 16
+
+local function recordSize(v)
+    if type(v) ~= "table" then return scalarSize(v) end
+    local b = recBytes[v]
+    if not b then
+        b = sizeOf(v, 2)
+        recBytes[v] = b
+    end
+    return b
+end
+
+-- tableSize(fights, 1), every value's size read through the cache.
+local function fightsSize(t)
+    local bytes, n = 2, #t
+    for i = 1, n do bytes = bytes + 1 + recordSize(t[i]) + 8 + #tostring(i) + 1 end
+    for k, v in pairs(t) do
+        if not (type(k) == "number" and k >= 1 and k <= n and k == math.floor(k)) then
+            bytes = bytes + 1 + keySize(k) + 3 + recordSize(v) + 2
+        end
+    end
+    return bytes + 1
+end
+
+local function smallParts(g)
+    return Retention.SizeOf(g.fightOrder or {}) + Retention.SizeOf(g.loadouts or {})
+        + Retention.SizeOf(g.gearSets or {})
+end
+
+local function misses(fights, cap)
+    local n = 0
+    for _, v in pairs(fights) do
+        if type(v) == "table" and not recBytes[v] then
+            n = n + 1
+            if cap and n > cap then return n end
+        end
+    end
+    return n
+end
+
 --- About how many bytes the fight store takes in SavedVariables: the fights, their order and the
---- talent loadouts and equipment sets they refer to.
+--- talent loadouts and equipment sets they refer to. Counts every record it has no count for in the
+--- caller's frame: the History page and `/ct diag` ask Retention.StoreBytes instead.
 --- @return number bytes
 function Retention.EstimateBytes()
     local g = NS.db and NS.db.global
     if type(g) ~= "table" then return 0 end
-    return Retention.SizeOf(g.fights or {}) + Retention.SizeOf(g.fightOrder or {})
-        + Retention.SizeOf(g.loadouts or {}) + Retention.SizeOf(g.gearSets or {})
+    return fightsSize(g.fights or {}) + smallParts(g)
+end
+
+local function finishCount()
+    queue, cursor = nil, nil
+    local list = waiting
+    waiting = {}
+    for _, fn in ipairs(list) do fn() end
+end
+
+local function clockMs()
+    return type(debugprofilestop) == "function" and debugprofilestop() or nil
+end
+
+local function countStep(budget)
+    local g = NS.db and NS.db.global
+    local fights = type(g) == "table" and g.fights or {}
+    if not queue then
+        queue, cursor, dearest = {}, 1, 0
+        for _, v in pairs(fights) do
+            if type(v) == "table" and not recBytes[v] then queue[#queue + 1] = v end
+        end
+    end
+    -- A record is not split, so the step stops while the next one would still fit: the clock read
+    -- after each, against the budget less the dearest record this count has met.
+    local t0, done = clockMs(), 0
+    local last = t0
+    while cursor <= #queue do
+        recordSize(queue[cursor])
+        queue[cursor] = false
+        cursor, done = cursor + 1, done + 1
+        if done >= Retention.COUNT_PER_STEP then break end
+        local t1 = clockMs()
+        if t0 and t1 then
+            if t1 - last > dearest then dearest = t1 - last end
+            last = t1
+            if t1 - t0 + dearest >= budget then break end
+        end
+    end
+    if cursor <= #queue then return false end
+    finishCount()
+    return true
+end
+
+local function stepper()
+    if counter or not (Stepper and Stepper.New) then return counter end
+    counter = Stepper:New({
+        name      = "storeBytes",
+        step      = countStep,
+        lifecycle = NS.lifecycle,
+        debug     = function(tag, msg) if NS.Debug then NS.Debug(tag, "%s", msg) end end,
+    })
+    return counter
+end
+
+--- The store's size for a readout: a number when every record is counted (or few are missing, which
+--- are counted now), else nil, and a stepped count starts (or goes on); `onReady` runs once it lands.
+--- With no stepper (no LibKa0s, or no C_Timer) it counts in the caller's frame.
+--- @param onReady function|nil
+--- @return number|nil bytes
+function Retention.StoreBytes(onReady)
+    local g = NS.db and NS.db.global
+    if type(g) ~= "table" then return 0 end
+    local fights = g.fights or {}
+    local st = (counter and counter:IsRunning()) and counter or nil
+    if not st and misses(fights, Retention.WARM_MAX) <= Retention.WARM_MAX then
+        return Retention.EstimateBytes()
+    end
+    st = st or stepper()
+    if not (st and (st:IsRunning() or st:Start())) then return Retention.EstimateBytes() end
+    if type(onReady) == "function" then
+        for _, fn in ipairs(waiting) do if fn == onReady then return nil end end
+        waiting[#waiting + 1] = onReady
+    end
+    return nil
+end
+
+--- Whether a stepped count is under way.
+function Retention.Counting()
+    return counter ~= nil and counter:IsRunning() == true
+end
+
+--- Forget every record's count (FIGHTS_CHANGED: a record may have changed in place). A running
+--- count starts its walk again on its next step.
+function Retention.ForgetSizes()
+    for k in pairs(recBytes) do recBytes[k] = nil end
+    queue, cursor = nil, nil
+end
+
+--- One step of the count, as the stepper runs it (the offline perf scenario drives it a step a
+--- "frame"): answers true when every record is counted.
+Retention.__countStep = countStep
+
+--- The counts held (the suites).
+function Retention.__sizesHeld()
+    local n = 0
+    for _ in pairs(recBytes) do n = n + 1 end
+    return n
+end
+
+do
+    local bus = NS.NewBusTarget and NS.NewBusTarget()
+    if bus then
+        bus:RegisterMessage(NS.MSG.FIGHTS_CHANGED, function() Retention.ForgetSizes() end)
+    end
 end

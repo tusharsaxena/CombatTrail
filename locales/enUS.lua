@@ -1121,6 +1121,8 @@ L["Add the fight's talents to the shared line as a link others can click to see 
 L["%d bytes"] = "%d bytes"
 L["%.1f KB"] = "%.1f KB"
 L["%.1f MB"] = "%.1f MB"
+L["Stored now: 1 fight, counting\226\128\166"] = "Stored now: 1 fight, counting\226\128\166"
+L["Stored now: %d fights, counting\226\128\166"] = "Stored now: %d fights, counting\226\128\166"
 L["Stored now: 1 fight, about %s of saved variables."] = "Stored now: 1 fight, about %s of saved variables."
 L["Stored now: %d fights, about %s of saved variables."] =
     "Stored now: %d fights, about %s of saved variables."

@@ -49,8 +49,11 @@ end
 
 -- The store: stored configuration, so it prints stood down too.
 local function store(out)
+    -- The size from the cache (Retention.StoreBytes): a cold store is counted in steps, never in the
+    -- report's frame, and the line says so; the next report reads the figure.
+    local bytes = NS.Retention.StoreBytes()
     out:add("Diag", "fights stored=%s loadouts=%s gearSets=%s bytes~%s", NS.Recorder.Count(),
-        NS.Loadouts.Count(), NS.Loadouts.GearCount(), NS.Retention.EstimateBytes())
+        NS.Loadouts.Count(), NS.Loadouts.GearCount(), bytes or "counting (ask again)")
 end
 
 local function lanes(out)

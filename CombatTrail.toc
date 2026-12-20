@@ -205,7 +205,8 @@ modules\RaceRecord.lua
 modules\Bests.lua
 modules\Recorder.lua
 # The purge (at login, daily, `/ct purge`) and the store's size. Reaches NS.Recorder, NS.Bests,
-# NS.Loadouts and NS.db at CALL time only; its daily timer is the addon object's AceTimer.
+# NS.Loadouts and NS.db at CALL time only; its daily timer is the addon object's AceTimer. Builds its
+# FIGHTS_CHANGED receiver (the size cache) at FILE SCOPE through core\Bus.lua.
 modules\Retention.lua
 modules\Slices.lua
 # The DPS HUD (spec §6). Format first: the HUD's files reach it at call time, as they reach each other.

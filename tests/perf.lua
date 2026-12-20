@@ -233,8 +233,10 @@ end
 -- re-open, a Fights filter or Group by change, the Fights and Insights tab switches, an Insights
 -- filter change, ShowFight, a fight select and the view arrow (each redraws the detail: 19 to 36 ms
 -- here at 500 fights, a later select as well as the first), a sort at 1000 fights (29 to 36 ms here),
--- the Timeline re-open, the History page's Retention tab (Retention.EstimateBytes), `/ct diag`, and
--- the test and sim mode starts (MockFights.Dataset).
+-- the Timeline re-open, and the test and sim mode starts (MockFights.Dataset). The History page's
+-- History tab and `/ct diag` (Retention.EstimateBytes, 155 to 720 ms here at 500 stored fights) joined
+-- with their fix, F1: historyTabHistory, storeBytesCount (the stepped count's largest step; its step
+-- count follows the machine's clock, so it carries no ceiling), reportDiag and reportDiagCold.
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 local BUDGET_FIGHTS = 500
@@ -280,6 +282,10 @@ local BUDGET_CEIL = {
     reportIgnoreList          = { bytes = 199200, api = 70, frames = 18, lines = 5 },
     reportDummyShow           = { bytes = 6100, api = 4, frames = 0, lines = 3 },
     reportRaceIgnore          = { bytes = 10100, api = 15, frames = 0, lines = 8 },
+    historyTabHistory         = { bytes = 155700, api = 514, frames = 0, widgets = 13 },
+    storeBytesCount           = { bytes = 224200, api = 0, frames = 0 },
+    reportDiag                = { bytes = 335400, api = 785, frames = 18 },
+    reportDiagCold            = { bytes = 118900, api = 334, frames = 0 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font
@@ -481,10 +487,61 @@ for _, page in ipairs(PAGES) do
     end
 end
 
+-- ── the store's size (PL-R-CombatTrail F1: the audit's row 1) ────────────────────────────────────
+-- The History page's History tab and `/ct diag` read the store's size. Sized whole, a 500-fight store
+-- cost 130 to 150 ms in the asker's frame; now each record is counted once (Retention.StoreBytes) and
+-- a cold store is counted in steps. The store holds the sample history's records for these checks
+-- (written straight into db.global, untimed, put back after), and each iteration of the tab check
+-- starts cold (the counts forgotten, as FIGHTS_CHANGED does), its worst case.
+local G = NS.db.global
+local savedFights, savedOrder = G.fights, G.fightOrder
+do
+    local fights, order = {}, {}
+    for i, r in ipairs(bigHistory(BUDGET_FIGHTS).fights) do fights[r.id] = r; order[i] = r.id end
+    G.fights, G.fightOrder = fights, order
+end
+local Ret = NS.Retention
+local function settleCount()
+    -- Run the stepped count out (untimed): a later check starts from a warm or cold cache on purpose.
+    for _ = 1, 1000 do
+        if not Ret.Counting() then break end
+        M.__now = (M.__now or 0) + 0.02
+        M.__fireTimers()
+    end
+end
+B:transition("historyTabHistory", function() H.SelectTab("history", NS.HISTORY_TABS.retention) end, {
+    iters = 5, ceilings = ceil("historyTabHistory"),
+    setup = function()
+        settleCount()
+        H.SelectTab("history", NS.HISTORY_TABS.usage)
+        Ret.ForgetSizes()
+    end })
+settleCount()
+-- The count itself, its step driven a "frame" at a time as the stepper drives it: the largest step
+-- against the 5 ms step budget (the step's clock reads debugprofilestop, pointed at os.clock for this
+-- check, so its budget binds).
+do
+    local realProfile = M.debugprofilestop
+    M.debugprofilestop = function() return os.clock() * 1000 end
+    B:stepped("storeBytesCount", function(budget) return Ret.__countStep(budget) end,
+        { start = function() Ret.ForgetSizes() end, ceilings = ceil("storeBytesCount") })
+    M.debugprofilestop = realProfile
+end
+check(Ret.StoreBytes() ~= nil, "the stepped count did not land")
+-- `/ct diag` over the same store, warm (the page above counted it) and cold.
+B:frame("reportDiag", function() NS.Slash:OnSlash("diagnostics") end, {
+    iters = 3, ceilings = ceil("reportDiag") })
+B:frame("reportDiagCold", function() NS.Slash:OnSlash("diagnostics") end, {
+    iters = 3, setup = function() settleCount(); Ret.ForgetSizes() end,
+    ceilings = ceil("reportDiagCold") })
+settleCount()
+H.SelectTab("history", NS.HISTORY_TABS.retention)
+G.fights, G.fightOrder = savedFights, savedOrder
+Ret.ForgetSizes()
+
 -- ── the report verbs (the console, ungated) ───────────────────────────────────────────────────────
 -- `/ct ignore list` (both lanes' seeded lists), `/ct dummy show` (the built-in and own dummies) and,
--- on Retail, `/ct race ignore show`. `/ct diag` walks the whole store (Retention.EstimateBytes): an
--- over-budget row, see above.
+-- on Retail, `/ct race ignore show`. `/ct diag` is measured above, over a stored history (F1).
 local VERBS = { { "reportIgnoreList", "ignore list" }, { "reportDummyShow", "dummy show" } }
 if IS_RETAIL then VERBS[#VERBS + 1] = { "reportRaceIgnore", "race ignore show" } end
 for _, v in ipairs(VERBS) do

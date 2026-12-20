@@ -226,6 +226,28 @@ test("history page: the History tab shows the stored count and size", function()
     assertNil(widget(inst, ctx, "Purge now\226\128\166"), "the old label is gone")
 end)
 
+-- PL-R-CombatTrail F1: a cold store (no record counted yet, more than WARM_MAX of them) is counted in
+-- steps, never in the page's frame: the line says "counting…" until the count lands, then the page
+-- repaints with the size.
+-- red under: StoredLine sizing the whole store in its own frame (Retention.EstimateBytes).
+test("history page: a cold store reads counting\226\128\166, and the size lands a few frames later", function()
+    local inst, ctx = shownPage()
+    local NS, M = inst.NS, inst.mocks
+    local now = os.time()
+    local k = NS.Retention.WARM_MAX + NS.Retention.COUNT_PER_STEP + 4
+    for i = 1, k do NS.Recorder.Save(rec(now - i * 60)) end
+    NS.Retention.ForgetSizes()
+    NS.Helpers.SelectTab("history", NS.HISTORY_TABS.retention)
+    local counting = ("Stored now: %d fights, counting\226\128\166"):format(k)
+    assertTrue(anyText(inst, ctx, counting), "the line says counting\226\128\166")
+    assertEqual(NS.Retention.__sizesHeld(), 0, "nothing counted in the page's frame")
+    for _ = 1, 10 do M.__now = (M.__now or 0) + 0.02; M.__fireTimers() end
+    assertFalse(NS.Retention.Counting(), "the count landed")
+    local line = NS.HistoryPage.StoredLine()
+    assertTrue(line:find(NS.HistoryPage.SizeText(NS.Retention.EstimateBytes()), 1, true) ~= nil, line)
+    assertTrue(anyText(inst, ctx, line), "the page repainted with the size")
+end)
+
 test("history page: purge now confirm", function()
     local inst = T.load({ mutate = withPopups() })
     local NS, M = inst.NS, inst.mocks
