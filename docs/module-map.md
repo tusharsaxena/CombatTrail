@@ -53,7 +53,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `core/ChartsSetup.lua` | `NS.Charts` (LibKa0s-Charts) and `NS.ChartsHost()`, the Results window's look for the Insights charts |
 | `core/LifecycleSetup.lua` | The one stand-down latch and the modules it suspends and resumes |
 | `core/PerfSetup.lua` | `NS.Perf`, the performance harness and its buckets |
-| `core/DebugLogSetup.lua` | `NS.DebugLog`, the gated `NS.Debug` sink and the diagnostics descriptor |
+| `core/DebugLogSetup.lua` | `NS.DebugLog`, the gated `NS.Debug` sink and the diagnostics descriptor; `NS.TimedFn` and `NS.OpenTimer` over the library's open timer, the [TIMING] lines |
 | `core/LauncherSetup.lua` | The minimap button and broker row, and the three binding buttons |
 | `core/CombatTrail.lua` | AceAddon registration, `NS.RegisterGameEvents`, the host handlers every surface shares, and `NS.Master` (Master controls' General visibility, Master scale and Master opacity) |
 | `core/Database.lua` | AceDB setup, the profile callbacks and the migration runner, with steps 5 to 9's bodies (`NS.DropRetiredLogKeys`, `NS.DropRetiredWindowKeys`, `NS.CarryLanesLock`, `NS.DropRetiredSequenceKeys`, `NS.MoveLogToSequence`) |
@@ -93,7 +93,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `modules/RaceRecord.lua` | The fight record's `race` part: its plain copy, the race DPS, its flags (Race mode) |
 | `modules/Bests.lua` | Personal bests, worked out from the stored fights: fight boards, race boards and their clean view |
 | `modules/Recorder.lua` | The fight record and the store |
-| `modules/Retention.lua` | The purge, its daily timer and `/ct purge`, and the store's size |
+| `modules/Retention.lua` | The purge, its daily timer and `/ct purge`, and the store's size (each record counted once, a cold store in steps: `Retention.StoreBytes`) |
 | `modules/Slices.lua` | The damage chart's in-session store (a skipped fight's held for its fight-over card, owner feedback item 7) |
 | `modules/Format.lua` | Every number the UI draws, secret-safe; `Format.RaceClock`, the one count of tenths the race's elapsed time and time left share |
 | `modules/Style.lua` | The look the HUD and the Results window share; `Style.FitControlArt`, which crops each header control's mark to its measured box (`Style.ART_BOX`) and sizes its long side to `Style.CONTROL_ART`; the tooltip seam onto LibKa0s-Tooltip-1.0 (`Style.OwnTip`, `Style.PlaceBody`, `Style.PlaceChrome`, `Style.TipGroup`, and `Style.FollowTip`, which keeps a growing item tooltip placed through the library's `FollowGrowth`; ARCHITECTURE.md, *Tooltip placement*) |
@@ -118,7 +118,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `modules/Countdown.lua` | A race's final seconds on the addon's one call-out (`NS.Callout`, its every write through `NS.SetByPath`): the center numbers counted to the race's endsAt, spoken, and STOP at the buzzer (Race mode, Retail) |
 | `modules/BestToast.lua` | The new-best toast: a race's (Retail) or a fight's (both clients) new best on its board |
 | `modules/Sizing.lua` | The one smooth-resize pattern every resizable window uses; it hands a window's lock to the library's grip (`isLocked`, hidden and inert while locked; `Sizing.SyncGrip` from each lock route) and its footer the grip, so the footer's right line follows it |
-| `modules/Results_Source.lua` | Where the Results window reads fights: the store, or the sample history |
+| `modules/Results_Source.lua` | Where the Results window reads fights: the store, or the sample history; its change sequence (`Seq`), the key every Results cache holds |
 | `modules/Results_Table.lua` | The sortable pooled list and the small drawing helpers |
 | `modules/Results_Tips.lua` | What every cell and header says on hover |
 | `modules/Results_Fights.lua` | The filter bar, the grouping and the fight list |

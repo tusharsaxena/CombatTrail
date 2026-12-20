@@ -750,7 +750,7 @@ Total.
 - bests: Before is the best on the board fought before; Delta the verdict against it
 - bests: Delta works for fights too, and defaults its list to the store
 
-### test_retention.lua (17)
+### test_retention.lua (20)
 
 - retention: only the newest log.store.fights fights keep their log, bests included
 - retention: purge removes >7 days except bests
@@ -769,6 +769,9 @@ Total.
 - retention: /ct purge purges now and says how many went
 - retention: EstimateBytes sizes the store as SavedVariables writes it
 - retention: the purge refuses while a sim session runs; the daily run waits for it
+- retention: the size cache answers the uncached figure, and FIGHTS_CHANGED forgets the counts
+- retention: StoreBytes counts a cold store in steps, never in the asker's frame
+- retention: a stepped count waits out combat and stops at the stand-down
 
 ### test_record.lua (18)
 
@@ -1565,7 +1568,7 @@ Total.
 - results sizing: a 30-frame drag rebinds no row until the release, then stores the size
 - results sizing: a drag keeps the minimum and shrinks the list without a rebind
 
-### test_results_table.lua (44)
+### test_results_table.lua (50)
 
 - results: default view: current character, last 7 days, grouped by date and character
 - results: the date range and the character filter
@@ -1588,7 +1591,7 @@ Total.
 - results: the drag stores the window's place
 - results: the sample source lists its fights, refuses Save view, and gives the store back
 - results: the stand-down hides the window and the stand-up brings it back
-- results: a saved fight redraws a shown list
+- results: a saved fight redraws a shown list, one frame later
 - results: every cell and header has a tooltip
 - results: entering combat closes the window when Close when combat starts is on, and not when off
 - results: a window reopened mid-combat stays open through a split or an encounter start
@@ -1611,6 +1614,12 @@ Total.
 - results: the bar holds Save, Reset and Clear, right to left Clear last
 - results: the Character menu's selected row stands off the plain rows and the class color, every skin
 - results: Save view and Reset view each refuse with their line while test mode's sample shows
+- results: Fights.Facets answers each facet exactly as Fights.Filter skipping that key does
+- results: the options and the filtered list are kept until the cache key moves
+- results: a fight's group key is worked out once until the change sequence moves
+- results: the table keeps its sorted list and its measure; a sort reads each value once
+- results: a re-open and a tab switch back with nothing moved repaint nothing
+- results: the open and the transitions are timed for the debug console's [TIMING] lines
 
 ### test_results_detail.lua (21)
 
@@ -1711,12 +1720,13 @@ Total.
 - results: an incomplete race's Delta is shown muted, compared but never the best
 - results: the sample history's clean board drops on an ignore-list edit
 
-### test_insights_data.lua (14)
+### test_insights_data.lua (15)
 
 - insights: Filter opens wide; on Retail Include incomplete and Clean only judge the races
 - insights: Options lists each facet's values among the fights every other filter passes, with counts
 - insights: a closed dropdown names its choices on the All head, and a pick by its name alone
 - insights: Normalize sets a selection with no fights back, never the one just changed, in bar order
+- insights: Normalize's passed fights are Filter's under the view it answers
 - insights: Compute on no fights returns zero cards and empty sections
 - insights: the general sections run on all fights
 - insights: a race contributes its race DPS, never its fight's
@@ -1728,7 +1738,7 @@ Total.
 - insights: Compute lists late casts by spell, ignored apart, a sealed one as Unknown
 - insights: on WoW Forever there is no Races filter and no race-only section
 
-### test_insights.lua (23)
+### test_insights.lua (24)
 
 - insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
 - insights tab: the dropdowns list the stored fights with their counts, led by All
@@ -1753,6 +1763,7 @@ Total.
 - insights charts: the host pools through NS.Pool and draws in the window's look
 - insights charts: every bar of data draws the skin's bar texture, under this addon's skin
 - insights charts: the damage tail after the buzzer draws in the chart's bar color, not a best's blue
+- insights tab: a switch back with nothing moved computes and lays out nothing
 
 ### test_share.lua (17)
 
@@ -1774,7 +1785,7 @@ Total.
 - share: a lost race prints that it could not be read, and has no score line
 - share: on WoW Forever a saved race still shares, and no race line is printed
 
-### test_timeline.lua (15)
+### test_timeline.lua (16)
 
 - timeline: rows order long CDs first
 - timeline: decodes packed casts
@@ -1791,6 +1802,7 @@ Total.
 - timeline: the empty cases
 - timeline: a stand-down refuses the open
 - timeline: no authored file adds a literal number to GetFrameLevel()
+- timeline: a re-open of the same pair builds and lays out nothing; the pet toggle rebuilds
 
 ### test_timeline_marks.lua (11)
 
@@ -1806,7 +1818,7 @@ Total.
 - timeline marks: the two words on the By ability heading line switch the marks
 - timeline marks: zoomed in, the icons follow the zoomed axis; a drag of the grip moves them without re-pooling
 
-### test_compare.lua (12)
+### test_compare.lua (13)
 
 - compare: vs best, runner-up when best
 - compare: session pick overrides until cleared
@@ -1820,6 +1832,7 @@ Total.
 - compare: this fight is yellow and the other blue, in the best and the runner-up cases alike
 - compare: trinkets and consumables used by both fights, side by side
 - compare: the Different loadout tooltip writes a Forever fight's talent points
+- compare: the default target and the Delta read boards kept per change sequence
 
 ### test_gear.lua (6)
 
@@ -2002,7 +2015,7 @@ Total.
 - usage buffs: Compare matches a buff across two fights by its spell
 - usage buffs: a CT_SCHEMA 4 record's v 1 usage still renders, its plain food left out
 
-### test_history_page.lua (18)
+### test_history_page.lua (19)
 
 - history page: six tabs, Recording filters first and New-best toast last
 - history page: every history.* key, the Results window's settings and the hidden list have a row
@@ -2011,6 +2024,7 @@ Total.
 - history page: forever: no delve/arena/mplus rows
 - history page: a content row stores its kind and the filter follows
 - history page: the History tab shows the stored count and size
+- history page: a cold store reads counting…, and the size lands a few frames later
 - history page: purge now confirm
 - history page: the Usage tab draws the hidden items as the ID list
 - history page: Window scale reaches the Results window and every follower
@@ -2029,7 +2043,7 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (22)
+### test_preview.lua (23)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -2040,6 +2054,7 @@ Total.
 - preview: one sample note is at the note limit
 - preview: the sample history spans the client's content kinds (clients-§4)
 - preview: a sample fight is the same each time, and its parts agree
+- preview: the sample history is built once a session, and each ask gets its own copy
 - preview: on WoW Forever, /ct test notree holds a fight read with no talent tree, and the footer names the hunter alone
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
 - preview: the first-run skin picker closed with no choice leaves the client's default skin
@@ -2367,6 +2382,12 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -2400,7 +2421,7 @@ Total.
 | test_loadouts.lua | 22 |
 | test_filters.lua | 12 |
 | test_bests.lua | 21 |
-| test_retention.lua | 17 |
+| test_retention.lua | 20 |
 | test_record.lua | 18 |
 | test_race_record.lua | 16 |
 | test_race_scoring.lua | 20 |
@@ -2434,18 +2455,18 @@ Total.
 | test_log_window.lua | 19 |
 | test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
-| test_results_table.lua | 44 |
+| test_results_table.lua | 50 |
 | test_results_detail.lua | 21 |
 | test_results_log.lua | 19 |
 | test_target_level.lua | 12 |
 | test_results_sections.lua | 5 |
 | test_results_races.lua | 27 |
-| test_insights_data.lua | 14 |
-| test_insights.lua | 23 |
+| test_insights_data.lua | 15 |
+| test_insights.lua | 24 |
 | test_share.lua | 17 |
-| test_timeline.lua | 15 |
+| test_timeline.lua | 16 |
 | test_timeline_marks.lua | 11 |
-| test_compare.lua | 12 |
+| test_compare.lua | 13 |
 | test_gear.lua | 6 |
 | test_bar_textures.lua | 18 |
 | test_title_bar.lua | 14 |
@@ -2457,9 +2478,9 @@ Total.
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
-| test_history_page.lua | 18 |
+| test_history_page.lua | 19 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 22 |
+| test_preview.lua | 23 |
 | test_sim.lua | 23 |
 | test_race_preview.lua | 10 |
 | test_sim_race.lua | 17 |
@@ -2480,5 +2501,6 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_skin_switch.lua | 71 |
 | test_skin_values.lua | 3 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2031** |
+| **Total** | **2049** |
