@@ -232,8 +232,7 @@ end
 -- commit that fixes each one, since the kit has no expected-OVER mark: the Results first open and
 -- re-open, the Fights and Insights tab switches, an Insights
 -- filter change, ShowFight, a fight select and the view arrow (each redraws the detail: 19 to 36 ms
--- here at 500 fights, a later select as well as the first), a sort at 1000 fights (29 to 36 ms here),
--- the Timeline re-open, and the test mode start and state words (MockFights.Dataset). The History page's
+-- here at 500 fights, a later select as well as the first), the Timeline re-open, and the test mode start and state words (MockFights.Dataset). The History page's
 -- History tab and `/ct diag` (Retention.EstimateBytes, 155 to 720 ms here at 500 stored fights) joined
 -- with their fix, F1: historyTabHistory, storeBytesCount (the stepped count's largest step; its step
 -- count follows the machine's clock, so it carries no ceiling), reportDiag and reportDiagCold.
@@ -251,9 +250,11 @@ local IS_RETAIL = NS.RaceWindow ~= nil and NS.MockRaces ~= nil
 local BUDGET_CEIL = {
     -- resultsSort fell at the group-key memo (PL-R-CombatTrail F4): 498,274 bytes and 1,249 calls to
     -- 116,605 and 181, the date() reads of each fight's day group gone.
-    resultsSort               = { bytes = 119000, api = 185, frames = 0, rows = 20 },
-    resultsFilter             = { bytes = 347800, api = 473, frames = 0, rows = 20 },
+    -- and rose to 137,358 at the kept sorted list (F5): each sort's value map, read once a record.
+    resultsSort               = { bytes = 140200, api = 185, frames = 0, rows = 20 },
+    resultsFilter             = { bytes = 369200, api = 473, frames = 0, rows = 20 },
     resultsGroup              = { bytes = 145700, api = 276, frames = 0, rows = 20 },
+    resultsSort1000           = { bytes = 228300, api = 185, frames = 0, rows = 20 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
@@ -406,6 +407,13 @@ B:transition("resultsScroll1000", function()
     down = not down
     list:Scroll(down and -3 or 3)
 end, { iters = 20, ceilings = ceil("resultsScroll1000") })
+-- A sort at the settings maximum (the audit's row 12): each record's sort value read once a sort, and
+-- the kept group keys (PL-R-CombatTrail F4, F5).
+B:repaint("resultsSort1000", function()
+    flip = not flip
+    list:SetSort(flip and "dps" or "date", true)
+end, { iters = 10, ceilings = ceil("resultsSort1000") })
+list:SetSort("date", true)
 NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
 
 -- Two fights selected in turn, so the detail pane and the followers below have a fight (a select

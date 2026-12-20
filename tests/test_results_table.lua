@@ -1116,3 +1116,46 @@ test("results: a fight's group key is worked out once until the change sequence 
     assertEqual(select(2, spec.delta(r)), select(2, F.GROUPS.datechar.delta(r)), "the Delta's key too")
     M.date = realDate
 end)
+
+-- PL-R-CombatTrail F5 (the audit's rows 3, 4 and 9; its F4): the sorted list is kept under (data, sort,
+-- direction) and the per-group measure under (data, grouping), so a Group by change, a fold and a
+-- redraw with nothing new never sort again and a sort or a fold never measures; a sort reads each
+-- record's sort value once, not once a comparison.
+-- red under: every SetGroup, SetSort and ToggleCollapse re-sorting and re-measuring, and a comparator
+-- reading the column's value on each comparison.
+test("results: the table keeps its sorted list and its measure; a sort reads each value once", function()
+    local NS, M = fresh()
+    local Tbl = NS.ResultsTable
+    local reads, scans = 0, 0
+    local cols = {
+        { key = "v", label = "V", width = 60, text = function(r) return tostring(r.v) end,
+          sort = function(r) reads = reads + 1; return r.v end, bar = function(r) return r.v end },
+        { key = "d", label = "D", width = 60, text = function() return "" end,
+          scan = function() scans = scans + 1 end },
+    }
+    local t = Tbl.New(M.CreateFrame("Frame"), cols, { sortKey = "v", sortDesc = true })
+    local data = {}
+    for i = 1, 64 do data[i] = { id = "r" .. i, t = i, v = (i * 37) % 101, g = i % 4 } end
+    t:SetData(data)
+    assertEqual(reads, 64, "one value read per record, not per comparison")
+    assertEqual(scans, 1)
+    local spec = { of = function(r) return r.g, "G" .. r.g, r.g end }
+    reads, scans = 0, 0
+    t:SetGroup(spec)
+    assertEqual(reads, 0, "a Group by change regroups the kept sorted list")
+    assertEqual(scans, 1, "a new grouping measures")
+    t:SetGroup(spec)
+    assertEqual(scans, 1, "the same data and grouping: no measure")
+    t:ToggleCollapse("1")
+    t:ToggleCollapse("1")
+    assertEqual(reads, 0, "a fold never sorts")
+    t:SetSort("v", false)
+    assertEqual(reads, 64, "a sort reads each value once")
+    assertEqual(scans, 1, "a sort never measures")
+    assertEqual(t.rows[1].group ~= nil, true, "grouped")
+    local data2 = {}
+    for i, r in ipairs(data) do data2[i] = r end
+    t.data = data2
+    t:SetGroup(spec)
+    assertEqual(scans, 2, "a new data array measures again")
+end)
