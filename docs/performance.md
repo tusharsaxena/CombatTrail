@@ -218,3 +218,41 @@ widget mock, under a 10,240 ceiling (re-run 2026-11-25 after CL-11c2's sizes: un
 bytes off and on, `busyFight` 0.2, `logPaint` 5,376 (from 6,992), `logPaintIdle` 0, `logPlaceIdle` 0.2;
 no ceiling was raised. The recorded runs live in
 [`automated-tests/README.md`](automated-tests/README.md)'s bundles.
+
+## Frame budgets
+
+The owner's budgets (performance-§13, 2026-12-19): a window's first open 50 ms, any transition or
+repaint 16 ms, any other frame the addon causes after the first open 16 ms, a step of stepped work 5 ms.
+`tests/perf.lua` checks them first, before the capture scenarios, through the kit's
+`tests/_kit/perf_budget.lua`: one `budget:` line a check, the largest iteration's wall clock against the
+budget times the kit's machine factor (2), and the deterministic figures strictly against the
+`BUDGET_CEIL` row of each check (measured plus about 2%): bytes, client API calls, frames created, and
+per check Results rows bound, AceGUI widgets acquired or report lines written. A breach fails the run.
+
+The Results scenarios run over 500 sample fights (the `history.maxFights` default), the scroll also over
+1000 (the settings maximum): `MockFights.Dataset()`'s invented fights cloned with fresh ids, the clock
+pinned so every run draws the same dates. The Results window and its followers run on the kit's paint
+recorder (`tests/_kit/mock_paint.lua`), so each font string and texture is a region of its own as in
+the client; the HUD, its drawer and the capture scenes stay on the base mock their figures were pinned on.
+
+| Check | Kind | What it measures |
+|---|---|---|
+| `resultsSort` | repaint | a sort header click (date and DPS in turn), 500 fights |
+| `resultsScroll`, `resultsScroll1000` | transition | three rows of scroll, 500 and 1000 fights |
+| `resultsFold`, `resultsUnfold` | transition | the window folded to its title band and back |
+| `timelineOpen` | open | the ability timeline's first open on a fight |
+| `compareOpen`, `compareReopen` | open, transition | the compare's first open, then a re-open |
+| `gearOpen`, `gearReopen` | open, transition | the gear view's first open, then a re-open |
+| `hudShow` | open | the DPS HUD shown |
+| `logWindowOpen`, `logWindowRefresh` | open, repaint | the Combat Sequence detached into its window, then a refresh |
+| `raceWindowOpen`, `raceWindowRefresh` | open, repaint | the Race window (Retail) |
+| `<page>PageFirstDraw` | open | the General, Lanes, History and Race mode (Retail) pages' first draw |
+| `<page>Tab<tab>` | transition | each host-built tab: General Appearance and Keybindings, Lanes Ignored spells, History Usage, Training dummies and New-best toast, Race mode Scoring rules |
+| `lanesBannerSwitch` | transition | the Lanes page's lane picker |
+| `reportIgnoreList`, `reportDummyShow`, `reportRaceIgnore` | frame | `/ct ignore list`, `/ct dummy show`, `/ct race ignore show` (Retail) |
+
+Not checked yet: the rows the 2026-12-19 perf audit measured over budget join with the commit that fixes
+each one (the kit has no expected-OVER mark). They are the Results first open and re-open, a Fights
+filter or Group by change, the tab switches, an Insights filter change, `ShowFight`, a fight select and
+the view arrow (both redraw the detail), a sort at 1000 fights, the Timeline re-open, the History page's
+History tab (`Retention.EstimateBytes`), `/ct diag`, and the test and sim mode starts.

@@ -41,7 +41,7 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | yes | yes |
 | `tests` | `lua tests/run.lua` (both profiles) | yes | yes |
-| `perf` | `lua tests/perf.lua` (both profiles; the Combat Sequence's capture and paint scenarios, [`performance.md`](performance.md), *Offline*) | no, recorded only | yes, at `pass`; a skip is not evaluated |
+| `perf` | `lua tests/perf.lua` (both profiles; the frame-budget checks for every window, transition, settings page and report verb, then the Combat Sequence's capture and paint scenarios, [`performance.md`](performance.md), *Offline* and *Frame budgets*) | no, recorded only | yes, at `pass`; a skip is not evaluated |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` | no, recorded only (complexity is never a commit gate, testing-§4) | yes, at `pass` with zero functions above CCN 15 (`suites.complexity.warnings == 0`, automated-tests-§3) |
 
 ## How the harness works
