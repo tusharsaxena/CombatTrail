@@ -1226,3 +1226,44 @@ test("results: the open and the transitions are timed for the debug console's [T
     for _, s in ipairs(NS.Diagnostics.Sections()) do names[#names + 1] = s[1] end
     assertTrue(table.concat(names, ","):find("timing,rejected", 1, true) ~= nil, "the timing section before the rejected events")
 end)
+
+-- PL-R-CombatTrail review fix: the Delta column's sort value reads the grouping's contexts, so a
+-- Group by change under a Delta sort sorts again; the kept list is only reused for a column whose
+-- value the grouping does not move.
+-- red under: Table:sorted keyed on (data, sort, direction) alone, the order measured under the old
+-- grouping's deltas.
+test("results: a Group by change under a Delta sort orders the rows by the new deltas", function()
+    local NS = fresh()
+    save(NS, rec(NS, { id = "a", dps = 1000 }), rec(NS, { id = "b", dps = 1500 }),
+        rec(NS, { id = "c", dps = 800, creatureID = 2000, target = "Ogre" }))
+    local _, view = open(NS)
+    view:SetFilter("group", "board")
+    view.list:SetSort("delta", true)
+    local function order()
+        local out = {}
+        for _, row in ipairs(view.list:Visible()) do
+            if row.record then out[#out + 1] = row.record.id end
+        end
+        return table.concat(out, ",")
+    end
+    view:SetFilter("group", "none")
+    assertEqual(order(), "b,a,c", "flat: against the list's best, 0 then -33.3% then -46.7%")
+end)
+
+-- PL-R-CombatTrail review fix: a row click repaints the detail and the selection only, so it never
+-- takes a change sequence the list has not drawn as painted; a save's redraw a frame later still
+-- lists the new fight when a click lands between the save and that frame.
+-- red under: Results.MarkPainted storing the whole paint key, the moved sequence included.
+test("results: a row click between a save and its redraw never hides the saved fight", function()
+    local NS, M = fresh()
+    save(NS, rec(NS, { id = "old" }))
+    local _, view = open(NS)
+    assertEqual(view:Count(), 1)
+    save(NS, rec(NS, { id = "new" }))
+    NS.Results.Select("old")
+    M.__fireTimers()
+    assertEqual(view:Count(), 2, "the deferred redraw lists the saved fight")
+    NS.Results.Hide()
+    NS.Results.Show()
+    assertEqual(view:Count(), 2)
+end)

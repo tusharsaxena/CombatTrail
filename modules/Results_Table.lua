@@ -940,7 +940,12 @@ function Table:measure()
     local scanOf = groupOf
     if spec and spec.delta then scanOf = function(record) return tostring((spec.delta(record))) end end
     for _, col in ipairs(self.columns) do
-        if col.scan then col.scan(self.data, scanOf) end
+        if col.scan then
+            col.scan(self.data, scanOf)
+            -- A scanned column's sort value reads what the scan measured (the Delta's group best), so
+            -- the list kept under it is stale once measured again (PL-R-CombatTrail review fix).
+            if col.key == self.sortKey then self.sortedFor = nil end
+        end
         if col.bar then
             col.groupOf = groupOf
             col.barRanges = barRanges(col, self.data, groupOf)

@@ -586,23 +586,32 @@ end
 -- list's cache key (its filters, the date range, the current character) and its grouping and sort. A
 -- re-open, a tab switch back or any other render with the same key repaints nothing: the frames kept
 -- what they drew while hidden, so it lays out, reveals the selection and writes the footer only.
-local painted   -- the key of the last full Fights paint, or nil
+local painted       -- the key of the last full Fights paint, or nil
+local paintedList   -- its list half (listKey): what the list last drew under
 
-local function paintKey()
+-- The list's half of the key: what a list Refresh reads (the sequence, the filters, grouping, sort).
+local function listKey()
     local v, F = ui.list, NS.ResultsFights
-    return table.concat({ Source.Seq(), tostring(selected), tostring(detailOpen), tostring(pick),
-        F.CacheKey(v.filters, F.Now(), F.Current()), tostring(v.filters.group), tostring(v.list.sortKey),
-        tostring(v.list.sortDesc) }, "\031")
+    return table.concat({ Source.Seq(), F.CacheKey(v.filters, F.Now(), F.Current()),
+        tostring(v.filters.group), tostring(v.list.sortKey), tostring(v.list.sortDesc) }, "\031")
+end
+
+local function paintKey(list)
+    return table.concat({ list or listKey(), tostring(selected), tostring(detailOpen), tostring(pick) }, "\031")
 end
 
 --- Forget the last paint: the next render paints in full (a change no key reads).
 function Results.MarkDirty()
-    painted = nil
+    painted, paintedList = nil, nil
 end
 
 --- Take what is on screen as the last full paint (a select repaints the detail and the selection).
+--- Only while the list is what it last drew: a select never refreshes the list, so a sequence moved
+--- since (a save whose redraw is a frame away, a setting that redrew only the detail) keeps it dirty.
 function Results.MarkPainted()
-    if ui and tab ~= "insights" then painted = paintKey() end
+    if not ui or tab == "insights" then return end
+    local list = listKey()
+    if paintedList ~= nil and paintedList == list then painted = paintKey(list) end
 end
 
 -- `reveal` scrolls the list to the selected fight (the window opened on it): a store change alone
@@ -626,7 +635,8 @@ function render(reveal)
     if selected and reveal then ui.list.list:Reveal(selected) end
     layout()
     footer()
-    painted = paintKey()
+    paintedList = listKey()
+    painted = paintKey(paintedList)
 end
 
 local function windowShown()   -- logically (NS.FadeShown): false from the start of a fade-out
