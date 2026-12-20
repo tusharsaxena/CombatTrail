@@ -163,6 +163,8 @@ local function selectFight(record)
     ui.list.list:SetSelected(selected)
     renderDetail()
     layout()
+    -- The list and the detail are as a full paint leaves them (F6's dirty flag, at render).
+    if Results.MarkPainted then Results.MarkPainted() end
 end
 
 -- The fold arrow's icon and tooltip for the view shown (DPS Race's): expanded shows chevron-left (fold
@@ -578,6 +580,31 @@ function Results.CloseModals(keep)
     end
 end
 
+-- THE DIRTY FLAG (PL-R-CombatTrail F6, the 2026-12-19 perf audit's rows 5 to 7; its F5). The Fights
+-- tab's last full paint is remembered by a key: the source's change sequence (ResultsSource.Seq: a
+-- store change, any setting, a skin change), the selection, the detail's state, the compare pick, the
+-- list's cache key (its filters, the date range, the current character) and its grouping and sort. A
+-- re-open, a tab switch back or any other render with the same key repaints nothing: the frames kept
+-- what they drew while hidden, so it lays out, reveals the selection and writes the footer only.
+local painted   -- the key of the last full Fights paint, or nil
+
+local function paintKey()
+    local v, F = ui.list, NS.ResultsFights
+    return table.concat({ Source.Seq(), tostring(selected), tostring(detailOpen), tostring(pick),
+        F.CacheKey(v.filters, F.Now(), F.Current()), tostring(v.filters.group), tostring(v.list.sortKey),
+        tostring(v.list.sortDesc) }, "\031")
+end
+
+--- Forget the last paint: the next render paints in full (a change no key reads).
+function Results.MarkDirty()
+    painted = nil
+end
+
+--- Take what is on screen as the last full paint (a select repaints the detail and the selection).
+function Results.MarkPainted()
+    if ui and tab ~= "insights" then painted = paintKey() end
+end
+
 -- `reveal` scrolls the list to the selected fight (the window opened on it): a store change alone
 -- leaves the list where the player scrolled it.
 function render(reveal)
@@ -591,11 +618,15 @@ function render(reveal)
         footer()
         return
     end
-    ui.list:Refresh()
+    local key = paintKey()
+    if key ~= painted then
+        ui.list:Refresh()
+        renderDetail()
+    end
     if selected and reveal then ui.list.list:Reveal(selected) end
-    renderDetail()
     layout()
     footer()
+    painted = paintKey()
 end
 
 local function windowShown()   -- logically (NS.FadeShown): false from the start of a fade-out
@@ -1125,11 +1156,14 @@ end
 
 -- A restyle already waiting for the next frame (Results.Restyle, below); the stand-down cancels it.
 local restylePending = false
+-- A fight saved redraws a frame later (onSaved, below); the stand-down drops it.
+local savePending = false
 
 --- The lifecycle's stand-down: the window hides (it decides not to show while stood down).
 function Results.Suspend()
     stopTreeWait()
     restylePending = false
+    savePending = false
     hideWindow()
 end
 
@@ -1172,6 +1206,23 @@ local function onStoreChanged()
     if windowShown() then render() end
 end
 
+-- A fight saved at combat's end (FIGHT_SAVED) redraws a shown window one frame later, so the redraw
+-- never stacks with the frame the fight settled and saved in (performance-§13, never in the regen
+-- frame; F6). Coalesced: one redraw however many saves land in the frame; the stand-down drops it.
+local function onSaved()
+    Source.Bump()
+    if not windowShown() or savePending then return end
+    savePending = true
+    local armed = NS.NextFrame(function()
+        savePending = false
+        if windowShown() then render() end
+    end)
+    if not armed then
+        savePending = false
+        render()
+    end
+end
+
 -- A profile change takes the new profile's view, place, size and fold whether the window is up or not
 -- (a hidden list keeps its filters for its next show). The render lays the columns out at the new
 -- profile's dragged widths (Fights.ColumnWidths reads the live profile) and, through renderDetail's
@@ -1212,7 +1263,7 @@ end
 do
     local bus = NS.NewBusTarget()
     if bus then
-        bus:RegisterMessage(NS.MSG.FIGHT_SAVED, onStoreChanged)
+        bus:RegisterMessage(NS.MSG.FIGHT_SAVED, onSaved)
         bus:RegisterMessage(NS.MSG.FIGHTS_CHANGED, onStoreChanged)
         bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, function(_, path)
             Source.Bump()

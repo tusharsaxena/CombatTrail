@@ -1021,7 +1021,9 @@ function View:ApplyView(v)
     local sortKey = self.list:column(f.sort) and f.sort or stock.sort
     self.list.sortKey, self.list.sortDesc = sortKey, f.desc ~= false
     self.list:paintHeader()
-    if self.shownOnce then self:Refresh() end
+    -- A hidden list repaints nothing (a test mode start applies the sample view under a closed
+    -- window, F6): its next show redraws, the filters having moved its cache key.
+    if self.shownOnce and self.frame:IsVisible() then self:Refresh() end
 end
 
 -- While the window shows the sample history (test mode, a sim) the view is the sample's: Save and

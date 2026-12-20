@@ -521,12 +521,21 @@ test("results: the stand-down hides the window and the stand-up brings it back",
     assertTrue(ui.frame:IsShown(), "back for the player who had it open")
 end)
 
-test("results: a saved fight redraws a shown list", function()
-    local NS = fresh()
+-- PL-R-CombatTrail F6: the redraw waits one frame, so it never stacks with the frame the fight was
+-- saved in (combat's end, performance-§13), and two saves in a frame redraw once.
+test("results: a saved fight redraws a shown list, one frame later", function()
+    local NS, M = fresh()
     local _, view = open(NS)
     assertEqual(view:Count(), 0)
+    local refreshes, real = 0, view.Refresh
+    view.Refresh = function(...) refreshes = refreshes + 1; return real(...) end
     save(NS, rec(NS, { id = "new" }))
-    assertEqual(view:Count(), 1, "FIGHT_SAVED redrew it")
+    save(NS, rec(NS, { id = "newer" }))
+    assertEqual(refreshes, 0, "nothing redrawn in the save's frame")
+    M.__fireTimers()
+    assertEqual(view:Count(), 2, "FIGHT_SAVED redrew it")
+    assertEqual(refreshes, 1, "two saves, one redraw")
+    view.Refresh = real
 end)
 
 test("results: every cell and header has a tooltip", function()
@@ -1158,4 +1167,37 @@ test("results: the table keeps its sorted list and its measure; a sort reads eac
     t.data = data2
     t:SetGroup(spec)
     assertEqual(scans, 2, "a new data array measures again")
+end)
+
+-- PL-R-CombatTrail F6 (the audit's rows 5 to 7; its F5): the shell remembers its last full paint; a
+-- re-open, a tab switch back and a render with nothing moved repaint neither the list nor the detail,
+-- and a hidden list never repaints for a view applied under it (test mode's sample view).
+-- red under: render refreshing the list and the detail on every call, and ApplyView refreshing a
+-- hidden list.
+test("results: a re-open and a tab switch back with nothing moved repaint nothing", function()
+    local NS = fresh()
+    for i = 1, 4 do save(NS, rec(NS, { id = "d" .. i })) end
+    local ui, view = open(NS)
+    NS.Results.Select("d2")
+    local lists, details = 0, 0
+    local realRefresh, realShow = view.Refresh, ui.detail.Show
+    view.Refresh = function(...) lists = lists + 1; return realRefresh(...) end
+    ui.detail.Show = function(...) details = details + 1; return realShow(...) end
+    NS.Results.Hide()
+    NS.Results.Show()
+    assertEqual(lists, 0, "re-open: the list kept what it drew")
+    assertEqual(details, 0, "re-open: the detail too")
+    NS.Results.ShowTab("insights")
+    NS.Results.ShowTab("fights")
+    assertEqual(lists, 0, "tab switch back: nothing repainted")
+    NS.Recorder.Delete("d4")
+    assertEqual(lists, 1, "a store change repaints")
+    NS.Results.Hide()
+    lists = 0
+    view:ApplyView({ days = 0 })
+    assertEqual(lists, 0, "a view applied under a closed window repaints nothing")
+    NS.Results.Show()
+    assertEqual(lists, 1, "its next show repaints")
+    assertEqual(view:Count(), 3)
+    view.Refresh, ui.detail.Show = realRefresh, realShow
 end)

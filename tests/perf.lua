@@ -229,8 +229,8 @@ end
 --
 -- WHAT IS NOT HERE YET. The rows the collection's 2026-12-19 perf audit measured over budget
 -- (Ka0sAddonsCommonTasks, docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md, CombatTrail) join in the
--- commit that fixes each one, since the kit has no expected-OVER mark: the Results first open and
--- re-open, the Fights and Insights tab switches, an Insights
+-- commit that fixes each one, since the kit has no expected-OVER mark: the Fights and Insights tab
+-- switches, an Insights
 -- filter change, ShowFight, a fight select and the view arrow (each redraws the detail: 19 to 36 ms
 -- here at 500 fights, a later select as well as the first), the Timeline re-open, and the test mode start and state words (MockFights.Dataset). The History page's
 -- History tab and `/ct diag` (Retention.EstimateBytes, 155 to 720 ms here at 500 stored fights) joined
@@ -255,6 +255,8 @@ local BUDGET_CEIL = {
     resultsFilter             = { bytes = 369200, api = 473, frames = 0, rows = 20 },
     resultsGroup              = { bytes = 145700, api = 276, frames = 0, rows = 20 },
     resultsSort1000           = { bytes = 228300, api = 185, frames = 0, rows = 20 },
+    resultsOpen               = { bytes = 7780100, api = 5812, frames = 312, rows = 1 },
+    resultsReopen             = { bytes = 176700, api = 229, frames = 0, rows = 20 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
@@ -292,7 +294,9 @@ local BUDGET_CEIL = {
     storeBytesCount           = { bytes = 224200, api = 0, frames = 0 },
     reportDiag                = { bytes = 335400, api = 785, frames = 18 },
     reportDiagCold            = { bytes = 125000, api = 334, frames = 0 },
-    simStart                  = { bytes = 938200, api = 934, frames = 38, rows = 20 },
+    -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
+    -- redraws for the sample view a start applies under it.
+    simStart                  = { bytes = 853000, api = 630, frames = 38, rows = 20 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font
@@ -356,9 +360,12 @@ local realTime = M.time
 M.time = function(t) if t ~= nil then return realTime(t) end return 1796126400 end
 NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
 
--- ── the Results window (opened untimed: its open is an over-budget row, see above) ───────────────
+-- ── the Results window ──────────────────────────────────────────────────────────────────────────
+-- Its first open (over the 500-fight history) and a re-open with nothing moved (PL-R-CombatTrail F6,
+-- the shell's dirty flag: the audit's rows 4 and 5). The tab switches join with F7 (a built Insights
+-- tab redrew while hidden on every setting and source change until then).
 local R = NS.Results
-R.Show()
+B:open("resultsOpen", function() R.Show() end, { ceilings = ceil("resultsOpen") })
 local ui = R.__ui()
 check(ui ~= nil and ui.list ~= nil, "the Results window did not open: its scenarios would measure nothing")
 local list = ui.list.list
@@ -370,6 +377,8 @@ do
 end
 check(ui.list:Count() > 100, "the sample history is not in the list: the scenarios would measure an empty window")
 
+B:transition("resultsReopen", function() R.Show() end, {
+    iters = 10, setup = function() R.Hide() end, ceilings = ceil("resultsReopen") })
 local flip = false
 B:repaint("resultsSort", function()
     flip = not flip
@@ -584,8 +593,8 @@ if NS.DebugLog:IsShown() then NS.DebugLog:Hide() end
 -- ── test mode and the sim (PL-R-CombatTrail F2: the audit's row 2) ───────────────────────────────
 -- A start puts the sample history in place: built once a session now (MockFights.Dataset copies it),
 -- 73 to 103 ms each time before. Each iteration starts from off; the session's first build is setup
--- (the first start below, untimed). The test mode start and a held race's state word redraw the hidden
--- Results list too (its sample view), which F5's dirty flag takes out: they join with it.
+-- (the first start below, untimed). The test mode start and a held race's state word also redraw the
+-- hidden Insights tab (its sample view): they join with F7, which takes that out.
 local P = NS.Preview
 P.Start({ mode = "test" }); P.Stop()
 B:transition("simStart", function() NS.Sim.Start("newbest") end, {
