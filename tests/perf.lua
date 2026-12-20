@@ -230,7 +230,7 @@ end
 -- WHAT IS NOT HERE YET. The rows the collection's 2026-12-19 perf audit measured over budget
 -- (Ka0sAddonsCommonTasks, docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md, CombatTrail) join in the
 -- commit that fixes each one, since the kit has no expected-OVER mark: the Results first open and
--- re-open, a Fights filter or Group by change, the Fights and Insights tab switches, an Insights
+-- re-open, the Fights and Insights tab switches, an Insights
 -- filter change, ShowFight, a fight select and the view arrow (each redraws the detail: 19 to 36 ms
 -- here at 500 fights, a later select as well as the first), a sort at 1000 fights (29 to 36 ms here),
 -- the Timeline re-open, and the test mode start and state words (MockFights.Dataset). The History page's
@@ -249,7 +249,11 @@ local IS_RETAIL = NS.RaceWindow ~= nil and NS.MockRaces ~= nil
 -- that has to grow moves its row in the same commit, and the commit says why. reportDiagCold (F1) moved
 -- 116,521 to 122,463 bytes between runs (the console buffer's rehash), so it sits over the larger.
 local BUDGET_CEIL = {
-    resultsSort               = { bytes = 510100, api = 1274, frames = 0, rows = 20 },
+    -- resultsSort fell at the group-key memo (PL-R-CombatTrail F4): 498,274 bytes and 1,249 calls to
+    -- 116,605 and 181, the date() reads of each fight's day group gone.
+    resultsSort               = { bytes = 119000, api = 185, frames = 0, rows = 20 },
+    resultsFilter             = { bytes = 347800, api = 473, frames = 0, rows = 20 },
+    resultsGroup              = { bytes = 145700, api = 276, frames = 0, rows = 20 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
@@ -371,6 +375,23 @@ B:repaint("resultsSort", function()
     list:SetSort(flip and "dps" or "date", true)
 end, { iters = 10, ceilings = ceil("resultsSort") })
 list:SetSort("date", true)
+
+-- A Fights filter change and a Group by change (the audit's rows 3 and 9): the options in one pass,
+-- kept with the filtered list until the cache key moves (a Group by change reuses both), and each
+-- fight's group key kept (Fights.GroupSpec's memo).
+local fview = ui.list
+local fflip = false
+B:repaint("resultsFilter", function()
+    fflip = not fflip
+    fview:SetFilter("days", fflip and 30 or 0)
+end, { iters = 10, ceilings = ceil("resultsFilter") })
+fview:SetFilter("days", 7)
+local gflip = false
+B:repaint("resultsGroup", function()
+    gflip = not gflip
+    fview:SetFilter("group", gflip and "character" or "datechar")
+end, { iters = 10, ceilings = ceil("resultsGroup") })
+fview:SetFilter("group", "datechar")
 
 local down = false
 B:transition("resultsScroll", function()

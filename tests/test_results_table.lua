@@ -1088,3 +1088,31 @@ test("results: the options and the filtered list are kept until the cache key mo
     assertEqual(view:Count(), 7)
     Source.All = realAll
 end)
+
+-- PL-R-CombatTrail (the audit's rows 3, 9 and 12, its F3): a grouping's key, label and rank are kept per
+-- fight until the source's change sequence moves; under the date groupings each was a date("*t"), a
+-- date string and a color escape, three to four times a fight a redraw.
+-- red under: Fights.GroupSpec handing out the raw grouping.
+test("results: a fight's group key is worked out once until the change sequence moves", function()
+    local NS, M = fresh()
+    local F = NS.ResultsFights
+    local r = rec(NS, {})
+    local calls, realDate = 0, M.date
+    M.date = function(...) calls = calls + 1; return realDate(...) end
+    local spec = F.GroupSpec("datechar")
+    local k1, l1, r1 = spec.of(r)
+    local once = calls
+    assertTrue(once > 0, "the first ask reads the date")
+    local k2, l2, r2 = spec.of(r)
+    spec.of(r)
+    assertEqual(calls, once, "kept: no date read again")
+    assertEqual(k2, k1); assertEqual(l2, l1); assertEqual(r2, r1)
+    local rk, rl, rr = F.GROUPS.datechar.of(r)
+    assertEqual(k1, rk); assertEqual(l1, rl); assertEqual(r1, rr)
+    assertEqual(F.GroupSpec("datechar"), spec, "one wrapped grouping per mode")
+    NS.ResultsSource.Bump()
+    spec.of(r)
+    assertTrue(calls > once, "the sequence moved: worked out again")
+    assertEqual(select(2, spec.delta(r)), select(2, F.GROUPS.datechar.delta(r)), "the Delta's key too")
+    M.date = realDate
+end)

@@ -585,13 +585,51 @@ Fights.GROUPS = {
     content = { of = contentGroup },
 }
 
---- The grouping for `mode`, or nil for none: a mode this client does not have groups as none.
+-- THE GROUP KEYS, MEMOIZED (PL-R-CombatTrail, the audit's rows 3, 9 and 12; its F3). A grouping's
+-- `of` (and `delta`) ran three to four times a fight a redraw (each bar column's ranges, the Delta
+-- scan, the grouping itself, and each sort and fold again), and under the default Date + character
+-- grouping each run cost a date("*t"), a date string and a color escape. Fights.GroupSpec hands out
+-- the grouping with both wrapped: each fight's answer is kept, weakly keyed by the record, until the
+-- source's change sequence moves (a store change, any setting, a skin change: ResultsSource.Seq).
+local memoSpecs = {}   -- mode -> { of, delta } wrapped, and the raw spec they wrap
+
+local function memo(fn)
+    local kept, at = setmetatable({}, { __mode = "k" }), nil
+    return function(record)
+        local seq = NS.ResultsSource.Seq()
+        if seq ~= at then
+            kept, at = setmetatable({}, { __mode = "k" }), seq
+        end
+        local k = kept[record]
+        if not k then
+            local key, label, rank = fn(record)
+            k = { key, label, rank }
+            kept[record] = k
+        end
+        return k[1], k[2], k[3]
+    end
+end
+
+--- The grouping for `mode`, or nil for none: a mode this client does not have groups as none. Its
+--- `of` and `delta` answer from the memo above.
 function Fights.GroupSpec(mode)
     for _, key in ipairs(Fights.GroupOrder()) do
-        if key == mode then return Fights.GROUPS[mode] or Races().GROUPS[mode] end
+        if key == mode then
+            local raw = Fights.GROUPS[mode] or Races().GROUPS[mode]
+            if not raw then return nil end
+            local m = memoSpecs[mode]
+            if not m or m.raw ~= raw then
+                m = { raw = raw, of = memo(raw.of), delta = raw.delta and memo(raw.delta) or nil }
+                memoSpecs[mode] = m
+            end
+            return m
+        end
     end
     return nil
 end
+
+-- A skin or class color change recolors a group's label: the sequence moves, the memo drops.
+if Style and Style.OnLooks then Style.OnLooks(function() NS.ResultsSource.Bump() end) end
 
 -- ── the Delta column ────────────────────────────────────────────────────────────────────────────
 -- A context is { top, first, second }: the best DPS of a group, the fight that sets it and the next
