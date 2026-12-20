@@ -1145,8 +1145,9 @@ function Results.OnSourceChanged(swapped)
         -- The timeline followed a fight the other source does not hold: it closes, and the cover goes.
         hideFollowers()
         selected, pick, detailOpen = nil, nil, false
-        if ui then ui.list:SampleView(Source.IsMock()) end
-        if ui and ui.insights then ui.insights:SampleView(Source.IsMock()) end
+        -- Quiet: the render below redraws the shown tab once (F7), and a hidden one redraws on its show.
+        if ui then ui.list:SampleView(Source.IsMock(), true) end
+        if ui and ui.insights then ui.insights:SampleView(Source.IsMock(), true) end
     end
     if windowShown() then
         applySampleMarker()

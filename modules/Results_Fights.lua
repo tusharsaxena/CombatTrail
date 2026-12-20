@@ -1014,7 +1014,7 @@ end
 
 --- Apply `v` (results.view's shape); a key it leaves out takes its shipped value, and a sort on a
 --- column this version does not have falls back to the shipped one.
-function View:ApplyView(v)
+function View:ApplyView(v, quiet)
     local f = full(v)
     for _, k in ipairs(Fights.VIEW_KEYS) do self.filters[k] = f[k] end
     local stock = Fights.StockView()
@@ -1022,8 +1022,9 @@ function View:ApplyView(v)
     self.list.sortKey, self.list.sortDesc = sortKey, f.desc ~= false
     self.list:paintHeader()
     -- A hidden list repaints nothing (a test mode start applies the sample view under a closed
-    -- window, F6): its next show redraws, the filters having moved its cache key.
-    if self.shownOnce and self.frame:IsVisible() then self:Refresh() end
+    -- window, F6): its next show redraws, the filters having moved its cache key. `quiet`: the
+    -- caller redraws next.
+    if self.shownOnce and not quiet and self.frame:IsVisible() then self:Refresh() end
 end
 
 -- While the window shows the sample history (test mode, a sim) the view is the sample's: Save and
@@ -1039,16 +1040,17 @@ end
 Fights.SAMPLE_VIEW = { character = "all", spec = "all", days = 0 }
 
 --- Enter (`on`) or leave the sample history's view: entering keeps the player's view to restore.
-function View:SampleView(on)
+--- `quiet`: the caller redraws next (the shell's source swap), so this one does not.
+function View:SampleView(on, quiet)
     if on then
         if not self.realView then self.realView = self:CaptureView() end
         local v = self:CaptureView()
         for k, x in pairs(Fights.SAMPLE_VIEW) do v[k] = x end
-        self:ApplyView(v)
+        self:ApplyView(v, quiet)
     elseif self.realView then
         local real = self.realView
         self.realView = nil
-        self:ApplyView(real)
+        self:ApplyView(real, quiet)
     end
 end
 

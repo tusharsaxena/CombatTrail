@@ -512,8 +512,17 @@ local function layoutBoards(self, stats, y, w, pad)
     self.headers.boards:SetText(Data().UnderRaces(self.filters) and L["By Target \195\151 Length"] or L["By Board"])
     y = self.ctx:placeHeader(self.headers.boards, y, pad)
     y = placeBoardTabs(self, tabs, y, w, pad)
-    -- Everything under the tabs reads the tab picked; Overall reads every board.
-    self.scoped = Data().Compute(Data().Scope(self.filtered, self.boardKey))
+    -- Everything under the tabs reads the tab picked; Overall reads every board: the tab's own stats,
+    -- never computed twice (F7), and a board's are kept with the stats they scope.
+    if self.boardKey == Data().OVERALL then
+        self.scoped = stats
+    else
+        local key = tostring(self.keptKey) .. "\031" .. tostring(self.boardKey)
+        if self.scopedKey ~= key then
+            self.scopedStats, self.scopedKey = Data().Compute(Data().Scope(self.filtered, self.boardKey)), key
+        end
+        self.scoped = self.scopedStats
+    end
     if not board then return y end      -- Overall: DPS compares only within a board
     y = layoutSpecs(self, board, y, w, pad)
     return layoutConsistency(self, board, y, w, pad)
@@ -832,9 +841,11 @@ end
 --- Apply `v` (results.insights' shape), or the stock view for nil. A stored key the tab does not know
 --- is dropped; a missing one takes its stock value. Normalize (on Refresh) falls a selection with no
 --- fights back, in the live filters only.
-function View:ApplyView(v)
+function View:ApplyView(v, quiet)
     self.filters = Data().Merged(v)
-    if self.built then self:Redraw() end
+    -- A hidden tab redraws on its next show (its filters moved its key, F7); `quiet`: the caller
+    -- redraws next (the shell's source swap).
+    if self.built and not quiet and self.frame:IsVisible() then self:Redraw() end
 end
 
 -- While the window shows the sample history (test mode, the sim) Save and Reset refuse with one line,
@@ -847,14 +858,14 @@ end
 
 --- Enter (`on`) or leave the sample history's view: entering keeps the player's view to restore, and
 --- opens on the stock one (the samples are other characters' fights).
-function View:SampleView(on)
+function View:SampleView(on, quiet)
     if on then
         if not self.realView then self.realView = self:CaptureView() end
-        self:ApplyView(nil)
+        self:ApplyView(nil, quiet)
     elseif self.realView then
         local real = self.realView
         self.realView = nil
-        self:ApplyView(real)
+        self:ApplyView(real, quiet)
     end
 end
 
@@ -1006,10 +1017,14 @@ end
 
 --- Lay the tab out at `width` x `height`: the bar, the scroll frame, the cards and the sections.
 function View:Layout(width, height)
+    local key = table.concat({ tostring(self.keptKey), tostring(self.boardKey), width, height }, "\031")
+    if key == self.laidKey then return end
     self.width, self.height = width, height
     self:layoutBar(width)
     self:placeScroll(width, height)
     self:draw()
+    -- Keyed after the draw: it settles the board tab shown (layoutBoards).
+    self.laidKey = table.concat({ tostring(self.keptKey), tostring(self.boardKey), width, height }, "\031")
 end
 
 --- While the window is being sized (modules/Sizing.lua): the bar re-planned and the scroll frame
@@ -1057,16 +1072,38 @@ function View:CountText()
     return fightsWord(n)
 end
 
+-- THE KEPT STATS (PL-R-CombatTrail F7, the 2026-12-19 perf audit's rows 7 and 8). Normalize (the
+-- faceted options), Filter and Compute (one pass over the fights and the finalizers) ran on every
+-- render of the tab, a switch back to it included, and a built tab redrew while hidden for every view
+-- applied under it. They are kept under a key (the source's change sequence, ResultsSource.Seq, the
+-- filters as normalized, the clock to the minute, the current character and spec), and the layout is
+-- kept under that key, the board tab and the size: a render with nothing moved lays out nothing.
+function View:statsKey()
+    local F, cur = NS.ResultsFights, NS.ResultsFights.Current()
+    local parts = { NS.ResultsSource.Seq(), F.Now(), tostring(cur.char), tostring(cur.specID), tostring(self.keep) }
+    local keys = {}
+    for k in pairs(self.filters) do keys[#keys + 1] = k end
+    table.sort(keys)
+    for _, k in ipairs(keys) do parts[#parts + 1] = k .. "=" .. tostring(self.filters[k]) end
+    return table.concat(parts, "\031")
+end
+
 --- Re-read the source: the options (a selection with no fights falls back, `self.keep` never), the
---- filtered fights, the stats and the footer's count. The shell lays the tab out after it.
+--- filtered fights, the stats and the footer's count. The shell lays the tab out after it. Kept while
+--- View:statsKey holds (above).
 function View:Refresh()
-    local all, now = NS.ResultsSource.All(), time()
+    if self.built and self.keptKey and self:statsKey() == self.keptKey then
+        if self.hooks.count then self.hooks.count(self:CountText()) end
+        return
+    end
+    local all, now = NS.ResultsSource.All(), NS.ResultsFights.Now()
     local f, options = Data().Normalize(all, self.filters, now, self.keep)
     self.filters, self.keep = f, nil
     self:paintFilters(options)
     self.filtered = Data().Filter(all, f, now)
     self.stats = Data().Compute(self.filtered)
     self.built = true
+    self.keptKey, self.laidKey = self:statsKey(), nil
     if self.hooks.count then self.hooks.count(self:CountText()) end
 end
 
@@ -1091,7 +1128,10 @@ end
 function View:SelectBoard(key)
     self.boardKey = key
     Insights.lastBoard = key
-    if self.width then self:draw() end
+    if self.width then
+        self:draw()
+        self.laidKey = table.concat({ tostring(self.keptKey), tostring(key), self.width, self.height }, "\031")
+    end
 end
 
 --- How many fights pass the filters now.

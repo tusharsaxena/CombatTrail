@@ -229,13 +229,12 @@ end
 --
 -- WHAT IS NOT HERE YET. The rows the collection's 2026-12-19 perf audit measured over budget
 -- (Ka0sAddonsCommonTasks, docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md, CombatTrail) join in the
--- commit that fixes each one, since the kit has no expected-OVER mark: the Fights and Insights tab
--- switches, an Insights
--- filter change, ShowFight, a fight select and the view arrow (each redraws the detail: 19 to 36 ms
--- here at 500 fights, a later select as well as the first), the Timeline re-open, and the test mode start and state words (MockFights.Dataset). The History page's
--- History tab and `/ct diag` (Retention.EstimateBytes, 155 to 720 ms here at 500 stored fights) joined
--- with their fix, F1: historyTabHistory, storeBytesCount (the stepped count's largest step; its step
--- count follows the machine's clock, so it carries no ceiling), reportDiag and reportDiagCold.
+-- commit that fixes each one, since the kit has no expected-OVER mark: ShowFight, a fight select and
+-- the view arrow (each redraws the detail: 19 to 36 ms here at 500 fights, a later select as well as
+-- the first), and the Timeline re-open. Each fix commit (PL-R-CombatTrail F1 to F9) names the checks
+-- it added; the History page's History tab and `/ct diag` (F1: Retention.EstimateBytes, 155 to 720 ms
+-- here at 500 stored fights) are historyTabHistory, storeBytesCount (the stepped count's largest step;
+-- its step count follows the machine's clock, so it carries no ceiling), reportDiag and reportDiagCold.
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 local BUDGET_FIGHTS = 500
@@ -257,12 +256,20 @@ local BUDGET_CEIL = {
     resultsSort1000           = { bytes = 228300, api = 185, frames = 0, rows = 20 },
     resultsOpen               = { bytes = 7780100, api = 5812, frames = 312, rows = 1 },
     resultsReopen             = { bytes = 176700, api = 229, frames = 0, rows = 20 },
+    resultsTabInsights        = { bytes = 4800, api = 53, frames = 0, rows = 0 },
+    resultsTabBack            = { bytes = 177500, api = 239, frames = 0, rows = 20 },
+    insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
+    testModeStart             = { bytes = 950100, api = 2153, frames = 0, rows = 39 },
+    testRaceSwitch            = { bytes = 1462700, api = 2438, frames = 40, rows = 59 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
     resultsUnfold             = { bytes = 222200, api = 384, frames = 0, rows = 20 },
     timelineOpen              = { bytes = 20007900, api = 3939, frames = 1504, rows = 0 },
-    compareOpen               = { bytes = 994600, api = 1164, frames = 39, rows = 0 },
+    -- compareOpen and historyTabUsage re-pinned at F7 (deterministic per profile, api unchanged): the
+    -- tab switches and the Insights filter checks now run ahead of them (Retail compareOpen 975,077 ->
+    -- 1,112,768 bytes; Forever historyTabUsage 183,749 -> 346,181), the heap they leave rehashing.
+    compareOpen               = { bytes = 1135100, api = 1164, frames = 39, rows = 0 },
     compareReopen             = { bytes = 86200, api = 577, frames = 0, rows = 0 },
     gearOpen                  = { bytes = 907000, api = 1077, frames = 26, rows = 0 },
     gearReopen                = { bytes = 124000, api = 528, frames = 0, rows = 0 },
@@ -282,7 +289,7 @@ local BUDGET_CEIL = {
     lanesTabIgnoredspells     = { bytes = 216900, api = 3, frames = 0, widgets = 19 },
     lanesBannerSwitch         = { bytes = 241300, api = 2, frames = 0, widgets = 22 },
     historyPageFirstDraw      = { bytes = 463900, api = 3, frames = 8, widgets = 34 },
-    historyTabUsage           = { bytes = 187500, api = 3, frames = 0, widgets = 17 },
+    historyTabUsage           = { bytes = 353200, api = 3, frames = 0, widgets = 17 },
     historyTabTrainingdummies = { bytes = 638700, api = 131, frames = 0, widgets = 60 },
     historyTabNewbesttoast    = { bytes = 192800, api = 3, frames = 0, widgets = 18 },
     racePageFirstDraw         = { bytes = 384300, api = 3, frames = 7, widgets = 26 },
@@ -296,7 +303,8 @@ local BUDGET_CEIL = {
     reportDiagCold            = { bytes = 125000, api = 334, frames = 0 },
     -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
     -- redraws for the sample view a start applies under it.
-    simStart                  = { bytes = 853000, api = 630, frames = 38, rows = 20 },
+    -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.
+    simStart                  = { bytes = 641900, api = 271, frames = 38, rows = 20 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font
@@ -379,6 +387,20 @@ check(ui.list:Count() > 100, "the sample history is not in the list: the scenari
 
 B:transition("resultsReopen", function() R.Show() end, {
     iters = 10, setup = function() R.Hide() end, ceilings = ceil("resultsReopen") })
+-- The tab switches (F7: the Insights stats and layout kept; the audit's row 7) and an Insights filter
+-- change (row 8). The first switch to Insights builds the tab: setup, untimed.
+R.ShowTab("insights"); R.ShowTab("fights"); R.ShowTab("insights"); R.ShowTab("fights")
+B:transition("resultsTabInsights", function() R.ShowTab("insights") end, {
+    iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights") })
+B:transition("resultsTabBack", function() R.ShowTab("fights") end, {
+    iters = 10, setup = function() R.ShowTab("insights") end, ceilings = ceil("resultsTabBack") })
+R.ShowTab("insights")
+local ipane, iflip = R.__ui().insights, false
+B:repaint("insightsFilter", function()
+    iflip = not iflip
+    ipane:SetFilter("days", iflip and 30 or 0)
+end, { iters = 10, ceilings = ceil("insightsFilter") })
+R.ShowTab("fights")
 local flip = false
 B:repaint("resultsSort", function()
     flip = not flip
@@ -593,10 +615,20 @@ if NS.DebugLog:IsShown() then NS.DebugLog:Hide() end
 -- ── test mode and the sim (PL-R-CombatTrail F2: the audit's row 2) ───────────────────────────────
 -- A start puts the sample history in place: built once a session now (MockFights.Dataset copies it),
 -- 73 to 103 ms each time before. Each iteration starts from off; the session's first build is setup
--- (the first start below, untimed). The test mode start and a held race's state word also redraw the
--- hidden Insights tab (its sample view): they join with F7, which takes that out.
+-- (the first start below, untimed). The test mode start and a held race's state word redrew the hidden
+-- list and Insights tab for the sample view a start applies (F6, F7 took that out).
 local P = NS.Preview
 P.Start({ mode = "test" }); P.Stop()
+B:transition("testModeStart", function() P.Start({ mode = "test" }) end, {
+    iters = 5, setup = function() P.Stop() end, ceilings = ceil("testModeStart") })
+check(P.active == true, "test mode did not start")
+if IS_RETAIL then
+    local words, wi = { "armed", "running" }, 0
+    B:transition("testRaceSwitch", function() wi = wi % #words + 1; P.SetRace(words[wi]) end, {
+        iters = 6, setup = function() if not P.RaceState() then P.TestRace("idle") end end,
+        ceilings = ceil("testRaceSwitch") })
+end
+P.Stop()
 B:transition("simStart", function() NS.Sim.Start("newbest") end, {
     iters = 5, setup = function() P.Stop() end, ceilings = ceil("simStart") })
 check(NS.Sim.Running(), "the sim did not start")
