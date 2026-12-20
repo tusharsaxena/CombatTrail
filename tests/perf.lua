@@ -233,7 +233,7 @@ end
 -- re-open, a Fights filter or Group by change, the Fights and Insights tab switches, an Insights
 -- filter change, ShowFight, a fight select and the view arrow (each redraws the detail: 19 to 36 ms
 -- here at 500 fights, a later select as well as the first), a sort at 1000 fights (29 to 36 ms here),
--- the Timeline re-open, and the test and sim mode starts (MockFights.Dataset). The History page's
+-- the Timeline re-open, and the test mode start and state words (MockFights.Dataset). The History page's
 -- History tab and `/ct diag` (Retention.EstimateBytes, 155 to 720 ms here at 500 stored fights) joined
 -- with their fix, F1: historyTabHistory, storeBytesCount (the stepped count's largest step; its step
 -- count follows the machine's clock, so it carries no ceiling), reportDiag and reportDiagCold.
@@ -246,7 +246,8 @@ local IS_RETAIL = NS.RaceWindow ~= nil and NS.MockRaces ~= nil
 -- 2%: bytes rounded up to the next 100, counts up to the next whole one. A small byte figure gets at
 -- least 1 KB over its largest measure instead (the five rows under 10 KB): the console's buffer and a
 -- table's rehash move a few hundred bytes from run to run (`/ct dummy show` 4,729 to 4,993). A count
--- that has to grow moves its row in the same commit, and the commit says why.
+-- that has to grow moves its row in the same commit, and the commit says why. reportDiagCold (F1) moved
+-- 116,521 to 122,463 bytes between runs (the console buffer's rehash), so it sits over the larger.
 local BUDGET_CEIL = {
     resultsSort               = { bytes = 510100, api = 1274, frames = 0, rows = 20 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
@@ -285,7 +286,8 @@ local BUDGET_CEIL = {
     historyTabHistory         = { bytes = 155700, api = 514, frames = 0, widgets = 13 },
     storeBytesCount           = { bytes = 224200, api = 0, frames = 0 },
     reportDiag                = { bytes = 335400, api = 785, frames = 18 },
-    reportDiagCold            = { bytes = 118900, api = 334, frames = 0 },
+    reportDiagCold            = { bytes = 125000, api = 334, frames = 0 },
+    simStart                  = { bytes = 938200, api = 934, frames = 38, rows = 20 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font
@@ -549,6 +551,19 @@ for _, v in ipairs(VERBS) do
         iters = 5, counters = { lines = function() return reportLines end }, ceilings = ceil(v[1]) })
 end
 if NS.DebugLog:IsShown() then NS.DebugLog:Hide() end
+
+-- ── test mode and the sim (PL-R-CombatTrail F2: the audit's row 2) ───────────────────────────────
+-- A start puts the sample history in place: built once a session now (MockFights.Dataset copies it),
+-- 73 to 103 ms each time before. Each iteration starts from off; the session's first build is setup
+-- (the first start below, untimed). The test mode start and a held race's state word redraw the hidden
+-- Results list too (its sample view), which F5's dirty flag takes out: they join with it.
+local P = NS.Preview
+P.Start({ mode = "test" }); P.Stop()
+B:transition("simStart", function() NS.Sim.Start("newbest") end, {
+    iters = 5, setup = function() P.Stop() end, ceilings = ceil("simStart") })
+check(NS.Sim.Running(), "the sim did not start")
+P.Stop()
+NS.Hud.Hide()
 
 -- Back to the store and the client's own functions for the capture scene below.
 NS.ResultsSource.Restore()
