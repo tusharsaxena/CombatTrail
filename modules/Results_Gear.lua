@@ -753,3 +753,6 @@ end
 
 --- The built window, for the suites (nil until first opened).
 function Gear.__ui() return ui end
+
+-- The window's open under the open timer (PL-R-CombatTrail item 10).
+Gear.Open = NS.TimedFn("Gear window", "open", Gear.Open)

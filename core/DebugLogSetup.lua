@@ -5,6 +5,32 @@ local addonName, NS = ...
 local L = NS.L
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+-- THE OPEN TIMER (PL-R-CombatTrail item 10; LibKa0s-DebugLog-1.0's DebugLogTiming, LibKa0s#149). Each own
+-- window's open and each heavy transition runs under D:OpenTimer, so `/ct debug` prints a [TIMING]
+-- line for it (its ms, its heap delta, and a mark when it ran past the owner's budget: an open 50 ms,
+-- a transition 16 ms), and `/ct diagnostics` lists each label's counts. A timer is a clock read and a
+-- heap read; with no library (the fallback below) the work runs untimed.
+local function finish(t, ...)
+    if t then t:Done() end
+    return ...
+end
+
+--- `fn` wrapped in an open timer labeled `label`, `kind` "open" or "transition".
+--- @return function wrapped  takes and answers what `fn` does
+function NS.TimedFn(label, kind, fn)
+    return function(...)
+        local D = NS.DebugLog
+        local t = D and D.OpenTimer and D:OpenTimer(label, kind) or nil
+        return finish(t, fn(...))
+    end
+end
+
+--- A timer for one open or transition, or nil with no library: the caller's t:Done() closes it.
+function NS.OpenTimer(label, kind)
+    local D = NS.DebugLog
+    return D and D.OpenTimer and D:OpenTimer(label, kind) or nil
+end
+
 if not lib then
     -- Degrade, never error. Every member the addon calls, and SetEnabled still flips OUR flag and
     -- still acknowledges, because a player who types `/ct debug on` must not be told nothing. What

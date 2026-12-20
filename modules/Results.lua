@@ -1277,3 +1277,11 @@ do
         end)
     end
 end
+
+-- The window's open and its transitions under the open timer (core/DebugLogSetup.lua NS.TimedFn):
+-- [TIMING] lines in the debug console (PL-R-CombatTrail item 10).
+Results.Show = NS.TimedFn("Results window", "open", Results.Show)
+Results.ShowFight = NS.TimedFn("Results show fight", "transition", Results.ShowFight)
+Results.Select = NS.TimedFn("Results select", "transition", Results.Select)
+Results.ShowTab = NS.TimedFn("Results tab", "transition", Results.ShowTab)
+Results.SetView = NS.TimedFn("Results view arrow", "transition", Results.SetView)

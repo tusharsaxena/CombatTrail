@@ -173,6 +173,10 @@ function Diag.Sections()
         { "preview", preview },
         { "rejected", rejected },
     }
+    -- The open timer's counts per label (PL-R-CombatTrail item 10: LibKa0s DebugLogTiming), before
+    -- the rejected events.
+    local timing = NS.DebugLog and NS.DebugLog.TimingSection
+    if timing then table.insert(out, #out, { "timing", timing }) end
     -- Race mode's section, after the fight's, on Retail only (clients-§4).
     if NS.Compat.ForClient({ "retail" }) then table.insert(out, 6, { "race", race }) end
     return out

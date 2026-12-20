@@ -1203,3 +1203,26 @@ test("results: a re-open and a tab switch back with nothing moved repaint nothin
     assertEqual(view:Count(), 3)
     view.Refresh, ui.detail.Show = realRefresh, realShow
 end)
+
+-- PL-R-CombatTrail item 10 (the 2026-12-19 perf audit's MEASURE row): the Results window's open and its
+-- heavy transitions run under the library's open timer, so `/ct debug` prints a [TIMING] line for
+-- each and `/ct diagnostics` lists the counts.
+-- red under: no OpenTimer on the window's open or its transitions.
+test("results: the open and the transitions are timed for the debug console's [TIMING] lines", function()
+    local NS = fresh()
+    for i = 1, 4 do save(NS, rec(NS, { days = i % 3 })) end
+    local ui, view = open(NS)
+    view:SetFilter("days", 0)
+    NS.Results.ShowTab("insights")
+    NS.Results.ShowTab("fights")
+    NS.Results.Select(ui.list.filtered[1].id)
+    local seen = {}
+    for _, k in ipairs(NS.DebugLog:Timings()) do seen[k.label] = k.count end
+    assertEqual(seen["Results window"], 3, "the open, and the two tab switches open through it")
+    assertEqual(seen["Results tab"], 2)
+    assertEqual(seen["Results filter"], 1)
+    assertEqual(seen["Results select"], 1)
+    local names = {}
+    for _, s in ipairs(NS.Diagnostics.Sections()) do names[#names + 1] = s[1] end
+    assertTrue(table.concat(names, ","):find("timing,rejected", 1, true) ~= nil, "the timing section before the rejected events")
+end)

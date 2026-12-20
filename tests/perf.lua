@@ -245,6 +245,9 @@ local IS_RETAIL = NS.RaceWindow ~= nil and NS.MockRaces ~= nil
 -- table's rehash move a few hundred bytes from run to run (`/ct dummy show` 4,729 to 4,993). A count
 -- that has to grow moves its row in the same commit, and the commit says why. reportDiagCold (F1) moved
 -- 116,521 to 122,463 bytes between runs (the console buffer's rehash), so it sits over the larger.
+-- The open timer (item 10) adds two calls (the clock and the heap read) and about 2.5 KB to each timed
+-- open or transition, and `/ct diagnostics` a timing section: resultsTabInsights, resultsTabBack,
+-- reportDiag and reportDiagCold moved with it.
 local BUDGET_CEIL = {
     -- resultsSort fell at the group-key memo (PL-R-CombatTrail F4): 498,274 bytes and 1,249 calls to
     -- 116,605 and 181, the date() reads of each fight's day group gone.
@@ -255,15 +258,21 @@ local BUDGET_CEIL = {
     resultsSort1000           = { bytes = 228300, api = 185, frames = 0, rows = 20 },
     resultsOpen               = { bytes = 7780100, api = 5812, frames = 312, rows = 1 },
     resultsReopen             = { bytes = 176700, api = 229, frames = 0, rows = 20 },
-    resultsTabInsights        = { bytes = 4800, api = 53, frames = 0, rows = 0 },
-    resultsTabBack            = { bytes = 177500, api = 239, frames = 0, rows = 20 },
+    resultsTabInsights        = { bytes = 6400, api = 59, frames = 0, rows = 0 },
+    resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
     insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
     testModeStart             = { bytes = 950100, api = 2153, frames = 0, rows = 39 },
     testRaceSwitch            = { bytes = 1462700, api = 2438, frames = 40, rows = 59 },
-    timelineReopen            = { bytes = 142300, api = 472, frames = 0, rows = 0 },
+    timelineReopen            = { bytes = 100200, api = 12, frames = 0, rows = 0 },
     resultsSelect             = { bytes = 387800, api = 507, frames = 8, rows = 0 },
-    resultsShowFight          = { bytes = 344700, api = 911, frames = 0, rows = 39 },
+    resultsShowFight          = { bytes = 396400, api = 933, frames = 0, rows = 39 },
     resultsViewArrow          = { bytes = 325800, api = 559, frames = 1, rows = 20 },
+    resultsReopen1000         = { bytes = 178300, api = 232, frames = 0, rows = 20 },
+    resultsFilter1000         = { bytes = 652400, api = 761, frames = 0, rows = 20 },
+    resultsGroup1000          = { bytes = 131000, api = 234, frames = 0, rows = 20 },
+    resultsSelect1000         = { bytes = 389200, api = 510, frames = 8, rows = 0 },
+    resultsShowFight1000      = { bytes = 306000, api = 908, frames = 0, rows = 39 },
+    resultsTabInsights1000    = { bytes = 7300, api = 59, frames = 0, rows = 0 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
@@ -273,9 +282,9 @@ local BUDGET_CEIL = {
     -- tab switches and the Insights filter checks now run ahead of them (Retail compareOpen 975,077 ->
     -- 1,112,768 bytes; Forever historyTabUsage 183,749 -> 346,181), the heap they leave rehashing.
     compareOpen               = { bytes = 1135100, api = 1164, frames = 39, rows = 0 },
-    compareReopen             = { bytes = 86200, api = 577, frames = 0, rows = 0 },
+    compareReopen             = { bytes = 44100, api = 115, frames = 0, rows = 0 },
     gearOpen                  = { bytes = 907000, api = 1077, frames = 26, rows = 0 },
-    gearReopen                = { bytes = 124000, api = 528, frames = 0, rows = 0 },
+    gearReopen                = { bytes = 81900, api = 66, frames = 0, rows = 0 },
     hudShow                   = { bytes = 718700, api = 244, frames = 51 },
     -- logWindowOpen has two outcomes: the detach's SETTINGS_CHANGED reaches its receivers in the bus's
     -- table order, and when the HUD's runs first it repaints the drawer once more (one GetTime, 36
@@ -290,7 +299,10 @@ local BUDGET_CEIL = {
     generalTabKeybindings     = { bytes = 273300, api = 13, frames = 0, widgets = 21 },
     lanesPageFirstDraw        = { bytes = 347400, api = 3, frames = 9, widgets = 23 },
     lanesTabIgnoredspells     = { bytes = 216900, api = 3, frames = 0, widgets = 19 },
-    lanesBannerSwitch         = { bytes = 241300, api = 2, frames = 0, widgets = 22 },
+    -- lanesBannerSwitch re-pinned at item 10 (Retail 236,507 -> 400,301 bytes, api unchanged): the
+    -- 1000-fight checks run ahead of it and leave the heap a rehash away; resultsShowFight likewise
+    -- (its fights are the filtered list those checks leave, 331,653 -> 388,603 bytes, 836 -> 914 calls).
+    lanesBannerSwitch         = { bytes = 408400, api = 2, frames = 0, widgets = 22 },
     historyPageFirstDraw      = { bytes = 463900, api = 3, frames = 8, widgets = 34 },
     historyTabUsage           = { bytes = 353200, api = 3, frames = 0, widgets = 17 },
     historyTabTrainingdummies = { bytes = 638700, api = 131, frames = 0, widgets = 60 },
@@ -302,8 +314,8 @@ local BUDGET_CEIL = {
     reportRaceIgnore          = { bytes = 10100, api = 15, frames = 0, lines = 8 },
     historyTabHistory         = { bytes = 155700, api = 514, frames = 0, widgets = 13 },
     storeBytesCount           = { bytes = 224200, api = 0, frames = 0 },
-    reportDiag                = { bytes = 335400, api = 785, frames = 18 },
-    reportDiagCold            = { bytes = 125000, api = 334, frames = 0 },
+    reportDiag                = { bytes = 361400, api = 799, frames = 18 },
+    reportDiagCold            = { bytes = 152000, api = 347, frames = 0 },
     -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
     -- redraws for the sample view a start applies under it.
     -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.
@@ -448,6 +460,38 @@ B:repaint("resultsSort1000", function()
     list:SetSort(flip and "dps" or "date", true)
 end, { iters = 10, ceilings = ceil("resultsSort1000") })
 list:SetSort("date", true)
+-- The rest of the audit's rows at the settings maximum (item 10, MEASURE): the re-open, a filter and a
+-- Group by change, a select and ShowFight, the Insights tab and its filter. The Combat Sequence and
+-- Race windows read the fight being fought, never the store, so their opens (below) are the same at
+-- any history size.
+B:transition("resultsReopen1000", function() R.Show() end, {
+    iters = 10, setup = function() R.Hide() end, ceilings = ceil("resultsReopen1000") })
+B:repaint("resultsFilter1000", function()
+    fflip = not fflip
+    fview:SetFilter("days", fflip and 30 or 0)
+end, { iters = 10, ceilings = ceil("resultsFilter1000") })
+fview:SetFilter("days", 7)
+B:repaint("resultsGroup1000", function()
+    gflip = not gflip
+    fview:SetFilter("group", gflip and "character" or "datechar")
+end, { iters = 10, ceilings = ceil("resultsGroup1000") })
+fview:SetFilter("group", "datechar")
+do
+    local k = 0
+    local function another() k = k % #fview.filtered + 1; return fview.filtered[k].id end
+    R.Select(another())
+    B:transition("resultsSelect1000", function() R.Select(another()) end, {
+        iters = 10, ceilings = ceil("resultsSelect1000") })
+    B:transition("resultsShowFight1000", function() R.ShowFight(another()) end, {
+        iters = 10, ceilings = ceil("resultsShowFight1000") })
+end
+R.ShowTab("insights"); R.ShowTab("fights")
+B:transition("resultsTabInsights1000", function() R.ShowTab("insights") end, {
+    iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights1000") })
+-- NOT HERE: an Insights filter change at 1000 fights measures 26.6 to 56.7 ms (its stats pass over
+-- every fight that passes), over the 16 ms transition budget at the kit's factor; the kit has no
+-- expected-OVER mark, so it is recorded in docs/performance.md (open items) and joins with its fix.
+R.ShowTab("fights")
 NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
 
 -- Two fights selected in turn, so the detail pane and the followers below have a fight.

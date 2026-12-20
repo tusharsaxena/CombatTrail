@@ -1274,3 +1274,6 @@ end
 function Table:Made()
     return self.made
 end
+
+-- A sort click under the open timer (PL-R-CombatTrail item 10).
+Table.SetSort = NS.TimedFn("Results sort", "transition", Table.SetSort)

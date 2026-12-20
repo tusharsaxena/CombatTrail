@@ -117,6 +117,27 @@ test("insights: Normalize sets a selection with no fights back, never the one ju
     assertEqual(f.kind, "races")
 end)
 
+-- PL-R-CombatTrail item 10: Normalize answers the fights that pass the view it settles on, from its own
+-- pass, exactly as Filter does; the Insights tab reads it in place of a second walk.
+-- red under: Normalize answering two values (no passed list).
+test("insights: Normalize's passed fights are Filter's under the view it answers", function()
+    local NS = fresh()
+    local D = NS.InsightsData
+    local all = F.history(NS)
+    local function ids(list)
+        local out = {}
+        for i, r in ipairs(list or {}) do out[i] = tostring(r.id) end
+        return table.concat(out, ",")
+    end
+    local views = { {}, { character = F.charKey(NS, "ember"), spec = 63 }, { days = 7 },
+                    { character = F.charKey(NS, "ember") }, { kind = "races", length = 300 } }
+    for vi, view in ipairs(views) do
+        local f, _, passed = D.Normalize(all, view, F.NOW)
+        assertTrue(passed ~= nil, "view " .. vi .. ": a passed list")
+        assertEqual(ids(passed), ids(D.Filter(all, f, F.NOW)), "view " .. vi)
+    end
+end)
+
 -- ── the stats pass ──────────────────────────────────────────────────────────────────────────────
 
 test("insights: Compute on no fights returns zero cards and empty sections", function()

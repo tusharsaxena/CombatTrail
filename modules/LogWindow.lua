@@ -587,6 +587,8 @@ function LW.Refresh()
     if not LW.IsShown() then
         hideWindow()
     else
+        -- An open (hidden until now) under the open timer (PL-R-CombatTrail item 10).
+        local t = not windowShown() and NS.OpenTimer("Combat Sequence window", "open") or nil
         ensureWindow()
         if ui.fold then ui.fold:Apply() end
         applyStrip()
@@ -597,6 +599,7 @@ function LW.Refresh()
         if not windowShown() then NS.FadeShow(ui.frame) end
         dirty = true
         LW.Paint()
+        if t then t:Done() end
     end
     LW.Sync()
 end

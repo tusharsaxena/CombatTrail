@@ -1097,10 +1097,11 @@ function View:Refresh()
         return
     end
     local all, now = NS.ResultsSource.All(), NS.ResultsFights.Now()
-    local f, options = Data().Normalize(all, self.filters, now, self.keep)
+    -- The filtered fights come out of Normalize's own pass (item 10), no second walk.
+    local f, options, passed = Data().Normalize(all, self.filters, now, self.keep)
     self.filters, self.keep = f, nil
     self:paintFilters(options)
-    self.filtered = Data().Filter(all, f, now)
+    self.filtered = passed
     self.stats = Data().Compute(self.filtered)
     self.built = true
     self.keptKey, self.laidKey = self:statsKey(), nil
@@ -1138,3 +1139,6 @@ end
 function View:Count()
     return #self.filtered
 end
+
+-- An Insights filter change under the open timer (PL-R-CombatTrail item 10).
+View.SetFilter = NS.TimedFn("Insights filter", "transition", View.SetFilter)

@@ -946,3 +946,6 @@ end
 
 --- The built window, for the suites (nil until first opened).
 function Compare.__ui() return ui end
+
+-- The window's open under the open timer (PL-R-CombatTrail item 10).
+Compare.Open = NS.TimedFn("Compare window", "open", Compare.Open)

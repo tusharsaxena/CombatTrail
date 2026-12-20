@@ -315,15 +315,18 @@ end
 --- fight is checked against every filter once, and counts toward a dropdown when it fails that
 --- dropdown's filter alone (or none).
 --- @return table options  { character, spec, content, days, kind?, length?, dummyKind? }
+--- @return table passed  the fights that pass every filter, in the order given: InsightsData.Filter's
+---   answer, from the same pass (PL-R-CombatTrail item 10)
 function InsightsData.Options(records, f, now)
     f = merged(f)
     records = records or {}
     local flagged, since = flaggedMemo(), Fights().Since(f.days, now)
-    local pools = {}
+    local pools, passed = {}, {}
     for i = 1, DATE do pools[i] = {} end
     for _, r in ipairs(records) do
         local missed = passesChecks(r, f, flagged) and missedSlot(r, f, since)
         if missed == 0 then
+            passed[#passed + 1] = r
             for i = 1, DATE do pools[i][#pools[i] + 1] = r end
         elseif missed then
             pools[missed][#pools[missed] + 1] = r
@@ -335,7 +338,7 @@ function InsightsData.Options(records, f, now)
             out[facet.key] = facetOptions(facet, pools[i], records, f[facet.key], head[facet.key])
         end
     end
-    return out
+    return out, passed
 end
 
 --- What a closed dropdown shows for `value` among its `options` (Options' lists): the All head with
@@ -360,19 +363,19 @@ end
 --- that the reset before it would have saved. `f` itself is not written (a fallback never touches a
 --- saved view).
 --- @param keep string|nil  the key of the dropdown just changed
---- @return table f, table options
+--- @return table f, table options, table passed  (passed: the fights that pass the f answered)
 function InsightsData.Normalize(records, f, now, keep)
     f = merged(f)
     local stock = InsightsData.Stock()
-    local options = InsightsData.Options(records, f, now)
+    local options, passed = InsightsData.Options(records, f, now)
     for _, key in ipairs(InsightsData.ORDER) do
         local list = options[key]
         if key ~= keep and list and f[key] ~= stock[key] and countOf(list, f[key]) == 0 then
             f[key] = stock[key]
-            options = InsightsData.Options(records, f, now)
+            options, passed = InsightsData.Options(records, f, now)
         end
     end
-    return f, options
+    return f, options, passed
 end
 
 -- ── the stats pass: helpers ─────────────────────────────────────────────────────────────────────

@@ -1156,3 +1156,6 @@ end
 
 --- The built window, for the suites (nil until first opened).
 function Timeline.__ui() return ui end
+
+-- The window's open under the open timer (PL-R-CombatTrail item 10).
+Timeline.Open = NS.TimedFn("Timeline window", "open", Timeline.Open)

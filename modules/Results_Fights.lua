@@ -1251,3 +1251,6 @@ end
 function View:Count()
     return self.filtered and #self.filtered or 0
 end
+
+-- A filter or Group by change under the open timer (PL-R-CombatTrail item 10).
+View.SetFilter = NS.TimedFn("Results filter", "transition", View.SetFilter)
