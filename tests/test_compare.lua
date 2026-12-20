@@ -470,3 +470,37 @@ test("compare: the Different loadout tooltip writes a Forever fight's talent poi
     assertTrue(lines[2]:find("31/20/0", 1, true) ~= nil, lines[2])
     assertEqual(lines[3], "The other fight: AoE")
 end)
+
+-- PL-R-CombatTrail F9 (the 2026-12-19 perf audit's rows 9 and 11): the default other fight reads the
+-- boards kept per change sequence, and the detail's Delta reads the per-sequence board index; both
+-- answer what the uncached walks answer, and a save (a moved sequence) is seen at once.
+-- red under: Compare.Default running Bests.Compute twice, and the Delta walking every fight, per draw.
+test("compare: the default target and the Delta read boards kept per change sequence", function()
+    local NS = fresh()
+    local Cmp, Detail = NS.ResultsCompare, NS.ResultsDetail
+    save(NS, rec(NS, { id = "best", dps = 3000 }), rec(NS, { id = "mid", dps = 2000 }),
+        rec(NS, { id = "low", dps = 1000 }), rec(NS, { id = "elsewhere", dps = 9000, encounterID = 9999 }))
+    local all = NS.ResultsSource.All()
+    for _, id in ipairs({ "best", "mid", "low", "elsewhere" }) do
+        local r = NS.Recorder.Get(id)
+        local a, ak = Cmp.Default(r)
+        local b, bk = Cmp.Default(r, all)
+        assertEqual(a and a.id, b and b.id, id .. ": the kept boards answer as the walk does")
+        assertEqual(ak, bk, id)
+        local c1, c2 = Detail.SourceBoardContext(r), Detail.BoardContext(r, all)
+        assertEqual(c1.first and c1.first.id, c2.first and c2.first.id, id .. ": the board index's leader")
+        assertEqual(c1.second and c1.second.id, c2.second and c2.second.id, id)
+        assertEqual(c1.top, c2.top, id)
+    end
+    detailOn(NS, "low")   -- the window built, the store's cached board (Bests.Board) with it
+    local computes, real = 0, NS.Bests.Compute
+    NS.Bests.Compute = function(...) computes = computes + 1; return real(...) end
+    detailOn(NS, "mid")
+    detailOn(NS, "best")
+    assertEqual(computes, 0, "the detail draws compute no board")
+    NS.Bests.Compute = real
+    save(NS, rec(NS, { id = "top", dps = 5000 }))
+    local other = Cmp.Default(NS.Recorder.Get("best"))
+    assertEqual(other and other.id, "top", "a save is seen at once")
+    assertEqual(Detail.SourceBoardContext(NS.Recorder.Get("mid")).first.id, "top")
+end)

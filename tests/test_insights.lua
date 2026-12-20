@@ -468,7 +468,11 @@ end)
 -- move, and a hidden tab never redraws for a view applied under it.
 -- red under: Refresh re-reading the source and recomputing on every render, and Layout redrawing.
 test("insights tab: a switch back with nothing moved computes and lays out nothing", function()
-    local NS, _, _, pane = tab()
+    local NS, M, _, pane = tab()
+    -- The clock pinned: the key holds the minute (Fights.Now), and a real minute turning mid-test moves it.
+    local t0 = os.time()
+    M.time = function(d) if d then return os.time(d) end return t0 end
+    pane:Redraw()
     local computes, draws = 0, 0
     local D = NS.InsightsData
     local realCompute, realDraw = D.Compute, pane.draw

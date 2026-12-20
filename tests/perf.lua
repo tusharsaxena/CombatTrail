@@ -227,14 +227,13 @@ end
 -- times, put in place through NS.ResultsSource.Use, the way the audit below measured (never game DB
 -- data). Building it is setup, untimed.
 --
--- WHAT IS NOT HERE YET. The rows the collection's 2026-12-19 perf audit measured over budget
--- (Ka0sAddonsCommonTasks, docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md, CombatTrail) join in the
--- commit that fixes each one, since the kit has no expected-OVER mark: ShowFight, a fight select and
--- the view arrow (each redraws the detail: 19 to 36 ms here at 500 fights, a later select as well as
--- the first). Each fix commit (PL-R-CombatTrail F1 to F9) names the checks
--- it added; the History page's History tab and `/ct diag` (F1: Retention.EstimateBytes, 155 to 720 ms
--- here at 500 stored fights) are historyTabHistory, storeBytesCount (the stepped count's largest step;
--- its step count follows the machine's clock, so it carries no ceiling), reportDiag and reportDiagCold.
+-- THE AUDIT'S ROWS. The rows the collection's 2026-12-19 perf audit measured over budget
+-- (Ka0sAddonsCommonTasks, docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md, CombatTrail) joined in the
+-- commit that fixed each one, since the kit has no expected-OVER mark. Each fix commit
+-- (PL-R-CombatTrail F1 to F9) names the checks it added; the History page's History tab and `/ct diag`
+-- (F1: Retention.EstimateBytes, 155 to 720 ms here at 500 stored fights) are historyTabHistory,
+-- storeBytesCount (the stepped count's largest step; its step count follows the machine's clock, so it
+-- carries no ceiling), reportDiag and reportDiagCold.
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 local BUDGET_FIGHTS = 500
@@ -262,6 +261,9 @@ local BUDGET_CEIL = {
     testModeStart             = { bytes = 950100, api = 2153, frames = 0, rows = 39 },
     testRaceSwitch            = { bytes = 1462700, api = 2438, frames = 40, rows = 59 },
     timelineReopen            = { bytes = 142300, api = 472, frames = 0, rows = 0 },
+    resultsSelect             = { bytes = 387800, api = 507, frames = 8, rows = 0 },
+    resultsShowFight          = { bytes = 344700, api = 911, frames = 0, rows = 39 },
+    resultsViewArrow          = { bytes = 325800, api = 559, frames = 1, rows = 20 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
@@ -448,10 +450,21 @@ end, { iters = 10, ceilings = ceil("resultsSort1000") })
 list:SetSort("date", true)
 NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
 
--- Two fights selected in turn, so the detail pane and the followers below have a fight (a select
--- is an over-budget row, see above).
+-- Two fights selected in turn, so the detail pane and the followers below have a fight.
 local ids = { ui.list.filtered[1].id, ui.list.filtered[2].id }
 R.Select(ids[1]); R.Select(ids[2])
+-- A fight select, ShowFight and the view arrow (F9: the detail's compare target and Delta read the
+-- cached board and the board index, not two Bests.Compute and a walk of every fight per draw; the
+-- audit's rows 9 and 11). Each draws a fight's detail; the first selects above were setup.
+local selI = 0
+local function nextId() selI = selI % #ui.list.filtered + 1; return ui.list.filtered[selI].id end
+B:transition("resultsSelect", function() R.Select(nextId()) end, {
+    iters = 10, ceilings = ceil("resultsSelect") })
+B:transition("resultsShowFight", function() R.ShowFight(nextId()) end, {
+    iters = 10, ceilings = ceil("resultsShowFight") })
+B:transition("resultsViewArrow", function() R.ToggleView() end, {
+    iters = 10, ceilings = ceil("resultsViewArrow") })
+if R.View() ~= "expanded" then R.ToggleView() end
 
 B:transition("resultsFold", function() R.SetFolded(true) end,
     { iters = 10, setup = function() R.SetFolded(false) end, ceilings = ceil("resultsFold") })

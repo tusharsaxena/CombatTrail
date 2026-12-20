@@ -1076,7 +1076,9 @@ test("results: Fights.Facets answers each facet exactly as Fights.Filter skippin
 end)
 
 test("results: the options and the filtered list are kept until the cache key moves", function()
-    local NS = fresh()
+    -- The clock pinned: the key holds the minute (Fights.Now), and a real minute turning mid-test moves it.
+    local t0 = os.time()
+    local NS = fresh(function(m) m.time = function(d) if d then return os.time(d) end return t0 end end)
     for i = 1, 6 do save(NS, rec(NS, { days = i % 3 })) end
     local _, view = open(NS)
     local Source, reads = NS.ResultsSource, 0

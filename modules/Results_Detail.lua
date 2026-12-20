@@ -142,6 +142,38 @@ function Detail.BoardContext(record, records)
     return Fights().Context(board)
 end
 
+-- THE BOARD INDEX (PL-R-CombatTrail F9, the 2026-12-19 perf audit's row 11): the source's fights by
+-- board key, built once per change sequence (ResultsSource.Seq), where each detail draw walked every
+-- fight for the fight's board. Each board's Delta context is kept with it.
+local index
+
+--- The fight's board among the source's fights as a Delta context: Detail.BoardContext over
+--- ResultsSource.All, read from the per-sequence index.
+--- @return table|nil ctx
+function Detail.SourceBoardContext(record)
+    local key = NS.Bests.Key(record)
+    if not key then return nil end
+    local seq = NS.ResultsSource.Seq()
+    if not (index and index.seq == seq) then
+        local boards = {}
+        for _, other in ipairs(NS.ResultsSource.All()) do
+            local k = type(other) == "table" and NS.Bests.Key(other) or nil
+            if k then
+                local b = boards[k]
+                if not b then b = {}; boards[k] = b end
+                b[#b + 1] = other
+            end
+        end
+        index = { seq = seq, boards = boards, ctx = {} }
+    end
+    local ctx = index.ctx[key]
+    if ctx == nil then
+        ctx = Fights().Context(index.boards[key] or {}) or false
+        index.ctx[key] = ctx
+    end
+    return ctx or nil
+end
+
 --- The Delta box: its label, its figure, the figure's color and whether the fight leads its group.
 --- The leader reads "Leads by" and its lead over the runner-up (a dash alone in its group); every
 --- other fight "Delta" and its gap to the leader.
@@ -506,7 +538,7 @@ end
 
 function Pane:fillDelta(record)
     local ctx = self.hooks.deltaContext and self.hooks.deltaContext(record)
-    self.deltaCtx = ctx or Detail.BoardContext(record, NS.ResultsSource.All())
+    self.deltaCtx = ctx or Detail.SourceBoardContext(record)
     local label, text, color = Detail.DeltaBox(record, self.deltaCtx)
     local k = self.w.deltaBox
     k.label:SetText(label)
