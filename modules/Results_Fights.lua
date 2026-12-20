@@ -435,14 +435,66 @@ local GROUP_LABELS = {
     date = "Group: Date", datechar = "Group: Date + character",
 }
 
+-- THE FACETS IN ONE PASS (PL-R-CombatTrail F2-of-the-audit, its row 3). A facet's list reads the
+-- fights that pass every filter but its own: a fight that fails no filter feeds every facet, one that
+-- fails exactly one feeds that filter's facet alone, and one that fails two or more feeds none. One
+-- walk over the fights, each filter asked once a fight, answers all of them (it was one full filter
+-- pass per facet, seven at 500 fights).
+
+--- The fights each filter's facet reads: { [filter key] = records passing every filter but that one,
+--- in the order given }. The same lists Fights.Filter(records, view, now, current, key) answers.
+--- @return table buckets
+function Fights.Facets(records, view, now, current)
+    local f = full(view)
+    local ctx = context(f, now, current)
+    local out, all = {}, {}
+    for _, key in ipairs(Fights.FILTERS) do out[key] = {} end
+    for _, record in ipairs(records or {}) do
+        if type(record) == "table" and record.status == "final" then
+            local failed, n = nil, 0
+            for _, key in ipairs(Fights.FILTERS) do
+                if not PASS[key](record, f[key], ctx) then
+                    n = n + 1
+                    failed = key
+                    if n > 1 then break end
+                end
+            end
+            if n == 0 then
+                all[#all + 1] = record
+            elseif n == 1 then
+                local b = out[failed]
+                b[#b + 1] = { at = #all, record = record }
+            end
+        end
+    end
+    -- Merge each facet's one-failure fights back among the all-pass ones, in the order given.
+    for _, key in ipairs(Fights.FILTERS) do
+        local extra, list, j = out[key], {}, 1
+        for i = 0, #all do
+            if i > 0 then list[#list + 1] = all[i] end
+            while extra[j] and extra[j].at == i do
+                list[#list + 1] = extra[j].record
+                j = j + 1
+            end
+        end
+        out[key] = list
+    end
+    return out, all
+end
+
 --- Each dropdown's options under `view`, faceted: a list reads the fights that pass every filter but
 --- its own. Each value list is led by its "all" entry. The `spec` list holds Retail's specs, or WoW
 --- Forever's predominant talent trees.
 --- @return table { character, spec, content, board, difficulty, days, group }
 function Fights.Options(records, view, now, current)
     current = current or Fights.Current()
+    return Fights.OptionsOf((Fights.Facets(records, view, now, current)))
+end
+
+--- The options from Fights.Facets' buckets.
+function Fights.OptionsOf(buckets)
     local function facet(key, lister)
-        return (lister or OPTION_LISTS[key])(Fights.Filter(records, view, now, current, key))
+        return (lister or OPTION_LISTS[key])(buckets[key] or {})
     end
     local groups = {}
     for i, mode in ipairs(Fights.GroupOrder()) do
@@ -1095,15 +1147,39 @@ function View:paintFilters(options)
     Races().PaintBar(self, options)
 end
 
---- Re-read the source and redraw: options, filtered list, count, selection.
+--- The clock the list's date range reads: time(), to the minute. A "Last 7 days" range then moves a
+--- minute at a time, so the cache key below holds for a minute rather than a second.
+function Fights.Now()
+    local now = time()
+    return now - now % 60
+end
+
+--- What the faceted options and the filtered list depend on, as one string: the source's change
+--- sequence (Source.Seq), every filter, where the date range starts and the "current" character and
+--- spec. The same key answers the same lists.
+function Fights.CacheKey(filters, now, current)
+    local f = full(filters)
+    local parts = { NS.ResultsSource.Seq(), tostring(Fights.Since(f.days, now)), tostring(current and current.char),
+                    tostring(current and current.specID) }
+    for _, key in ipairs(Fights.FILTERS) do parts[#parts + 1] = tostring(f[key]) end
+    return table.concat(parts, "\031")
+end
+
+--- Re-read the source and redraw: options, filtered list, count, selection. The options and the
+--- filtered list are kept between redraws and rebuilt only when Fights.CacheKey moves (a Group by
+--- change, a sort, a re-open with nothing new reuse them); they are built in one pass (Fights.Facets).
 function View:Refresh()
     self.shownOnce = true
-    local all, now = NS.ResultsSource.All(), time()
-    local current = Fights.Current()
+    local now, current = Fights.Now(), Fights.Current()
+    local key = Fights.CacheKey(self.filters, now, current)
+    if key ~= self.cacheKey then
+        local buckets, filtered = Fights.Facets(NS.ResultsSource.All(), self.filters, now, current)
+        self.options = Fights.OptionsOf(buckets)
+        self.filtered, self.cacheKey = filtered, key
+    end
     -- The second row follows the kind filter (the race filters under Races).
     if self.barWidth then self:layoutBar(self.barWidth) end
-    self:paintFilters(Fights.Options(all, self.filters, now, current))
-    self.filtered = Fights.Filter(all, self.filters, now, current)
+    self:paintFilters(self.options)
     local n = #self.filtered
     self.countText = n == 1 and L["1 fight"] or L["%d fights"]:format(n)
     if self.hooks.count then self.hooks.count(self.countText) end

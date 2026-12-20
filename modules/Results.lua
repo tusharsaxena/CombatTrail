@@ -1168,6 +1168,7 @@ end
 
 -- A hidden window draws nothing: its next show redraws in full.
 local function onStoreChanged()
+    Source.Bump()
     if windowShown() then render() end
 end
 
@@ -1214,6 +1215,7 @@ do
         bus:RegisterMessage(NS.MSG.FIGHT_SAVED, onStoreChanged)
         bus:RegisterMessage(NS.MSG.FIGHTS_CHANGED, onStoreChanged)
         bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, function(_, path)
+            Source.Bump()
             onSettings(path)
             onLogSetting(path)
         end)

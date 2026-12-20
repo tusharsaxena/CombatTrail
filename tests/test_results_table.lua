@@ -1038,3 +1038,53 @@ test("results: Save view and Reset view each refuse with their line while test m
     end
     NS.ToggleTestMode()
 end)
+
+-- ── the faceted options in one pass, kept between redraws (PL-R-CombatTrail, the audit's row 3) ──
+-- A facet's list was one full filter pass per facet (seven at 500 fights), on every redraw. Now one
+-- walk answers every facet (Fights.Facets), and the options and the filtered list are kept until
+-- Fights.CacheKey moves (the source's change sequence, a filter, the date range, the current character).
+-- red under: Fights.Facets missing, and View:Refresh re-reading the source on every redraw.
+
+test("results: Fights.Facets answers each facet exactly as Fights.Filter skipping that key does", function()
+    local NS = fresh()
+    local F = NS.ResultsFights
+    local all = {}
+    for i = 1, 40 do
+        all[#all + 1] = rec(NS, { mine = i % 3 ~= 0, days = i % 9, boss = i % 4 == 0, specID = (i % 2 == 0) and 62 or 63,
+                                  content = ({ "raid", "dungeon", "world", "dummy" })[i % 4 + 1],
+                                  creatureID = 100 + i % 5, difficultyID = i % 3, difficultyName = "D" .. i % 3 })
+    end
+    all[5].status = "settling"
+    local views = { { days = 0 }, { days = 7, bossesOnly = true }, { character = "current", content = "raid" },
+                    { spec = 62, board = F.TargetKey(all[7]), difficulty = 1, days = 30 } }
+    for vi, view in ipairs(views) do
+        local buckets, passed = F.Facets(all, view, NOW)
+        assertEqual(ids(passed), ids(F.Filter(all, view, NOW)), "view " .. vi .. ": every filter")
+        for _, key in ipairs(F.FILTERS) do
+            assertEqual(ids(buckets[key]), ids(F.Filter(all, view, NOW, nil, key)), ("view %d facet %s"):format(vi, key))
+        end
+    end
+end)
+
+test("results: the options and the filtered list are kept until the cache key moves", function()
+    local NS = fresh()
+    for i = 1, 6 do save(NS, rec(NS, { days = i % 3 })) end
+    local _, view = open(NS)
+    local Source, reads = NS.ResultsSource, 0
+    local realAll = Source.All
+    Source.All = function(...) reads = reads + 1; return realAll(...) end
+    view:Refresh()
+    assertEqual(reads, 0, "nothing moved: the kept lists, no source read")
+    view:SetFilter("group", "character")
+    assertEqual(reads, 0, "a Group by change reads no source")
+    view:SetFilter("days", 0)
+    assertEqual(reads, 1, "a filter change reads it once")
+    save(NS, rec(NS, {}))
+    view:Refresh()
+    local after = reads
+    assertTrue(after >= 2, "a saved fight moves the change sequence")
+    view:Refresh()
+    assertEqual(reads, after, "read once, the lists are kept again")
+    assertEqual(view:Count(), 7)
+    Source.All = realAll
+end)
