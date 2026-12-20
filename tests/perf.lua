@@ -231,7 +231,7 @@ end
 -- (Ka0sAddonsCommonTasks, docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md, CombatTrail) join in the
 -- commit that fixes each one, since the kit has no expected-OVER mark: ShowFight, a fight select and
 -- the view arrow (each redraws the detail: 19 to 36 ms here at 500 fights, a later select as well as
--- the first), and the Timeline re-open. Each fix commit (PL-R-CombatTrail F1 to F9) names the checks
+-- the first). Each fix commit (PL-R-CombatTrail F1 to F9) names the checks
 -- it added; the History page's History tab and `/ct diag` (F1: Retention.EstimateBytes, 155 to 720 ms
 -- here at 500 stored fights) are historyTabHistory, storeBytesCount (the stepped count's largest step;
 -- its step count follows the machine's clock, so it carries no ceiling), reportDiag and reportDiagCold.
@@ -261,6 +261,7 @@ local BUDGET_CEIL = {
     insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
     testModeStart             = { bytes = 950100, api = 2153, frames = 0, rows = 39 },
     testRaceSwitch            = { bytes = 1462700, api = 2438, frames = 40, rows = 59 },
+    timelineReopen            = { bytes = 142300, api = 472, frames = 0, rows = 0 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
@@ -462,6 +463,9 @@ R.SetFolded(false)
 R.Select(ids[1])
 local pane = R.__ui().detail
 B:open("timelineOpen", function() NS.ResultsTimeline.Open(pane) end, { ceilings = ceil("timelineOpen") })
+-- A re-open on the same pair (F8: the build kept, nothing laid out; the audit's row 10).
+B:transition("timelineReopen", function() NS.ResultsTimeline.Open(pane) end, {
+    iters = 10, setup = function() NS.ResultsTimeline.Hide() end, ceilings = ceil("timelineReopen") })
 NS.ResultsTimeline.Hide()
 B:open("compareOpen", function() NS.ResultsCompare.Open(pane) end, { ceilings = ceil("compareOpen") })
 check(NS.ResultsCompare.IsShown(), "the compare did not open")

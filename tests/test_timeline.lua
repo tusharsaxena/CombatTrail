@@ -433,3 +433,31 @@ test("timeline: no authored file adds a literal number to GetFrameLevel()", func
     end
     assertEqual(table.concat(hits, ", "), "")
 end)
+
+-- PL-R-CombatTrail F8 (the 2026-12-19 perf audit's row 10): the build is kept per (fight, compare
+-- target, pet toggle, change sequence), and a redraw with the same build and the same size, zoom and
+-- pan lays nothing out.
+-- red under: draw calling Data.Build and layout on every open and every detail redraw.
+test("timeline: a re-open of the same pair builds and lays out nothing; the pet toggle rebuilds", function()
+    local NS = fresh()
+    save(NS, rec(NS, { id = "a", casts = THIS, dps = 1100 }), rec(NS, { id = "b", casts = OTHER, dps = 1000 }))
+    local _, pane = open(NS, "a")
+    local D = NS.ResultsTimelineData
+    local builds, real = 0, D.Build
+    D.Build = function(...) builds = builds + 1; return real(...) end
+    local TL = NS.ResultsTimeline
+    local laid = TL.__ui().laidKey
+    assertTrue(laid ~= nil, "the first open laid out")
+    TL.Hide()
+    TL.Open(pane)
+    assertEqual(builds, 0, "the kept build")
+    TL.DetailChanged(pane)
+    assertEqual(builds, 0, "a detail redraw on the same pair builds nothing")
+    TL.SetShowPet(not TL.showPet)
+    assertEqual(builds, 1, "the pet toggle rebuilds")
+    TL.SetShowPet(not TL.showPet)
+    NS.ResultsSource.Bump()
+    TL.DetailChanged(pane)
+    assertEqual(builds, 3, "a moved change sequence rebuilds")
+    D.Build = real
+end)
