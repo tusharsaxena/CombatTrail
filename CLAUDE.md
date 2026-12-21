@@ -55,18 +55,19 @@ auto-stage/commit/push and never bump the version without an explicit instructio
 
 This addon vendors **[LibKa0s](https://github.com/tusharsaxena/LibKa0s)** into `libs/LibKa0s/` and
 its test kit into `tests/_kit/`, both copied whole from the tag below (`git -C ../LibKa0s archive
-v1.137.0`, commit 3a37d229cd90d22dea42d27884e245433d6ee04a), with `libs/LibKa0s/media/icons/` and
+v1.138.0`, commit 7ad5fbc118979794156a48e0ba8193b59276173d), with `libs/LibKa0s/media/icons/` and
 `libs/LibKa0s/media/sounds/` pruned to their declarations by the tag's own `tools/prune-icons.lua`.
 **Never edit anything under `libs/` or `tests/_kit/`**: a library problem is filed on LibKa0s and
 re-vendored back, because the next re-vendor silently reverts a local edit. The Ace3,
 LibSharedMedia, LibDataBroker and LibDBIcon copies are Panel Master's (the set that loads on both
 clients).
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.137.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.138.0 (MIT).
 LibKa0s icons: chart, chevron-down, chevron-left, chevron-right, chevron-up, clear, close, confirm, copy, expand, eye, flag, info, lock, minimise, move, ph:check, ph:flag, ph:ghost, ph:list-bullets, ph:paw-print, ph:skull, ph:trophy, ph:x, reset, settings, sort-down, sort-up, unlock, volume-high.
 LibKa0s sounds: callout/male-arena-john, callout/female-kathleen, callout/female-kristin, callout/female-cori, callout/female-bella, callout/male-joe, callout/male-john, callout/male-norman.
+LibKa0s forever: no.
 
-The first of those three lines is the **provenance line**: `tests/test_vendor_sync.lua` reads it and
+The first of those four lines is the **provenance line**: `tests/test_vendor_sync.lua` reads it and
 compares both vendored payloads against that tag in the sibling checkout, so it moves in the same
 commit as the vendored bytes. The second is the **icon declaration** (`library-stack-§7`): the same
 gate holds `libs/LibKa0s/media/icons/` to exactly those names. They are the marks the library draws
@@ -77,4 +78,7 @@ third is the **sound declaration** (`library-stack-§7`, *The sound subset*): th
 `libs/LibKa0s/media/sounds/` to exactly those voice packs, each folder whole with its license and
 credits. They are the eight voices `LibKa0s-Callout-1.0` offers for the race countdown, in the
 library's `PACKS` order (Arena John, the default, first); with no line the gate would hold the folder
-empty.
+empty. The fourth is the **Forever declaration** (`library-stack-§7`, *The Forever data opt-in*):
+`no.`, because this addon reads neither `LibKa0s-ForeverDB-1.0` nor `LibKa0s-Recipes-1.0`, so the
+copy carries neither `LibKa0sForever.xml` nor the files it lists, and the TOC lists only
+`libs\LibKa0s\LibKa0s.xml`.

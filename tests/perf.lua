@@ -258,7 +258,12 @@ local BUDGET_CEIL = {
     resultsSort1000           = { bytes = 228300, api = 185, frames = 0, rows = 20 },
     resultsOpen               = { bytes = 7780100, api = 5812, frames = 312, rows = 1 },
     resultsReopen             = { bytes = 176700, api = 229, frames = 0, rows = 20 },
-    resultsTabInsights        = { bytes = 6400, api = 59, frames = 0, rows = 0 },
+    -- resultsTabInsights and resultsFold re-pinned at the LibKa0s v1.138.0 re-vendor (IR-RV-CombatTrail):
+    -- the library now bounds a header title to its bar and re-lays it when the bar is resized
+    -- (SkinPaintTitle minor 1, LibKa0s#140), so the fold's resize re-lays the title. Measured on both
+    -- profiles, two runs each: resultsTabInsights 6,242 -> 6,466 bytes (api 58); resultsFold 2,832 -> 5,544
+    -- bytes and 20 -> 26 calls. Small figures keep their 1 KB headroom.
+    resultsTabInsights        = { bytes = 7500, api = 59, frames = 0, rows = 0 },
     resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
     insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
     testModeStart             = { bytes = 950100, api = 2153, frames = 0, rows = 39 },
@@ -275,7 +280,7 @@ local BUDGET_CEIL = {
     resultsTabInsights1000    = { bytes = 7300, api = 59, frames = 0, rows = 0 },
     resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
-    resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
+    resultsFold               = { bytes = 6600, api = 27, frames = 0, rows = 0 },
     resultsUnfold             = { bytes = 222200, api = 384, frames = 0, rows = 20 },
     timelineOpen              = { bytes = 20007900, api = 3939, frames = 1504, rows = 0 },
     -- compareOpen and historyTabUsage re-pinned at F7 (deterministic per profile, api unchanged): the
