@@ -2,10 +2,14 @@
 --
 --   lua tests/perf.lua [--out <path>] [--label <text>]
 --
--- OUTSIDE THE GREEN GATE: `lua tests/run.lua` never runs it, and no commit depends on it. It asserts
--- only deterministic quantities, bytes allocated per iteration and bracket notes per iteration, each
--- measured loop isolated by a full collect on either side with the collector stopped inside it.
--- Timings are printed for orientation only: compare scenarios within a run, never across machines.
+-- OUTSIDE THE GREEN GATE: `lua tests/run.lua` never runs it, and no commit depends on it. It has two
+-- halves. FIRST the frame budgets (performance-§13): every window open, transition, settings page and
+-- report verb through the kit's tests/_kit/perf_budget.lua, one `budget:` line each, wall clock held
+-- to the owner's budgets times the kit's machine factor and the deterministic figures to BUDGET_CEIL
+-- (the section below says what each one counts). THEN the capture scenarios, which assert only
+-- deterministic quantities, bytes allocated per iteration and bracket notes per iteration, each
+-- measured loop isolated by a full collect on either side with the collector stopped inside it; their
+-- timings are printed for orientation only: compare scenarios within a run, never across machines.
 --
 -- WHY THESE SCENARIOS. The Combat Sequence (CombatTrail #11, modules/CombatLog.lua) is the path that
 -- runs on the most events in a busy fight: every aura gained or lost on the player and every debuff of
@@ -106,13 +110,35 @@ local meter
 local mocks = mockmod.build()
 meter = MockMeter.install(mocks)
 mocks._G = Loader.makeEnv(mocks)
+-- Frames created (the budget checks' `frames` figure): CreateFrame wrapped before the files load, so
+-- a file that captures it at load time captures the counting one. The wrapper allocates nothing.
+local framesMade = 0
+do
+    local real = mocks.CreateFrame
+    mocks.CreateFrame = function(...) framesMade = framesMade + 1; return real(...) end
+end
 local NS = {}
 Loader.loadAll(LIB_FILES, NS, mocks)
 Loader.loadAll(ADDON_FILES, NS, mocks)
 do
     local AceAddon = mocks.LibStub("AceAddon-3.0")
     AceAddon:InitializeAddon(NS)
+    -- As tests/run.lua starts every suite: the skin notice and this profile's first-run picker seen
+    -- (so the login fuse turns no test mode on), then the library's shared idle frames handed
+    -- PLAYER_ENTERING_WORLD after OnEnable, as every real session does, the idle moment they arm dropped.
+    local O = mocks.LibStub("LibKa0s-Options-1.0", true)
+    if NS.db and O then
+        NS.db.global.skinNotice = O.SKIN_NOTICE_VERSION
+        NS.db.profile.skin.pickerSeen = true
+    end
     AceAddon:EnableAddon(NS)
+    local queued = #mocks.__timers
+    for major, field in pairs({ ["LibKa0s-Stepper-1.0"] = "__idleFrame", ["LibKa0s-ForeverDB-1.0"] = "__loadFrame" }) do
+        local lib = mocks.LibStub(major, true)
+        local frame = lib and lib[field]
+        if frame and frame.__fire then frame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+    end
+    for i = #mocks.__timers, queued + 1, -1 do mocks.__timers[i] = nil end
     if mocks.__fireTimers then mocks.__fireTimers() end
 end
 local M = mocks
@@ -180,6 +206,505 @@ local function pair(base, fn)
     NS.Perf.on = true
     measure(base .. "CaptureOn", N, fn)
     NS.Perf.on = false
+end
+
+-- ── frame budgets (performance-§13, PL-R-CombatTrail) ─────────────────────────────────────────────
+-- Every window, transition, settings page and report verb a player opens, through the kit's
+-- tests/_kit/perf_budget.lua: one `budget:` line each, wall clock held to the owner's budgets times the
+-- kit's machine factor, the deterministic figures held strictly to BUDGET_CEIL (the figures measured
+-- when the scenario was added, the larger of the two kit profiles, plus about 2%, rounded up):
+--   bytes    allocated by the one iteration (gross, the collector stopped)
+--   api      client API calls (PB.countCalls; frame methods are not counted)
+--   frames   frames created (CreateFrame, wrapped before the files load)
+--   rows     Results list rows bound (Table:bindRow), where the scenario binds any
+--   widgets  AceGUI widgets acquired (the settings pages)
+--   lines    report lines written (the report verbs)
+-- The mock's frames and AceGUI are inert recorders, so ms is the Lua logic alone; the counts carry the
+-- in-client cost, and a count that grows is the regression these checks exist to catch.
+--
+-- THE HISTORY. The Results scenarios run over a sample history of BUDGET_FIGHTS fights (the
+-- `history.maxFights` default): MockFights.Dataset()'s invented fights cloned with fresh ids and
+-- times, put in place through NS.ResultsSource.Use, the way the audit below measured (never game DB
+-- data). Building it is setup, untimed.
+--
+-- THE AUDIT'S ROWS. The rows the collection's 2026-12-19 perf audit measured over budget
+-- (Ka0sAddonsCommonTasks, docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md, CombatTrail) joined in the
+-- commit that fixed each one, since the kit has no expected-OVER mark. Each fix commit
+-- (PL-R-CombatTrail F1 to F9) names the checks it added; the History page's History tab and `/ct diag`
+-- (F1: Retention.EstimateBytes, 155 to 720 ms here at 500 stored fights) are historyTabHistory,
+-- storeBytesCount (the stepped count's largest step; its step count follows the machine's clock, so it
+-- carries no ceiling), reportDiag and reportDiagCold.
+
+local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
+local BUDGET_FIGHTS = 500
+local IS_RETAIL = NS.RaceWindow ~= nil and NS.MockRaces ~= nil
+
+-- Measured 2026-12-20 (Lua 5.1.5, both kit profiles, three runs each, the larger figure) plus about
+-- 2%: bytes rounded up to the next 100, counts up to the next whole one. A small byte figure gets at
+-- least 1 KB over its largest measure instead (the five rows under 10 KB): the console's buffer and a
+-- table's rehash move a few hundred bytes from run to run (`/ct dummy show` 4,729 to 4,993). A count
+-- that has to grow moves its row in the same commit, and the commit says why. reportDiagCold (F1) moved
+-- 116,521 to 122,463 bytes between runs (the console buffer's rehash), so it sits over the larger.
+-- The open timer (item 10) adds two calls (the clock and the heap read) and about 2.5 KB to each timed
+-- open or transition, and `/ct diagnostics` a timing section: resultsTabInsights, resultsTabBack,
+-- reportDiag and reportDiagCold moved with it.
+local BUDGET_CEIL = {
+    -- resultsSort fell at the group-key memo (PL-R-CombatTrail F4): 498,274 bytes and 1,249 calls to
+    -- 116,605 and 181, the date() reads of each fight's day group gone.
+    -- and rose to 137,358 at the kept sorted list (F5): each sort's value map, read once a record.
+    resultsSort               = { bytes = 140200, api = 185, frames = 0, rows = 20 },
+    resultsFilter             = { bytes = 369200, api = 473, frames = 0, rows = 20 },
+    resultsGroup              = { bytes = 145700, api = 276, frames = 0, rows = 20 },
+    resultsSort1000           = { bytes = 228300, api = 185, frames = 0, rows = 20 },
+    resultsOpen               = { bytes = 7780100, api = 5812, frames = 312, rows = 1 },
+    resultsReopen             = { bytes = 176700, api = 229, frames = 0, rows = 20 },
+    resultsTabInsights        = { bytes = 6400, api = 59, frames = 0, rows = 0 },
+    resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
+    insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
+    testModeStart             = { bytes = 950100, api = 2153, frames = 0, rows = 39 },
+    testRaceSwitch            = { bytes = 1462700, api = 2438, frames = 40, rows = 59 },
+    timelineReopen            = { bytes = 100200, api = 12, frames = 0, rows = 0 },
+    resultsSelect             = { bytes = 387800, api = 507, frames = 8, rows = 0 },
+    resultsShowFight          = { bytes = 396400, api = 933, frames = 0, rows = 39 },
+    resultsViewArrow          = { bytes = 325800, api = 559, frames = 1, rows = 20 },
+    resultsReopen1000         = { bytes = 178300, api = 232, frames = 0, rows = 20 },
+    resultsFilter1000         = { bytes = 652400, api = 761, frames = 0, rows = 20 },
+    resultsGroup1000          = { bytes = 131000, api = 234, frames = 0, rows = 20 },
+    resultsSelect1000         = { bytes = 389200, api = 510, frames = 8, rows = 0 },
+    resultsShowFight1000      = { bytes = 306000, api = 908, frames = 0, rows = 39 },
+    resultsTabInsights1000    = { bytes = 7300, api = 59, frames = 0, rows = 0 },
+    resultsScroll             = { bytes = 88800, api = 305, frames = 0, rows = 20 },
+    resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
+    resultsFold               = { bytes = 4000, api = 21, frames = 0, rows = 0 },
+    resultsUnfold             = { bytes = 222200, api = 384, frames = 0, rows = 20 },
+    timelineOpen              = { bytes = 20007900, api = 3939, frames = 1504, rows = 0 },
+    -- compareOpen and historyTabUsage re-pinned at F7 (deterministic per profile, api unchanged): the
+    -- tab switches and the Insights filter checks now run ahead of them (Retail compareOpen 975,077 ->
+    -- 1,112,768 bytes; Forever historyTabUsage 183,749 -> 346,181), the heap they leave rehashing.
+    compareOpen               = { bytes = 1135100, api = 1164, frames = 39, rows = 0 },
+    compareReopen             = { bytes = 44100, api = 115, frames = 0, rows = 0 },
+    gearOpen                  = { bytes = 907000, api = 1077, frames = 26, rows = 0 },
+    gearReopen                = { bytes = 81900, api = 66, frames = 0, rows = 0 },
+    hudShow                   = { bytes = 718700, api = 244, frames = 51 },
+    -- logWindowOpen has two outcomes: the detach's SETTINGS_CHANGED reaches its receivers in the bus's
+    -- table order, and when the HUD's runs first it repaints the drawer once more (one GetTime, 36
+    -- issecretvalue). The row holds the larger: 216 calls and 646,940 bytes measured (179 and 630,164
+    -- in the other order).
+    logWindowOpen             = { bytes = 659900, api = 221, frames = 40 },
+    logWindowRefresh          = { bytes = 3500, api = 36, frames = 0 },
+    raceWindowOpen            = { bytes = 542100, api = 343, frames = 40 },
+    raceWindowRefresh         = { bytes = 8600, api = 94, frames = 0 },
+    generalPageFirstDraw      = { bytes = 343500, api = 4, frames = 7, widgets = 26 },
+    generalTabAppearance      = { bytes = 589100, api = 3, frames = 0, widgets = 49 },
+    generalTabKeybindings     = { bytes = 273300, api = 13, frames = 0, widgets = 21 },
+    lanesPageFirstDraw        = { bytes = 347400, api = 3, frames = 9, widgets = 23 },
+    lanesTabIgnoredspells     = { bytes = 216900, api = 3, frames = 0, widgets = 19 },
+    -- lanesBannerSwitch re-pinned at item 10 (Retail 236,507 -> 400,301 bytes, api unchanged): the
+    -- 1000-fight checks run ahead of it and leave the heap a rehash away; resultsShowFight likewise
+    -- (its fights are the filtered list those checks leave, 331,653 -> 388,603 bytes, 836 -> 914 calls).
+    lanesBannerSwitch         = { bytes = 408400, api = 2, frames = 0, widgets = 22 },
+    historyPageFirstDraw      = { bytes = 463900, api = 3, frames = 8, widgets = 34 },
+    historyTabUsage           = { bytes = 353200, api = 3, frames = 0, widgets = 17 },
+    historyTabTrainingdummies = { bytes = 638700, api = 131, frames = 0, widgets = 60 },
+    historyTabNewbesttoast    = { bytes = 192800, api = 3, frames = 0, widgets = 18 },
+    racePageFirstDraw         = { bytes = 384300, api = 3, frames = 7, widgets = 26 },
+    raceTabScoringrules       = { bytes = 558200, api = 3, frames = 0, widgets = 39 },
+    reportIgnoreList          = { bytes = 199200, api = 70, frames = 18, lines = 5 },
+    reportDummyShow           = { bytes = 6100, api = 4, frames = 0, lines = 3 },
+    reportRaceIgnore          = { bytes = 10100, api = 15, frames = 0, lines = 8 },
+    historyTabHistory         = { bytes = 155700, api = 514, frames = 0, widgets = 13 },
+    storeBytesCount           = { bytes = 224200, api = 0, frames = 0 },
+    reportDiag                = { bytes = 361400, api = 799, frames = 18 },
+    reportDiagCold            = { bytes = 152000, api = 347, frames = 0 },
+    -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
+    -- redraws for the sample view a start applies under it.
+    -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.
+    simStart                  = { bytes = 641900, api = 271, frames = 38, rows = 20 },
+}
+
+-- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font
+-- string and texture a distinct region, as in the client, so a window's layout runs as it does
+-- there (the base mock answers CreateFontString with the frame itself). Installed after the load and
+-- restored after the checks, so the capture scene's frames built at enable stay as they were.
+local restorePaint = dofile(root .. "/tests/_kit/mock_paint.lua")(M)
+local AceGUI = M.LibStub("AceGUI-3.0", true)
+local api = PB.countCalls(M)
+local rowsBound = 0
+local reportLines = 0
+local B = PB.new{ counters = {
+    api     = api.count,
+    frames  = function() return framesMade end,
+    rows    = function() return rowsBound end,
+    widgets = function() return AceGUI and #AceGUI.__created or 0 end,
+} }
+
+-- Report lines: every line a `D:Report` body writes, counted on the way to the real writer.
+do
+    local D = NS.DebugLog
+    local real = D.Report
+    D.Report = function(self, cat, title, fn, ...)
+        return real(self, cat, title, function(out, ...)
+            return fn(function(...) reportLines = reportLines + 1; return out(...) end, ...)
+        end, ...)
+    end
+end
+
+local function ceil(name)
+    check(BUDGET_CEIL[name] ~= nil, name .. " has no row in BUDGET_CEIL: a check with no ceilings judges nothing")
+    return BUDGET_CEIL[name]
+end
+
+local function deepCopy(v)
+    if type(v) ~= "table" then return v end
+    local out = {}
+    for k, x in pairs(v) do out[k] = deepCopy(x) end
+    return out
+end
+
+--- BUDGET_FIGHTS sample fights: Dataset()'s fights, cloned with fresh ids, an hour apart.
+local function bigHistory(n)
+    local base = NS.MockFights.Dataset()
+    local data, now = { fights = {}, slices = {} }, M.time()
+    for i = 1, n do
+        local src = base.fights[(i - 1) % #base.fights + 1]
+        local r = deepCopy(src)
+        r.id = ("perf-%04d"):format(i)
+        r.t = now - i * 3600
+        data.fights[i] = r
+        local sl = base.slices[src.id]
+        if sl then data.slices[r.id] = sl end
+    end
+    return data
+end
+
+-- The clock pinned for the checks (2026-12-01 12:00 UTC), so the dates, the "days ago" words and
+-- the day groups each fight draws are the same on every run; a time() asked of a table still converts.
+local realTime = M.time
+M.time = function(t) if t ~= nil then return realTime(t) end return 1796126400 end
+NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
+
+-- ── the Results window ──────────────────────────────────────────────────────────────────────────
+-- Its first open (over the 500-fight history) and a re-open with nothing moved (PL-R-CombatTrail F6,
+-- the shell's dirty flag: the audit's rows 4 and 5). The tab switches join with F7 (a built Insights
+-- tab redrew while hidden on every setting and source change until then).
+local R = NS.Results
+B:open("resultsOpen", function() R.Show() end, { ceilings = ceil("resultsOpen") })
+local ui = R.__ui()
+check(ui ~= nil and ui.list ~= nil, "the Results window did not open: its scenarios would measure nothing")
+local list = ui.list.list
+do
+    -- Rows bound: Table:bindRow, counted on the class every list shares.
+    local cls = getmetatable(list).__index
+    local real = cls.bindRow
+    cls.bindRow = function(...) rowsBound = rowsBound + 1; return real(...) end
+end
+check(ui.list:Count() > 100, "the sample history is not in the list: the scenarios would measure an empty window")
+
+B:transition("resultsReopen", function() R.Show() end, {
+    iters = 10, setup = function() R.Hide() end, ceilings = ceil("resultsReopen") })
+-- The tab switches (F7: the Insights stats and layout kept; the audit's row 7) and an Insights filter
+-- change (row 8). The first switch to Insights builds the tab: setup, untimed.
+R.ShowTab("insights"); R.ShowTab("fights"); R.ShowTab("insights"); R.ShowTab("fights")
+B:transition("resultsTabInsights", function() R.ShowTab("insights") end, {
+    iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights") })
+B:transition("resultsTabBack", function() R.ShowTab("fights") end, {
+    iters = 10, setup = function() R.ShowTab("insights") end, ceilings = ceil("resultsTabBack") })
+R.ShowTab("insights")
+local ipane, iflip = R.__ui().insights, false
+B:repaint("insightsFilter", function()
+    iflip = not iflip
+    ipane:SetFilter("days", iflip and 30 or 0)
+end, { iters = 10, ceilings = ceil("insightsFilter") })
+R.ShowTab("fights")
+local flip = false
+B:repaint("resultsSort", function()
+    flip = not flip
+    list:SetSort(flip and "dps" or "date", true)
+end, { iters = 10, ceilings = ceil("resultsSort") })
+list:SetSort("date", true)
+
+-- A Fights filter change and a Group by change (the audit's rows 3 and 9): the options in one pass,
+-- kept with the filtered list until the cache key moves (a Group by change reuses both), and each
+-- fight's group key kept (Fights.GroupSpec's memo).
+local fview = ui.list
+local fflip = false
+B:repaint("resultsFilter", function()
+    fflip = not fflip
+    fview:SetFilter("days", fflip and 30 or 0)
+end, { iters = 10, ceilings = ceil("resultsFilter") })
+fview:SetFilter("days", 7)
+local gflip = false
+B:repaint("resultsGroup", function()
+    gflip = not gflip
+    fview:SetFilter("group", gflip and "character" or "datechar")
+end, { iters = 10, ceilings = ceil("resultsGroup") })
+fview:SetFilter("group", "datechar")
+
+local down = false
+B:transition("resultsScroll", function()
+    down = not down
+    list:Scroll(down and -3 or 3)
+end, { iters = 20, ceilings = ceil("resultsScroll") })
+
+-- The scroll at the settings maximum (`history.maxFights` 1000, settings/History.lua). The swap's
+-- redraw is setup, untimed.
+NS.ResultsSource.Use(bigHistory(2 * BUDGET_FIGHTS))
+B:transition("resultsScroll1000", function()
+    down = not down
+    list:Scroll(down and -3 or 3)
+end, { iters = 20, ceilings = ceil("resultsScroll1000") })
+-- A sort at the settings maximum (the audit's row 12): each record's sort value read once a sort, and
+-- the kept group keys (PL-R-CombatTrail F4, F5).
+B:repaint("resultsSort1000", function()
+    flip = not flip
+    list:SetSort(flip and "dps" or "date", true)
+end, { iters = 10, ceilings = ceil("resultsSort1000") })
+list:SetSort("date", true)
+-- The rest of the audit's rows at the settings maximum (item 10, MEASURE): the re-open, a filter and a
+-- Group by change, a select and ShowFight, the Insights tab and its filter. The Combat Sequence and
+-- Race windows read the fight being fought, never the store, so their opens (below) are the same at
+-- any history size.
+B:transition("resultsReopen1000", function() R.Show() end, {
+    iters = 10, setup = function() R.Hide() end, ceilings = ceil("resultsReopen1000") })
+B:repaint("resultsFilter1000", function()
+    fflip = not fflip
+    fview:SetFilter("days", fflip and 30 or 0)
+end, { iters = 10, ceilings = ceil("resultsFilter1000") })
+fview:SetFilter("days", 7)
+B:repaint("resultsGroup1000", function()
+    gflip = not gflip
+    fview:SetFilter("group", gflip and "character" or "datechar")
+end, { iters = 10, ceilings = ceil("resultsGroup1000") })
+fview:SetFilter("group", "datechar")
+do
+    local k = 0
+    local function another() k = k % #fview.filtered + 1; return fview.filtered[k].id end
+    R.Select(another())
+    B:transition("resultsSelect1000", function() R.Select(another()) end, {
+        iters = 10, ceilings = ceil("resultsSelect1000") })
+    B:transition("resultsShowFight1000", function() R.ShowFight(another()) end, {
+        iters = 10, ceilings = ceil("resultsShowFight1000") })
+end
+R.ShowTab("insights"); R.ShowTab("fights")
+B:transition("resultsTabInsights1000", function() R.ShowTab("insights") end, {
+    iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights1000") })
+-- NOT HERE: an Insights filter change at 1000 fights measures 26.6 to 56.7 ms (its stats pass over
+-- every fight that passes), over the 16 ms transition budget at the kit's factor; the kit has no
+-- expected-OVER mark, so it is recorded in docs/performance.md (open items) and joins with its fix.
+R.ShowTab("fights")
+NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
+
+-- Two fights selected in turn, so the detail pane and the followers below have a fight.
+local ids = { ui.list.filtered[1].id, ui.list.filtered[2].id }
+R.Select(ids[1]); R.Select(ids[2])
+-- A fight select, ShowFight and the view arrow (F9: the detail's compare target and Delta read the
+-- cached board and the board index, not two Bests.Compute and a walk of every fight per draw; the
+-- audit's rows 9 and 11). Each draws a fight's detail; the first selects above were setup.
+local selI = 0
+local function nextId() selI = selI % #ui.list.filtered + 1; return ui.list.filtered[selI].id end
+B:transition("resultsSelect", function() R.Select(nextId()) end, {
+    iters = 10, ceilings = ceil("resultsSelect") })
+B:transition("resultsShowFight", function() R.ShowFight(nextId()) end, {
+    iters = 10, ceilings = ceil("resultsShowFight") })
+B:transition("resultsViewArrow", function() R.ToggleView() end, {
+    iters = 10, ceilings = ceil("resultsViewArrow") })
+if R.View() ~= "expanded" then R.ToggleView() end
+
+B:transition("resultsFold", function() R.SetFolded(true) end,
+    { iters = 10, setup = function() R.SetFolded(false) end, ceilings = ceil("resultsFold") })
+B:transition("resultsUnfold", function() R.SetFolded(false) end,
+    { iters = 10, setup = function() R.SetFolded(true) end, ceilings = ceil("resultsUnfold") })
+R.SetFolded(false)
+
+-- The three followers over the selected fight's detail pane.
+R.Select(ids[1])
+local pane = R.__ui().detail
+B:open("timelineOpen", function() NS.ResultsTimeline.Open(pane) end, { ceilings = ceil("timelineOpen") })
+-- A re-open on the same pair (F8: the build kept, nothing laid out; the audit's row 10).
+B:transition("timelineReopen", function() NS.ResultsTimeline.Open(pane) end, {
+    iters = 10, setup = function() NS.ResultsTimeline.Hide() end, ceilings = ceil("timelineReopen") })
+NS.ResultsTimeline.Hide()
+B:open("compareOpen", function() NS.ResultsCompare.Open(pane) end, { ceilings = ceil("compareOpen") })
+check(NS.ResultsCompare.IsShown(), "the compare did not open")
+B:transition("compareReopen", function() NS.ResultsCompare.Open(pane) end, {
+    iters = 10, setup = function() NS.ResultsCompare.Hide() end, ceilings = ceil("compareReopen") })
+NS.ResultsCompare.Hide()
+B:open("gearOpen", function() NS.ResultsGear.Open(pane) end, { ceilings = ceil("gearOpen") })
+check(NS.ResultsGear.IsShown(), "the gear view did not open")
+B:transition("gearReopen", function() NS.ResultsGear.Open(pane) end, {
+    iters = 10, setup = function() NS.ResultsGear.Hide() end, ceilings = ceil("gearReopen") })
+NS.ResultsGear.Hide()
+R.Hide()
+
+-- The paint recorder goes before the HUD: its frames and the Combat Sequence drawer serve the capture
+-- scene below, whose figures are pinned on the base mock.
+restorePaint()
+
+-- ── the DPS HUD, the Combat Sequence window and the Race window ──────────────────────────────────
+B:open("hudShow", function() NS.Hud.Show() end, { ceilings = ceil("hudShow") })
+check(NS.Hud.IsShown == nil or NS.Hud.IsShown(), "the HUD did not show")
+
+-- The Combat Sequence window: the drawer open, then detached by its own mark (its first open), a
+-- repaint, and docked back by the window's mark for the scene below.
+NS.HudLog.SetShown(true)
+local function click(b) b:GetScript("OnClick")(b, "LeftButton") end
+B:open("logWindowOpen", function() click(NS.HudLog.__ui().detach) end, { ceilings = ceil("logWindowOpen") })
+check(NS.LogWindow.Visible(), "the Combat Sequence window did not open")
+B:repaint("logWindowRefresh", function() NS.LogWindow.Refresh() end,
+    { iters = 20, ceilings = ceil("logWindowRefresh") })
+click(NS.LogWindow.__ui().dock)
+NS.HudLog.SetShown(false)
+NS.Hud.Hide()
+
+if IS_RETAIL then
+    B:open("raceWindowOpen", function() NS.RaceWindow.Show() end, { ceilings = ceil("raceWindowOpen") })
+    check(NS.RaceWindow.Visible(), "the Race window did not open")
+    B:repaint("raceWindowRefresh", function() NS.RaceWindow.Refresh() end,
+        { iters = 20, ceilings = ceil("raceWindowRefresh") })
+    NS.RaceWindow.Hide()
+    NS.Hud.Hide()
+end
+
+-- ── the settings pages the addon builds its own content on ───────────────────────────────────────
+-- General (the Skin tab's appearance rows, Keybindings), Lanes (the lane banner, the Ignored spells
+-- ID list), History (the hidden-items and dummies ID lists, the built-in dummy boxes, the toast test)
+-- and Race (Retail: the late-cast tail): the first draw, then each host-built tab reached from the
+-- first. The Hud, Combat Sequence and Profiles pages are schema-composed by the library alone.
+local H = NS.Helpers
+local L = NS.L
+local PAGES = {
+    { key = "general", title = L["General"], tabs = { NS.SKIN_TAB_KEY, "Keybindings" } },
+    { key = "lanes", title = L["Lanes"], tabs = { NS.LANES_TABS.ignore } },
+    { key = "history", title = L["History"],
+      tabs = { NS.HISTORY_TABS.usage, NS.HISTORY_TABS.dummies, NS.HISTORY_TABS.toast } },
+}
+if IS_RETAIL then PAGES[#PAGES + 1] = { key = "race", title = L["Race mode"], tabs = { NS.RACE_TABS.late } } end
+
+local function pageCtx(key) return H.__panelFor and H.__panelFor(key) or NS.pageCtx[key] end
+
+for _, page in ipairs(PAGES) do
+    local panel = M.__subcategories[page.title]
+    check(panel ~= nil, "no settings page " .. tostring(page.title))
+    if panel then
+        local name = page.key .. "PageFirstDraw"
+        B:open(name, function() panel:Show(); panel:__fire("OnShow") end, { ceilings = ceil(name) })
+        local ctx = pageCtx(page.key)
+        if ctx then ctx.panel:Show() end
+        check(ctx ~= nil, "the " .. page.key .. " page did not build")
+        local first = ctx and ctx.activeTab
+        for _, tab in ipairs(page.tabs) do
+            local tname = page.key .. "Tab" .. tostring(tab):gsub("%W", "")
+            B:transition(tname, function() H.SelectTab(page.key, tab) end, {
+                iters = 10, setup = function() H.SelectTab(page.key, first) end, ceilings = ceil(tname) })
+            check(ctx == nil or ctx.activeTab == tab, ("the %s tab %s was not selected"):format(page.key, tostring(tab)))
+        end
+        if page.key == "lanes" then
+            local lane = "player"
+            B:transition("lanesBannerSwitch", function()
+                lane = lane == "player" and "pet" or "player"
+                NS.LanesPage.Select(lane)
+            end, { iters = 10, setup = function() H.SelectTab("lanes", first) end, ceilings = ceil("lanesBannerSwitch") })
+            NS.LanesPage.Select("player")
+        end
+        H.SelectTab(page.key, first)
+    end
+end
+
+-- ── the store's size (PL-R-CombatTrail F1: the audit's row 1) ────────────────────────────────────
+-- The History page's History tab and `/ct diag` read the store's size. Sized whole, a 500-fight store
+-- cost 130 to 150 ms in the asker's frame; now each record is counted once (Retention.StoreBytes) and
+-- a cold store is counted in steps. The store holds the sample history's records for these checks
+-- (written straight into db.global, untimed, put back after), and each iteration of the tab check
+-- starts cold (the counts forgotten, as FIGHTS_CHANGED does), its worst case.
+local G = NS.db.global
+local savedFights, savedOrder = G.fights, G.fightOrder
+do
+    local fights, order = {}, {}
+    for i, r in ipairs(bigHistory(BUDGET_FIGHTS).fights) do fights[r.id] = r; order[i] = r.id end
+    G.fights, G.fightOrder = fights, order
+end
+local Ret = NS.Retention
+local function settleCount()
+    -- Run the stepped count out (untimed): a later check starts from a warm or cold cache on purpose.
+    for _ = 1, 1000 do
+        if not Ret.Counting() then break end
+        M.__now = (M.__now or 0) + 0.02
+        M.__fireTimers()
+    end
+end
+B:transition("historyTabHistory", function() H.SelectTab("history", NS.HISTORY_TABS.retention) end, {
+    iters = 5, ceilings = ceil("historyTabHistory"),
+    setup = function()
+        settleCount()
+        H.SelectTab("history", NS.HISTORY_TABS.usage)
+        Ret.ForgetSizes()
+    end })
+settleCount()
+-- The count itself, its step driven a "frame" at a time as the stepper drives it: the largest step
+-- against the 5 ms step budget (the step's clock reads debugprofilestop, pointed at os.clock for this
+-- check, so its budget binds).
+do
+    local realProfile = M.debugprofilestop
+    M.debugprofilestop = function() return os.clock() * 1000 end
+    B:stepped("storeBytesCount", function(budget) return Ret.__countStep(budget) end,
+        { start = function() Ret.ForgetSizes() end, ceilings = ceil("storeBytesCount") })
+    M.debugprofilestop = realProfile
+end
+check(Ret.StoreBytes() ~= nil, "the stepped count did not land")
+-- `/ct diag` over the same store, warm (the page above counted it) and cold.
+B:frame("reportDiag", function() NS.Slash:OnSlash("diagnostics") end, {
+    iters = 3, ceilings = ceil("reportDiag") })
+B:frame("reportDiagCold", function() NS.Slash:OnSlash("diagnostics") end, {
+    iters = 3, setup = function() settleCount(); Ret.ForgetSizes() end,
+    ceilings = ceil("reportDiagCold") })
+settleCount()
+H.SelectTab("history", NS.HISTORY_TABS.retention)
+G.fights, G.fightOrder = savedFights, savedOrder
+Ret.ForgetSizes()
+
+-- ── the report verbs (the console, ungated) ───────────────────────────────────────────────────────
+-- `/ct ignore list` (both lanes' seeded lists), `/ct dummy show` (the built-in and own dummies) and,
+-- on Retail, `/ct race ignore show`. `/ct diag` is measured above, over a stored history (F1).
+local VERBS = { { "reportIgnoreList", "ignore list" }, { "reportDummyShow", "dummy show" } }
+if IS_RETAIL then VERBS[#VERBS + 1] = { "reportRaceIgnore", "race ignore show" } end
+for _, v in ipairs(VERBS) do
+    B:frame(v[1], function() NS.Slash:OnSlash(v[2]) end, {
+        iters = 5, counters = { lines = function() return reportLines end }, ceilings = ceil(v[1]) })
+end
+if NS.DebugLog:IsShown() then NS.DebugLog:Hide() end
+
+-- ── test mode and the sim (PL-R-CombatTrail F2: the audit's row 2) ───────────────────────────────
+-- A start puts the sample history in place: built once a session now (MockFights.Dataset copies it),
+-- 73 to 103 ms each time before. Each iteration starts from off; the session's first build is setup
+-- (the first start below, untimed). The test mode start and a held race's state word redrew the hidden
+-- list and Insights tab for the sample view a start applies (F6, F7 took that out).
+local P = NS.Preview
+P.Start({ mode = "test" }); P.Stop()
+B:transition("testModeStart", function() P.Start({ mode = "test" }) end, {
+    iters = 5, setup = function() P.Stop() end, ceilings = ceil("testModeStart") })
+check(P.active == true, "test mode did not start")
+if IS_RETAIL then
+    local words, wi = { "armed", "running" }, 0
+    B:transition("testRaceSwitch", function() wi = wi % #words + 1; P.SetRace(words[wi]) end, {
+        iters = 6, setup = function() if not P.RaceState() then P.TestRace("idle") end end,
+        ceilings = ceil("testRaceSwitch") })
+end
+P.Stop()
+B:transition("simStart", function() NS.Sim.Start("newbest") end, {
+    iters = 5, setup = function() P.Stop() end, ceilings = ceil("simStart") })
+check(NS.Sim.Running(), "the sim did not start")
+P.Stop()
+NS.Hud.Hide()
+
+-- Back to the store and the client's own functions for the capture scene below.
+NS.ResultsSource.Restore()
+api.restore()
+M.time = realTime
+B:finish(true)
+for _, rec in ipairs(B:results()) do
+    if not rec.ok then
+        failures[#failures + 1] = ("%s (%s) over its budget: %s"):format(rec.name, rec.kind, table.concat(rec.over, ", "))
+    end
 end
 
 -- ── the scene: a fight open on session 1, the Combat Sequence capturing ─────────────────────────

@@ -205,7 +205,8 @@ modules\RaceRecord.lua
 modules\Bests.lua
 modules\Recorder.lua
 # The purge (at login, daily, `/ct purge`) and the store's size. Reaches NS.Recorder, NS.Bests,
-# NS.Loadouts and NS.db at CALL time only; its daily timer is the addon object's AceTimer.
+# NS.Loadouts and NS.db at CALL time only; its daily timer is the addon object's AceTimer. Builds its
+# FIGHTS_CHANGED receiver (the size cache) at FILE SCOPE through core\Bus.lua.
 modules\Retention.lua
 modules\Slices.lua
 # The DPS HUD (spec §6). Format first: the HUD's files reach it at call time, as they reach each other.
@@ -308,7 +309,7 @@ modules\Results_Insights.lua
 modules\Results.lua
 # Test mode and the sim (plan Task 5.1). The rotation is data picked per client at FILE SCOPE (reads
 # NS.Compat); the sample history and fights reach every other module at CALL time. LOAD-BEARING:
-# modules\Preview.lua registers its bus receiver at FILE SCOPE, and modules\Sim.lua builds its step
+# modules\MockFights.lua and modules\Preview.lua register their bus receivers at FILE SCOPE, and modules\Sim.lua builds its step
 # session at FILE SCOPE from NS.SimLib and NS.SimSeam (core\SimSetup.lua) and NS.L. Race mode's parts
 # (race plan Task E1; Retail only, each returns at once on WoW Forever): the sample races and the sample
 # race the Race window reads (reached at CALL time), and the sim's race scenarios. LOAD-BEARING:

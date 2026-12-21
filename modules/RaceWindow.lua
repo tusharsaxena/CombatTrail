@@ -959,11 +959,14 @@ function RW.Refresh()
     if not RW.IsShown() then
         hideWindow()
     else
+        -- An open (hidden until now) under the open timer (PL-R-CombatTrail item 10).
+        local t = not was and NS.OpenTimer("Race window", "open") or nil
         ensureWindow()
         if ui.fold then ui.fold:Apply() end
         applyPlacement()
         render()
         if not windowShown() then NS.FadeShow(ui.frame) end
+        if t then t:Done() end
     end
     syncEvents()
     if windowShown() ~= was then redockSim() end

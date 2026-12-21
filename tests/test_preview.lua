@@ -246,6 +246,41 @@ test("preview: a sample fight is the same each time, and its parts agree", funct
     assertTrue(#r.usage.used >= 2, "the trinket or the potion, and the food")
 end)
 
+-- PL-R-CombatTrail F2 (the 2026-12-19 perf audit's row 2: test mode, the sim and every state word
+-- built the sample history afresh, 73 to 103 ms and 20 MB in one frame). It is built once a session
+-- and each ask gets its own copy: a note, a usage edit or a delete on one copy never reaches the next.
+-- red under: Dataset building on every ask (Build counted more than once).
+test("preview: the sample history is built once a session, and each ask gets its own copy", function()
+    local NS, M = fresh()
+    local MF = NS.MockFights
+    local builds, realBuild = 0, MF.Build
+    MF.Build = function(...) builds = builds + 1; return realBuild(...) end
+    local realTime, clock = M.time, 2000000000
+    M.time = function(t) if t ~= nil then return realTime(t) end return clock end
+    MF.Forget()
+    local a = MF.Dataset()
+    local b = MF.Dataset()
+    assertEqual(builds, 1, "one build for two asks")
+    assertTrue(a.fights ~= b.fights and a.fights[1] ~= b.fights[1], "fresh arrays of fresh records")
+    assertEqual(#a.fights, #b.fights)
+    a.fights[1].note = "changed"
+    assertTrue(b.fights[1].note ~= "changed", "a note on one copy stays there")
+    local before = #b.fights[1].usage.used
+    assertTrue(NS.Usage.SetUsed(a.fights[1], {}))
+    assertEqual(#b.fights[1].usage.used, before, "a usage edit on one copy stays there")
+    assertEqual(#MF.Dataset().fights[1].usage.used, before, "and never reaches the next copy")
+    -- Dated from the ask, as a fresh build would be.
+    local t0 = b.fights[1].t
+    clock = clock + 7200
+    assertEqual(MF.Dataset().fights[1].t, t0 + 7200, "a copy two hours later is dated two hours later")
+    assertEqual(builds, 1, "still the one build")
+    -- A settings change (the dummies, the late-cast list, the profile) drops the build.
+    NS.SendBus(NS.MSG.SETTINGS_CHANGED, "profile")
+    MF.Dataset()
+    assertEqual(builds, 2, "built again after a settings change")
+    MF.Build, M.time = realBuild, realTime
+end)
+
 -- `/ct test notree` (test-sim 2026-12-14 TS-3; CT-REV, Identity.WhoLine): on WoW Forever test mode's
 -- held fight read with no talent tree, as a low-level character's is, so the HUD's footer names the
 -- sample hunter alone; the person is still the library's (Sim.Sample, First Surname). On Retail the

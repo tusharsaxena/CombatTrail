@@ -690,9 +690,9 @@ function MockFights.Record(o, plan)
 end
 
 --- The sample history for the Results window: { fights, slices }, built fresh (Source.Use's shape),
---- the sample races among the fights on Retail.
+--- the sample races among the fights on Retail. MockFights.Dataset hands out copies of one build.
 --- @return table dataset
-function MockFights.Dataset()
+function MockFights.Build()
     local now, have = time(), boards()
     local data = { fights = {}, slices = {} }
     for i, h in ipairs(HISTORY) do
@@ -709,6 +709,58 @@ function MockFights.Dataset()
     -- Race mode's sample races beside the fights (Retail only: modules/MockRaces.lua loads nowhere else).
     if NS.MockRaces then NS.MockRaces.AddTo(data, now) end
     return data
+end
+
+-- THE SESSION'S BUILD (PL-R-CombatTrail F2, the 2026-12-19 perf audit's row 2). Building the sample
+-- history costs 73 to 103 ms and 20 MB in one frame, and test mode, the sim and every state word
+-- asked for a fresh one. It is built once a session (dropped on a SETTINGS_CHANGED: the Training
+-- dummies and late-cast lists, and the profile, decide what a sample race reads as) and each ask gets
+-- a copy: a fresh fights array of fresh record tables, each record's own fields copied, its usage
+-- table (Usage.SetUsed rewrites its lists) copied a level deeper, and each `t` moved on by the time
+-- since the build, so a copy is dated as a fresh build would be. A sample note, a usage edit or a
+-- delete then changes the copy alone. The bulky parts (the plan's casts, the log, the slices) are
+-- shared, read-only, between the copies.
+local built, builtAt
+
+local function copyRecord(r, shift)
+    local out = {}
+    for k, v in pairs(r) do out[k] = v end
+    if type(r.usage) == "table" then
+        local u = {}
+        for k, v in pairs(r.usage) do u[k] = v end
+        for _, key in ipairs({ "used", "candidates" }) do
+            if type(u[key]) == "table" then
+                local list = {}
+                for i, e in ipairs(u[key]) do list[i] = e end
+                u[key] = list
+            end
+        end
+        out.usage = u
+    end
+    if type(out.t) == "number" then out.t = out.t + shift end
+    return out
+end
+
+--- The sample history for the Results window: a copy of the session's build (above).
+--- @return table dataset  { fights, slices }
+function MockFights.Dataset()
+    local now = time()
+    if not built then built, builtAt = MockFights.Build(), now end
+    local shift = now - builtAt
+    local data = { fights = {}, slices = {} }
+    for i, r in ipairs(built.fights) do data.fights[i] = copyRecord(r, shift) end
+    for id, sl in pairs(built.slices) do data.slices[id] = sl end
+    return data
+end
+
+--- Drop the session's build: the next Dataset builds again.
+function MockFights.Forget()
+    built, builtAt = nil, nil
+end
+
+do
+    local bus = NS.NewBusTarget and NS.NewBusTarget()
+    if bus then bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, function() MockFights.Forget() end) end
 end
 
 -- ── the HUD's sample fight ──────────────────────────────────────────────────────────────────────

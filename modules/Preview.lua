@@ -598,3 +598,6 @@ do
         end
     end
 end
+
+-- A test mode start under the open timer (PL-R-CombatTrail item 10).
+Preview.Start = NS.TimedFn("test mode start", "transition", Preview.Start)

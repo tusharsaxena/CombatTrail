@@ -218,3 +218,132 @@ widget mock, under a 10,240 ceiling (re-run 2026-11-25 after CL-11c2's sizes: un
 bytes off and on, `busyFight` 0.2, `logPaint` 5,376 (from 6,992), `logPaintIdle` 0, `logPlaceIdle` 0.2;
 no ceiling was raised. The recorded runs live in
 [`automated-tests/README.md`](automated-tests/README.md)'s bundles.
+
+## Frame budgets
+
+The owner's budgets (performance-§13, 2026-12-19): a window's first open 50 ms, any transition or
+repaint 16 ms, any other frame the addon causes after the first open 16 ms, a step of stepped work 5 ms.
+`tests/perf.lua` checks them first, before the capture scenarios, through the kit's
+`tests/_kit/perf_budget.lua`: one `budget:` line a check, the largest iteration's wall clock against the
+budget times the kit's machine factor (2), and the deterministic figures strictly against the
+`BUDGET_CEIL` row of each check (measured plus about 2%): bytes, client API calls, frames created, and
+per check Results rows bound, AceGUI widgets acquired or report lines written. A breach fails the run.
+
+The Results scenarios run over 500 sample fights (the `history.maxFights` default), and the audit's rows
+again over 1000 (the settings maximum, the `...1000` checks): `MockFights.Dataset()`'s invented fights cloned with fresh ids, the clock
+pinned so every run draws the same dates. The Results window and its followers run on the kit's paint
+recorder (`tests/_kit/mock_paint.lua`), so each font string and texture is a region of its own as in
+the client; the HUD, its drawer and the capture scenes stay on the base mock their figures were pinned on.
+
+| Check | Kind | What it measures |
+|---|---|---|
+| `resultsOpen`, `resultsReopen`, `resultsReopen1000` | open, transition | the Results window's first open, then a re-open with nothing moved |
+| `resultsTabInsights`, `resultsTabBack`, `resultsTabInsights1000` | transition | the switch to the Insights tab and back to Fights |
+| `insightsFilter` | repaint | an Insights filter change (the date range), 500 fights |
+| `resultsFilter`, `resultsFilter1000` | repaint | a Fights filter change (the date range) |
+| `resultsGroup`, `resultsGroup1000` | repaint | a Group by change |
+| `resultsSort`, `resultsSort1000` | repaint | a sort header click (date and DPS in turn) |
+| `resultsScroll`, `resultsScroll1000` | transition | three rows of scroll, 500 and 1000 fights |
+| `resultsSelect`, `resultsSelect1000`, `resultsShowFight`, `resultsShowFight1000`, `resultsViewArrow` | transition | a fight select, `ShowFight` and the title bar's view arrow (each draws a detail) |
+| `timelineReopen` | transition | the Timeline re-opened on the same pair |
+| `historyTabHistory` | transition | the History page's History tab (the store's size, a cold count each time) |
+| `storeBytesCount` | step | the largest step of the stepped count of a cold 500-fight store |
+| `reportDiag`, `reportDiagCold` | frame | `/ct diagnostics`, with the size counted and cold |
+| `testModeStart`, `testRaceSwitch`, `simStart` | transition | a test mode start, a held race's state word (Retail) and a sim start |
+| `resultsFold`, `resultsUnfold` | transition | the window folded to its title band and back |
+| `timelineOpen` | open | the ability timeline's first open on a fight |
+| `compareOpen`, `compareReopen` | open, transition | the compare's first open, then a re-open |
+| `gearOpen`, `gearReopen` | open, transition | the gear view's first open, then a re-open |
+| `hudShow` | open | the DPS HUD shown |
+| `logWindowOpen`, `logWindowRefresh` | open, repaint | the Combat Sequence detached into its window, then a refresh |
+| `raceWindowOpen`, `raceWindowRefresh` | open, repaint | the Race window (Retail) |
+| `<page>PageFirstDraw` | open | the General, Lanes, History and Race mode (Retail) pages' first draw |
+| `<page>Tab<tab>` | transition | each host-built tab: General Appearance and Keybindings, Lanes Ignored spells, History Usage, Training dummies and New-best toast, Race mode Scoring rules |
+| `lanesBannerSwitch` | transition | the Lanes page's lane picker |
+| `reportIgnoreList`, `reportDummyShow`, `reportRaceIgnore` | frame | `/ct ignore list`, `/ct dummy show`, `/ct race ignore show` (Retail) |
+
+### The 2026-12-19 perf run (PL-R-CombatTrail)
+
+The rows the collection's 2026-12-19 perf audit (Ka0sAddonsCommonTasks,
+`docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`, CombatTrail section 5) measured over budget each
+joined `tests/perf.lua` with the commit that fixed it (the kit has no expected-OVER mark). The commit
+tags F1 to F10 follow that list's item numbers. Figures are the largest iteration's wall clock, Lua 5.1.5,
+both kit profiles, several runs ("before" is the same check without the fix, or the audit's figure).
+
+| Item | Fix | Check | Before | After |
+|---|---|---|---|---|
+| F1 | each record's size counted once; a cold store in 5 ms steps | `historyTabHistory` | 720 ms | 3.7 to 5.2 ms |
+| | | `reportDiag`, `reportDiagCold` | 160 ms, 155 ms | 2.5 to 7.0 ms |
+| | | `storeBytesCount` | 159.5 ms in one frame | largest step 4 to 5.7 ms |
+| F2 | the sample history built once a session, copied per use | `simStart` | 114 ms, 21.9 MB | 2.5 to 17 ms, 0.63 to 0.84 MB |
+| F3 | one-pass faceted options, kept with the filtered list | `resultsFilter` | 56 ms | 35 ms (then F4, F5) |
+| F4 | each fight's group key kept per grouping | `resultsGroup`, `resultsSort` | 21 ms; 14.7 to 16.9 ms, 498 KB | 4.4 to 6.3 ms; 3.4 to 5.5 ms, 137 KB |
+| F5 | the sorted list and each group's measure kept | `resultsFilter`, `resultsSort1000` | 11 to 15 ms; 17.9 ms | 9 to 16.6 ms; 4.6 to 7.5 ms |
+| F6 | the shell's paint key; a saved fight redraws a frame later | `resultsReopen` | 31 to 33 ms (audit) | 2.5 to 7.0 ms |
+| F7 | the Insights stats and layout kept; hidden tabs never redraw | `resultsTabInsights` | 35.9 ms, 2.3 MB | 0.3 to 2.1 ms |
+| | | `insightsFilter` | 34.5 ms | 16.2 to 28.8 ms (see open items) |
+| | | `testModeStart`, `testRaceSwitch` | 119.9 ms; 131.8 ms | 13.4 to 23.1 ms; 19.6 to 27.8 ms |
+| F8 | the Timeline's build kept per pair | `timelineReopen` | 24.2 ms, 2.2 MB | 1.5 to 7.6 ms, 98 to 139 KB |
+| F9 | the compare's boards and the Delta's board index kept | `resultsSelect`, `resultsShowFight`, `resultsViewArrow` | 7.3 to 11.6; 10.1 to 20.8; 10.6 to 13.1 ms | 3.5 to 6.8; 5.8 to 14.7; 4.1 to 10.9 ms |
+| F10 | open timers ([TIMING] lines); the rows at 1000 fights | `...1000` checks | (new) | reopen 3.6 to 4.8, filter 17.2 to 24.9, group 4.0 to 6.8, select 3.5 to 5.6, ShowFight 6.0 to 10.7 ms |
+
+The Combat Sequence and Race windows read the fight being fought, never the store, so their opens
+(`logWindowOpen`, `raceWindowOpen`) are one figure at any history size. The login purge
+(`Retention.Sync`, at `PLAYER_LOGIN` and each stand-up, waiting out combat and an open fight) measured
+1.5 to 2.4 ms over 500 and 1000 stored fights with nothing to remove, and 6.4 to 14.4 ms on a first run
+that removed 300 to 800 aged fights.
+
+**In game.** Every own window's open (Results, Timeline, Compare, Gear, the Combat Sequence and Race
+windows) and the heavy transitions (show fight, select, tab, view arrow, a Fights filter or Group by
+change, a sort, an Insights filter change, a test mode start) run under the library's open timer:
+with `/ct debug` on, each writes a `[TIMING]` line with its ms, its heap delta and a mark when it ran
+past its budget, and `/ct diagnostics` lists each label's counts in its `timing` section. These lines
+settle the offline figures; record them in the smoke rows SM-CT-PL1 to SM-CT-PL11.
+
+### How the budgets are held
+
+The owner's budgets (an open 50 ms, a transition or any later frame 16 ms, a step 5 ms) are held by
+keeping what the Results window and its followers worked out until what it was worked out from moves
+(PL-R-CombatTrail F1 to F10; the figures are in the table above):
+
+- **The change sequence.** `ResultsSource.Seq()` moves on `FIGHT_SAVED`, `FIGHTS_CHANGED`,
+  `SETTINGS_CHANGED`, a source swap and a look change (`Style.OnLooks`). Every cache below keys on it,
+  so none can outlive the fights it read.
+- **The Fights tab.** The faceted options and the filtered list come from one pass
+  (`Fights.Facets`) and are kept under `Fights.CacheKey` (the sequence, the filters, the clock to the
+  minute, the current character); each fight's group key is kept per grouping; the sorted list and
+  each group's measure are kept between redraws, so a sort click only sorts.
+- **The shell.** A paint key (`Results.MarkDirty`, `Results.MarkPainted`): a re-open or a tab back
+  with nothing moved repaints nothing. A hidden tab applies a view without redrawing (it redraws on its
+  next show), and a fight saved while the window shows redraws one frame later (`NS.NextFrame`), out of
+  `PLAYER_REGEN_ENABLED`'s frame.
+- **The Insights tab.** Its stats under `View:statsKey`, its layout under that key, the board tab and
+  the size; the Overall board tab reuses the tab's stats.
+- **The detail and its followers.** The compare's default other fight reads the best and runner-up
+  boards kept per sequence; the Delta box reads a per-sequence board index; the Timeline keeps its build
+  per (fight, compare target, pet toggle, sequence) and lays nothing out when nothing it drew moved.
+- **The store's size** (`Retention.StoreBytes`): each record counted once (a weak cache, forgotten on
+  `FIGHTS_CHANGED`); a cold store is counted by LibKa0s-Stepper-1.0 in 5 ms steps, the History tab and
+  `/ct diagnostics` saying "counting" meanwhile. The sample history (`MockFights.Dataset`) is built
+  once a session and copied per use.
+- **[TIMING] lines.** Every own window's open and each heavy transition runs under the library's open
+  timer (`NS.TimedFn`, `NS.OpenTimer`): `/ct debug` prints a line for each, and `/ct diagnostics` lists
+  each label's counts in its `timing` section.
+
+### Open items
+
+- **An Insights filter change at 1000 fights** measures 26.6 to 56.7 ms offline (16.2 to 28.8 ms at
+  500), over the 16 ms transition budget at the kit's factor: the stats pass (`InsightsData.Compute`)
+  and the options pass run over every fight that passes, in the click's frame. It is not a check in
+  `tests/perf.lua` (the kit has no expected-OVER mark). The fix is to step the stats pass with
+  LibKa0s-Stepper-1.0 behind a loading state on the tab (the tab keeps its last stats until the pass
+  ends), a UI change for the owner to rule on; until then the [TIMING] line for *Insights filter* reports
+  the real figure.
+- **The Timeline lays out every icon of the zoomed span**, not only the visible part (the audit's
+  F8 VIRT half). The first open stays inside its 50 ms open budget offline (20.9 to 46.6 ms, 19.6 MB with
+  the mock's frames) and a re-open on the same pair lays nothing out (F8), so it was left; a long fight at
+  high zoom is the case to watch (SM-CT-PL8).
+- **Wall-clock spikes.** `testModeStart`, `testRaceSwitch` and `storeBytesCount` each went over their
+  wall-clock limit once in about a dozen runs on a loaded machine (47, 39 and 14 ms against 32, 32 and
+  10), with their deterministic figures unchanged; a slow machine may run the suite with
+  `KA0S_PERF_FACTOR=3`.

@@ -462,3 +462,40 @@ test("insights charts: the damage tail after the buzzer draws in the chart's bar
     assertTrue(math.abs((got[1] or -1) - want[1]) < 1e-6 and math.abs((got[2] or -1) - want[2]) < 1e-6
         and math.abs((got[3] or -1) - want[3]) < 1e-6, "ct.chart.bar, the context's bar color")
 end)
+
+-- PL-R-CombatTrail F7 (the 2026-12-19 perf audit's rows 7 and 8): the tab's stats are kept until the
+-- source's change sequence or the filters move, its layout until those, the board tab or the size
+-- move, and a hidden tab never redraws for a view applied under it.
+-- red under: Refresh re-reading the source and recomputing on every render, and Layout redrawing.
+test("insights tab: a switch back with nothing moved computes and lays out nothing", function()
+    local NS, M, _, pane = tab()
+    -- The clock pinned: the key holds the minute (Fights.Now), and a real minute turning mid-test moves it.
+    local t0 = os.time()
+    M.time = function(d) if d then return os.time(d) end return t0 end
+    pane:Redraw()
+    local computes, draws = 0, 0
+    local D = NS.InsightsData
+    local realCompute, realDraw = D.Compute, pane.draw
+    D.Compute = function(...) computes = computes + 1; return realCompute(...) end
+    pane.draw = function(...) draws = draws + 1; return realDraw(...) end
+    NS.Results.ShowTab("fights")
+    NS.Results.ShowTab("insights")
+    assertEqual(computes, 0, "the kept stats")
+    assertEqual(draws, 0, "the kept layout")
+    NS.Results.Hide()
+    NS.Results.Show()
+    assertEqual(computes + draws, 0, "a re-open too")
+    pane:SetFilter("days", 30)
+    assertEqual(computes, 1, "a filter change computes once")
+    assertEqual(draws, 1, "and lays out once")
+    NS.Results.ShowTab("fights")
+    pane:ApplyView(nil)
+    assertEqual(computes, 1, "a view applied under a hidden tab computes nothing")
+    NS.Results.ShowTab("insights")
+    assertEqual(computes, 2, "its next show does")
+    NS.ResultsSource.Bump()
+    NS.Results.ShowTab("fights")
+    NS.Results.ShowTab("insights")
+    assertEqual(computes, 3, "a moved change sequence computes again")
+    D.Compute, pane.draw = realCompute, realDraw
+end)

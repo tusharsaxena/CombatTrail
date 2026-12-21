@@ -24,6 +24,7 @@ NS.ResultsSource = Source
 local mock        -- the sample history in place, or nil
 local board       -- the sample's bests board, dropped on a change
 local clean       -- the sample's clean view of it (no flagged race)
+local seq = 0     -- the change sequence (Source.Seq)
 
 local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Results", fmt, ...) end
@@ -39,6 +40,7 @@ end
 -- The shell redraws on every change of source or sample (modules/Results.lua); a change to the sample
 -- history in place reaches the Race window's sample card too (a deleted sample race's card goes).
 local function changed(swapped)
+    seq = seq + 1
     board, clean = nil, nil
     local R = NS.Results
     if R and type(R.OnSourceChanged) == "function" then R.OnSourceChanged(swapped) end
@@ -48,6 +50,26 @@ end
 
 local function forgetCharts(dataset)
     for id in pairs(dataset.slices) do NS.Slices.Forget(id) end
+end
+
+-- THE CHANGE SEQUENCE (PL-R-CombatTrail, the 2026-12-19 perf audit's F2 to F5). One number that moves
+-- whenever what the window reads may have moved: a source swap or a sample change, a stored fight
+-- saved, changed or removed, any setting (the dummies and late-cast lists move races between kinds and
+-- flags, Race mode adds its filters, a skin or class color recolors a group label), and a restyle. The
+-- Results views key their caches on it (the faceted options, the filtered list, the group keys), and
+-- the shell skips a redraw when it has not moved. A receiver that redraws on one of those messages
+-- calls Source.Bump first, so its redraw never reads a sequence the message has not moved yet.
+
+--- The change sequence now.
+--- @return number
+function Source.Seq()
+    return seq
+end
+
+--- Move the change sequence on (a store, settings or look change; see above).
+function Source.Bump()
+    seq = seq + 1
+    return seq
 end
 
 --- Whether the window reads the sample history now.
@@ -162,7 +184,18 @@ end
 --- Drop the sample's boards (a race's flags and kind are read now: the late-cast ignore list or the
 --- Training dummies list changed); the store's are Bests' own, dropped on the same edit.
 function Source.Invalidate()
+    seq = seq + 1
     board, clean = nil, nil
+end
+
+do
+    local bus = NS.NewBusTarget and NS.NewBusTarget()
+    if bus then
+        local function bump() Source.Bump() end
+        bus:RegisterMessage(NS.MSG.FIGHT_SAVED, bump)
+        bus:RegisterMessage(NS.MSG.FIGHTS_CHANGED, bump)
+        bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, bump)
+    end
 end
 
 --- Store a note. The sample's note lives in memory.

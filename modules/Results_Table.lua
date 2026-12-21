@@ -832,10 +832,11 @@ function Table:paintHeader()
 end
 
 -- `a` before `b` under (key, desc): a missing value last, a tie to the newer fight, then the id.
-local function comparator(col, desc)
-    local value = col.sort
+-- `vals` holds each record's sort value, read once a sort (PL-R-CombatTrail F5): the comparator runs
+-- about n log n times, and a column's value (a race's DPS, a lowered note) is not free.
+local function comparator(vals, desc)
     return function(a, b)
-        local va, vb = value(a), value(b)
+        local va, vb = vals[a], vals[b]
         if va ~= vb then
             if va == nil then return false end
             if vb == nil then return true end
@@ -854,8 +855,34 @@ function Tbl.Sort(columns, list, key, desc)
     for i, record in ipairs(list or {}) do out[i] = record end
     local col
     for _, c in ipairs(columns) do if c.key == key then col = c end end
-    if col and col.sort then table.sort(out, comparator(col, desc)) end
+    if col and col.sort then
+        local vals, value = {}, col.sort
+        for _, record in ipairs(out) do vals[record] = value(record) end
+        table.sort(out, comparator(vals, desc))
+    end
     return out
+end
+
+-- THE SORTED LIST, KEPT (PL-R-CombatTrail F5, the audit's rows 3, 4 and 9; its F4). The list sorted
+-- under (data, sort key, direction) is kept, so a Group by change, a fold and a redraw with nothing
+-- new regroup it without sorting again; the per-group measure (each bar column's ranges, the Delta
+-- scan) is kept under (data, grouping) the same way, so a sort or a fold never measures. A new data
+-- array (the view's filtered list moves only when its cache key does) or another grouping redoes it.
+function Table:sorted()
+    local data = self.data or {}
+    local k = self.sortedFor
+    if k and k.data == data and k.key == self.sortKey and k.desc == self.sortDesc then return k.list end
+    local list = Tbl.Sort(self.columns, data, self.sortKey, self.sortDesc)
+    self.sortedFor = { data = data, key = self.sortKey, desc = self.sortDesc, list = list }
+    return list
+end
+
+-- Measure unless (data, grouping) is what was measured last.
+function Table:measureIfMoved()
+    local data, k = self.data or {}, self.measuredFor
+    if k and k.data == data and k.grouping == self.grouping then return end
+    self:measure()
+    self.measuredFor = { data = data, grouping = self.grouping }
 end
 
 --- Sort by `key`: the same column again flips the direction; a new one starts at its own default.
@@ -872,7 +899,7 @@ function Table:SetSort(key, desc)
     end
     self.sortKey = key
     self:paintHeader()
-    self.rows = self:group(Tbl.Sort(self.columns, self.data, self.sortKey, self.sortDesc))
+    self.rows = self:group(self:sorted())
     self:Bind()
 end
 
@@ -913,7 +940,12 @@ function Table:measure()
     local scanOf = groupOf
     if spec and spec.delta then scanOf = function(record) return tostring((spec.delta(record))) end end
     for _, col in ipairs(self.columns) do
-        if col.scan then col.scan(self.data, scanOf) end
+        if col.scan then
+            col.scan(self.data, scanOf)
+            -- A scanned column's sort value reads what the scan measured (the Delta's group best), so
+            -- the list kept under it is stale once measured again (PL-R-CombatTrail review fix).
+            if col.key == self.sortKey then self.sortedFor = nil end
+        end
         if col.bar then
             col.groupOf = groupOf
             col.barRanges = barRanges(col, self.data, groupOf)
@@ -925,7 +957,8 @@ end
 function Table:SetData(list)
     self.data = list or {}
     self:measure()
-    self.rows = self:group(Tbl.Sort(self.columns, self.data, self.sortKey, self.sortDesc))
+    self.measuredFor = { data = self.data, grouping = self.grouping }
+    self.rows = self:group(self:sorted())
     self:Bind()
 end
 
@@ -938,8 +971,8 @@ end
 --- Group by `spec` ({ of = fn(record) -> key, label, rank }), or nil for a flat list. Redraws.
 function Table:SetGroup(spec)
     self.grouping = spec
-    self:measure()
-    self.rows = self:group(Tbl.Sort(self.columns, self.data or {}, self.sortKey, self.sortDesc))
+    self:measureIfMoved()
+    self.rows = self:group(self:sorted())
     self:Bind()
 end
 
@@ -947,7 +980,7 @@ end
 function Table:ToggleCollapse(key)
     self.collapsed = self.collapsed or {}
     self.collapsed[key] = (not self.collapsed[key]) or nil
-    self.rows = self:group(Tbl.Sort(self.columns, self.data or {}, self.sortKey, self.sortDesc))
+    self.rows = self:group(self:sorted())
     self:Bind()
 end
 
@@ -1246,3 +1279,6 @@ end
 function Table:Made()
     return self.made
 end
+
+-- A sort click under the open timer (PL-R-CombatTrail item 10).
+Table.SetSort = NS.TimedFn("Results sort", "transition", Table.SetSort)

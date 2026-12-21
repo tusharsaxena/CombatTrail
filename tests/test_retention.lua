@@ -352,3 +352,79 @@ test("retention: the purge refuses while a sim session runs; the daily run waits
     NS.Retention.OnTimer()
     assertEqual(count(NS), 0, "purged once the sim is over")
 end)
+
+-- THE SIZE CACHE (PL-R-CombatTrail F1; the 2026-12-19 perf audit's row 1: the History page sized the
+-- whole store in its own frame, 130 to 150 ms at 500 to 1000 fights). Each record is counted once;
+-- a cold store is counted in steps and the readout answers nil meanwhile.
+-- red under: EstimateBytes re-serializing every record on every ask, and no StoreBytes.
+
+-- The uncached figure: the formula the cache must keep answering.
+local function sizedFresh(NS)
+    local g, R = NS.db.global, NS.Retention
+    return R.SizeOf(g.fights or {}) + R.SizeOf(g.fightOrder or {}) + R.SizeOf(g.loadouts or {})
+        + R.SizeOf(g.gearSets or {})
+end
+
+local function fill(NS, k)
+    for i = 1, k do NS.Recorder.Save(rec({ t = NOW - i * 60, dps = 100 + i })) end
+end
+
+local function frames(M, k)
+    for _ = 1, k do
+        M.__now = (M.__now or 0) + 0.02
+        M.__fireTimers()
+    end
+end
+
+test("retention: the size cache answers the uncached figure, and FIGHTS_CHANGED forgets the counts", function()
+    local NS = fresh()
+    local R = NS.Retention
+    fill(NS, 5)
+    assertEqual(R.EstimateBytes(), sizedFresh(NS), "cold")
+    assertEqual(R.__sizesHeld(), 5, "each record counted once")
+    assertEqual(R.EstimateBytes(), sizedFresh(NS), "warm")
+    NS.Recorder.Save(rec({ t = NOW, dps = 999 }))
+    assertEqual(R.__sizesHeld(), 5, "a save moves no other record: the counts stay")
+    assertEqual(R.EstimateBytes(), sizedFresh(NS), "the new record counted on the ask")
+    local id = NS.db.global.fightOrder[1]
+    assertTrue(NS.Recorder.SetNote(id, ("a long note "):rep(20)))
+    assertEqual(R.__sizesHeld(), 0, "FIGHTS_CHANGED (a record changed in place) forgets every count")
+    assertEqual(R.EstimateBytes(), sizedFresh(NS), "the note is in the figure")
+end)
+
+test("retention: StoreBytes counts a cold store in steps, never in the asker's frame", function()
+    local NS, M = fresh()
+    local R = NS.Retention
+    fill(NS, 3 * R.COUNT_PER_STEP)
+    R.ForgetSizes()
+    local ready = 0
+    assertNil(R.StoreBytes(function() ready = ready + 1 end), "cold: no figure in this frame")
+    assertEqual(R.__sizesHeld(), 0, "nothing counted in the asker's frame")
+    assertTrue(R.Counting(), "a stepped count is under way")
+    assertNil(R.StoreBytes(), "a second ask joins the count")
+    frames(M, 1)
+    assertTrue(R.__sizesHeld() <= R.COUNT_PER_STEP, "one step counts at most COUNT_PER_STEP records")
+    frames(M, 5)
+    assertFalse(R.Counting(), "the count landed")
+    assertEqual(ready, 1, "onReady ran once")
+    assertEqual(R.StoreBytes(), sizedFresh(NS), "the figure is the uncached one")
+    -- A store a few records short of its counts answers at once.
+    fill(NS, R.WARM_MAX)
+    assertEqual(R.StoreBytes(), sizedFresh(NS), "a few missing counts are counted in the ask")
+end)
+
+test("retention: a stepped count waits out combat and stops at the stand-down", function()
+    local NS, M = fresh()
+    local R = NS.Retention
+    fill(NS, 2 * R.COUNT_PER_STEP)
+    R.ForgetSizes()
+    M.InCombatLockdown = function() return true end
+    assertNil(R.StoreBytes())
+    frames(M, 3)
+    assertEqual(R.__sizesHeld(), 0, "no step in combat")
+    M.InCombatLockdown = function() return false end
+    R.Suspend()
+    assertFalse(R.Counting(), "the stand-down cancels the count")
+    frames(M, 3)
+    assertEqual(R.__sizesHeld(), 0, "nothing counted after the stand-down")
+end)

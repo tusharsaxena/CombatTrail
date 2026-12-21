@@ -521,12 +521,21 @@ test("results: the stand-down hides the window and the stand-up brings it back",
     assertTrue(ui.frame:IsShown(), "back for the player who had it open")
 end)
 
-test("results: a saved fight redraws a shown list", function()
-    local NS = fresh()
+-- PL-R-CombatTrail F6: the redraw waits one frame, so it never stacks with the frame the fight was
+-- saved in (combat's end, performance-§13), and two saves in a frame redraw once.
+test("results: a saved fight redraws a shown list, one frame later", function()
+    local NS, M = fresh()
     local _, view = open(NS)
     assertEqual(view:Count(), 0)
+    local refreshes, real = 0, view.Refresh
+    view.Refresh = function(...) refreshes = refreshes + 1; return real(...) end
     save(NS, rec(NS, { id = "new" }))
-    assertEqual(view:Count(), 1, "FIGHT_SAVED redrew it")
+    save(NS, rec(NS, { id = "newer" }))
+    assertEqual(refreshes, 0, "nothing redrawn in the save's frame")
+    M.__fireTimers()
+    assertEqual(view:Count(), 2, "FIGHT_SAVED redrew it")
+    assertEqual(refreshes, 1, "two saves, one redraw")
+    view.Refresh = real
 end)
 
 test("results: every cell and header has a tooltip", function()
@@ -1037,4 +1046,224 @@ test("results: Save view and Reset view each refuse with their line while test m
         assertEqual(NS.db.profile.results.view, saved, act .. ": the saved view is untouched")
     end
     NS.ToggleTestMode()
+end)
+
+-- ── the faceted options in one pass, kept between redraws (PL-R-CombatTrail, the audit's row 3) ──
+-- A facet's list was one full filter pass per facet (seven at 500 fights), on every redraw. Now one
+-- walk answers every facet (Fights.Facets), and the options and the filtered list are kept until
+-- Fights.CacheKey moves (the source's change sequence, a filter, the date range, the current character).
+-- red under: Fights.Facets missing, and View:Refresh re-reading the source on every redraw.
+
+test("results: Fights.Facets answers each facet exactly as Fights.Filter skipping that key does", function()
+    local NS = fresh()
+    local F = NS.ResultsFights
+    local all = {}
+    for i = 1, 40 do
+        all[#all + 1] = rec(NS, { mine = i % 3 ~= 0, days = i % 9, boss = i % 4 == 0, specID = (i % 2 == 0) and 62 or 63,
+                                  content = ({ "raid", "dungeon", "world", "dummy" })[i % 4 + 1],
+                                  creatureID = 100 + i % 5, difficultyID = i % 3, difficultyName = "D" .. i % 3 })
+    end
+    all[5].status = "settling"
+    local views = { { days = 0 }, { days = 7, bossesOnly = true }, { character = "current", content = "raid" },
+                    { spec = 62, board = F.TargetKey(all[7]), difficulty = 1, days = 30 } }
+    for vi, view in ipairs(views) do
+        local buckets, passed = F.Facets(all, view, NOW)
+        assertEqual(ids(passed), ids(F.Filter(all, view, NOW)), "view " .. vi .. ": every filter")
+        for _, key in ipairs(F.FILTERS) do
+            assertEqual(ids(buckets[key]), ids(F.Filter(all, view, NOW, nil, key)), ("view %d facet %s"):format(vi, key))
+        end
+    end
+end)
+
+test("results: the options and the filtered list are kept until the cache key moves", function()
+    -- The clock pinned: the key holds the minute (Fights.Now), and a real minute turning mid-test moves it.
+    local t0 = os.time()
+    local NS = fresh(function(m) m.time = function(d) if d then return os.time(d) end return t0 end end)
+    for i = 1, 6 do save(NS, rec(NS, { days = i % 3 })) end
+    local _, view = open(NS)
+    local Source, reads = NS.ResultsSource, 0
+    local realAll = Source.All
+    Source.All = function(...) reads = reads + 1; return realAll(...) end
+    view:Refresh()
+    assertEqual(reads, 0, "nothing moved: the kept lists, no source read")
+    view:SetFilter("group", "character")
+    assertEqual(reads, 0, "a Group by change reads no source")
+    view:SetFilter("days", 0)
+    assertEqual(reads, 1, "a filter change reads it once")
+    save(NS, rec(NS, {}))
+    view:Refresh()
+    local after = reads
+    assertTrue(after >= 2, "a saved fight moves the change sequence")
+    view:Refresh()
+    assertEqual(reads, after, "read once, the lists are kept again")
+    assertEqual(view:Count(), 7)
+    Source.All = realAll
+end)
+
+-- PL-R-CombatTrail (the audit's rows 3, 9 and 12, its F3): a grouping's key, label and rank are kept per
+-- fight until the source's change sequence moves; under the date groupings each was a date("*t"), a
+-- date string and a color escape, three to four times a fight a redraw.
+-- red under: Fights.GroupSpec handing out the raw grouping.
+test("results: a fight's group key is worked out once until the change sequence moves", function()
+    local NS, M = fresh()
+    local F = NS.ResultsFights
+    local r = rec(NS, {})
+    local calls, realDate = 0, M.date
+    M.date = function(...) calls = calls + 1; return realDate(...) end
+    local spec = F.GroupSpec("datechar")
+    local k1, l1, r1 = spec.of(r)
+    local once = calls
+    assertTrue(once > 0, "the first ask reads the date")
+    local k2, l2, r2 = spec.of(r)
+    spec.of(r)
+    assertEqual(calls, once, "kept: no date read again")
+    assertEqual(k2, k1); assertEqual(l2, l1); assertEqual(r2, r1)
+    local rk, rl, rr = F.GROUPS.datechar.of(r)
+    assertEqual(k1, rk); assertEqual(l1, rl); assertEqual(r1, rr)
+    assertEqual(F.GroupSpec("datechar"), spec, "one wrapped grouping per mode")
+    NS.ResultsSource.Bump()
+    spec.of(r)
+    assertTrue(calls > once, "the sequence moved: worked out again")
+    assertEqual(select(2, spec.delta(r)), select(2, F.GROUPS.datechar.delta(r)), "the Delta's key too")
+    M.date = realDate
+end)
+
+-- PL-R-CombatTrail F5 (the audit's rows 3, 4 and 9; its F4): the sorted list is kept under (data, sort,
+-- direction) and the per-group measure under (data, grouping), so a Group by change, a fold and a
+-- redraw with nothing new never sort again and a sort or a fold never measures; a sort reads each
+-- record's sort value once, not once a comparison.
+-- red under: every SetGroup, SetSort and ToggleCollapse re-sorting and re-measuring, and a comparator
+-- reading the column's value on each comparison.
+test("results: the table keeps its sorted list and its measure; a sort reads each value once", function()
+    local NS, M = fresh()
+    local Tbl = NS.ResultsTable
+    local reads, scans = 0, 0
+    local cols = {
+        { key = "v", label = "V", width = 60, text = function(r) return tostring(r.v) end,
+          sort = function(r) reads = reads + 1; return r.v end, bar = function(r) return r.v end },
+        { key = "d", label = "D", width = 60, text = function() return "" end,
+          scan = function() scans = scans + 1 end },
+    }
+    local t = Tbl.New(M.CreateFrame("Frame"), cols, { sortKey = "v", sortDesc = true })
+    local data = {}
+    for i = 1, 64 do data[i] = { id = "r" .. i, t = i, v = (i * 37) % 101, g = i % 4 } end
+    t:SetData(data)
+    assertEqual(reads, 64, "one value read per record, not per comparison")
+    assertEqual(scans, 1)
+    local spec = { of = function(r) return r.g, "G" .. r.g, r.g end }
+    reads, scans = 0, 0
+    t:SetGroup(spec)
+    assertEqual(reads, 0, "a Group by change regroups the kept sorted list")
+    assertEqual(scans, 1, "a new grouping measures")
+    t:SetGroup(spec)
+    assertEqual(scans, 1, "the same data and grouping: no measure")
+    t:ToggleCollapse("1")
+    t:ToggleCollapse("1")
+    assertEqual(reads, 0, "a fold never sorts")
+    t:SetSort("v", false)
+    assertEqual(reads, 64, "a sort reads each value once")
+    assertEqual(scans, 1, "a sort never measures")
+    assertEqual(t.rows[1].group ~= nil, true, "grouped")
+    local data2 = {}
+    for i, r in ipairs(data) do data2[i] = r end
+    t.data = data2
+    t:SetGroup(spec)
+    assertEqual(scans, 2, "a new data array measures again")
+end)
+
+-- PL-R-CombatTrail F6 (the audit's rows 5 to 7; its F5): the shell remembers its last full paint; a
+-- re-open, a tab switch back and a render with nothing moved repaint neither the list nor the detail,
+-- and a hidden list never repaints for a view applied under it (test mode's sample view).
+-- red under: render refreshing the list and the detail on every call, and ApplyView refreshing a
+-- hidden list.
+test("results: a re-open and a tab switch back with nothing moved repaint nothing", function()
+    local NS = fresh()
+    for i = 1, 4 do save(NS, rec(NS, { id = "d" .. i })) end
+    local ui, view = open(NS)
+    NS.Results.Select("d2")
+    local lists, details = 0, 0
+    local realRefresh, realShow = view.Refresh, ui.detail.Show
+    view.Refresh = function(...) lists = lists + 1; return realRefresh(...) end
+    ui.detail.Show = function(...) details = details + 1; return realShow(...) end
+    NS.Results.Hide()
+    NS.Results.Show()
+    assertEqual(lists, 0, "re-open: the list kept what it drew")
+    assertEqual(details, 0, "re-open: the detail too")
+    NS.Results.ShowTab("insights")
+    NS.Results.ShowTab("fights")
+    assertEqual(lists, 0, "tab switch back: nothing repainted")
+    NS.Recorder.Delete("d4")
+    assertEqual(lists, 1, "a store change repaints")
+    NS.Results.Hide()
+    lists = 0
+    view:ApplyView({ days = 0 })
+    assertEqual(lists, 0, "a view applied under a closed window repaints nothing")
+    NS.Results.Show()
+    assertEqual(lists, 1, "its next show repaints")
+    assertEqual(view:Count(), 3)
+    view.Refresh, ui.detail.Show = realRefresh, realShow
+end)
+
+-- PL-R-CombatTrail item 10 (the 2026-12-19 perf audit's MEASURE row): the Results window's open and its
+-- heavy transitions run under the library's open timer, so `/ct debug` prints a [TIMING] line for
+-- each and `/ct diagnostics` lists the counts.
+-- red under: no OpenTimer on the window's open or its transitions.
+test("results: the open and the transitions are timed for the debug console's [TIMING] lines", function()
+    local NS = fresh()
+    for i = 1, 4 do save(NS, rec(NS, { days = i % 3 })) end
+    local ui, view = open(NS)
+    view:SetFilter("days", 0)
+    NS.Results.ShowTab("insights")
+    NS.Results.ShowTab("fights")
+    NS.Results.Select(ui.list.filtered[1].id)
+    local seen = {}
+    for _, k in ipairs(NS.DebugLog:Timings()) do seen[k.label] = k.count end
+    assertEqual(seen["Results window"], 3, "the open, and the two tab switches open through it")
+    assertEqual(seen["Results tab"], 2)
+    assertEqual(seen["Results filter"], 1)
+    assertEqual(seen["Results select"], 1)
+    local names = {}
+    for _, s in ipairs(NS.Diagnostics.Sections()) do names[#names + 1] = s[1] end
+    assertTrue(table.concat(names, ","):find("timing,rejected", 1, true) ~= nil, "the timing section before the rejected events")
+end)
+
+-- PL-R-CombatTrail review fix: the Delta column's sort value reads the grouping's contexts, so a
+-- Group by change under a Delta sort sorts again; the kept list is only reused for a column whose
+-- value the grouping does not move.
+-- red under: Table:sorted keyed on (data, sort, direction) alone, the order measured under the old
+-- grouping's deltas.
+test("results: a Group by change under a Delta sort orders the rows by the new deltas", function()
+    local NS = fresh()
+    save(NS, rec(NS, { id = "a", dps = 1000 }), rec(NS, { id = "b", dps = 1500 }),
+        rec(NS, { id = "c", dps = 800, creatureID = 2000, target = "Ogre" }))
+    local _, view = open(NS)
+    view:SetFilter("group", "board")
+    view.list:SetSort("delta", true)
+    local function order()
+        local out = {}
+        for _, row in ipairs(view.list:Visible()) do
+            if row.record then out[#out + 1] = row.record.id end
+        end
+        return table.concat(out, ",")
+    end
+    view:SetFilter("group", "none")
+    assertEqual(order(), "b,a,c", "flat: against the list's best, 0 then -33.3% then -46.7%")
+end)
+
+-- PL-R-CombatTrail review fix: a row click repaints the detail and the selection only, so it never
+-- takes a change sequence the list has not drawn as painted; a save's redraw a frame later still
+-- lists the new fight when a click lands between the save and that frame.
+-- red under: Results.MarkPainted storing the whole paint key, the moved sequence included.
+test("results: a row click between a save and its redraw never hides the saved fight", function()
+    local NS, M = fresh()
+    save(NS, rec(NS, { id = "old" }))
+    local _, view = open(NS)
+    assertEqual(view:Count(), 1)
+    save(NS, rec(NS, { id = "new" }))
+    NS.Results.Select("old")
+    M.__fireTimers()
+    assertEqual(view:Count(), 2, "the deferred redraw lists the saved fight")
+    NS.Results.Hide()
+    NS.Results.Show()
+    assertEqual(view:Count(), 2)
 end)

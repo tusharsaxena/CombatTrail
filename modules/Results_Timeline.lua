@@ -840,8 +840,15 @@ local function layoutFrame(g)
     ui.content:SetWidth(g.cw)
 end
 
+-- What a layout drew from (F8): the built rows, the size, the zoom, the pan and the focus line.
+local function layoutKey()
+    return table.concat({ tostring(ui.built), tostring(ui.width), tostring(ui.height), tostring(ui.zoomI),
+                          tostring(ui.pos), tostring(ui.focus) }, "\031")
+end
+
 function layout()
     if not ui then return end
+    ui.laidKey = nil
     local g = geometry()
     ui.laidW = g.cw
     ui.stackA, ui.stackB = stackOf(ui.castsA, g), stackOf(ui.castsB, g)
@@ -857,6 +864,7 @@ function layout()
     placeControls(g)
     applyPan(g)
     Timeline.Scroll(0)
+    ui.laidKey = layoutKey()
 end
 
 -- The cheap half of a resize (modules/Sizing.lua): the frame laid out at the tracked size, the lanes,
@@ -903,13 +911,34 @@ local function fillLegend(record, other, kind)
     ui.petToggle:SetChecked(Timeline.showPet)
 end
 
+-- THE KEPT BUILD (PL-R-CombatTrail F8, the 2026-12-19 perf audit's row 10). D.Build decodes both
+-- fights' casts into rows and strips, 12 to 15 ms and 2 MB on every re-open and every redraw of the
+-- detail, the same pair or not. It is kept under (the fight, the compare target, the pet toggle, the
+-- source's change sequence: ResultsSource.Seq), and a draw whose build and layout key (the size, the
+-- zoom, the pan, the focus) are unchanged lays nothing out: the frames kept what they drew.
+local function buildFor(record, other)
+    local k, seq = ui.builtFor, NS.ResultsSource.Seq()
+    if k and k.record == record and k.other == other and k.showPet == Timeline.showPet and k.seq == seq then
+        return k.built
+    end
+    local built = D.Build(record, other, { showPet = Timeline.showPet })
+    ui.builtFor = { record = record, other = other, showPet = Timeline.showPet, seq = seq, built = built }
+    return built
+end
+
 -- Read the followed detail's fight and compare target, and draw them.
 function draw()
     local record, other, kind = followed()
     if ui.record ~= record then ui.offset = 0 end
     followZoom(record, other)
     ui.record, ui.other, ui.kind = record, other, kind
-    local built = D.Build(record, other, { showPet = Timeline.showPet })
+    local built = buildFor(record, other)
+    if built == ui.built and ui.laidKey ~= nil and ui.laidKey == layoutKey() then
+        fillLegend(record, other, kind)
+        debug("kept: %d abilities", #ui.rows)
+        return
+    end
+    ui.built = built
     ui.otherHas = D.Has(other)
     ui.hasCasts = D.Has(record)
     ui.hasPet = D.HasPet(record, other)
@@ -1127,3 +1156,6 @@ end
 
 --- The built window, for the suites (nil until first opened).
 function Timeline.__ui() return ui end
+
+-- The window's open under the open timer (PL-R-CombatTrail item 10).
+Timeline.Open = NS.TimedFn("Timeline window", "open", Timeline.Open)

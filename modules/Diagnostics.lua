@@ -49,8 +49,11 @@ end
 
 -- The store: stored configuration, so it prints stood down too.
 local function store(out)
+    -- The size from the cache (Retention.StoreBytes): a cold store is counted in steps, never in the
+    -- report's frame, and the line says so; the next report reads the figure.
+    local bytes = NS.Retention.StoreBytes()
     out:add("Diag", "fights stored=%s loadouts=%s gearSets=%s bytes~%s", NS.Recorder.Count(),
-        NS.Loadouts.Count(), NS.Loadouts.GearCount(), NS.Retention.EstimateBytes())
+        NS.Loadouts.Count(), NS.Loadouts.GearCount(), bytes or "counting (ask again)")
 end
 
 local function lanes(out)
@@ -170,6 +173,10 @@ function Diag.Sections()
         { "preview", preview },
         { "rejected", rejected },
     }
+    -- The open timer's counts per label (PL-R-CombatTrail item 10: LibKa0s DebugLogTiming), before
+    -- the rejected events.
+    local timing = NS.DebugLog and NS.DebugLog.TimingSection
+    if timing then table.insert(out, #out, { "timing", timing }) end
     -- Race mode's section, after the fight's, on Retail only (clients-§4).
     if NS.Compat.ForClient({ "retail" }) then table.insert(out, 6, { "race", race }) end
     return out

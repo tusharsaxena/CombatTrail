@@ -103,14 +103,40 @@ end
 --- The default other fight: the best on `record`'s board among `records` (the source's fights by
 --- default), or the runner-up on it when `record` holds the best; nil with neither.
 --- @return table|nil other, string|nil kind  "best" | "runnerUp"
+-- THE KEPT BOARDS (PL-R-CombatTrail F9, the 2026-12-19 perf audit's row 9). Every detail draw asked
+-- for the default other fight, and each ask ran Bests.Compute over every fight twice (the board, then
+-- the board without its best). Over the source's fights both boards are kept per change sequence
+-- (ResultsSource.Seq): the board, and the runner-ups, the board of every fight but its board's best,
+-- which is what Compute(all, best) answers on that one board.
+local kept
+
+local function boardsOfSource()
+    local seq = NS.ResultsSource.Seq()
+    if kept and kept.seq == seq then return kept end
+    local all = NS.ResultsSource.All()
+    local best = NS.Bests.Compute(all)
+    local rest = {}
+    for _, r in ipairs(all) do
+        local key = type(r) == "table" and NS.Bests.Key(r) or nil
+        if not (key and best[key] == r) then rest[#rest + 1] = r end
+    end
+    kept = { seq = seq, best = best, runnerUp = NS.Bests.Compute(rest) }
+    return kept
+end
+
 function Compare.Default(record, records)
     if not Compare.Usable(record) then return nil end
     local key = NS.Bests.Key(record)
     if not key then return nil end
-    local all = records or NS.ResultsSource.All()
-    local best = NS.Bests.Compute(all)[key]
+    local best, runnerUp
+    if records == nil then
+        local b = boardsOfSource()
+        best, runnerUp = b.best[key], b.runnerUp[key]
+    else
+        best = NS.Bests.Compute(records)[key]
+    end
     if best and best.id ~= record.id then return best, "best" end
-    local runnerUp = NS.Bests.Compute(all, best)[key]
+    if records ~= nil then runnerUp = NS.Bests.Compute(records, best)[key] end
     if runnerUp and runnerUp.id ~= record.id then return runnerUp, "runnerUp" end
     return nil
 end
@@ -920,3 +946,6 @@ end
 
 --- The built window, for the suites (nil until first opened).
 function Compare.__ui() return ui end
+
+-- The window's open under the open timer (PL-R-CombatTrail item 10).
+Compare.Open = NS.TimedFn("Compare window", "open", Compare.Open)

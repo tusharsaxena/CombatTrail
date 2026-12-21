@@ -41,7 +41,7 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | yes | yes |
 | `tests` | `lua tests/run.lua` (both profiles) | yes | yes |
-| `perf` | `lua tests/perf.lua` (both profiles; the Combat Sequence's capture and paint scenarios, [`performance.md`](performance.md), *Offline*) | no, recorded only | yes, at `pass`; a skip is not evaluated |
+| `perf` | `lua tests/perf.lua` (both profiles; the frame-budget checks for every window, transition, settings page and report verb, then the Combat Sequence's capture and paint scenarios, [`performance.md`](performance.md), *Offline* and *Frame budgets*) | no, recorded only | yes, at `pass`; a skip is not evaluated |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` | no, recorded only (complexity is never a commit gate, testing-§4) | yes, at `pass` with zero functions above CCN 15 (`suites.complexity.warnings == 0`, automated-tests-§3) |
 
 ## How the harness works
@@ -124,9 +124,9 @@ it. The commit gate's `--jobs auto` runs are what catch a new order dependency.
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 2030 cases after the 2026-12-16 test and sim re-look's fade cases
-  (TS-1, TS-2), plus one declared skip. `KA0S_KIT_CLIENT=forever lua
-  tests/run.lua` runs 2020, without the Retail-only cases. In a
+  listed under the Retail profile: 2049 cases after the 2026-12-19 perf run (PL-R-CombatTrail), plus
+  one declared skip. `KA0S_KIT_CLIENT=forever lua
+  tests/run.lua` runs 2039, without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row
