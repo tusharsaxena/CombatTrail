@@ -124,9 +124,9 @@ it. The commit gate's `--jobs auto` runs are what catch a new order dependency.
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 2049 cases after the 2026-12-19 perf run (PL-R-CombatTrail), plus
+  listed under the Retail profile: 2059 cases as measured on 2026-12-23, plus
   one declared skip. `KA0S_KIT_CLIENT=forever lua
-  tests/run.lua` runs 2039, without the Retail-only cases. In a
+  tests/run.lua` runs 2049, without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row
