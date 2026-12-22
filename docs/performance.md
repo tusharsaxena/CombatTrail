@@ -262,6 +262,15 @@ the client; the HUD, its drawer and the capture scenes stay on the base mock the
 | `lanesBannerSwitch` | transition | the Lanes page's lane picker |
 | `reportIgnoreList`, `reportDummyShow`, `reportRaceIgnore` | frame | `/ct ignore list`, `/ct dummy show`, `/ct race ignore show` (Retail) |
 
+**Ceilings moved at the icon crop (IR-R-CombatTrail, 2026-12-22).** Every icon crop now goes through
+LibKa0s Core's `CropIcon`, which asks `issecretvalue` of its inset once a crop (five times for a class
+piece's coords). On Retail (WoW Forever has no `issecretvalue`) that moved four checks' API calls, the
+same figure in three runs each: `testModeStart` 2,133 to 2,175, `testRaceSwitch` 2,421 to 2,463 (its
+bytes to 1,462,709 at most), `timelineOpen` 3,411 to 4,811 (one a cast mark) and `logWindowOpen`'s
+larger outcome to 231. Their `BUDGET_CEIL` rows moved with it (`tests/perf.lua` says why beside them).
+No wall-clock figure moved; `insightsFilter`'s occasional run over 32 ms is the open item below, and
+shows on the commit before this change as well.
+
 ### The 2026-12-19 perf run (PL-R-CombatTrail)
 
 The rows the collection's 2026-12-19 perf audit (Ka0sAddonsCommonTasks,
