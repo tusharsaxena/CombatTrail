@@ -122,17 +122,21 @@ end)
 
 -- ── no hand-written crop (anti-pattern #140) ─────────────────────────────────────────────────────
 
--- The only SetTexCoord calls left in the addon's own code: the degraded seam's hand crop (the library
--- absent), and the title-bar marks' ink-box crop (sprite-sheet art, exempt, skinning-§11). Markup
--- cropped on a 64 grid (5:59, 4:60) is flagged; a catalog glyph drawn whole (0:64) is not.
+-- The only crops left in the addon's own code, each allowed by its exact line: the degraded seams'
+-- hand crop and markup (the library absent), and the title-bar marks' ink-box crop (sprite-sheet art,
+-- exempt, skinning-§11). Any markup on a 100 grid (the form W.IconText emits) is flagged, literal or
+-- formatted, and so is markup cropped on a 64 grid (5:59, 4:60, or a %d); a catalog glyph drawn whole
+-- (0:64) is not.
 local ALLOWED = {
-    ["core/CoreSetup.lua"] = true,
+    ["core/CoreSetup.lua:local ICON_CROP = 0.08"] = true,
+    ["core/CoreSetup.lua:tex:SetTexCoord(l + dx, r - dx, t + dy, b - dy)"] = true,
+    ["core/WidgetsSetup.lua:return (\"|T%s:%d:%d:0:0:100:100:%d:%d:%d:%d|t\"):format(tostring(icon), size, size, lo, 100 - lo, lo, 100 - lo)"] = true,
     ["modules/Style.lua:tex:SetTexCoord(0, 1, 0, 1)"] = true,
     ["modules/Style.lua:tex:SetTexCoord(box[1] / grid, box[3] / grid, box[2] / grid, box[4] / grid)"] = true,
 }
 
 test("icon crop: no file of the addon crops game icon art by hand", function()
-    local p = io.popen('cd "' .. T.root .. '" && grep -rnE "SetTexCoord\\(|:64:64:[1-9]|ICON_CROP *= *[0-9{]"'
+    local p = io.popen('cd "' .. T.root .. '" && grep -rnE "SetTexCoord\\(|:64:64:[1-9%]|:100:100:|ICON_CROP *= *[0-9{]"'
         .. " --include='*.lua' core modules settings defaults")
     local bad = {}
     for line in p:lines() do
