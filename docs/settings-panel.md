@@ -189,7 +189,7 @@ and *Glow*.
 
 | Row | Key |
 |---|---|
-| Icon zoom | `lanes.<k>.zoom` |
+| Icon zoom (8% to 40%; a stored value under 8% draws at 8%, skinning-§11) | `lanes.<k>.zoom` |
 | Fade portion | `lanes.<k>.fade` |
 | Mark interrupted casts | `lanes.<k>.markInterrupted` |
 | Stack repeated casts | `lanes.<k>.stack` |

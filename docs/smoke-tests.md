@@ -36,6 +36,7 @@ owner runs them; an agent never marks a row passed. Every check names its client
 | 2026-12-19 | 2.1.0, branch `feat/2026-12-18-window-titles` (WT-CT, Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`: the library windows' titles read the plain name, SM-CT-L12) | pass (owner-marked) |
 | (not run yet) | 0.1.0, branch `feat/2026-11-13-callout` (the center call-out: SM-CT-RM12, RM14, RM31, RM77 to RM92; the showcase and the samples' alerts: SM-CT-M6, M7; WoW Forever's live Pet figure: SM-CT-P8, SM-CT-H15; the sim window beside the Race window: SM-CT-M4; the Forever Multi-Shot ID: SM-CT-M5; LibKa0s v1.102.0's call-out look and the one tab with no sample line: SM-CT-RM82, RM84, RM85, RM91, RM92) | |
 | (not run yet) | 2.1.0, branch `feat/2026-12-19-perf-loads-windows` (PL-R-CombatTrail, Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`: the frame-budget fixes F1 to F10, SM-CT-PL1 to SM-CT-PL11) | |
+| (not run yet) | 2.1.0, branch `feat/2026-12-21-is-redesign-lk140` (LibKa0s v1.138.0, standard v2.137.0; IR-R-CombatTrail, Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`: every game icon cropped 0.08 through the library and the lanes' Icon zoom floored at it, SM-CT-IC1 to SM-CT-IC5; the library's title bounding, LibKa0s#140, SM-CT-IC6; the settings pages' kept bodies, LibKa0s#160, SM-CT-IC7) | |
 
 ## How to run it
 
@@ -696,6 +697,23 @@ is the useful case.
 | SM-CT-PL10 | Both | A profile near 1000 stored fights (History → Maximum stored fights at 1000): the Results window's filter, Group by, sort, select and the Insights tab's filter (F10) | Fights tab changes stay smooth; record the *Insights filter* `[TIMING]` figure (an open item: 27 to 57 ms offline at 1000 fights) |
 | SM-CT-PL11 | Both | Log in (and `/reload`) on a character with a few hundred stored fights, then enter and leave combat | No hitch at login or as combat ends; `/ct debug` shows no long-frame line naming the addon's work |
 
+## 12. Icon crop and the LibKa0s v1.138.0 re-vendor
+
+The owner's ruling of 2026-12-21 (R10, R11): every game icon is cropped 0.08 a side through LibKa0s,
+past the bevel its art carries (skinning-§11). Most of this addon's icons were already at 0.08 by hand;
+the inline icons move from 0.078 to exactly 0.08, so the change is small. Compare against a build before
+this one where a check says "as before".
+
+| ID | Client | Check | Expect |
+|---|---|---|---|
+| SM-CT-IC1 | Both | Cast a few spells with the player lane shown, then Settings → Lanes → *Icons* → *Display*: read *Icon zoom* and drag it to its left end and to 20% | Each lane icon shows its art with no rounded native bevel inside its border. The slider's least value reads 8% (it went to 0% before), at 8% the icons look as they did at the old default, and at 20% they zoom in further. No Lua error |
+| SM-CT-IC2 | Both | On a profile saved before this build with a lane's *Icon zoom* under 8% (set it to 0% on an older build first), log in on this build and cast | The icons draw at 8%, the same as a fresh profile, with no bevel; nothing in chat, and no Lua error when the page shows the stored value |
+| SM-CT-IC3 | Both | After a fight: the DPS HUD's chart cooldown icons, the breakdown rows' icons, then `/ct results` and a fight's detail (the class and spec icons on its row and in the detail header, the Gear and Loadout cells, the Usage rows) | Every icon is cropped past its bevel inside its 1 px edge, as before; the class icon shows one class's cell of the sheet, cropped inside it, never a sliver of the next class |
+| SM-CT-IC4 | Both | In `/ct results`, hover a fight row's *Used* cell; on Retail also read the Race window's best line's consumable icons and hover that line | The tooltip's and the Race window's inline icons show no bevel and line up with their text as before (now exactly 8% a side instead of 7.8%) |
+| SM-CT-IC5 | Both | Open a fight's Timeline, the Compare and the gear view; then the Combat Sequence drawer and window | Every cast mark, ability icon, compared item and sequence row icon is cropped past its bevel inside its edge, as before; switch the skin (`/ct skin`) and each edge follows it with the crop unchanged |
+| SM-CT-IC6 | Both | Resize the Results window, the detached Combat Sequence window and (Retail) the detached Race window to their least width; then fold each (LibKa0s#140, SkinPaintTitle 1) | Each title stays centered while it fits; when it no longer fits it slides left and ends in an ellipsis before the title-bar marks, never drawn under them or cut mid-letter. Folded, the fold's mode word sits right after the title's text |
+| SM-CT-IC7 | Both | Settings: switch between the General, Lanes, History and (Retail) Race mode pages and their tabs, then switch profile and skin with a page open, and come back to each page (LibKa0s#160, the kept bodies) | Each page comes back drawn at once with the current profile's values and the current skin; no page shows a stale value or the previous skin, and no Lua error |
+
 ## In-game verification list
 
 The items the build assumed and the owner confirms, each answered by a row above:
@@ -719,6 +737,8 @@ The items the build assumed and the owner confirms, each answered by a row above
 - Training dummies on both clients, the player's own list and the captures: SM-CT-D1 to SM-CT-D7.
 - The recording rules (30 s on Retail, 15 s on WoW Forever, scenarios recorded): SM-CT-F2, SM-CT-D8 to
   SM-CT-D12.
+- The icon crop (0.08 through LibKa0s) and the lanes' Icon zoom floor: SM-CT-IC1 to SM-CT-IC5; the
+  library's title bounding and kept settings bodies: SM-CT-IC6, SM-CT-IC7.
 - The center call-out (Retail): its voice packs, its numbers against the Race window's countdown, the
   resume and the stand-down: SM-CT-RM77 to SM-CT-RM80; its settings section, the `/ct` reach of its
   rows and the 20 s countdown: SM-CT-RM81 to SM-CT-RM86; each of the eight voices, the glow and an older

@@ -64,8 +64,6 @@ Chart.PACE_H = 12       -- the pace bar's line: the bar 8px tall, 2px clear over
 -- (modules/Results_RaceDetail.lua RD.RACE), DPS Race's data hue, the same under every skin.
 Chart.BUZZER = { 0.53, 0.53, 0.93 }
 
-local ICON_CROP = { 0.08, 0.92, 0.08, 0.92 }
-
 -- ── pure ────────────────────────────────────────────────────────────────────────────────────────
 
 --- The configured plot height, in pixels.
@@ -499,7 +497,7 @@ local function newIcon(over)
     f:EnableMouse(true)
     f.tex = f:CreateTexture(nil, "OVERLAY")
     f.tex:SetAllPoints(f)
-    f.tex:SetTexCoord(ICON_CROP[1], ICON_CROP[2], ICON_CROP[3], ICON_CROP[4])
+    Style.CropIcon(f.tex)   -- the library's ICON_CROP (skinning-§11)
     NS.Skin.IconBorder(f, { fromSkin = true, hud = true })
     f:SetScript("OnEnter", iconEnter)
     f:SetScript("OnLeave", hideTip)

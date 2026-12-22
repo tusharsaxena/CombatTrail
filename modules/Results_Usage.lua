@@ -265,10 +265,10 @@ function ResultsUsage.Icon(e)
     return ResultsUsage.UNKNOWN_ICON
 end
 
---- An entry's icon as an inline texture for a tooltip line, its art cropped 5/64 per side, so no
---- native rounded edge shows (an inline icon takes no edge).
+--- An entry's icon as an inline texture for a tooltip line, its art cropped the library's 0.08 per
+--- side (NS.IconText, skinning-§11), so no native rounded edge shows (an inline icon takes no edge).
 function ResultsUsage.InlineIcon(e)
-    return "|T" .. tostring(ResultsUsage.Icon(e)) .. ":14:14:0:0:64:64:5:59:5:59|t"
+    return NS.IconText(ResultsUsage.Icon(e), 14)
 end
 
 --- The Used column's icons for `record`, in Entries' order; nil when not recorded.

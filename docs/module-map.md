@@ -40,14 +40,14 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `core/Constants.lua` | Fixed values: the mono face, the logo path, the frame-layering table, the fight timing, the shared bar palette (`PALETTE`, every bar default's source) |
 | `core/State.lua` | Session-only state, never stored |
 | `core/EnvSetup.lua` | TOC metadata and the addon version, from LibKa0s-Env |
-| `core/CoreSetup.lua` | `NS.Print`, the secret-safe stringifier, the safe-register family and the window chrome |
+| `core/CoreSetup.lua` | `NS.Print`, the secret-safe stringifier, the safe-register family, the window chrome and the icon crop (`NS.ICON_CROP`, `NS.CropIcon`, `NS.IconFloor`, from LibKa0s Core, skinning-§11) |
 | `core/SkinSetup.lua` | The LibKa0s-Skin seam: which skin this addon wears, its owner tokens and the first-run picker |
 | `core/Compat.lua` | The compat family's only file: every version-variant client call behind `NS.Compat` |
 | `core/SimSetup.lua` | The LibKa0s-Sim seam the `/ct sim` step session is built on |
 | `core/Secrets.lua` | The only file that inspects a value that may be secret |
 | `core/Bus.lua` | Every message name, declared once, and the record of the bus receivers |
 | `core/PoolSetup.lua` | `NS.Pool`, the widget pool the lanes, the HUD and the Results window use |
-| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), the fold and its mode marker (`NS.MakeFold`, `NS.FoldMarker`) and the fade seam every window and lane shows and hides through (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.FadeEnded`, `NS.FadeAlpha`; `general.fade*` registered with the fader, LibKa0s#98), from LibKa0s-Widgets |
+| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), the fold and its mode marker (`NS.MakeFold`, `NS.FoldMarker`) and the fade seam every window and lane shows and hides through (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.FadeEnded`, `NS.FadeAlpha`; `general.fade*` registered with the fader, LibKa0s#98) and inline icon markup cropped 0.08 (`NS.IconText`), from LibKa0s-Widgets |
 | `core/ToastSetup.lua` | `NS.NewToast`, the alert-toast shell from LibKa0s-Toast, and its degraded stub |
 | `core/CalloutSetup.lua` | `NS.NewCallout`, the center-screen call-out from LibKa0s-Callout, its degraded stub and the shipped voice packs |
 | `core/ChartsSetup.lua` | `NS.Charts` (LibKa0s-Charts) and `NS.ChartsHost()`, the Results window's look for the Insights charts |

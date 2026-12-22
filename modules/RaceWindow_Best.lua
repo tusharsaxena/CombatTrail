@@ -80,9 +80,10 @@ local function times(e)
     return n > 1 and ("x" .. n) or ""
 end
 
---- A consumable's icon as inline markup at the caption line's 12 px, its art cropped past its edge.
+--- A consumable's icon as inline markup at the caption line's 12 px, its art cropped past its edge
+--- (NS.IconText: the library's 0.08, skinning-§11).
 function Best.ConsumableIcon(e)
-    return "|T" .. tostring(NS.ResultsUsage.Icon(e)) .. ":12:12:0:0:64:64:5:59:5:59|t"
+    return NS.IconText(NS.ResultsUsage.Icon(e), 12)
 end
 
 -- Line two: date, item level, the consumables' icons.

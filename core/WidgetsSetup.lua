@@ -23,6 +23,21 @@ local addonName, NS = ...
 
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
+--- Inline `|T` markup for game icon art in a tooltip or chat line, cropped exactly the library's
+--- ICON_CROP (8..92 of 100 a side) through W.IconText (Widgets minor 35; skinning-§11). Markup
+--- cannot take an edge, so it is cropped only. Without the library the same markup is built here
+--- from NS.ICON_CROP.
+--- @param icon number|string|nil  a fileID or an `Interface\Icons\` path
+--- @param size number  the height; the width is the same
+--- @return string
+function NS.IconText(icon, size)
+    if W and type(W.IconText) == "function" then return W.IconText(icon, size) end
+    if icon == nil then return "" end
+    size = tonumber(size) or 0
+    local lo = math.floor((NS.ICON_CROP or 0.08) * 100 + 0.5)
+    return ("|T%s:%d:%d:0:0:100:100:%d:%d:%d:%d|t"):format(tostring(icon), size, size, lo, 100 - lo, lo, 100 - lo)
+end
+
 --- One flat-skin dropdown, or nil when the library is absent. Nil is a real answer: the caller
 --- draws no control.
 --- @param parent table the frame to parent it to

@@ -150,6 +150,7 @@ local SUITES = {
     "test_lane_casts",
     "test_lane_layout",
     "test_lane_render",
+    "test_icon_crop",
     "test_lane_anchor",
     "test_lane_visibility",
     "test_lanes_page",

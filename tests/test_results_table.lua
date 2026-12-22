@@ -690,9 +690,13 @@ test("results: a window hidden while the Character edge is held ends the drag an
     grip:__fire("OnMouseDown", "LeftButton")
     cursor = 520
     grip:__fire("OnUpdate", 0.01)
+    -- The drag in flight is read through Table:IsDragging() (the library's #161 vocabulary), never the
+    -- table's own `.dragging` field.
+    local held, key = view.list:IsDragging()
+    assertTrue(held == true and key == "character", "the Character edge is held")
     grip:__fire("OnHide")                 -- no mouse-up reaches a hidden grip
     assertEqual(NS.db.profile.results.columns.character, 124, "stored as a release would")
-    assertNil(view.list.dragging, "the drag is over")
+    assertFalse(view.list:IsDragging(), "the drag is over")
     assertNil(grip:GetScript("OnUpdate"), "the cursor no longer drives the column")
     cursor = 700
     view.list:Layout(view.list.width, view.list.height)
