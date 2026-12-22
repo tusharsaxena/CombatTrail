@@ -383,8 +383,9 @@ end
 local function styleIcon(f, cfg, face)
     local size = math.max(1, num(cfg.iconSize, 28))
     f:SetSize(size, size)
-    local z = math.min(0.45, math.max(0, num(cfg.zoom, 0)))
-    f.tex:SetTexCoord(z, 1 - z, z, 1 - z)
+    -- Spell icon art: the player's Icon zoom floored at the library's crop when it draws (R11), so a
+    -- stored value under 0.08 draws at 0.08 and is never rewritten; a larger one stands.
+    NS.CropIcon(f.tex, math.min(0.45, NS.IconFloor(num(cfg.zoom, 0))))
     local edgeTex, edgeSize, edgeShown = iconEdge(cfg)
     placeEdges(f.border, f, edgeSize, 0)
     paintEdges(f.border, cfg, "borderColor", edgeTex)

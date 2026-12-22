@@ -738,25 +738,22 @@ function Style.IconEdge(parent, tex, hud)
     return edge
 end
 
---- The crop a Blizzard icon's art takes inside an edge of this addon's own, or on the HUD: 0.08 per
---- side, the chart's and the timeline's, past the library's 0.07 zoom, so the icon's own rounded
---- native edge never shows inside the edge (R4-ZOOM, the owner's scope answer in R4_SIGNOFF.md).
-Style.ICON_CROP = 0.08
-
---- Crop `tex`'s art by Style.ICON_CROP per side (an item, enchant or gem icon in its quality edge).
+--- Crop `tex`'s art by the library's ICON_CROP per side (an item, enchant, gem or spell icon),
+--- through NS.CropIcon (LibKa0s Core.CropIcon): 0.08, so the icon's own rounded native edge never
+--- shows inside its edge (skinning-§11; the owner's R10 of Ka0sAddonsCommonTasks
+--- docs/2026-12-21-IS_REDESIGN_LK140 made the library's crop the 0.08 this addon drew since R4-ZOOM).
 --- @param tex table  a Texture
 --- @return table tex
 function Style.CropIcon(tex)
-    local c = Style.ICON_CROP
-    tex:SetTexCoord(c, 1 - c, c, 1 - c)
+    NS.CropIcon(tex)
     return tex
 end
 
 --- A standalone Blizzard icon, cropped (Style.CropIcon) and edged 1 px through S.IconBorder's
 --- Texture form, which hangs the edge on a holder of its own over the icon and shows and hides it
 --- with the icon: a window's `icon.outline`, or with `hud` the HUD's `icon.border`. The
---- icon rule (R5-ICON, LibKa0s docs/api/README.md "Icon art: the rule"). The library's 0.07 zoom
---- only tightens, so the 0.08 crop stands through every replay.
+--- icon rule (R5-ICON, LibKa0s docs/api/README.md "Icon art: the rule"). The edge's own zoom is the
+--- same ICON_CROP and only tightens, so the crop stands through every replay.
 --- @param tex table  the icon's Texture
 --- @param hud boolean|nil  true for an icon on the HUD; nil: a window's
 --- @return table tex

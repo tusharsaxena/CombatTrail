@@ -246,6 +246,17 @@ Total.
 - lane render: the spell names under the icons use the label's face, the skin's while it is on
 - lane render: Count answers a lane's live icons without building it
 
+### test_icon_crop.lua (8)
+
+- icon crop: the addon's crop is the library's ICON_CROP, 0.08
+- icon crop: Style.CropIcon crops 0.08 a side, and a class piece inside its own cell
+- icon crop: the degraded load crops the same 0.08 by hand, and draws the same markup
+- icon crop: a consumable's inline icon is exact 8..92 of 100, through the library
+- icon crop: a lane's stored zoom under 0.08 draws at 0.08 and is never rewritten
+- icon crop: a lane's zoom over 0.08 stands
+- icon crop: the Icon zoom slider starts at 8%
+- icon crop: no file of the addon crops game icon art by hand
+
 ### test_lane_anchor.lua (34)
 
 - lane anchor: free mode uses saved point
@@ -1568,7 +1579,7 @@ Total.
 - results sizing: a 30-frame drag rebinds no row until the release, then stores the size
 - results sizing: a drag keeps the minimum and shrinks the list without a rebind
 
-### test_results_table.lua (50)
+### test_results_table.lua (52)
 
 - results: default view: current character, last 7 days, grouped by date and character
 - results: the date range and the character filter
@@ -1620,6 +1631,8 @@ Total.
 - results: the table keeps its sorted list and its measure; a sort reads each value once
 - results: a re-open and a tab switch back with nothing moved repaint nothing
 - results: the open and the transitions are timed for the debug console's [TIMING] lines
+- results: a Group by change under a Delta sort orders the rows by the new deltas
+- results: a row click between a save and its redraw never hides the saved fight
 
 ### test_results_detail.lua (21)
 
@@ -2404,6 +2417,7 @@ Total.
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
 | test_lane_render.lua | 41 |
+| test_icon_crop.lua | 8 |
 | test_lane_anchor.lua | 34 |
 | test_lane_visibility.lua | 30 |
 | test_lanes_page.lua | 26 |
@@ -2455,7 +2469,7 @@ Total.
 | test_log_window.lua | 19 |
 | test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
-| test_results_table.lua | 50 |
+| test_results_table.lua | 52 |
 | test_results_detail.lua | 21 |
 | test_results_log.lua | 19 |
 | test_target_level.lua | 12 |
@@ -2503,4 +2517,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2049** |
+| **Total** | **2059** |

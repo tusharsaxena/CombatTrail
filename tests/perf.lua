@@ -266,8 +266,14 @@ local BUDGET_CEIL = {
     resultsTabInsights        = { bytes = 7500, api = 59, frames = 0, rows = 0 },
     resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
     insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
-    testModeStart             = { bytes = 950100, api = 2153, frames = 0, rows = 39 },
-    testRaceSwitch            = { bytes = 1462700, api = 2438, frames = 40, rows = 59 },
+    -- testModeStart, testRaceSwitch, timelineOpen and logWindowOpen re-pinned at the icon crop
+    -- (IR-R-CombatTrail, skinning-§11): every icon crop now goes through LibKa0s Core.CropIcon, which
+    -- asks issecretvalue of its inset once a crop (five times for a class piece's coords). Retail
+    -- only (Forever has no issecretvalue), three runs each, deterministic: testModeStart 2,133 ->
+    -- 2,175 calls, testRaceSwitch 2,421 -> 2,463 (bytes to 1,462,709 at most), timelineOpen 3,411 ->
+    -- 4,811 (one a cast mark), logWindowOpen's larger outcome 216 -> 231.
+    testModeStart             = { bytes = 950100, api = 2219, frames = 0, rows = 39 },
+    testRaceSwitch            = { bytes = 1463800, api = 2513, frames = 40, rows = 59 },
     timelineReopen            = { bytes = 100200, api = 12, frames = 0, rows = 0 },
     resultsSelect             = { bytes = 387800, api = 507, frames = 8, rows = 0 },
     resultsShowFight          = { bytes = 396400, api = 933, frames = 0, rows = 39 },
@@ -282,7 +288,7 @@ local BUDGET_CEIL = {
     resultsScroll1000         = { bytes = 79900, api = 273, frames = 0, rows = 20 },
     resultsFold               = { bytes = 6600, api = 27, frames = 0, rows = 0 },
     resultsUnfold             = { bytes = 222200, api = 384, frames = 0, rows = 20 },
-    timelineOpen              = { bytes = 20007900, api = 3939, frames = 1504, rows = 0 },
+    timelineOpen              = { bytes = 20007900, api = 4908, frames = 1504, rows = 0 },
     -- compareOpen and historyTabUsage re-pinned at F7 (deterministic per profile, api unchanged): the
     -- tab switches and the Insights filter checks now run ahead of them (Retail compareOpen 975,077 ->
     -- 1,112,768 bytes; Forever historyTabUsage 183,749 -> 346,181), the heap they leave rehashing.
@@ -294,8 +300,8 @@ local BUDGET_CEIL = {
     -- logWindowOpen has two outcomes: the detach's SETTINGS_CHANGED reaches its receivers in the bus's
     -- table order, and when the HUD's runs first it repaints the drawer once more (one GetTime, 36
     -- issecretvalue). The row holds the larger: 216 calls and 646,940 bytes measured (179 and 630,164
-    -- in the other order).
-    logWindowOpen             = { bytes = 659900, api = 221, frames = 40 },
+    -- in the other order). 231 calls at the icon crop (IR-R-CombatTrail; see testModeStart above).
+    logWindowOpen             = { bytes = 659900, api = 236, frames = 40 },
     logWindowRefresh          = { bytes = 3500, api = 36, frames = 0 },
     raceWindowOpen            = { bytes = 542100, api = 343, frames = 40 },
     raceWindowRefresh         = { bytes = 8600, api = 94, frames = 0 },

@@ -101,21 +101,22 @@ test("parity: the Sim stub carries the seam's surface", function()
 end)
 
 test("parity: the Core seam carries every member this addon reads", function()
-    -- members from: grep -rhoE "NS\.(Print|SafeToString|IsConcatSafe|SafeRegister[A-Za-z]*|ApplySkin|SKIN|MakeCloseButton|MakeResizable|RaiseStaticPopups|ClassColor)\b" core/ modules/ settings/ | sort -u
+    -- members from: grep -rhoE "NS\.(Print|SafeToString|IsConcatSafe|SafeRegister[A-Za-z]*|ApplySkin|SKIN|MakeCloseButton|MakeResizable|RaiseStaticPopups|ClassColor|CropIcon|IconFloor|ICON_CROP)\b" core/ modules/ settings/ | sort -u
     local members = fns({
         "Print", "SafeToString", "IsConcatSafe", "SafeRegisterEvent", "SafeRegisterUnitEvent",
         "SafeRegisterEvents", "ApplySkin", "MakeCloseButton", "MakeResizable", "RaiseStaticPopups",
-        "ClassColor",
+        "ClassColor", "CropIcon", "IconFloor",
     })
     members.SKIN = "table"
+    members.ICON_CROP = "number"
     bothArms("NS", function(NS) return NS end, members)
 end)
 
 test("parity: the Widgets seam carries every member this addon calls", function()
-    -- members from: grep -rhoE "NS\.(MakeDropdown|MakeTestStrip|MakeSimStrip|MakeFooter|MakeHeader|OpenMenu|CloseMenu|CanOpenMenu)\b" core/ modules/ settings/ | sort -u
+    -- members from: grep -rhoE "NS\.(MakeDropdown|MakeTestStrip|MakeSimStrip|MakeFooter|MakeHeader|OpenMenu|CloseMenu|CanOpenMenu|IconText)\b" core/ modules/ settings/ | sort -u
     bothArms("NS", function(NS) return NS end, fns({
         "MakeDropdown", "MakeTestStrip", "MakeSimStrip", "MakeFooter", "MakeHeader", "OpenMenu",
-        "CloseMenu", "CanOpenMenu",
+        "CloseMenu", "CanOpenMenu", "IconText",
     }))
 end)
 

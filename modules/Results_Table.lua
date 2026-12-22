@@ -116,18 +116,16 @@ function Tbl.ClassName(class)
 end
 
 --- Draw `class`'s icon on `tex` from the character-creation atlas; hidden when it is unknown. The
---- cell is cropped by Style.ICON_CROP of ITS OWN size, inside its coords, so no native edge shows
---- inside the icon's edge.
+--- cell is cropped by the library's ICON_CROP of ITS OWN size, inside its coords (NS.CropIcon's
+--- `coords`, skinning-§11), so no native edge shows inside the icon's edge.
 function Tbl.SetClassIcon(tex, class)
     local coords = type(CLASS_ICON_TCOORDS) == "table" and type(class) == "string" and CLASS_ICON_TCOORDS[class]
     if type(coords) ~= "table" then
         tex:Hide()
         return false
     end
-    local z = Style.ICON_CROP
-    local w, h = (coords[2] - coords[1]) * z, (coords[4] - coords[3]) * z
     tex:SetTexture(CLASS_ATLAS)
-    tex:SetTexCoord(coords[1] + w, coords[2] - w, coords[3] + h, coords[4] - h)
+    NS.CropIcon(tex, nil, coords)
     tex:Show()
     return true
 end

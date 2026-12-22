@@ -15,6 +15,42 @@ NS.LIBKA0S_MISSING = "The LibKa0s library is missing from this installation of K
 
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
+-- ── the icon crop (skinning-§11, anti-pattern #140) ──────────────────────────────────────────────
+-- Every game icon this addon draws (a spell, item, spec, class or consumable icon) is cropped the
+-- library's ICON_CROP a side (0.08, the owner's R10 of Ka0sAddonsCommonTasks
+-- docs/2026-12-21-IS_REDESIGN_LK140) through these three, and inline markup through NS.IconText
+-- (core/WidgetsSetup.lua); no file writes the number itself. A Core older than v1.138.0, or no
+-- library at all, has no CoreIcon, so each falls back to the same 0.08 drawn here, the one hand
+-- crop the addon keeps (tests/test_icon_crop.lua holds every other file to none).
+local ICON_CROP = 0.08
+
+local function cropIcon(tex, z, coords)
+    if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
+    z = type(z) == "number" and z == z and math.min(math.max(z, 0), 0.49) or NS.ICON_CROP
+    local l, r, t, b = 0, 1, 0, 1
+    if type(coords) == "table" and type(coords[1]) == "number" and type(coords[2]) == "number"
+        and type(coords[3]) == "number" and type(coords[4]) == "number" then
+        l, r, t, b = coords[1], coords[2], coords[3], coords[4]
+    end
+    local dx, dy = (r - l) * z, (b - t) * z
+    tex:SetTexCoord(l + dx, r - dx, t + dy, b - dy)
+    return true
+end
+
+local function iconFloor(z)
+    if type(z) ~= "number" or z ~= z then return NS.ICON_CROP end
+    return math.max(z, NS.ICON_CROP)
+end
+
+--- The crop a side, 0.08.
+NS.ICON_CROP = lib and tonumber(lib.ICON_CROP) or ICON_CROP
+--- Crop Texture `tex` `z` a side (NS.ICON_CROP by default); with `coords = { l, r, t, b }`, inside
+--- that sub-rect (a class atlas's piece).
+NS.CropIcon = lib and lib.CropIcon or cropIcon
+--- A player's zoom setting floored at the crop when it draws (R11): a stored 0.02 draws at 0.08,
+--- a stored 0.20 stands, nothing saved is rewritten.
+NS.IconFloor = lib and lib.IconFloor or iconFloor
+
 if not lib then
     -- Degrade, never error. A nil printer takes every settings file with it, and a silent one makes
     -- /ct answer nothing, so keep a short fallback and say "missing" ONCE, on the first line printed.

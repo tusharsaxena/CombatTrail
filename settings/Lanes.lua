@@ -249,7 +249,8 @@ local function laneRows(lane)
 
     -- Icons
     at(TAB.icons, L["Display"])
-    row("zoom", { type = "number", label = L["Icon zoom"], min = 0, max = 0.4, step = 0.01, isPercent = true,
+    -- min: the library's crop (8%), the floor every game icon draws at (skinning-§11, R11).
+    row("zoom", { type = "number", label = L["Icon zoom"], min = NS.ICON_CROP, max = 0.4, step = 0.01, isPercent = true,
         tooltip = L["How much of each icon's edge is cropped away."] })
     row("fade", { type = "number", label = L["Fade portion"], min = 0, max = 1, step = 0.05, isPercent = true,
         tooltip = L["How much of the lane, at its far end, icons fade out over. 0 never fades."] })
