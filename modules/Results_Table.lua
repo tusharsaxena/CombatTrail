@@ -1215,6 +1215,16 @@ function Table:DragColumn(key, w)
     for i, row in ipairs(self.shown) do self:placeRow(row, i) end
 end
 
+--- Whether a header edge is held now, and the column it drags: the documented read of a drag in
+--- flight (the vocabulary of LibKa0s's `list:IsDragging()`, #161), so nothing reads `.dragging`.
+--- @return boolean held
+--- @return string|nil key  the dragged column's key while held
+function Table:IsDragging()
+    local d = self.dragging
+    if not d then return false end
+    return true, next(d)
+end
+
 --- A header edge's release: the width the column reached is handed to onColumnResize to store.
 function Table:EndColumnDrag(key)
     if not self.dragging then return end
