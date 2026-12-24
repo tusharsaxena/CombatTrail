@@ -24,6 +24,7 @@ NS.ToastStub = {
     Preview = function() end, Pause = function() end, Resume = function() end,
     Attach = function() end, Refresh = function() end, ResetPosition = function() end,
     SetStack = function() return 1, "DOWN" end, Visible = function() return {} end,
+    SetAlpha = function() return 1 end,
     FrameFor = function() return nil end,
     Current = function() return nil end, Frame = function() return nil end,
     Stats = function() return { built = false, shown = false, waiting = 0, held = false,
