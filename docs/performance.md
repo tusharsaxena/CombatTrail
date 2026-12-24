@@ -322,10 +322,10 @@ keeping what the Results window and its followers worked out until what it was w
   (`Fights.Facets`) and are kept under `Fights.CacheKey` (the sequence, the filters, the clock to the
   minute, the current character); each fight's group key is kept per grouping; the sorted list and
   each group's measure are kept between redraws, so a sort click only sorts.
-- **The shell.** A paint key (`Results.MarkDirty`, `Results.MarkPainted`): a re-open or a tab back
-  with nothing moved repaints nothing. A hidden tab applies a view without redrawing (it redraws on its
-  next show), and a fight saved while the window shows redraws one frame later (`NS.NextFrame`), out of
-  `PLAYER_REGEN_ENABLED`'s frame.
+- **The shell.** A paint key (`render` compares it; `Results.MarkPainted` takes a select as painted):
+  a re-open or a tab back with nothing moved repaints nothing. A hidden tab applies a view without
+  redrawing (it redraws on its next show), and a fight saved while the window shows redraws one frame
+  later (`NS.NextFrame`), out of `PLAYER_REGEN_ENABLED`'s frame.
 - **The Insights tab.** Its stats under `View:statsKey`, its layout under that key, the board tab and
   the size; the Overall board tab reuses the tab's stats.
 - **The detail and its followers.** The compare's default other fight reads the best and runner-up

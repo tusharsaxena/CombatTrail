@@ -600,11 +600,6 @@ local function paintKey(list)
     return table.concat({ list or listKey(), tostring(selected), tostring(detailOpen), tostring(pick) }, "\031")
 end
 
---- Forget the last paint: the next render paints in full (a change no key reads).
-function Results.MarkDirty()
-    painted, paintedList = nil, nil
-end
-
 --- Take what is on screen as the last full paint (a select repaints the detail and the selection).
 --- Only while the list is what it last drew: a select never refreshes the list, so a sequence moved
 --- since (a save whose redraw is a frame away, a setting that redrew only the detail) keeps it dirty.

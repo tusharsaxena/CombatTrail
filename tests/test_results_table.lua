@@ -1271,3 +1271,18 @@ test("results: a row click between a save and its redraw never hides the saved f
     NS.Results.Show()
     assertEqual(view:Count(), 2)
 end)
+
+-- PRR-DOC: Results.MarkDirty had zero callers (the pre-release doc-drift check's dead export), so it
+-- is gone and the paint key is reset only by render's own key compare. Nothing in the addon's own
+-- Lua names it, and the shell no longer exports it.
+-- red under: Results.MarkDirty still defined in modules/Results.lua.
+test("results: the paint key exports MarkPainted only (MarkDirty retired, no caller)", function()
+    local NS = fresh()
+    assertNil(NS.Results.MarkDirty, "the dead export is gone")
+    assertTrue(type(NS.Results.MarkPainted) == "function", "MarkPainted stays (Select calls it)")
+    local p = io.popen('cd "' .. T.root .. '" && grep -rln "MarkDirty" --include=*.lua --include=*.xml'
+        .. ' --exclude-dir=libs --exclude-dir=tests . 2>/dev/null')
+    local hits = p:read("*a")
+    p:close()
+    assertEqual(hits, "", "no first-party Lua or XML names MarkDirty")
+end)
