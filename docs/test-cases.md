@@ -1579,7 +1579,7 @@ Total.
 - results sizing: a 30-frame drag rebinds no row until the release, then stores the size
 - results sizing: a drag keeps the minimum and shrinks the list without a rebind
 
-### test_results_table.lua (52)
+### test_results_table.lua (53)
 
 - results: default view: current character, last 7 days, grouped by date and character
 - results: the date range and the character filter
@@ -1633,6 +1633,7 @@ Total.
 - results: the open and the transitions are timed for the debug console's [TIMING] lines
 - results: a Group by change under a Delta sort orders the rows by the new deltas
 - results: a row click between a save and its redraw never hides the saved fight
+- results: the paint key exports MarkPainted only (MarkDirty retired, no caller)
 
 ### test_results_detail.lua (21)
 
@@ -2469,7 +2470,7 @@ Total.
 | test_log_window.lua | 19 |
 | test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
-| test_results_table.lua | 52 |
+| test_results_table.lua | 53 |
 | test_results_detail.lua | 21 |
 | test_results_log.lua | 19 |
 | test_target_level.lua | 12 |
@@ -2517,4 +2518,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2059** |
+| **Total** | **2060** |
