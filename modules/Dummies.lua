@@ -136,14 +136,6 @@ end
 
 local function copyOf(e) return { id = e.id, category = e.category, hidden = e.hidden } end
 
---- This profile's entry for `id`, a copy: { id, category } or { id, hidden = true }; nil when the
---- profile leaves the creature as the seed has it.
-function Dummies.Entry(id)
-    if not Secrets.IsSafeKey(id) then return nil end
-    local e = read()[id]
-    return e and copyOf(e) or nil
-end
-
 --- Every entry, ascending by ID (copies).
 function Dummies.Entries()
     local out = {}

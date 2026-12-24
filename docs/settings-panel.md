@@ -776,12 +776,14 @@ one's rows on the right. Look is selected first; the pick is session state, neve
 |---|---|---|
 | Look | Font | `callout.font` |
 | Look | Size | `callout.size` |
+| Look | Opacity, Tag line scale (each a percent, a line of their own after Size; from LibKa0s v1.142.0) | `callout.alpha`, `callout.tagScale` |
 | Look | Outline (led by From skin, the default) | `callout.outline` |
 | Look | Use the skin's shadow (on: Shadow and its offsets are not read) | `callout.fontShadowFromSkin` |
 | Look | Shadow | `callout.shadow` |
 | Look | Shadow X offset, Shadow Y offset (disabled with no shadow) | `callout.shadowX`, `callout.shadowY` |
 | Look | Animation | `callout.anim` |
 | Look | Hold | `callout.hold` |
+| Look | Fade-out duration (seconds, 0 = no fade; from LibKa0s v1.142.0) | `callout.fade` |
 | Look (Glow) | Glow behind the text | `callout.glow` |
 | Look (Glow) | Glow color, and its swatch | `callout.glowCustom`, `callout.glowColor` |
 | Look (Glow) | Use class color | `callout.useClassColorGlow` |
