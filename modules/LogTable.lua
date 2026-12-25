@@ -434,8 +434,3 @@ end
 function LogTable.Resume(feed)
     feed.offset, feed.anchor = 0, nil
 end
-
---- Clear the cooldown cache (the suites).
-function LogTable.__reset()
-    cooldowns = {}
-end
