@@ -62,7 +62,12 @@ local CLIENT = FOREVER and {
     stats = { v = 1, primaryStat = 2, primary = 41800, stamina = 182000, armor = 24100, critRating = 5120,
               crit = 24.31, hasteRating = 6480, haste = 21.60, masteryRating = 4380, mastery = 42.15,
               versRating = 2310, vers = 7.11 },
-    gear = { [1] = "212000", [5] = "212002", [7] = "212004", [13] = "212454", [16] = "212395" },
+    -- The 12.1.7 season's (test-sim 2026-12-26 TS-1): Frenzy's Rebuke (Vorasius), Robes of the Voidbound
+    -- (Imperator Averzian), Eternal Flame Scaleguards (Belo'ren), Ranger-Captain's Iridescent Insignia
+    -- and Ranger-Captain's Lethal Recurve (Crown of the Cosmos), each in the `wow` DB2's ItemSparse and
+    -- JournalEncounterItem at 12.1.7.71586 (docs/test-sim/2026-12-26/evidence/). The stats block above
+    -- is still last season's scale: no DB2 table states a Heroic hunter's ratings, so it was left.
+    gear = { [1] = "249317", [5] = "249310", [7] = "249324", [13] = "249345", [16] = "249288" },
     -- Its talents inline too (Loadouts.TalentsOf, test-sim 2026-12-09 TS-8): a made-up loadout on the
     -- Dark Ranger hero tree (Black Arrow is in the rotation), with no import string, since a made-up one
     -- could not open a tree. WoW Forever's talents line reads `trees` above instead.
@@ -113,9 +118,11 @@ local function nameOf(row) return FOREVER and row.fullName or row.name end
 --- The crowd's first `classFile`'s name, or the unknown name.
 local function crowdName(classFile) return nameOf(CROWD[classFile] or NAMELESS) end
 MockFights.REALM = HUNTER.realm
+-- The Retail item levels sit on the 12.1.7 Heroic raid track, 259 to 285 (ItemBonusListGroup 611's
+-- ItemScalingConfig rows at 12.1.7.71586; test-sim 2026-12-26 TS-1).
 local CHARS = {
-    me = { name = nameOf(HUNTER), ilvl = FOREVER and 66.2 or 721.4, pet = HUNTER.pet },
-    alt = { name = nameOf(ALT), ilvl = FOREVER and 63.0 or 716.0, pet = ALT.pet },
+    me = { name = nameOf(HUNTER), ilvl = FOREVER and 66.2 or 271.4, pet = HUNTER.pet },
+    alt = { name = nameOf(ALT), ilvl = FOREVER and 63.0 or 266.0, pet = ALT.pet },
 }
 
 -- ── the boards ──────────────────────────────────────────────────────────────────────────────────

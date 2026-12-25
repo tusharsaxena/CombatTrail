@@ -1286,3 +1286,54 @@ test("results: the paint key exports MarkPainted only (MarkDirty retired, no cal
     p:close()
     assertEqual(hits, "", "no first-party Lua or XML names MarkDirty")
 end)
+
+-- test-sim 2026-12-26 TS-2: test mode started and ended over a Results window already open on the
+-- store. The caches (F3 to F9) key on ResultsSource.Seq() and the shell skips a redraw when the key
+-- has not moved, so the swap has to reach the shown tab through Source.Use -> changed(true) ->
+-- Results.OnSourceChanged. Every other test-mode case opens the window from closed. A swap drops the
+-- selection (neither source holds the other's fights), so test mode off comes back with none.
+-- red under: changed() not moving the change sequence on a swap, or OnSourceChanged skipping the
+-- shown tab's redraw (the player's own fights stay drawn under the TEST strip).
+test("results: test mode over an open window swaps the list and Insights to the samples in place, and back", function()
+    local NS = fresh()
+    save(NS, rec(NS, { id = "live1" }), rec(NS, { id = "live2" }))
+    local ui, view = open(NS)
+    assertEqual(NS.Results.Tab(), "fights")
+    assertEqual(view:Count(), 2)
+    NS.Results.Select("live1")
+    assertEqual(NS.Results.Selected(), "live1")
+    local function onlySamples(what)
+        local rows, seen = drawn(view), 0
+        for id, row in pairs(rows) do
+            seen = seen + 1
+            assertTrue(row.record.sample == true, what .. ": a sample row, not " .. tostring(id))
+        end
+        assertTrue(seen > 0, what .. ": sample rows drawn")
+    end
+    NS.ToggleTestMode()
+    assertTrue(NS.ResultsSource.IsMock())
+    assertTrue(NS.Results.IsShown(), "the open window stays open")
+    assertTrue(ui.testStrip ~= nil and ui.testStrip:IsShown(), "the window wears the TEST strip")
+    assertTrue(view:Count() > 2, "the sample's fights: " .. view:Count())
+    onlySamples("the Fights tab")
+    assertNil(NS.Results.Selected(), "the swap drops the player's selection")
+    NS.Results.ShowTab("insights")
+    local pane = ui.insights
+    assertTrue(pane ~= nil and pane.frame:IsShown(), "Insights shown")
+    assertTrue(pane:Count() > 2, "Insights counts the sample's fights: " .. pane:Count())
+    for _, r in ipairs(pane.filtered) do assertTrue(r.sample == true, "Insights reads samples only") end
+    NS.Results.ShowTab("fights")
+    onlySamples("back on Fights")
+    NS.ToggleTestMode()
+    assertFalse(NS.ResultsSource.IsMock(), "the store is back")
+    assertTrue(NS.Results.IsShown(), "a window the player opened stays open")
+    assertFalse(ui.testStrip:IsShown(), "the strip goes")
+    assertEqual(view:Count(), 2, "the player's two fights")
+    local rows = drawn(view)
+    assertTrue(rows.live1 ~= nil and rows.live2 ~= nil, "drawn again in place")
+    for _, row in pairs(rows) do assertFalse(row.record.sample == true, "no sample row left") end
+    assertNil(NS.Results.Selected(), "no fight selected after the swap back")
+    NS.Results.ShowTab("insights")
+    assertEqual(pane:Count(), 2, "Insights counts the player's fights again")
+    for _, r in ipairs(pane.filtered) do assertFalse(r.sample == true, "no sample left in Insights") end
+end)
