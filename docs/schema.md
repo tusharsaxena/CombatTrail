@@ -14,7 +14,7 @@ default; the file's comments say what each value means.
   `general.minimap.shown` row).
 - **The registry:** `NS.Schema`, the one array of schema rows. **Its one writer** is
   `NS.RegisterSchemaRows` (settings/Schema.lua), called at **file scope** by each page file in
-  `settings/` (General, Lanes, Hud, History, and Race on Retail only) as the TOC loads them, so the load pass is the TOC's own
+  `settings/` (General, Lanes, Hud, Log, History, and Race on Retail only) as the TOC loads them, so the load pass is the TOC's own
   settings pass. `NS.SchemaForPage` filters it per page.
 - **The one write seam:** `NS.SetByPath(path, value)` (settings/Schema.lua). The pages, the CLI
   (`/ct set`), the verbs (`enable`, `lock`, `lane`, `lanes`, `ignore`, `dummy`, `race`) and the launcher all write through it,

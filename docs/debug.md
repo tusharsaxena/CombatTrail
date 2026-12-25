@@ -18,6 +18,7 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
 |---|---|
 | `Lanes` | LaneCasts, LaneRender, LaneAnchor: registration rebuilds, refused events, the stand-down's dropped casts, the guards that keep a cast off a lane, a listener that raised |
 | `Casts`, `Identity`, `Fight`, `Meter` | The fight pipeline: a cast list, an identity read, the state machine's edges, a meter read that failed |
+| `CombatLog` | The Combat Sequence's capture: an event the client refused, and each fight's lines kept and dropped as it is saved |
 | `Race` | Race mode (Retail): the engine's arm and its refusals, the clock, the buzzer, an early combat end, a late cast, a restart, a cancel and the read; the race beat on and off (RaceClock); the Race window built, its state changes and a result card's race deleted (RaceWindow); a sim race armed, started and read (SimRace) |
 | `AutoArm` | Auto-show and auto-arm (Retail): a dummy session beginning and ending, an auto-arm and its refusal, an auto-arm canceled by a target change |
 | `Countdown` | The race's final seconds (Retail): the call-out handed the race's countdown, the buzzer's STOP, and each word a race or a sample says (NEW_BEST, FAILED) |

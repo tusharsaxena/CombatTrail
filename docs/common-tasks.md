@@ -9,7 +9,7 @@ tests (complexity is gated at the tag, not the commit). Write the failing test f
 - Add the default to `defaults/Profile.lua`, in the block of the page it belongs to. A Retail-only
   key is added only under `NS.Compat.ForClient({ "retail" })`, so it is absent on WoW Forever.
 - Add the schema row to the page file in `settings/` (`General.lua`, `Lanes.lua`, `Hud.lua`,
-  `History.lua` or, for Race mode on Retail, `Race.lua`), in its tab's group, with `default` read from `NS.defaults`. A Retail-only row
+  `Log.lua`, `History.lua` or, for Race mode on Retail, `Race.lua`), in its tab's group, with `default` read from `NS.defaults`. A Retail-only row
   declares `clients = { "retail" }`. A lane row goes in the Lanes page's row builder, so both lanes
   get it.
 - Read it with `NS.GetSetting(path)`. React to it in the owning module's `SETTINGS_CHANGED` handler.
