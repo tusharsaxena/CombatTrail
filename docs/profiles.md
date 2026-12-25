@@ -26,7 +26,7 @@ These are global on purpose, so a profile switch never hides or moves them:
 
 - **The fight store** (`global.fights`, `global.fightOrder`), the interned talent loadouts and the equipment sets: a fight
   belongs to the installation, and bests span characters.
-- **The Usage hidden list** (`global.usage.hidden`), as it filters the global store.
+- **The Usage hidden lists** (`global.usage.hidden` and the hidden buffs, `global.usage.hiddenSpells`), as they filter the global store.
 - **The training-dummy captures** (`global.dummies.captures`): what the game said about each creature
   `/ct dummy` captured, data rather than a setting, as a creature is the same on every profile.
 - **The minimap button** (`global.minimap`): a per-installation display preference, which survives

@@ -108,7 +108,7 @@ owner's open decisions are listed in the plan's *Owner decisions*.
   category, only switched off. A creature whose GUID arrives secret has no creature ID, so it is never
   a dummy (both clients).
 - **The HUD has no Pin control in its title bar** (the icon catalog has none); `/ct hud pin` pins
-  it. The fade hides at once, and the best line is solid. The pace bar's green (ahead) and red
+  it. Its fade-out is General > Window's fade (0.2 s to start, off hides at once), and the best line is solid. The pace bar's green (ahead) and red
   (behind) are wherever the client ends the fill. No word, mark or difference figure says which,
   because the live total is secret.
 - **Results:** the detail ships collapsed, there are no `results.*` look keys for the table (its bars

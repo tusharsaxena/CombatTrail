@@ -85,14 +85,13 @@ marked with your big cooldowns, and your top spells. In combat the game hides th
 addons, so there are no live percentages or "ahead by" figure; when the fight ends the card fills in
 your final damage and DPS, each spell's share, a **New best** chip and whether the fight was saved. A
 new best can also pop up a toast, off by default for fights (History → New-best toast). `/ct hud show`
-and `/ct hud hide` open and close the HUD, and `/ct hud pin` stops it fading. Its title bar opens
+and `/ct hud hide` open and close it, and `/ct hud pin` stops it fading. Its title bar opens
 Results, the Combat Sequence, the settings and, on Retail, the Race window. Unlock the HUD and drag its
 corner to change the width and the number of spell rows (260 wide with five rows to start); the mouse
 wheel scrolls the rest. The corner is hidden while the HUD is locked.
 
-The HUD's minimize button folds it, and the Race window beside it, down to the title bar until you
-click it again. The Results window, the detached Combat Sequence and a detached Race window have one
-too.
+The minimize button folds the HUD, and the Race window beside it, to its title bar. The Results
+window, the detached Combat Sequence and a detached Race window have one too.
 
 The Combat Sequence sits under the HUD's spell rows; the HUD's list button or `/ct sequence` opens and
 closes it. It lists the fight newest first: your casts and your pet's, buffs you gain and lose, debuffs
@@ -112,9 +111,11 @@ your recent bests. On WoW Forever the talent tree with the most points stands in
 
 Click a fight to open its detail, from DPS and spells to gear, talents and its saved Combat Sequence.
 **Timeline** lines up your casts against another fight, **Compare** sets two fights side by side, and
-**View gear** shows your gear and stats. Right-click a fight to add a note, share it to chat, compare
-with it or delete it. Fights are kept for 7 days and the oldest go past 500, but one that holds a best
-stays; `/ct purge` clears old ones now. The Results window closes when combat starts unless you turn
+**View gear** shows your gear and stats. **Edit** on the Usage section fixes what the fight used, and
+right-clicking an item there while editing hides it from every fight (History → Usage lists what you
+hid). Right-click a fight to add a note, share it to chat, compare with it or delete it. Fights are
+kept for 7 days and the oldest go past 500, but one that holds a best stays; `/ct purge` clears old
+ones now. The Results window closes when combat starts unless you turn
 that off on the History page.
 
 Race mode is Retail only. Walk up to a training dummy and the Race window opens beside the HUD (or use
@@ -123,18 +124,18 @@ the HUD's flag, or `/ct race show`). Pick a length and press **Arm Race**, or ty
 best stood at each point. The last ten seconds count down in the middle of the screen, a voice reads the
 last five, and the buzzer says STOP (FAILED if you leave combat or die first, NEW BEST if you beat your
 best). **Stop Now** takes the result without waiting for damage still landing. The card shows your
-score, the gap to your best and any flags. `/ct race cancel`
-turns a race into a plain dummy fight, and a `/reload` mid-race picks up where it left off.
-`/ct race ignore` manages the spells that never flag a late cast, and `/ct results races` lists your
-races. The Race mode page sets auto-arm, the countdown and its voice, and the scoring rules.
+score, the gap to your best and any flags. `/ct race cancel` turns a race into a plain dummy fight, and
+a `/reload` mid-race picks up where it left off. `/ct race ignore` manages the spells that never flag a
+late cast, and `/ct results races` lists your races. The Race mode page sets auto-arm, the countdown and
+its voice, and the scoring rules.
 
 To set things up without fighting, type `/ct test`: the lanes, the HUD and the Results window show
 samples until combat starts. On Retail `/ct test race result` (or `idle`, `armed`, `running`) holds a
 sample race; on WoW Forever `/ct test notree` shows a character with no talent tree yet. `/ct sim` plays
 a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short` or `lost` picks the ending,
 and on Retail `race-newbest`, `race-died` and six more play a race. Nothing from either mode is saved.
-`/ct skin` opens the skin picker, which shows the lanes and the HUD in test mode so you can see each
-skin on them; **Apply** keeps your pick, and closing the picker puts everything back.
+`/ct skin` opens the skin picker, which shows each skin on the lanes and the HUD in test mode;
+**Apply** keeps your pick, and closing the picker puts everything back.
 
 The minimap button opens the settings; right-click it for on/off, lock, the HUD, skins, test mode and
 the sim. Key bindings for the HUD, the Results window, the lanes and (on Retail) the Race window are

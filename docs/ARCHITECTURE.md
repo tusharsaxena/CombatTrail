@@ -216,7 +216,7 @@ The profile tree is `defaults/Profile.lua` (the only place a default is written)
 `lanes.player` / `lanes.pet`, `hud`, `sequence` (the Combat Sequence; `log` until schema step 9), `history`, `results`, `dummies`, `race`, `raceWindow` (Retail),
 `toast` and `skin`, plus `callout` (Retail), seeded by `settings/Race.lua` from the call-out's schema
 rows. The global tree holds the fight store (`fights`, `fightOrder`), the interned talent loadouts
-(`loadouts`) and equipment sets (`gearSets`), the Usage hidden list, the dummy captures
+(`loadouts`) and equipment sets (`gearSets`), the Usage hidden lists (items and buffs), the dummy captures
 (`dummies.captures`), the race under way (`pendingRaces`), the minimap table and `schemaVersion`,
 migrated by `core/Database.lua`'s runner to `NS.SCHEMA_VERSION`.
 Every row registers into `NS.Schema` through `NS.RegisterSchemaRows`, and every write goes through
