@@ -50,9 +50,10 @@ test("callout settings: every SchemaRows row is a Race mode row, declared retail
     local want, named = NS.Callout:SchemaRows("callout.", { texts = false })
     local got, n = calloutRows(NS)
     assertEqual(n, #want, "one registered row per SchemaRows row")
-    -- 25 scalars: the glow's eight among them, and from LibKa0s v1.108.0 (Callout minor 5) the shadow's
-    -- and the numbers' skin companions, fontShadowFromSkin and numberColorFromSkin.
-    assertEqual(#want, 25 + #Callout.KINDS + 2, "the scalars (the glow's eight among them), colors and the two session rows")
+    -- 28 scalars: the glow's eight among them, from LibKa0s v1.108.0 (Callout minor 5) the shadow's
+    -- and the numbers' skin companions, fontShadowFromSkin and numberColorFromSkin, and from v1.142.0
+    -- (Callout minor 9) the call-out's opacity, tag line scale and fade-out duration (alpha, tagScale, fade).
+    assertEqual(#want, 28 + #Callout.KINDS + 2, "the scalars (the glow's eight among them), colors and the two session rows")
     for _, w in ipairs(want) do
         local row = got[w.path]
         assertTrue(row ~= nil, w.path .. " is registered")

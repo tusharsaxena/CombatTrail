@@ -83,12 +83,6 @@ function ResultsTargets.Cells(row)
     return NS.Format.Number(row.total), dps, NS.Format.Pct(row.share)
 end
 
---- The three columns' widths together, their gaps included.
-function ResultsTargets.ColumnsWidth()
-    local T = ResultsTargets
-    return T.AMOUNT_W + T.DPS_W + T.SHARE_W + 2 * T.COL_GAP
-end
-
 -- ── the section ─────────────────────────────────────────────────────────────────────────────────
 
 --- Build the Targets section's parts into the pane `p` (its content `c`), as `p.targets`.

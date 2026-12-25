@@ -104,7 +104,7 @@ local PALETTE = NS.Constants.PALETTE
 Timeline.THIS = { PALETTE.THIS_TEXT[1], PALETTE.THIS_TEXT[2], PALETTE.THIS_TEXT[3] }
 Timeline.OTHER = { PALETTE.BEST_TEXT[1], PALETTE.BEST_TEXT[2], PALETTE.BEST_TEXT[3] }
 -- The corridors behind them: this fight's strip and lanes a dark gold, the compared fight's a dark
--- blue, each translucent over the window's fill. Read at paint time (Timeline.Repaint).
+-- blue, each translucent over the window's fill. Read at paint time (paint, as layout draws them).
 Timeline.CORRIDOR = { this = { 0.30, 0.24, 0.02, 0.45 }, other = { 0.06, 0.16, 0.32, 0.45 } }
 local DISC = "Interface\\CharacterFrame\\TempPortraitAlphaMask"   -- a white disc, tinted (the legend's swatches)
 local WHITE = "Interface\\Buttons\\WHITE8x8"                      -- the `-` and `+` strokes
@@ -1121,16 +1121,6 @@ end
 --- Draw an open window again as it is (the mark mode's setting): its zoom, pan and scroll kept.
 function Timeline.Redraw()
     if Timeline.IsShown() then layout() end
-end
-
---- Paint every corridor drawn now from CORRIDOR again; nothing while closed (the next open paints).
-function Timeline.Repaint()
-    if not (Timeline.IsShown() and ui.strips) then return end
-    for side, st in pairs(ui.strips) do paint(st.track, side) end
-    for _, pair in ipairs(ui.pairs.active) do
-        paint(pair.laneA, "a")
-        paint(pair.laneB, "b")
-    end
 end
 
 --- The cast marks drawn now, for the suites: { { kind = "icon", frame, ... } or { kind = "tick", tex,

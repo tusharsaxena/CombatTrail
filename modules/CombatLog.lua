@@ -119,7 +119,6 @@ CombatLog.TARGET_LIMIT = 500
 local LIST_LIMIT = 255
 
 local K, U, F = CombatLog.KIND, CombatLog.UNIT, CombatLog.FLAG
-local UNIT_BY_CODE = { "player", "pet", "target" }
 
 local ring = {}         -- [slot] = line, slot = (n - 1) % C.RING + 1
 local seq = 0           -- lines appended this session
@@ -937,11 +936,6 @@ function CombatLog.Of(record)
     if type(log) ~= "table" then return nil, 0, nil end
     local own = type(record.logTargets) == "table" and record.logTargets or nil
     return log, Secrets.PlainNumber(record.logDropped) or 0, own
-end
-
---- The unit token a line's `u` stands for, or nil.
-function CombatLog.UnitOf(u)
-    return UNIT_BY_CODE[u]
 end
 
 -- ── the lifecycle ───────────────────────────────────────────────────────────────────────────────

@@ -141,8 +141,3 @@ function LaneLayout.LaneSize(cfg)
     if VERTICAL[cfg.direction] then return icon + pad, width + pad end
     return width + pad, icon + pad
 end
-
---- Whether the lane runs along y.
-function LaneLayout.IsVertical(cfg)
-    return VERTICAL[cfg.direction] == true
-end
