@@ -475,7 +475,7 @@ local function findBoard(tabs, key)
     return nil
 end
 
--- The board tabs from the cursor, wrapping at the content's edge, and a rule under them.
+-- The board tabs from the cursor, wrapping at the content's edge.
 local function placeBoardTabs(self, tabs, y, w, pad)
     local pool, x = self.ctx:Pool("boardTabs"), pad
     local list = { { key = Data().OVERALL, overall = true, n = #self.filtered } }
@@ -493,12 +493,7 @@ local function placeBoardTabs(self, tabs, y, w, pad)
         b._tip, b._onClick = { name, fightsWord(t.n) }, function() self:SelectBoard(t.key) end
         x = x + BOARD_TAB_W
     end
-    y = y - BOARD_TAB_H
-    self.boardRule:ClearAllPoints()
-    self.boardRule:SetPoint("TOPLEFT", self.content, "TOPLEFT", pad, y)
-    self.boardRule:SetWidth(math.max(1, w - pad * 2))
-    self.boardRule:Show()
-    return y - NS.Charts.K.BAR_GAP * 2
+    return y - BOARD_TAB_H - NS.Charts.K.BAR_GAP * 2
 end
 
 -- The board tabs, then Spec Comparison and Consistency on the tab picked: the tab last picked this
@@ -766,7 +761,7 @@ local function buildBar(view)
 end
 
 -- The scroll frame under the bar, its content, and the chrome the sections place: the cards, the
--- headings, the strips, the board tabs' rule, the list panels and the empty state.
+-- headings, the strips, the list panels and the empty state.
 local function buildBody(view)
     local frame = view.frame
     view.scrollFrame = CreateFrame("ScrollFrame", nil, frame)
@@ -798,10 +793,6 @@ local function buildBody(view)
     end
     view.chrome[#view.chrome + 1] = view.strips.progression
     view.chrome[#view.chrome + 1] = view.strips.perDay
-    view.boardRule = view.content:CreateTexture(nil, "ARTWORK")
-    NS.Skin.Divider(view.boardRule)
-    view.boardRule:SetHeight(1)
-    view.chrome[#view.chrome + 1] = view.boardRule
 end
 
 --- The Insights tab in `parent`.

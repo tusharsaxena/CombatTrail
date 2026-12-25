@@ -197,7 +197,7 @@ local function tabButton(f, name)
     ui.tabs[name] = b
 end
 
--- The tabs and their rule on the title band's foot, `drop` lower while a docked strip shows there
+-- The tabs on the title band's foot, `drop` lower while a docked strip shows there
 -- (its BodyOffset: preview-mode, *Where the strip sits*).
 local function placeTabs(drop)
     local band = Style.Band(ui.frame)
@@ -206,19 +206,11 @@ local function placeTabs(drop)
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", band, "BOTTOMLEFT", 6 + (i - 1) * Style.TAB_PITCH, -drop)
     end
-    local line = ui.tabRule
-    line:ClearAllPoints()
-    line:SetPoint("TOPLEFT", band, "BOTTOMLEFT", 0, -(TAB_H + drop))
-    line:SetPoint("TOPRIGHT", band, "BOTTOMRIGHT", 0, -(TAB_H + drop))
 end
 
 function buildTabs(f)
     ui.tabs = {}
     for _, name in ipairs(Results.TABS) do tabButton(f, name) end
-    local line = f:CreateTexture(nil, "ARTWORK")
-    line:SetHeight(1)
-    NS.Skin.Divider(line)
-    ui.tabRule = line
     placeTabs(0)
 end
 
@@ -353,7 +345,7 @@ local function ensureWindow()
         size = trackSize, layout = function() resize() end, redraw = function() layout() end, done = saveSize,
     })
     ui.fold = NS.MakeFold(f, {
-        host = ui, body = { ui.body, ui.tabs.fights, ui.tabs.insights, ui.tabRule, ui.foot },
+        host = ui, body = { ui.body, ui.tabs.fights, ui.tabs.insights, ui.foot },
         grip = f.resizeGrip, resize = false,
         get = function() return (store() or {}).folded == true end,
         set = function(_, down)
@@ -641,7 +633,7 @@ end
 -- ── the sample marker (test mode, the sim) ──────────────────────────────────────────────────────
 -- While the window shows the sample history it says so, as the HUD does: the library's strip, docked
 -- by the library directly under the title band (dock = "title", preview-mode's *Where the strip
--- sits*), above the tabs; the tabs, their rule and the body move down by its BodyOffset. A running
+-- sits*), above the tabs; the tabs and the body move down by its BodyOffset. A running
 -- sim wears the library's cyan sim strip, test mode the amber test strip. With no Widgets library
 -- there is no strip, and the title carries the word instead; never both.
 

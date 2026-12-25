@@ -93,7 +93,7 @@ test("minimize characterization: the Results window shows its tabs, body, footer
     NS.Results.Show()
     local ui = NS.Results.__ui()
     assertTrue(ui.body:IsShown() and ui.foot:IsShown(), "the body and the footer")
-    assertTrue(ui.tabs.fights:IsShown() and ui.tabRule:IsShown(), "the tabs and their rule")
+    assertTrue(ui.tabs.fights:IsShown() and ui.tabs.insights:IsShown(), "the tabs")
     assertTrue(ui.frame.resizeGrip:IsShown(), "the grip")
     assertEqual(inst.geom.CombatTrailResults.h, NS.db.profile.results.window.height, "the saved height")
 end)
@@ -263,7 +263,7 @@ test("minimize: the Results window folds to its band; its saved size, place and 
     click(ui.minimize)
     assertTrue(NS.Results.IsFolded() and w.folded == true, "folded, stored in results.window")
     assertFalse(ui.body:IsShown() or ui.foot:IsShown(), "the body and the footer hide")
-    assertFalse(ui.tabs.fights:IsShown() or ui.tabRule:IsShown(), "the tabs and their rule hide")
+    assertFalse(ui.tabs.fights:IsShown() or ui.tabs.insights:IsShown(), "the tabs hide")
     assertFalse(ui.frame.resizeGrip:IsShown(), "the grip hides")
     assertEqual(inst.geom.CombatTrailResults.h, NS.FoldHeight())
     for _, k in ipairs({ "point", "relPoint", "x", "y", "height", "width", "view" }) do

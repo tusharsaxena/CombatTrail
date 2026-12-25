@@ -1752,7 +1752,7 @@ Total.
 - insights: Compute lists late casts by spell, ignored apart, a sealed one as Unknown
 - insights: on WoW Forever there is no Races filter and no race-only section
 
-### test_insights.lua (24)
+### test_insights.lua (25)
 
 - insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
 - insights tab: the dropdowns list the stored fights with their counts, led by All
@@ -1764,6 +1764,7 @@ Total.
 - insights tab: the wheel scrolls the content, clamped to it
 - insights: the Clean races card counts races only, under Races and All, never under Fights
 - insights: the race-only sections show under the Races filter only
+- insights tab: no line is drawn under the board tabs
 - insights tab: a tab per board, Overall first, the sections under it read the tab picked
 - insights tab: a Recent New Bests row opens its fight on the Fights tab; a right-click its row menu
 - insights tab: Late Casts lists the counted spells, then the ignored ones dimmed; a right-click ignores
@@ -1920,7 +1921,7 @@ Total.
 - tooltip growth: the item hovers follow GameTooltip by the hovered element after placing it
 - tooltip guard: the addon's own code names no cursor or corner anchor
 
-### test_window_chrome.lua (14)
+### test_window_chrome.lua (15)
 
 - window chrome: the footer height is the library's FOOTER.HEIGHT, 24
 - window chrome: the DPS HUD's footer is W.Footer, the content FOOTER.HEIGHT + 8 above the bottom
@@ -1930,6 +1931,7 @@ Total.
 - window chrome: the HUD's strip is docked under the title bar, the content below it
 - window chrome: the HUD's sim strip is docked under the title bar too
 - window chrome: the Results strip sits under the title bar, above the tabs, which move down
+- window chrome: the Results window draws no line under its tabs
 - window chrome: the Race window's test strip docks under its title bar for the sample race, the body below it
 - window chrome: a sim race-* scenario docks the Race window's sim strip, never the test strip
 - window chrome: the detached Combat Sequence's strips stay under the title bar with a stale Show title bar off
@@ -2477,7 +2479,7 @@ Total.
 | test_results_sections.lua | 5 |
 | test_results_races.lua | 27 |
 | test_insights_data.lua | 15 |
-| test_insights.lua | 24 |
+| test_insights.lua | 25 |
 | test_share.lua | 17 |
 | test_timeline.lua | 16 |
 | test_timeline_marks.lua | 11 |
@@ -2486,7 +2488,7 @@ Total.
 | test_bar_textures.lua | 18 |
 | test_title_bar.lua | 14 |
 | test_tooltip_place.lua | 22 |
-| test_window_chrome.lua | 14 |
+| test_window_chrome.lua | 15 |
 | test_minimize.lua | 19 |
 | test_grip_lock.lua | 8 |
 | test_fade.lua | 20 |
@@ -2518,4 +2520,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2060** |
+| **Total** | **2062** |

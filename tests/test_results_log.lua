@@ -113,7 +113,6 @@ test("results log: the detail has no tab strip, only the one scrolling page", fu
     assertNil(NS.ResultsDetail.TABS, "no tab list")
     assertNil(NS.ResultsDetail.Tab, "no tab shown")
     assertNil(pane.tabs, "no tab buttons")
-    assertNil(pane.tabRule, "no tab rule")
     assertNil(pane.ShowTab, "no tab switch")
     assertTrue(pane.scrollFrame:IsShown(), "the page")
 end)
