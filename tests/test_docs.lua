@@ -227,7 +227,7 @@ end)
 local FROZEN = { "^docs/superpowers/", "^docs/audits/", "^docs/reviews/", "^docs/revendor/",
                  "^docs/investigations/", "^docs/automated%-tests/[^/]+/", "^docs/perf%-analysis/[^/]+/",
                  "^docs/seed%-research/[^/]+/", "^docs/settings%-rework/[^/]+/",
-                 "^docs/test%-sim/[^/]+/" }
+                 "^docs/test%-sim/[^/]+/", "^docs/pre%-release%-checklist/[^/]+/" }
 
 --- Docs the register names that a LATER task writes: `path -> the task`. The test refuses a row
 --- here once its file exists, so the allowance cannot outlive its reason.
