@@ -553,67 +553,67 @@
   "published": {
     "curseforge": {
       "projectId": 1864863,
-      "date": "2026-12-13",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2390500,
-          "file": "showcase.gif",
+          "id": 2505159,
+          "file": "showcase.webp",
           "title": "Combat Trail: Your rotation and your DPS, fight by fight",
-          "url": "https://media.forgecdn.net/attachments/2390/500/combattrail-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/159/combattrail-showcase-webp.webp"
         },
         {
-          "id": 2390501,
+          "id": 2505160,
           "file": "01-hero.jpg",
           "title": "Watch your rotation, beat your best",
-          "url": "https://media.forgecdn.net/attachments/2390/501/combattrail-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/160/combattrail-showcase-01-jpg.jpg"
         },
         {
-          "id": 2390502,
+          "id": 2505161,
           "file": "02-lanes.jpg",
           "title": "Every cast on a trail",
-          "url": "https://media.forgecdn.net/attachments/2390/502/combattrail-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/161/combattrail-showcase-02-jpg.jpg"
         },
         {
-          "id": 2390503,
+          "id": 2505162,
           "file": "03-hud.jpg",
           "title": "Your fight as it happens",
-          "url": "https://media.forgecdn.net/attachments/2390/503/combattrail-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/162/combattrail-showcase-03-jpg.jpg"
         },
         {
-          "id": 2390504,
+          "id": 2505163,
           "file": "04-race.jpg",
           "title": "Race the training dummy",
-          "url": "https://media.forgecdn.net/attachments/2390/504/combattrail-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/163/combattrail-showcase-04-jpg.jpg"
         },
         {
-          "id": 2390505,
+          "id": 2505164,
           "file": "05-results.jpg",
           "title": "Every fight kept and ranked",
-          "url": "https://media.forgecdn.net/attachments/2390/505/combattrail-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/164/combattrail-showcase-05-jpg.jpg"
         },
         {
-          "id": 2390506,
+          "id": 2505165,
           "file": "06-detail.jpg",
           "title": "Open any fight again",
-          "url": "https://media.forgecdn.net/attachments/2390/506/combattrail-showcase-06-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/165/combattrail-showcase-06-jpg.jpg"
         },
         {
-          "id": 2390507,
+          "id": 2505166,
           "file": "07-compare.jpg",
           "title": "Old pull, new pull",
-          "url": "https://media.forgecdn.net/attachments/2390/507/combattrail-showcase-07-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/166/combattrail-showcase-07-jpg.jpg"
         },
         {
-          "id": 2390508,
+          "id": 2505167,
           "file": "08-timeline.jpg",
           "title": "Your casts, lined up",
-          "url": "https://media.forgecdn.net/attachments/2390/508/combattrail-showcase-08-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/167/combattrail-showcase-08-jpg.jpg"
         },
         {
-          "id": 2390509,
+          "id": 2505168,
           "file": "09-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2390/509/combattrail-showcase-09-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/168/combattrail-showcase-09-jpg.jpg"
         }
       ]
     }
