@@ -61,13 +61,8 @@ local C = {
     green = Style.Tok("ct.ahead"),
     info  = Style.Tok("ct.info"),
     best  = NS.Constants.PALETTE.BEST_TEXT,   -- every best mark's blue (owner, 2026-11-10)
-    pet   = Style.Tok("ct.pet.figure"),   -- the boxes' Pet figures, damage and DPS (a softer skin hue)
 }
 States.COLORS = C
-
--- The flat box a figure stands in: a faint wash under a faint edge (the skin's Card, D-3).
-local BOX = { bg = "list.boxDim", border = "ct.box.border" }
-States.BOX = BOX   -- for modules/Hud_Appearance.lua's re-skin of a box its own paint has left
 
 -- The stack's pitches. The clock's and the figures' heights follow their configured sizes.
 local CLOCK_PAD = 12
@@ -109,10 +104,11 @@ local function appearance() return NS.HudAppearance end
 
 -- ── widgets ─────────────────────────────────────────────────────────────────────────────────────
 
---- A flat box through the skin's Card, its slots remapped to `tokens` (default BOX).
+--- A box through the skin's Card. A box that shows a figure passes no `tokens` and wears the Card as
+--- it is (skinning-§12); a callout, a badge or the timing strip's segments remap its slots by name.
 local function card(parent, tokens)
     local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    NS.Skin.Card(f, { tokens = tokens or BOX })
+    NS.Skin.Card(f, tokens and { tokens = tokens })
     return f
 end
 States.Card = card
@@ -125,36 +121,35 @@ local function textWidth(fs, s)
     return #s * 6
 end
 
---- A figure in a box: a small caption over a large value (LootHistory's Insights card), and a row
+--- A figure in a box (skinning-§12): a small muted label over a large value, and a muted row
 --- under the value for the pet's figure: a "Pet" label and the value beside it, two strings, so a
 --- secret value is never joined to text. The row's slot is always kept (R6-CT-01); its text shows
---- while there is a pet figure, and with no fight yet as a muted dash. The value's face is the
+--- while there is a pet figure, and with no fight yet as a dash. The value's face is the
 --- `hud.figures` block's.
 local function kpi(parent, label, tip)
     local f = card(parent)
     local k = { frame = f }
-    k.label = Style.Text(f, FONT.CAPTION, nil, "CENTER")
+    k.label = Style.Text(f, FONT.CAPTION, Style.BOX_LABEL, "CENTER")
     k.label:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -7)
     k.label:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -7)
     k.label:SetText(label)
     k.value = Style.PlainText(f, FONT.FIGURE, "CENTER")
-    k.petLabel = Style.Text(f, FONT.CAPTION, nil, "RIGHT")
+    k.petLabel = Style.Text(f, FONT.CAPTION, Style.BOX_LABEL, "RIGHT")
     k.petLabel:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -2, KPI_PAD)
     k.petLabel:SetText(L["Pet"])
-    k.petValue = Style.Text(f, FONT.CAPTION, C.pet, "LEFT")
+    k.petValue = Style.Text(f, FONT.CAPTION, Style.BOX_LABEL, "LEFT")
     k.petValue:SetPoint("BOTTOMLEFT", f, "BOTTOM", 2, KPI_PAD)
     NS.HudTips.Attach(f, tip)
     return k
 end
 
--- The box's pet row: its text shown while there is a pet figure (`on`), or muted with no fight yet
+-- The box's pet row: its text shown while there is a pet figure (`on`), or with no fight yet
 -- (`idle`: the live body's dash); its slot and the value over it never move (R6-CT-01), so the box is
 -- one height in every state.
 local function setPetRow(k, on, idle)
     local shown = (on or idle) and true or false
     k.petLabel:SetShown(shown)
     k.petValue:SetShown(shown)
-    Style.Paint(k.petValue, on and C.pet or C.dim)
     if k.placed then return end
     k.placed = true
     local y = KPI_PAD + KPI_CAPTION_H

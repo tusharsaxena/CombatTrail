@@ -27,8 +27,8 @@ local _, NS = ...
 -- FONT.SECTION on Style.SECTION_H, the HUD's "Damage profile" and "Spell breakdown" (a note at the
 -- heading's bottom edge, right), the cards the HUD's boxes, the tables plain rows in the text face, a
 -- diff in the meaning green or red. On the running body every best figure is the skin's blue
--- (ct.info), every Current figure the text white (ct.text), and their labels and a checkpoint's time
--- the skin's muted gold (text.headingAlt). Both tables stand on ONE column grid (a lead column LEAD_W wide,
+-- (ct.info), every Current figure the body text (text.body), and their labels and a checkpoint's time
+-- the skin's muted gray (text.muted), a one-line figure box's (skinning-§12). Both tables stand on ONE column grid (a lead column LEAD_W wide,
 -- three equal columns after it), so Against your best's and Top races' columns line up. Every
 -- position is config (the row height, the grid, the cell sizes) against the width the shell hands the
 -- body (it follows the grip; every Place takes it): nothing reads the size of a region a value was
@@ -48,8 +48,8 @@ local C = NS.HudStates.COLORS
 local Chart = NS.HudChart
 local DASH = "\226\128\148"
 -- The running body's figures (owner, 2026-11-13): the best's in the skin's blue, the player's in the
--- text white, their labels and a checkpoint's time in the skin's muted gold.
-local BEST_C, CURRENT_C, LABEL_C = C.info, C.text, Style.Tok("text.headingAlt")
+-- body text, their labels and a checkpoint's time muted (skinning-§12).
+local BEST_C, CURRENT_C, LABEL_C = C.info, Style.BOX_VALUE, Style.BOX_LABEL
 Board.BEST_C, Board.CURRENT_C, Board.LABEL_C = BEST_C, CURRENT_C, LABEL_C
 local DOT = " \194\183 "
 
@@ -432,7 +432,7 @@ end
 -- ── Best by now ─────────────────────────────────────────────────────────────────────────────────
 
 -- A labeled figure in the Best by now card: Best to beat's (NS.RaceWindowBest.Figure), the card's
--- half from `from` to `to`, its label (muted gold) then its value a fixed LABEL_W after it, every edge
+-- half from `from` to `to`, its label (muted) then its value a fixed LABEL_W after it, every edge
 -- the card's: Current may be secret, so nothing is measured off or anchored to its text.
 local function nowFigure(card, from, x, to, toX, label, color)
     return NS.RaceWindowBest.Figure(card, from, x, to, toX, label, color, FONT.HEADING)
@@ -498,7 +498,7 @@ end
 
 -- ── Checkpoints ─────────────────────────────────────────────────────────────────────────────────
 
--- A cell, top to bottom: the time (muted gold, a size above the figures), the best's figure (blue), Current (white), each line
+-- A cell, top to bottom: the time (muted, a size above the figures), the best's figure (blue), Current (white), each line
 -- anchored to the cell; then the mini pace bar on its own line, bare (no track: only the green or the
 -- red grows from the tick), hidden until the checkpoint is captured.
 local function newCell(parent)

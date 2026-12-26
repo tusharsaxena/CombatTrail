@@ -203,9 +203,6 @@ NS.SKIN_TOKENS = {
     ["ct.ahead"]   = { default = { 0.36, 0.86, 0.46, 1 }, follow = "sem.good" },
     ["ct.caution"] = { default = rgba(AMBER, 1), follow = "sem.warn" },
     ["ct.info"]    = { default = { 0.56, 0.72, 1.0, 1 }, follow = "sem.info" },
-    -- The HUD boxes' Pet figures, damage and DPS alike (owner, 2026-11-11): the skin's softer heading
-    -- hue, apart from your own figures and from the caption gray.
-    ["ct.pet.figure"] = { default = { 0.91, 0.77, 0.42, 1 }, follow = "text.headingAlt" },
     -- The caution callout (the HUD's "Not saved" chip, a fight detail's note box): an amber wash, its
     -- edge and the cream text.
     ["ct.callout.bg"]     = { default = rgba(AMBER, 0.07), follow = "list.hover", skins = wash("sem.warn", 0.07) },
@@ -242,18 +239,15 @@ NS.SKIN_TOKENS = {
     ["ct.danger.offBg"]      = { default = rgba(RED, 0.032), follow = "btn.bg", skins = wash("sem.statusBad", 0.032) },
     ["ct.danger.offBorder"]  = { default = rgba(RED, 0.25), follow = "btn.border", skins = wash("sem.statusBad", 0.25) },
     ["ct.danger.offText"]    = { default = rgba(RED, 0.4), follow = "text.disabled" },
-    -- The HUD's and the Results window's body text and its dim gray; the flat boxes' faint edge.
+    -- The HUD's and the Results window's body text and its dim gray.
     ["ct.text"]       = { default = { 0.93, 0.93, 0.95, 1 }, follow = "text.body" },
     ["ct.dim"]        = { default = { 0.62, 0.62, 0.68, 1 }, follow = "text.muted" },
-    -- The HUD's own values where they differ from the skin's: the live figures' gray over hud.text's
-    -- white, the shadow the text blocks store over Ka0s Default's none, and the chart plot's dark wash
-    -- over chart.track.
-    ["ct.figures.text"] = { default = { 0.93, 0.93, 0.95, 1 }, follow = "hud.text" },
+    -- The HUD's own values where they differ from the skin's: the shadow the text blocks store over Ka0s
+    -- Default's none, and the chart plot's dark wash over chart.track.
     ["ct.hud.shadow"]   = { default = { 0, 0, 0, 1 }, follow = "hud.shadow" },
     ["ct.chart.bg"]     = { default = { 0, 0, 0, 0.35 }, follow = "chart.track" },
     -- The Insights charts' bar blue (DPS Race's), where a row names no color of its own.
     ["ct.chart.bar"]    = { default = { 0.40, 0.66, 1.0, 1 }, follow = "chart.bar" },
-    ["ct.box.border"]   = { default = { 1, 1, 1, 0.10 }, follow = "list.boxEdge" },
     -- The Results list (and the spell rows that share it): the stripe, the hover and selection
     -- washes, and the scroll thumb. The three row washes are Ka0s Default's own as of LibKa0s v1.105.0
     -- (SkinDefs minor 28, LibKa0s#84: stripe white .08, hover gold .16, selection gold .26), so the

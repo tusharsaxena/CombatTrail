@@ -375,10 +375,10 @@ test("hud: the live DPS figures are written whole through the rate path; Damage 
     assertTrue(rates >= 2, "your DPS and the pet's: " .. table.concat(seen, ","))
 end)
 
-test("hud: the DPS box shows your pet's DPS too; your figures share a color, the pet's another", function()
+test("hud: the DPS box shows your pet's DPS too; your figures share a color, the pet's are muted", function()
     local inst, meter, Hud = secretFight()
     local NS = inst.NS
-    local C = NS.HudStates.COLORS
+    local muted = NS.Style.Tok("text.muted")
     local live = H.body(Hud, "live").w.dps
     assertTrue(live.petValue:IsShown(), "the Pet row is up live")
     assertTrue(T.isSecret(live.petValue:GetText()), "the pet's rate, the meter's secret")
@@ -390,11 +390,11 @@ test("hud: the DPS box shows your pet's DPS too; your figures share a color, the
     assertEqual(g, dg)
     assertEqual(b, db)
     local pr, pg, pb = live.petValue:GetTextColor()
-    assertEqual(pr, C.pet[1], "the pet's DPS in the softer skin hue")
-    assertEqual(pg, C.pet[2])
-    assertEqual(pb, C.pet[3])
+    assertEqual(pr, muted[1], "the pet's DPS muted, a figure box's last line (skinning-§12)")
+    assertEqual(pg, muted[2])
+    assertEqual(pb, muted[3])
     local qr, qg, qb = dmg.petValue:GetTextColor()
-    assertEqual(qr, pr, "the pet's damage in the same hue")
+    assertEqual(qr, pr, "the pet's damage in the same color")
     assertEqual(qg, pg)
     assertEqual(qb, pb)
     assertTrue(pr ~= r or pg ~= g or pb ~= b, "yours and the pet's differ")

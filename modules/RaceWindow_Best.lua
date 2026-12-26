@@ -26,7 +26,7 @@ local Style = NS.Style
 local FONT = Style.FONT
 
 -- The card's figures (owner, 2026-11-13): Damage (the score) and DPS (the race DPS) a matched pair on
--- one row, each half of the card a gold label and its value a fixed LABEL_W after it (sized for the
+-- one row, each half of the card a muted label and its value a fixed LABEL_W after it (sized for the
 -- longer label, so a value never runs under its label at any width), the date and item level line
 -- under them.
 Best.LABEL_W = 44
@@ -132,13 +132,13 @@ function Best.Place(b, parent, y)
     b.card:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, y - CAPTION_H)
 end
 
---- A labeled figure on one row of `card`: the label (the gold) at `x` from `from`, its value
+--- A labeled figure on one row of `card` (skinning-§12's one-line form): the muted label at `x` from `from`, its value
 --- LABEL_W after it to `toX` from `to`, in `color`. Every edge is the card's: the value's text is
 --- never measured and nothing is placed off it (Best by now's Current, a secret in combat, is laid
 --- out the same way, modules/RaceWindow_Board.lua).
 --- @return table label, table value
 function Best.Figure(card, from, x, to, toX, label, color, valueFont)
-    local lab = Style.Text(card, FONT.CAPTION, Style.Tok("text.headingAlt"))
+    local lab = Style.Text(card, FONT.CAPTION, Style.BOX_LABEL)
     lab:SetPoint("TOPLEFT", card, from == "LEFT" and "TOPLEFT" or "TOP", x, ROW_Y)
     lab:SetText(label)
     local fig = Style.Text(card, valueFont or FONT.TEXT, color, "LEFT")
@@ -160,9 +160,9 @@ function Best.Build(body, parent, y, font)
     card:SetHeight(NS.RaceWindowStates.BEST_CARD_H)
     b.card = card
     Best.Place(b, parent, y)
-    b.damageLabel, b.damage = Best.Figure(card, "LEFT", PAD_X, "CENTER", -4, L["Damage"], dim)
-    b.dpsLabel, b.dps = Best.Figure(card, "CENTER", 4, "RIGHT", -PAD_X, L["DPS"], dim)
-    b.line = Style.Text(card, FONT.CAPTION, dim)
+    b.damageLabel, b.damage = Best.Figure(card, "LEFT", PAD_X, "CENTER", -4, L["Damage"], Style.BOX_VALUE)
+    b.dpsLabel, b.dps = Best.Figure(card, "CENTER", 4, "RIGHT", -PAD_X, L["DPS"], Style.BOX_VALUE)
+    b.line = Style.Text(card, FONT.CAPTION, Style.BOX_LABEL)
     b.line:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", 8, 5)
     b.line:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -8, 5)
     b.empty = Style.Text(card, FONT.TEXT, dim)

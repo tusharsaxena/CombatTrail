@@ -261,13 +261,13 @@ local function rgba(c)
     return { r = r, g = g, b = b, a = a }
 end
 
--- A figure in a box: a caption over a value in the `hud.figures` face, and with `captioned` a row
--- under the value (k.caption).
+-- A figure in a box (skinning-§12): a muted label over a value in the `hud.figures` face, and with
+-- `captioned` a muted row under the value (k.caption).
 local function kpi(body, parent, label, captioned)
     local f = NS.HudStates.Card(parent)
     f:SetHeight(captioned and KPI_CAPTIONED_H or KPI_H)
     local k = { frame = f }
-    k.label = Style.Text(f, FONT.CAPTION, nil, "CENTER")
+    k.label = Style.Text(f, FONT.CAPTION, Style.BOX_LABEL, "CENTER")
     k.label:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -7)
     k.label:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -7)
     k.label:SetText(label)
@@ -276,7 +276,7 @@ local function kpi(body, parent, label, captioned)
     k.value:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 8, valueY)
     k.value:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, valueY)
     if captioned then
-        k.caption = Style.Text(f, FONT.CAPTION, nil, "CENTER")
+        k.caption = Style.Text(f, FONT.CAPTION, Style.BOX_LABEL, "CENTER")
         k.caption:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 8, KPI_PAD)
         k.caption:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, KPI_PAD)
     end

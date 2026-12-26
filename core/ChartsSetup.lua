@@ -66,7 +66,8 @@ function NS.ChartsHost()
         barFill = function(tex, c, a) Style.Bar(tex, c, a) end,
         palette = function() return NS.Skin.Token("chart.series") end,
         colors = {
-            body = C.text, value = C.text, muted = C.dim, heading = C.gold, caption = C.dim,
+            body = C.text, value = C.text, muted = C.dim, heading = C.gold,
+            caption = Style.BOX_LABEL,   -- a stat card's label (skinning-§12)
             rule = Style.Tok("section.rule"), bar = Style.Tok("ct.chart.bar"),
             track = Style.Tok("chart.track"), axis = Style.Tok("chart.axis"),
         },

@@ -438,7 +438,7 @@ local function sameColor(fs, c, what)
         ("%s: %s,%s,%s, not %s,%s,%s"):format(what, tostring(r), tostring(g), tostring(b), c[1], c[2], c[3]))
 end
 
-test("race window board: Best by now and the Checkpoints draw the best in blue, Current in white, labels in muted gold", function()
+test("race window board: Best by now and the Checkpoints draw the best in blue, Current in the body text, labels muted", function()
     if forever() then return end
     local S = fresh()
     local B, Style = S.NS.RaceWindowBoard, S.NS.Style
@@ -447,20 +447,20 @@ test("race window board: Best by now and the Checkpoints draw the best in blue, 
     F.damage(S, 26, start + 6, start + 8, 1)
     S.NS.RaceWindow.Refresh()
     assertEqual(B.BEST_C.token, "ct.info", "the skin's blue")
-    assertEqual(B.CURRENT_C.token, "ct.text", "the skin's text white")
-    assertEqual(B.LABEL_C.token, "text.headingAlt", "the skin's muted gold")
-    local blue, white, gold = Style.Tok("ct.info"), Style.Tok("ct.text"), Style.Tok("text.headingAlt")
+    assertEqual(B.CURRENT_C.token, "text.body", "a one-line box's value (skinning-§12)")
+    assertEqual(B.LABEL_C.token, "text.muted", "its label")
+    local blue, white, muted = Style.Tok("ct.info"), Style.Tok("text.body"), Style.Tok("text.muted")
     assertFalse(blue[1] == white[1] and blue[3] == white[3], "three distinct hues under the default skin")
-    assertFalse(gold[3] == white[3])
+    assertFalse(muted[3] == white[3])
     assertEqual(w.now.bestLabel:GetText(), "Best")
     assertEqual(w.now.youLabel:GetText(), "Current", "You renamed Current")
-    sameColor(w.now.bestLabel, gold, "the Best label")
-    sameColor(w.now.youLabel, gold, "the Current label")
+    sameColor(w.now.bestLabel, muted, "the Best label")
+    sameColor(w.now.youLabel, muted, "the Current label")
     sameColor(w.now.value, blue, "Best by now's best")
     sameColor(w.now.you, white, "Best by now's Current")
     assertEqual(w.cps.cap.note:GetText(), "best \194\183 current")
     for i, cell in ipairs(w.cps.cells) do
-        sameColor(cell.time, gold, "checkpoint " .. i .. "'s time")
+        sameColor(cell.time, muted, "checkpoint " .. i .. "'s time")
         sameColor(cell.value, blue, "checkpoint " .. i .. "'s best")
         sameColor(cell.you, white, "checkpoint " .. i .. "'s Current")
     end
@@ -821,16 +821,16 @@ test("race window board: the time bar draws the skin's bar texture under every s
     assertTrue(seen[1] ~= seen[2], "the two skins draw different textures")
 end)
 
-test("race window board: Best to beat labels its Damage and DPS in gold, a matched pair, the line kept", function()
+test("race window board: Best to beat labels its Damage and DPS muted, a matched pair, the line kept", function()
     if forever() then return end
     local S = sized()
     local Best = S.NS.RaceWindowBest
     local best = running(S).w.best
-    local gold = S.NS.Style.Tok("text.headingAlt")
+    local muted = S.NS.Style.Tok("text.muted")
     assertEqual(best.damageLabel:GetText(), "Damage")
     assertEqual(best.dpsLabel:GetText(), "DPS")
-    sameColor(best.damageLabel, gold, "Damage's label")
-    sameColor(best.dpsLabel, gold, "DPS's label")
+    sameColor(best.damageLabel, muted, "Damage's label")
+    sameColor(best.dpsLabel, muted, "DPS's label")
     assertEqual(best.dps.__template, best.damage.__template, "one face for both figures")
     local r1, g1, b1 = best.dps:GetTextColor()
     local r2, g2, b2 = best.damage:GetTextColor()

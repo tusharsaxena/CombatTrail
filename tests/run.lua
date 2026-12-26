@@ -192,6 +192,7 @@ local SUITES = {
     "test_hud_chart",
     "test_hud_breakdown",
     "test_hud_appearance",
+    "test_figure_boxes",
     "test_hud_page",
     "test_hud_layout",
     "test_hud_sizing",
