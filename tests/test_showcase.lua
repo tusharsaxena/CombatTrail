@@ -526,3 +526,43 @@ test("showcase: a real toast outlives the samples' cleanup", function()
     NS.BestToast.EndSample()
     assertEqual(toastKey(NS), NS.BestToast.SAMPLE, "Test toast's sample is not the preview's")
 end)
+
+-- test-sim 2026-12-26 TS-1: the Retail sample loadout is the 12.1.7 season's, Midnight's raids (The
+-- Voidspire's Vorasius, Imperator Averzian and Crown of the Cosmos; March on Quel'Danas's Belo'ren),
+-- each id checked in wago.tools' `wow` DB2 at the build below (ItemSparse, Item, JournalEncounterItem,
+-- ItemXItemEffect, ItemEffect, SpellName, SpellCooldowns, ItemScalingConfig):
+-- docs/test-sim/2026-12-26/evidence/. The item levels sit on the Heroic track (259 to 285 there).
+-- red under: the old The War Within Season 1 ids (212000 to 212454, 443124, 212265, 431932) or 721.4.
+local SEASON = {
+    build = "12.1.7.71586",
+    gear = { [1] = "249317", [5] = "249310", [7] = "249324", [13] = "249345", [16] = "249288" },
+    trinket = { item = 249345, id = 1260266, every = 180, cd = 180000, slot = 13 },
+    potion = { item = 241308, id = 1236616, every = 300, cd = 300000 },
+    ilvl = { me = 271.4, alt = 266.0 }, heroic = { 259, 285 },
+}
+
+test("showcase: every Retail sample gear, trinket and potion id is the release season's", function()
+    local trinket, potion
+    for _, row in ipairs(T.NS.MockRotations.Retail) do
+        if row.use == "gear" then trinket = row elseif row.use == "potion" then potion = row end
+    end
+    assertTrue(trinket ~= nil and potion ~= nil, "the rotation has its trinket and its potion")
+    for key, want in pairs(SEASON.trinket) do assertEqual(trinket[key], want, "trinket " .. key) end
+    for key, want in pairs(SEASON.potion) do assertEqual(potion[key], want, "potion " .. key) end
+    if forever() then return end   -- the gear and the item levels below are the running client's
+    local S = fresh()
+    local MF = S.NS.MockFights
+    local rec = MF.Dataset().fights[1]
+    local slots = 0
+    for slot, id in pairs(rec.gear) do
+        slots = slots + 1
+        assertEqual(id, SEASON.gear[slot], "gear slot " .. tostring(slot))
+    end
+    assertEqual(slots, 5, "head, chest, legs, the trinket and the bow")
+    assertEqual(rec.gear[SEASON.trinket.slot], tostring(SEASON.trinket.item), "the worn trinket is the one used")
+    for key, want in pairs(SEASON.ilvl) do
+        local got = MF.Character(key).ilvl
+        assertEqual(got, want, key .. "'s item level")
+        assertTrue(got >= SEASON.heroic[1] and got <= SEASON.heroic[2], key .. " on the Heroic track")
+    end
+end)

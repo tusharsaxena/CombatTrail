@@ -107,7 +107,7 @@ test("docs: README carries the fixed bug-report body and the first version row",
     }, "\n")
     assertTrue(contains(s, body), "the Reporting a bug section is not the fixed body")
     assertTrue(contains(s, "| Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |"))
-    assertTrue(contains(s, "| 2.1.0 | 2026-12-17 | - "), "the version history's first row")
+    assertTrue(contains(s, "| 2.2.0 | 2026-12-26 | - "), "the version history's first row")
     assertTrue(contains(s, "https://github.com/tusharsaxena/CombatTrail/issues"))
 end)
 
@@ -227,7 +227,7 @@ end)
 local FROZEN = { "^docs/superpowers/", "^docs/audits/", "^docs/reviews/", "^docs/revendor/",
                  "^docs/investigations/", "^docs/automated%-tests/[^/]+/", "^docs/perf%-analysis/[^/]+/",
                  "^docs/seed%-research/[^/]+/", "^docs/settings%-rework/[^/]+/",
-                 "^docs/test%-sim/[^/]+/" }
+                 "^docs/test%-sim/[^/]+/", "^docs/pre%-release%-checklist/[^/]+/" }
 
 --- Docs the register names that a LATER task writes: `path -> the task`. The test refuses a row
 --- here once its file exists, so the allowance cannot outlive its reason.

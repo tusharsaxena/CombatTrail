@@ -441,6 +441,32 @@ local GROUP_LABELS = {
 -- walk over the fights, each filter asked once a fight, answers all of them (it was one full filter
 -- pass per facet, seven at 500 fights).
 
+-- How many filters `record` fails, stopping at two, and the one it failed when only one did.
+local function facetFailures(record, f, ctx)
+    local failed, n = nil, 0
+    for _, key in ipairs(Fights.FILTERS) do
+        if not PASS[key](record, f[key], ctx) then
+            n = n + 1
+            failed = key
+            if n > 1 then break end
+        end
+    end
+    return n, failed
+end
+
+-- One facet's list: its one-failure fights merged back among the all-pass ones, in the order given.
+local function mergeFacet(all, extra)
+    local list, j = {}, 1
+    for i = 0, #all do
+        if i > 0 then list[#list + 1] = all[i] end
+        while extra[j] and extra[j].at == i do
+            list[#list + 1] = extra[j].record
+            j = j + 1
+        end
+    end
+    return list
+end
+
 --- The fights each filter's facet reads: { [filter key] = records passing every filter but that one,
 --- in the order given }. The same lists Fights.Filter(records, view, now, current, key) answers.
 --- @return table buckets
@@ -451,14 +477,7 @@ function Fights.Facets(records, view, now, current)
     for _, key in ipairs(Fights.FILTERS) do out[key] = {} end
     for _, record in ipairs(records or {}) do
         if type(record) == "table" and record.status == "final" then
-            local failed, n = nil, 0
-            for _, key in ipairs(Fights.FILTERS) do
-                if not PASS[key](record, f[key], ctx) then
-                    n = n + 1
-                    failed = key
-                    if n > 1 then break end
-                end
-            end
+            local n, failed = facetFailures(record, f, ctx)
             if n == 0 then
                 all[#all + 1] = record
             elseif n == 1 then
@@ -467,18 +486,7 @@ function Fights.Facets(records, view, now, current)
             end
         end
     end
-    -- Merge each facet's one-failure fights back among the all-pass ones, in the order given.
-    for _, key in ipairs(Fights.FILTERS) do
-        local extra, list, j = out[key], {}, 1
-        for i = 0, #all do
-            if i > 0 then list[#list + 1] = all[i] end
-            while extra[j] and extra[j].at == i do
-                list[#list + 1] = extra[j].record
-                j = j + 1
-            end
-        end
-        out[key] = list
-    end
+    for _, key in ipairs(Fights.FILTERS) do out[key] = mergeFacet(all, out[key]) end
     return out, all
 end
 

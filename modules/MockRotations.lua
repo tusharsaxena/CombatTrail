@@ -24,6 +24,12 @@ local _, NS = ...
 -- lane icon. Recently Bandaged (11196) on both clients, checked in each client's SpellName (wow
 -- 12.1.7.71368, wowf 1.60.1.71346).
 --
+-- The Retail trinket and potion are the 12.1.7 season's (test-sim 2026-12-26 TS-1): item 249345 and
+-- its on-use spell 1260266 (ItemEffect; SpellCooldowns 180 s), item 241308 Light's Potential, the
+-- higher crafting quality, and its spell 1236616 (the potion category's 300 s), each in the `wow` DB2
+-- at 12.1.7.71586, where every other Retail id in this table was checked again by name
+-- (docs/test-sim/2026-12-26/evidence/).
+--
 -- The spell and item IDs are the clients' own as far as they are known. On WoW Forever (1.60.1 build
 -- 70938, /ct test and /ct sim, 2026-11-14) these drew their names in game: Bestial Wrath 19574, Rapid
 -- Fire 3045, Serpent Sting 25295, Aimed Shot 20904, Arcane Shot 14287, Auto Shot 75, Claw 3009, Bite
@@ -48,8 +54,9 @@ NS.MockRotations = {
         { id = 118459, hit = 0.6, from = 5.2, every = 4.5, passive = true, pet = true },   -- Beast Cleave
         { id = 201754, hit = 0.4, from = 1.4, every = 6, passive = true, pet = true },     -- Stomp
         { id = 6603, hit = 0.3, from = 1.1, every = 2, passive = true, pet = true },       -- Auto Attack
-        { id = 443124, from = 0.5, every = 120, cd = 120000, none = true, use = "gear", item = 212454, slot = 13 },
-        { id = 431932, from = 1.0, every = 300, cd = 300000, none = true, use = "potion", item = 212265 },
+        -- Ranger-Captain's Iridescent Insignia's Silverstrike Trick Shot (180 s), Light's Potential (300 s)
+        { id = 1260266, from = 0.5, every = 180, cd = 180000, none = true, use = "gear", item = 249345, slot = 13 },
+        { id = 1236616, from = 1.0, every = 300, cd = 300000, none = true, use = "potion", item = 241308 },
         { id = 11196, from = 6.0, every = 70, onPlayer = 60 },                             -- Recently Bandaged
     },
     Forever = {

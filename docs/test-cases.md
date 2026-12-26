@@ -1579,7 +1579,7 @@ Total.
 - results sizing: a 30-frame drag rebinds no row until the release, then stores the size
 - results sizing: a drag keeps the minimum and shrinks the list without a rebind
 
-### test_results_table.lua (53)
+### test_results_table.lua (54)
 
 - results: default view: current character, last 7 days, grouped by date and character
 - results: the date range and the character filter
@@ -1634,6 +1634,7 @@ Total.
 - results: a Group by change under a Delta sort orders the rows by the new deltas
 - results: a row click between a save and its redraw never hides the saved fight
 - results: the paint key exports MarkPainted only (MarkDirty retired, no caller)
+- results: test mode over an open window swaps the list and Insights to the samples in place, and back
 
 ### test_results_detail.lua (21)
 
@@ -2144,7 +2145,7 @@ Total.
 - sim race: race-newbest plays to its result card under a folded HUD with the Race window attached, and under a folded detached Race window
 - sim race: WoW Forever has no race scenario
 
-### test_showcase.lua (19)
+### test_showcase.lua (20)
 
 - showcase: every sample record adds up: rows to the damage, player plus pet, DPS over its length
 - showcase: every WoW Forever sample spell row is one the client names; Multi-Shot is rank 1
@@ -2165,6 +2166,7 @@ Total.
 - showcase: Race mode off keeps the samples' words off
 - showcase: sim newbest toasts the fight (toast.fights) and says NEW_BEST on Retail; stop clears both
 - showcase: a real toast outlives the samples' cleanup
+- showcase: every Retail sample gear, trinket and potion id is the release season's
 
 ### test_sample_names.lua (2)
 
@@ -2472,7 +2474,7 @@ Total.
 | test_log_window.lua | 19 |
 | test_log_page.lua | 17 |
 | test_sizing.lua | 7 |
-| test_results_table.lua | 53 |
+| test_results_table.lua | 54 |
 | test_results_detail.lua | 21 |
 | test_results_log.lua | 19 |
 | test_target_level.lua | 12 |
@@ -2501,7 +2503,7 @@ Total.
 | test_sim.lua | 23 |
 | test_race_preview.lua | 10 |
 | test_sim_race.lua | 17 |
-| test_showcase.lua | 19 |
+| test_showcase.lua | 20 |
 | test_sample_names.lua | 2 |
 | test_real_name.lua | 5 |
 | test_bindings.lua | 14 |
