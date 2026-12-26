@@ -143,7 +143,7 @@ AD-86-CT):
   `{ titleBar, window }` dock, `dock = "title"`): directly under the title band, full width (the title bar can
   no longer be hidden: owner ruling D3, TB-CT, schema step 14). The host never anchors it. Everything below
   the title bar moves down by the strip's `BodyOffset()`: the HUD's content, the Race window's body
-  (whose least height grows by it), and the Results window's tabs, tab rule and body. The Race window
+  (whose least height grows by it), and the Results window's tabs and body. The Race window
   wears its own strip while it draws the sample race (`RaceWindow.ShowSample`: `/ct test race`, the
   sim's race-* scenarios), attached or not. The DPS HUD has a title bar, a background and a footer, so it is a window
   in preview-mode's sense, not a HUD display, and its strip docks under its title bar like the

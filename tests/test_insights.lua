@@ -45,6 +45,18 @@ local function fireClick(row, button)
     row:GetScript("OnMouseUp")(row, button)
 end
 
+-- The skin's dividers placed on the scrolled content itself: only the board tabs drew one there.
+local function contentLines(M, pane)
+    local n = 0
+    for target, rec in pairs(M.LibStub("LibKa0s-Skin-1.0").painted) do
+        if rec.owner == "CombatTrail" and rec.calls.Divider then
+            local _, rel = target:GetPoint(1)
+            if rel == pane.content then n = n + 1 end
+        end
+    end
+    return n
+end
+
 -- ── the tab ─────────────────────────────────────────────────────────────────────────────────────
 
 test("insights tab: built on its first show, its label lit while it shows; /ct results insights opens it", function()
@@ -252,6 +264,15 @@ test("insights: the race-only sections show under the Races filter only", functi
     pane:SetFilter("kind", "all")
     assertFalse(H.tail:IsShown())
     assertFalse(pane.dropdowns.length:IsShown(), "and hidden outside it")
+end)
+
+test("insights tab: no line is drawn under the board tabs", function()
+    local _, M, _, pane = tab()
+    local tabs = active(pane, "boardTabs")
+    assertTrue(#tabs > 1, "the board tabs show")
+    assertEqual(contentLines(M, pane), 0, "a line under the board tabs")
+    tabs[2]:GetScript("OnClick")(tabs[2])
+    assertEqual(contentLines(M, pane), 0, "a line under them with a board picked")
 end)
 
 test("insights tab: a tab per board, Overall first, the sections under it read the tab picked", function()

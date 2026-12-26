@@ -5,8 +5,8 @@
 -- each draw their footer with LibKa0s-Widgets-1.0's Footer, FOOTER.HEIGHT (24) tall, and their bodies
 -- end that far above the window's bottom edge, plus the host's own gap. The HUD's, the Results
 -- window's and the Race window's test and sim strips are docked by the library under the title bar
--- (dock = "title"), never anchored by hand: everything below the title bar (the Results window's tabs,
--- its tab rule and its body; the HUD's content; the Race window's body) moves down by the strip's
+-- (dock = "title"), never anchored by hand: everything below the title bar (the Results window's tabs
+-- and its body; the HUD's content; the Race window's body) moves down by the strip's
 -- BodyOffset while it shows. With no library there is no strip and the title says the mode word. The DPS HUD has a
 -- title bar, a background and a footer, so preview-mode counts it a window ("a race or tracker
 -- window the addon names its HUD is a window"); with its title bar hidden its strip sits on the
@@ -184,21 +184,41 @@ test("window chrome: the Results strip sits under the title bar, above the tabs,
     NS.ToggleTestMode()
     dockedUnder(ui.testStrip, band, "the Results test strip")
     assertTrue(ui.testStrip:IsShown())
-    -- Off and on again with the strip measured: the tabs, their rule and the body move down by it.
+    -- Off and on again with the strip measured: the tabs and the body move down by it.
     NS.ToggleTestMode()
     ui.testStrip:__setGeom(600, 18)
-    for _, f in ipairs({ first, ui.tabRule, ui.body }) do track(f) end
+    for _, f in ipairs({ first, ui.body }) do track(f) end
     NS.ToggleTestMode()
     if not NS.Results.IsShown() then NS.Results.Show() end
     local TAB_H = NS.Style.TAB_STRIP_H
     local tab = point(first, "TOPLEFT")
     assertTrue(tab ~= nil and tab[2] == band, "the tab on the title bar's foot")
     assertEqual(tab[5], -18, "the tab under the strip")
-    assertEqual(point(ui.tabRule, "TOPLEFT")[5], -(TAB_H + 18), "the tab rule under it")
     assertEqual(point(ui.body, "TOPLEFT")[5], -(1 + TAB_H + 18), "the body under the tabs")
     NS.ToggleTestMode()
     assertFalse(ui.testStrip:IsShown(), "the strip goes with test mode")
     assertEqual(point(first, "TOPLEFT")[5], 0, "the tabs back on the title bar's foot")
+end)
+
+-- Every skin divider the window draws, with its points: none hangs from the title bar's foot, where
+-- the tabs stand (standalone-windows: a window's tab strip draws no line under it).
+test("window chrome: the Results window draws no line under its tabs", function()
+    local NS = H.fresh().NS
+    local real, lines = NS.Skin.Divider, {}
+    NS.Skin.Divider = function(target, ...)
+        track(target)
+        lines[#lines + 1] = target
+        return real(target, ...)
+    end
+    NS.Results.Show()
+    NS.Results.ShowTab("insights")
+    NS.Skin.Divider = real
+    assertTrue(#lines > 0, "the window's other dividers are seen, so the case reads something")
+    local band = NS.Style.Band(NS.Results.__ui().frame)
+    for _, line in ipairs(lines) do
+        local at = point(line, "TOPLEFT")
+        assertFalse(at ~= nil and at[2] == band, "a line under the tabs")
+    end
 end)
 
 -- ── the Race window's strips (Retail; AD-88-CT review fix) ──────────────────────────────────────
