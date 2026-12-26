@@ -396,6 +396,20 @@ local function stepper()
     return counter
 end
 
+-- Queue `onReady` for the stepped count's landing, once.
+local function addWaiter(onReady)
+    if type(onReady) ~= "function" then return end
+    for _, fn in ipairs(waiting) do if fn == onReady then return end end
+    waiting[#waiting + 1] = onReady
+end
+
+-- The stepped count under way, or a new one started; nil when none can run.
+local function runningCount()
+    local st = stepper()
+    if st and (st:IsRunning() or st:Start()) then return st end
+    return nil
+end
+
 --- The store's size for a readout: a number when every record is counted (or few are missing, which
 --- are counted now), else nil, and a stepped count starts (or goes on); `onReady` runs once it lands.
 --- With no stepper (no LibKa0s, or no C_Timer) it counts in the caller's frame.
@@ -405,16 +419,12 @@ function Retention.StoreBytes(onReady)
     local g = NS.db and NS.db.global
     if type(g) ~= "table" then return 0 end
     local fights = g.fights or {}
-    local st = (counter and counter:IsRunning()) and counter or nil
-    if not st and misses(fights, Retention.WARM_MAX) <= Retention.WARM_MAX then
+    local running = counter and counter:IsRunning()
+    if not running and misses(fights, Retention.WARM_MAX) <= Retention.WARM_MAX then
         return Retention.EstimateBytes()
     end
-    st = st or stepper()
-    if not (st and (st:IsRunning() or st:Start())) then return Retention.EstimateBytes() end
-    if type(onReady) == "function" then
-        for _, fn in ipairs(waiting) do if fn == onReady then return nil end end
-        waiting[#waiting + 1] = onReady
-    end
+    if not runningCount() then return Retention.EstimateBytes() end
+    addWaiter(onReady)
     return nil
 end
 
