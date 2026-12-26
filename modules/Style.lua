@@ -239,6 +239,12 @@ Style.REST = Style.Tok("icon.tint")
 -- (smoke round 1's ruling 4, SR-L3; the close X keeps the library's `close.hot`).
 Style.HOT = Style.Tok("text.link")
 
+-- A figure box's strings (skinning-§12), the box itself the skin's Card with no slot remapped: the
+-- label, and any last line under the figure; the figure; and a one-line box's value beside its label.
+Style.BOX_LABEL = Style.Tok("text.muted")
+Style.BOX_FIGURE = Style.Tok("text.highlight")
+Style.BOX_VALUE = Style.Tok("text.body")
+
 -- The title bar, the tab strip and a control slot (LootHistory and BankLedger: titleBarH 30,
 -- tabStripH 26, 90px tabs on a 94px pitch; the close control's 18px slot). The bar's height is the
 -- skin's `title.height`, read once: geometry every layout in the windows is built on, and the same in

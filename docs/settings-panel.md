@@ -289,7 +289,10 @@ window's clock, Best by now and checkpoints from that same read. The footer says
 Hz"). Its tooltip names the Race window on Retail only. The Clock and figures tab holds two font blocks, the clock's
 (`hud.clock.*`) and the figures' (`hud.figures.*`). The clock's Font size row is the composed one (6 to 32),
 and the clock draws its value scaled to DPS Race's single clock (× 40/26: the default 26 draws 40 points high); its
-tooltip says so. HUD width runs from `Hud.MIN_WIDTH` (260, DPS Race's) to `Hud.MAX_WIDTH` (600), default
+tooltip says so. The figures' *Use the skin's color* draws the skin's highlight white, and the boxes' two
+companions its Card's own fill and edge (skinning-§12), each with the skin's own opacity; *HUD opacity*
+fades the boxes with the rest of the window, and the window's *Background color* does not reach them.
+HUD width runs from `Hud.MIN_WIDTH` (260, DPS Race's) to `Hud.MAX_WIDTH` (600), default
 260, the least, so a new profile starts narrow (owner feedback round 4, R4-CT-06; it was 390, feedback
 item 2, and schema step 10 keeps 390 on every profile stored before). At 260 the docked Combat Sequence's three columns still fit: Time and
 Event take 84 px and two 4 px gaps, Spell at least 70, 162 in all against the 236 the narrowest HUD

@@ -1122,7 +1122,7 @@ Total.
 - race window board: Spread grows the rows, then the gaps, each to its cap
 - race window board: a taller window keeps the stack's top, spreads its gaps and keeps the buttons at the foot
 - race window board: a taller window spreads the result card's tables down to its buttons
-- race window board: Best by now and the Checkpoints draw the best in blue, Current in white, labels in muted gold
+- race window board: Best by now and the Checkpoints draw the best in blue, Current in the body text, labels muted
 - race window board: a checkpoint reads time, best, Current, then its mini bar; Best by now's bar sits over its card
 - race window board: the mini pace bars take Current through SetValue on plain Bounds; a checkpoint's waits for its capture
 - race window board: nothing on the running body is anchored to a bar that took the reading
@@ -1133,7 +1133,7 @@ Total.
 - race window board: the Stop! and waiting bodies add the Checkpoints, all four by the buzzer, when they fit
 - race window board: the time bar is the DPS HUD's pace bar's look: no border, its track, height and tick
 - race window board: the time bar draws the skin's bar texture under every skin, in the countdown's color
-- race window board: Best to beat labels its Damage and DPS in gold, a matched pair, the line kept
+- race window board: Best to beat labels its Damage and DPS muted, a matched pair, the line kept
 - race window board: Best by now's figures never run under their labels, at any width
 - race window board: a checkpoint's time is a size above its figures, set apart over the best, the bar 90% wide
 
@@ -1354,7 +1354,7 @@ Total.
 - breakdown: hud.bars caps the rows and the wheel scrolls past them
 - breakdown: the layout's spell rows off hides them
 - hud: the live DPS figures are written whole through the rate path; Damage is not
-- hud: the DPS box shows your pet's DPS too; your figures share a color, the pet's another
+- hud: the DPS box shows your pet's DPS too; your figures share a color, the pet's are muted
 - breakdown: every other spell row is faintly tinted, on the HUD and in the fight detail (2026-11-11)
 - breakdown: the snapped rows are whole pixels, never taller than the layout's room (2026-11-11)
 - breakdown: at a UI scale that is not round, every row and its border sit on whole pixels (2026-11-11)
@@ -1370,6 +1370,16 @@ Total.
 - palette: each block's swatch is its own table, never the palette's
 - palette: the live HUD draws the palette with no setting touched
 - appearance: a backdrop's class color wins over its skin companion (box and window)
+
+### test_figure_boxes.lua (7)
+
+- figure boxes: the HUD's Damage and DPS boxes are the skin's Card, muted label, white figure, live and over
+- figure boxes: the player's own box and figure colors win, and the skin's is the Card again after
+- figure boxes: the Race window's figures and one-line cards have the look
+- figure boxes: the Race window's Stop! boxes have a muted last line under the figure
+- figure boxes: the fight detail's four boxes have the look, the Delta's figure its meaning color
+- figure boxes: the compare's three boxes have the look, the change its meaning color
+- figure boxes: the Insights charts are handed text.muted for a card's caption
 
 ### test_hud_page.lua (15)
 
@@ -2464,6 +2474,7 @@ Total.
 | test_hud_chart.lua | 9 |
 | test_hud_breakdown.lua | 18 |
 | test_hud_appearance.lua | 9 |
+| test_figure_boxes.lua | 7 |
 | test_hud_page.lua | 15 |
 | test_hud_layout.lua | 9 |
 | test_hud_sizing.lua | 17 |
@@ -2522,4 +2533,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2062** |
+| **Total** | **2071** |

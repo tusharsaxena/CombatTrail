@@ -287,11 +287,9 @@ function Compare.ChangeText(pct)
     return NS.Format.SignedPct(pct)
 end
 
---- A change's color: green up, red down, dim for none. `neutral` (the length: longer is neither
---- better nor worse) keeps the plain text color.
-function Compare.ChangeColor(pct, neutral)
+--- A change's color: green up, red down, dim for none.
+function Compare.ChangeColor(pct)
     if type(pct) ~= "number" or pct == 0 then return C.dim end
-    if neutral then return C.text end
     return pct > 0 and C.green or C.red
 end
 
@@ -434,6 +432,8 @@ end
 
 local KPI_LABELS = { dps = "DPS", damage = "Damage", length = "Length" }
 
+-- The figure boxes (skinning-§12): the skin's Card, a muted label, the figures, the change. The two
+-- sides keep their hues (Compare.SideText) and the change its sign's: the colors say whose and which way.
 local function buildKpis(f)
     ui.kpis = {}
     local box = math.floor((Compare.WIDTH - 2 * Compare.PAD - 2 * Compare.KPI_GAP) / 3)
@@ -443,14 +443,14 @@ local function buildKpis(f)
         card:SetSize(box, Compare.KPI_H)
         card:SetPoint("TOPLEFT", f, "TOPLEFT", Compare.PAD + (i - 1) * (box + Compare.KPI_GAP), y)
         local k = { frame = card, key = key }
-        k.label = Style.Text(card, FONT.CAPTION, nil, "CENTER")
+        k.label = Style.Text(card, FONT.CAPTION, Style.BOX_LABEL, "CENTER")
         k.label:SetPoint("TOPLEFT", card, "TOPLEFT", 8, -7)
         k.label:SetPoint("TOPRIGHT", card, "TOPRIGHT", -8, -7)
         k.label:SetText(L[KPI_LABELS[key]])
-        k.value = Style.Text(card, FONT.HEADING, C.text, "CENTER")
+        k.value = Style.Text(card, FONT.HEADING, Style.BOX_FIGURE, "CENTER")
         k.value:SetPoint("LEFT", card, "LEFT", 8, 0)
         k.value:SetPoint("RIGHT", card, "RIGHT", -8, 0)
-        k.change = Style.Text(card, FONT.CAPTION, C.dim, "CENTER")
+        k.change = Style.Text(card, FONT.CAPTION, Style.BOX_LABEL, "CENTER")
         k.change:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", 8, 7)
         k.change:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -8, 7)
         ui.kpis[i] = k
@@ -640,12 +640,19 @@ local function fillLegend(record, other, kind)
     ui.headBars:SetText(otherWord .. " / " .. tint(PALETTE.THIS_TEXT, L["This"]))
 end
 
+-- A box's change: its sign's color where the sign means something, else muted (no change, and the
+-- length's: longer is neither better nor worse).
+local function boxChangeColor(k)
+    if k.key == "length" or not k.pct or k.pct == 0 then return Style.BOX_LABEL end
+    return Compare.ChangeColor(k.pct)
+end
+
 local function fillKpis(record, other)
     for i, k in ipairs(Compare.Kpis(record, other)) do
         local box = ui.kpis[i]
         box.value:SetText(Compare.SideText(k.key, k.a, k.b))
         box.change:SetText(k.pct and Compare.ChangeText(k.pct) or "")
-        Style.Paint(box.change, Compare.ChangeColor(k.pct, k.key == "length"))
+        Style.Paint(box.change, boxChangeColor(k))
     end
 end
 

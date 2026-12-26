@@ -10,8 +10,9 @@ local addonName, NS = ...
 -- §17), so the DPS HUD page (plan Task 3.3) builds its rows from FontGroup, BarGroup and ColorPair
 -- over these very leaves: a font block is `font`, `fontSize`, `fontColor`, `useClassColorFont`,
 -- `fontFlags`, `fontShadow` and `fontFromSkin`, plus the two text companions skinning-§6 asks of every
--- HUD string, `fontColorFromSkin` and `fontShadowFromSkin` (on: the skin's S.HudTextColor and
--- S.HudShadow draw, a class color still first); a bar block `barTexture`, `barAlpha`, `barColor`,
+-- HUD string, `fontColorFromSkin` and `fontShadowFromSkin` (on: the skin's S.HudTextColor, or
+-- `text.highlight` for the figures in their boxes (skinning-§12), and S.HudShadow draw, a class color
+-- still first); a bar block `barTexture`, `barAlpha`, `barColor`,
 -- `useClassColorBar` and `barTextureFromSkin`; a swatch `<key>` with its `useClassColor<Key>`.
 --   hud.clock    the fight clock's font block (its flags "@skin", the skin's outline: the HUD fight
 --                clock is no race clock, the owner's U-14 of 2026-11-20)
@@ -41,6 +42,7 @@ local addonName, NS = ...
 local Appearance = {}
 NS.HudAppearance = Appearance
 
+local Style = NS.Style
 local FALLBACK_BAR = "Interface\\Buttons\\WHITE8x8"
 local FALLBACK_FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 local NONE = { r = 1, g = 1, b = 1, a = 1 }
@@ -142,12 +144,17 @@ local function mediaKey(p, leaf, token)
     return stored, stored
 end
 
--- The skin's HUD text color for the block at `p` while its `fontColorFromSkin` is on and no class
--- color comes first (skinning-§6); nil leaves the stored color (a degraded facade answers nil too).
+-- The skin's color for the block at `p` while its `fontColorFromSkin` is on and no class color comes
+-- first: the figure boxes' `text.highlight` for the figures (skinning-§12), HUD text's color for the
+-- rest (skinning-§6). nil leaves the stored color (a degraded facade answers nil too).
 local function skinText(p)
     local S = NS.Skin
     if setting(p .. "fontColorFromSkin") ~= true or setting(p .. "useClassColorFont") == true then return nil end
     if not (S and type(S.HudTextColor) == "function") then return nil end
+    if p == "hud.figures." then
+        if not S.IsEnabled() then return nil end
+        return S.Color(Style.BOX_FIGURE.token)
+    end
     return S.HudTextColor()
 end
 
@@ -327,11 +334,12 @@ local function paintBackdrop(f, p, bg, border, reskin)
     end
 end
 
---- A figure box's background and border (`hud.figures.boxBg`, `boxBorder`).
+--- A figure box's background and border (`hud.figures.boxBg`, `boxBorder`), each the skin's Card's as
+--- it is (skinning-§12) unless the swatch draws itself.
 --- @param f table  a box frame (a BackdropTemplate frame the skin's Card painted)
 function Appearance.ApplyBox(f)
     paintBackdrop(f, "hud.figures.", "boxBg", "boxBorder", function(fr)
-        if NS.Skin and NS.Skin.Card then NS.Skin.Card(fr, { tokens = NS.HudStates and NS.HudStates.BOX }) end
+        if NS.Skin and NS.Skin.Card then NS.Skin.Card(fr) end
     end)
 end
 

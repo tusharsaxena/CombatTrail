@@ -321,11 +321,13 @@ local function hoverOver(p, region, lines)
     return f
 end
 
-local function kpi(p, label, color, tip)
+-- A figure in a box (skinning-§12): the skin's Card, a muted label over its figure. The Delta box
+-- alone recolors its figure, by what it means (fillDelta).
+local function kpi(p, label, tip)
     local f = NS.HudStates.Card(p.content)
     f:SetHeight(Detail.KPI_H)
-    local k = { frame = f, label = Style.Text(f, FONT.CAPTION, nil, "CENTER"),
-                value = Style.Text(f, FONT.FIGURE, color, "CENTER") }
+    local k = { frame = f, label = Style.Text(f, FONT.CAPTION, Style.BOX_LABEL, "CENTER"),
+                value = Style.Text(f, FONT.FIGURE, Style.BOX_FIGURE, "CENTER") }
     k.label:SetPoint("TOPLEFT", f, "TOPLEFT", 6, -7)
     k.label:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -7)
     k.label:SetText(label)
@@ -374,10 +376,10 @@ local function buildHeader(p, c)
         w.meta[k] = line
         w.metaHover[k] = hoverOver(p, line, function(r) return NS.ResultsTips.Detail("meta", r) end)
     end
-    w.damage = kpi(p, L["Damage"], C.text, "damage")
-    w.dps = kpi(p, L["DPS"], C.green, "dps")
-    w.meterDps = kpi(p, L["Meter DPS"], C.dim, "meterDps")
-    w.deltaBox = kpi(p, L["Delta"], C.dim, "delta")
+    w.damage = kpi(p, L["Damage"], "damage")
+    w.dps = kpi(p, L["DPS"], "dps")
+    w.meterDps = kpi(p, L["Meter DPS"], "meterDps")
+    w.deltaBox = kpi(p, L["Delta"], "delta")
     w.bestHover = hoverOver(p, w.best, function() return { L["Personal best"], L["This fight holds your best DPS on its board."] } end)
 end
 

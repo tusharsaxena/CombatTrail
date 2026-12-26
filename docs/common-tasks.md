@@ -84,6 +84,24 @@ tests (complexity is gated at the tag, not the commit). Write the failing test f
   alert (a new best, an early end) gets it through the real triggers (`BestToast.OnFight`/`OnRace`,
   `Countdown.SampleSay`); hold it in `tests/test_showcase.lua`, with the cleanup on stop.
 
+## Add a figure box
+
+One look for every small box that shows a figure and its label (skinning-§12, the owner's ruling of
+2026-12-26), held by `tests/test_figure_boxes.lua`:
+
+- `NS.HudStates.Card(parent)` with no `tokens`: the skin's Card as it is. The label first, in
+  `FONT.CAPTION` and `Style.BOX_LABEL`; the figure under it, larger, in `Style.BOX_FIGURE`; any last line
+  in `Style.BOX_LABEL`. On one line: the label in `Style.BOX_LABEL`, the value in `Style.BOX_VALUE`. A
+  figure takes another color only when the color says something.
+- The boxes that have it: the DPS HUD's Damage and DPS; the Race window's Score, Race DPS, Damage
+  stopped and In combat, and in the one-line form its *Your best*, *Best to beat* and *Best by now*
+  cards; the fight detail's four; the compare's three. The HUD's and the Race window's also take the
+  player's `hud.figures` colors while a skin companion is off.
+- Colors kept for what they mean: the Delta's, a compared side's, a change's sign, the best's blue.
+- Not figure boxes: the chips and badges (tinted by state), a checkpoint's cell (two figures and a bar,
+  outlined by state), the target card, the callouts and the timing strip's segments. The Insights cards
+  are LibKa0s-Charts-1.0's `ctx:card` and take the look from the library, at a re-vendor.
+
 ## Regenerate the case inventory
 
 - After any change to the suites: `lua tests/run.lua --list > docs/test-cases.md` (it writes CRLF),
