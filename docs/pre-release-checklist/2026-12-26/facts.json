@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CombatTrail",
   "addon": "CombatTrail",
-  "head": "c8b9cfbdec67cc2cef127da0e77b5506048093ac",
+  "head": "9133974f52797393c00c262a5f735de8040570d4",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 48,
+  "commits_since_tag": 49,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 425,
@@ -783,6 +783,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "9133974f52",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "c8b9cfbdec",
         "subject": "Release 2.2.0",

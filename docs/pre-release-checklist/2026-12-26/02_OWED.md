@@ -4,7 +4,7 @@ No blocker is left; every blocker is pass or n/a.
 
 ## The owner, a decision
 
-- The version: 2.2.0 (minor), already written by the bump (c8b9cfb); see `03_VERSION.md`.
+- The version: 2.2.0 (minor), the owner's ruling for every addon, already written by the bump (c8b9cfb); see `03_VERSION.md`.
 - W1: 317 older blank smoke rows (themes in `01_CHECKLIST.md`).
 - W2: #14 (medium bug), enhancements #8, #1.
 - W3: screenshots predate the icon crop, the title change and the v1.138.0/v1.142.0 looks: `/dev-copilot:wow-screenshot-showcase`.
