@@ -1,0 +1,71 @@
+budget: resultsOpen open ok ms=57.637/100 bytes=7648411/7780100 api=5802/5812 rows=0/1 frames=305/312 widgets=0
+budget: resultsReopen transition ok ms=5.475/32 bytes=174879/176700 api=228/229 rows=19/20 frames=0/0 widgets=0
+budget: resultsTabInsights transition ok ms=1.022/32 bytes=6466/7500 api=58/59 rows=0/0 frames=0/0 widgets=0
+budget: resultsTabBack transition ok ms=6.407/32 bytes=176872/180100 api=241/245 rows=19/20 frames=0/0 widgets=0
+budget: insightsFilter repaint ok ms=26.911/32 bytes=1263639/1286400 api=2678/2729 rows=0/0 frames=0/0 widgets=0
+budget: resultsSort repaint ok ms=5.797/32 bytes=137546/140200 api=184/185 rows=19/20 frames=0/0 widgets=0
+budget: resultsFilter repaint ok ms=15.057/32 bytes=363764/369200 api=466/473 rows=19/20 frames=0/0 widgets=0
+budget: resultsGroup repaint ok ms=6.325/32 bytes=140075/145700 api=273/276 rows=19/20 frames=0/0 widgets=0
+budget: resultsScroll transition ok ms=4.321/32 bytes=55725/88800 api=221/305 rows=19/20 frames=0/0 widgets=0
+budget: resultsScroll1000 transition ok ms=4.369/32 bytes=50901/79900 api=199/273 rows=19/20 frames=0/0 widgets=0
+budget: resultsSort1000 repaint ok ms=8.514/32 bytes=222563/228300 api=184/185 rows=19/20 frames=0/0 widgets=0
+budget: resultsReopen1000 transition ok ms=4.748/32 bytes=175090/178300 api=228/232 rows=19/20 frames=0/0 widgets=0
+budget: resultsFilter1000 repaint ok ms=22.258/32 bytes=639531/652400 api=746/761 rows=19/20 frames=0/0 widgets=0
+budget: resultsGroup1000 repaint ok ms=5.875/32 bytes=128334/131000 api=229/234 rows=19/20 frames=0/0 widgets=0
+budget: resultsSelect1000 transition ok ms=6.789/32 bytes=382602/389200 api=502/510 rows=0/0 frames=4/8 widgets=0
+budget: resultsShowFight1000 transition ok ms=8.690/32 bytes=293754/306000 api=891/908 rows=38/39 frames=0/0 widgets=0
+budget: resultsTabInsights1000 transition ok ms=1.724/32 bytes=6466/7300 api=58/59 rows=0/0 frames=0/0 widgets=0
+budget: resultsSelect transition ok ms=7.715/32 bytes=356312/387800 api=496/507 rows=0/0 frames=0/8 widgets=0
+budget: resultsShowFight transition ok ms=9.483/32 bytes=380472/396400 api=915/933 rows=38/39 frames=0/0 widgets=0
+budget: resultsViewArrow transition ok ms=8.851/32 bytes=321117/325800 api=552/559 rows=19/20 frames=1/1 widgets=0
+budget: resultsFold transition ok ms=0.596/32 bytes=5480/6600 api=26/27 rows=0/0 frames=0/0 widgets=0
+budget: resultsUnfold transition ok ms=6.018/32 bytes=190800/222200 api=310/384 rows=19/20 frames=0/0 widgets=0
+budget: timelineOpen open ok ms=48.370/100 bytes=19752491/20007900 api=4799/4908 rows=0/0 frames=1470/1504 widgets=0
+budget: timelineReopen transition ok ms=2.413/32 bytes=98043/100200 api=9/12 rows=0/0 frames=0/0 widgets=0
+budget: compareOpen open ok ms=6.020/100 bytes=942106/1135100 api=705/1164 rows=0/0 frames=38/39 widgets=0
+budget: compareReopen transition ok ms=1.256/32 bytes=43085/44100 api=112/115 rows=0/0 frames=0/0 widgets=0
+budget: gearOpen open ok ms=4.472/100 bytes=808358/907000 api=701/1077 rows=0/0 frames=23/26 widgets=0
+budget: gearReopen transition ok ms=1.571/32 bytes=80280/81900 api=64/66 rows=0/0 frames=0/0 widgets=0
+budget: hudShow open ok ms=4.876/100 bytes=627487/718700 api=244/244 rows=0 frames=50/51 widgets=0
+budget: logWindowOpen open ok ms=4.581/100 bytes=509943/659900 api=194/236 rows=0 frames=39/40 widgets=0
+budget: logWindowRefresh repaint ok ms=0.338/32 bytes=2420/3500 api=35/36 rows=0 frames=0/0 widgets=0
+budget: raceWindowOpen open ok ms=3.636/100 bytes=534483/542100 api=339/343 rows=0 frames=39/40 widgets=0
+budget: raceWindowRefresh repaint ok ms=0.913/32 bytes=7514/8600 api=92/94 rows=0 frames=0/0 widgets=0
+budget: generalPageFirstDraw open ok ms=1.113/100 bytes=338235/343500 api=3/4 rows=0 frames=6/7 widgets=25/26
+budget: generalTabAppearance transition ok ms=1.866/32 bytes=525469/589100 api=2/3 rows=0 frames=0/0 widgets=48/49
+budget: generalTabKeybindings transition ok ms=1.636/32 bytes=269225/273300 api=12/13 rows=0 frames=0/0 widgets=20/21
+budget: lanesPageFirstDraw open ok ms=1.172/100 bytes=341831/347400 api=2/3 rows=0 frames=8/9 widgets=22/23
+budget: lanesTabIgnoredspells transition ok ms=1.669/32 bytes=212568/216900 api=2/3 rows=0 frames=0/0 widgets=18/19
+budget: lanesBannerSwitch transition ok ms=1.778/32 bytes=401561/408400 api=1/2 rows=0 frames=0/0 widgets=21/22
+budget: historyPageFirstDraw open ok ms=1.855/100 bytes=455965/463900 api=2/3 rows=0 frames=7/8 widgets=33/34
+budget: historyTabUsage transition ok ms=1.397/32 bytes=185049/353200 api=2/3 rows=0 frames=0/0 widgets=16/17
+budget: historyTabTrainingdummies transition ok ms=2.566/32 bytes=627394/638700 api=128/131 rows=0 frames=0/0 widgets=58/60
+budget: historyTabNewbesttoast transition ok ms=1.490/32 bytes=191554/192800 api=2/3 rows=0 frames=0/0 widgets=17/18
+budget: racePageFirstDraw open ok ms=1.302/100 bytes=377968/384300 api=2/3 rows=0 frames=6/7 widgets=25/26
+budget: raceTabScoringrules transition ok ms=2.068/32 bytes=548480/558200 api=2/3 rows=0 frames=0/0 widgets=38/39
+budget: historyTabHistory transition ok ms=7.783/32 bytes=155567/155700 api=503/514 rows=0 frames=0/0 widgets=12/13
+budget: storeBytesCount step ok ms=4.781/10 bytes=219514/224200 api=0/0 rows=0 steps=35 frames=0/0 widgets=0
+budget: reportDiag frame ok ms=7.149/32 bytes=352417/361400 api=779/799 rows=0 frames=17/18 widgets=0
+budget: reportDiagCold frame ok ms=3.222/32 bytes=136723/152000 api=337/347 rows=0 frames=0/0 widgets=0
+budget: reportIgnoreList frame ok ms=0.415/32 bytes=5283/199200 api=14/70 rows=0 frames=0/18 lines=4/5 widgets=0
+budget: reportDummyShow frame ok ms=0.355/32 bytes=4362/6100 api=3/4 rows=0 frames=0/0 lines=2/3 widgets=0
+budget: reportRaceIgnore frame ok ms=0.316/32 bytes=7285/10100 api=14/15 rows=0 frames=0/0 lines=7/8 widgets=0
+budget: testModeStart transition ok ms=24.706/32 bytes=941632/950100 api=2175/2219 rows=38/39 frames=0/0 widgets=0
+budget: testRaceSwitch transition ok ms=23.997/32 bytes=1462656/1463800 api=2463/2513 rows=57/59 frames=39/40 widgets=0
+budget: simStart transition ok ms=8.913/32 bytes=632225/641900 api=269/271 rows=0/20 frames=37/38 widgets=0
+budget: 55 checks, 0 over (factor 2)
+Ka0s Combat Trail — offline perf  (v2.1.0, label 'offline')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+logAuraCaptureOff            4000     0.01451       0.00         0.2
+logAuraCaptureOn             4000     0.01483       2.00         0.2
+logAuraDiffCaptureOff        4000     0.00605       0.00         0.2
+logAuraDiffCaptureOn         4000     0.00546       1.00         0.2
+logCast                      4000     0.00170       0.00         0.0
+busyFight                    4000     0.03258       0.00         0.2
+logPaint                     4000     0.12808       0.00      3944.2
+logPaintIdle                 4000     0.00311       0.00         0.0
+logPlaceIdle                 4000     0.01310       0.00         0.2
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261226-112235/perf.json
