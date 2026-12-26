@@ -324,7 +324,7 @@ are in [`smoke-tests.md`](smoke-tests.md).
 
 ## Documentation map
 
-Out of scope, named once as directories: `docs/superpowers/`, `docs/audits/`, `docs/reviews/`, `docs/investigations/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/settings-rework/<date>/` and `docs/test-sim/<date>/`.
+Out of scope, named once as directories: `docs/superpowers/`, `docs/audits/`, `docs/reviews/`, `docs/investigations/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/settings-rework/<date>/`, `docs/test-sim/<date>/` and `docs/pre-release-checklist/<date>/`.
 
 ### Required (documentation-§3, Tier 1)
 
