@@ -1745,7 +1745,7 @@ Total.
 - results: an incomplete race's Delta is shown muted, compared but never the best
 - results: the sample history's clean board drops on an ignore-list edit
 
-### test_insights_data.lua (15)
+### test_insights_data.lua (16)
 
 - insights: Filter opens wide; on Retail Include incomplete and Clean only judge the races
 - insights: Options lists each facet's values among the fights every other filter passes, with counts
@@ -1759,11 +1759,12 @@ Total.
 - insights: board tabs, the races' kind x length first in the catalog's order, then the fight boards
 - insights: new bests beat an earlier best on their board, in date order; a board's first never counts
 - insights: counts by character, dummy kind, race length and day, gap days included
+- insights: the heatmap counts fights by weekday and local hour
 - insights: Compute buckets the damage tail, the 25 s outlier in 20+
 - insights: Compute lists late casts by spell, ignored apart, a sealed one as Unknown
 - insights: on WoW Forever there is no Races filter and no race-only section
 
-### test_insights.lua (25)
+### test_insights.lua (27)
 
 - insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
 - insights tab: the dropdowns list the stored fights with their counts, led by All
@@ -1775,6 +1776,8 @@ Total.
 - insights tab: the wheel scrolls the content, clamped to it
 - insights: the Clean races card counts races only, under Races and All, never under Fights
 - insights: the race-only sections show under the Races filter only
+- insights tab: When You Fight maps the week by hour under every filter, whatever the board tab
+- insights tab: When You Fight names its days, hours and counts, a race a fight too
 - insights tab: no line is drawn under the board tabs
 - insights tab: a tab per board, Overall first, the sections under it read the tab picked
 - insights tab: a Recent New Bests row opens its fight on the Fights tab; a right-click its row menu
@@ -2495,8 +2498,8 @@ Total.
 | test_target_level.lua | 12 |
 | test_results_sections.lua | 5 |
 | test_results_races.lua | 27 |
-| test_insights_data.lua | 15 |
-| test_insights.lua | 25 |
+| test_insights_data.lua | 16 |
+| test_insights.lua | 27 |
 | test_share.lua | 17 |
 | test_timeline.lua | 16 |
 | test_timeline_marks.lua | 11 |
@@ -2537,4 +2540,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2075** |
+| **Total** | **2078** |

@@ -266,6 +266,66 @@ test("insights: the race-only sections show under the Races filter only", functi
     assertFalse(pane.dropdowns.length:IsShown(), "and hidden outside it")
 end)
 
+-- CT-169 (LibKa0s#169): the heatmap is a general section, on both clients and under every kind filter,
+-- and it reads every fight the filters pass, never the board tab's own.
+-- red under: no section, one marked `races`, or one handed the stats the board tab scopes.
+test("insights tab: When You Fight maps the week by hour under every filter, whatever the board tab", function()
+    local _, _, _, pane = tab()
+    local H = pane.headers
+    local function total()
+        local n = 0
+        for _, cell in ipairs(active(pane, "heat")) do n = n + tonumber(cell._tip[2]:match("^%d+")) end
+        return n
+    end
+    assertTrue(H.heat:IsShown())
+    assertEqual(H.heat:GetText(), "When You Fight")
+    local _, _, _, _, y = H.heat:GetPoint(1)
+    local _, _, _, _, split = H.charSplit:GetPoint(1)
+    assertTrue(y < split, "under By Character x Content")
+    assertEqual(#active(pane, "heat"), 168)
+    assertEqual(#active(pane, "heatLegend"), 9)
+    assertEqual(#active(pane, "heatLabels"), 7 + 4 + 2, "the days, four hours and the legend's two words")
+    assertEqual(total(), pane:Count(), "each fight once")
+    local n = pane:Count()
+    local tabs = active(pane, "boardTabs")
+    tabs[2]:GetScript("OnClick")(tabs[2])
+    assertEqual(total(), n, "a board tab changes no count")
+    if not forever() then
+        for _, kind in ipairs({ "fights", "races", "all" }) do
+            pane:SetFilter("kind", kind)
+            assertTrue(H.heat:IsShown(), "under " .. kind)
+            assertEqual(total(), pane:Count(), kind)
+        end
+    end
+    pane:SetFilter("character", F.charKey(_G.CT_TEST.NS, "ember"))
+    assertEqual(total(), pane:Count(), "the map follows the filters")
+    assertTrue(total() < n)
+end)
+
+test("insights tab: When You Fight names its days, hours and counts, a race a fight too", function()
+    local thu = os.time({ year = 2026, month = 11, day = 5, hour = 14, min = 30, sec = 0 })
+    local _, _, _, pane = tab()
+    local NS = T.NS
+    pane.stats = NS.InsightsData.Compute({ F.fight(NS, { t = thu }), F.race(NS, { t = thu }),
+        F.fight(NS, { t = thu - 2 * 3600 }) })
+    pane:LayoutCharts(0, 900, 8)
+    local cells = active(pane, "heat")
+    local function tip(row, hour) return table.concat(cells[(row - 1) * 24 + hour + 1]._tip, " | ") end
+    assertEqual(tip(4, 14), "Thursday 14:00 | 2 fights", "never a race")
+    assertEqual(tip(4, 12), "Thursday 12:00 | 1 fight")
+    assertEqual(tip(1, 0), "Monday 00:00 | 0 fights")
+    local words, hover = {}, {}
+    for _, f in ipairs(active(pane, "heatLabels")) do
+        local text = f.text:GetText()
+        words[#words + 1] = text
+        hover[text] = type(f._tip) == "function" and f._tip(f._at) or f._tip
+    end
+    assertEqual(table.concat(words, ","), "Fewer,More,Mon,Tue,Wed,Thu,Fri,Sat,Sun,00,06,12,18")
+    assertEqual(table.concat(hover.Thu, " | "), "Thursday | 3 fights")
+    assertEqual(table.concat(hover["12"], " | "), "12:00 | 1 fight")
+    assertEqual(table.concat(hover.Fewer, " | "), "Fights in an hour | The busiest hour has 2. An empty hour has no color.")
+end)
+
 test("insights tab: no line is drawn under the board tabs", function()
     local _, M, _, pane = tab()
     local tabs = active(pane, "boardTabs")
@@ -358,6 +418,7 @@ test("insights tab: with no fight the empty state shows, and every card and sect
     assertEqual(pane.empty:GetText(), "No fights match these filters.")
     for key, card in pairs(pane.cards) do assertFalse(card.frame:IsShown(), key) end
     for key, h in pairs(pane.headers) do assertFalse(h:IsShown(), key) end
+    assertEqual(#active(pane, "heat"), 0, "no map with no fight")
     assertEqual(pane:Count(), 0)
 end)
 

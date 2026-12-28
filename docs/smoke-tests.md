@@ -46,7 +46,7 @@ builds' checks blank. New results go on the checks.
 | (not run yet) | 2.1.0, branch `feat/2026-12-19-perf-loads-windows` (PL-R-CombatTrail, Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`: the frame-budget fixes F1 to F10, SM-CT-PL1 to SM-CT-PL11) | |
 | (not run yet) | 2.1.0, branch `feat/2026-12-21-is-redesign-lk140` (LibKa0s v1.138.0, standard v2.137.0; IR-R-CombatTrail, Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`: every game icon cropped 0.08 through the library and the lanes' Icon zoom floored at it, SM-CT-IC1 to SM-CT-IC5; the library's title bounding, LibKa0s#140, SM-CT-IC6; the settings pages' kept bodies, LibKa0s#160, SM-CT-IC7) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-26-figure-boxes` (skinning-§12, one look for every figure box: SM-CT-FB1 to SM-CT-FB5; amended SM-CT-RM52 and RM71) | |
-| (not run yet) | 2.2.0, branch `feat/2026-12-28-issue-batch` (LibKa0s v1.148.0, RV-CT: Tool window scale, SM-CT-FD13, and the default a composed row's tooltip says, SM-CT-FD14) | |
+| (not run yet) | 2.2.0, branch `feat/2026-12-28-issue-batch` (LibKa0s v1.148.0, RV-CT: Tool window scale, SM-CT-FD13, and the default a composed row's tooltip says, SM-CT-FD14; CT-169: the Insights tab's heatmap, SM-CT-R47) | |
 
 ## How to run it
 
@@ -422,6 +422,7 @@ Timeline have no lock and keep their grips. Branch `feat/2026-12-16-owner-feedba
 | SM-CT-R44 | Both | `/ct results` on a fight saved before this version (no log), read its Log section; then a fight with no casts (amended for owner feedback item 19) (partly superseded by SM-CT-SQ1) | **Partly superseded by the Combat Sequence (CSEQ-1, 2026-11-25):** the heading reads *Combat Sequence*, with *No combat sequence was saved for this fight* under it. The rest stands. The old expectation was: The Log heading stays, with *No log was saved for this fight* under it and nothing else, with no error; the fight with no casts has the footer's Timeline button grayed | |
 | SM-CT-R45 | Both | `/ct test`, open the first sample fight's detail in `/ct results`, then *Share* to Say; then the row menu's *Share* → Party (CT-13, events-frames-taint-§11) | Share is enabled on the sample fight; each pick prints the line to your own chat and nothing reaches Say or Party (no one nearby sees it) | |
 | SM-CT-R46 | Both | `/ct results`: look under the Fights and Insights tabs, on both tabs, with `/ct test` on and off; on Insights pick a few board tabs; switch skin and look again | No line runs under the Fights and Insights tabs or under the board tabs, in any skin; the picked tab's own underline is the only mark; the list and the sections sit where they did | |
+| SM-CT-R47 | Both | `/ct results insights` with a week of fights, or `/ct test`. Hover a cell, a day and an hour. Change a filter, pick a board tab, then switch the skin (CT-169, LibKa0s#169) | When You Fight shows days down and hours across, quiet hours green, the busiest red, empty hours dark. Each hover names itself and its count. The map follows the filters, stays the same when only the board tab changes, and recolors at once with the skin | |
 
 ## 6. Timeline, compare and gear view
 

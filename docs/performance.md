@@ -339,8 +339,15 @@ keeping what the Results window and its followers worked out until what it was w
   timer (`NS.TimedFn`, `NS.OpenTimer`): `/ct debug` prints a line for each, and `/ct diagnostics` lists
   each label's counts in its `timing` section.
 
+**The heatmap (CT-169, 2026-12-28).** When You Fight adds 168 cells to every Insights layout:
+`insightsFilter` goes from 2,688 to 3,126 API calls and from 1,273,759 to 1,339,404 bytes on Retail, and
+from 2,141 to 2,579 calls on WoW Forever, with no new frame. The stats pass reads the calendar once per
+quarter hour the history touches, for the day and the hour together.
+
 ### Open items
 
+- **`insightsFilter` is over its Retail byte and call ceilings** (1,286,400 and 2,729) since CT-169, by the
+  heatmap's cells. The ceilings are not moved: that waits for the owner.
 - **An Insights filter change at 1000 fights** measures 26.6 to 56.7 ms offline (16.2 to 28.8 ms at
   500), over the 16 ms transition budget at the kit's factor: the stats pass (`InsightsData.Compute`)
   and the options pass run over every fight that passes, in the click's frame. It is not a check in
