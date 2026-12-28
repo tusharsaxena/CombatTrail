@@ -149,6 +149,7 @@ NS.defaults = {
             fade        = true,
             fadeIn      = 0.2,
             fadeOut     = 0.2,
+            toolScale   = 1,       -- the scale of the library's own windows (Tool window scale)
         },
         -- The Player and Pet lanes, one block per lane (spec §4). The Pet lane docks under the Player
         -- lane by default (the mockup), with its own colors and a smaller icon.

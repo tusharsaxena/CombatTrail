@@ -330,7 +330,9 @@ local BUDGET_CEIL = {
     -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
     -- redraws for the sample view a start applies under it.
     -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.
-    simStart                  = { bytes = 641900, api = 271, frames = 38, rows = 20 },
+    -- RV-CT (LibKa0s v1.148.0): the sim's step window takes the Tool window scale as it opens (274 calls
+    -- on Retail, 271 before).
+    simStart                  = { bytes = 641900, api = 280, frames = 38, rows = 20 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font

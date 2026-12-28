@@ -1983,9 +1983,12 @@ Total.
 - grip lock: the Results window has no lock, and its grip ignores it
 - grip lock: Sizing hands isLocked to the library; a locked press starts no drag and the grip hides
 
-### test_fade.lua (20)
+### test_fade.lua (23)
 
 - fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
+- window tab: a composed row's tooltip says its default once
 - fade: the fader reads the profile's Window rows, a write at once
 - fade: the DPS HUD fades in, out, and a show during its fade-out turns it back
 - fade: the HUD's toggle during a fade-out opens it again
@@ -2296,12 +2299,13 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -2504,7 +2508,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_minimize.lua | 19 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 20 |
+| test_fade.lua | 23 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2525,7 +2529,7 @@ Total.
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_diagnostics_contract.lua | 8 |
@@ -2533,4 +2537,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2071** |
+| **Total** | **2075** |

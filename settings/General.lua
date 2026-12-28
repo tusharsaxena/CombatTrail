@@ -152,10 +152,11 @@ NS.RegisterSchemaRows(masterRows)
 -- library's own windows (core/WidgetsSetup.lua registers `general` with the fader). The library's
 -- three rows (Options FadeRows) under `general.`, in this addon's words; registered here, so the tab
 -- takes its place between Master controls and the Skin tab. The fader reads them at every show and
--- hide, so no row needs a reaction.
+-- hide, so no row needs a reaction. The fourth, Tool window scale (LibKa0s#167), sizes the library's own
+-- windows and carries the library's own reaction, which resizes the open ones.
 NS.WINDOW_GROUP = L["Window"]
 NS.RegisterSchemaRows(H.FadeRows and H.FadeRows({
-    base = "general", page = PAGE, group = NS.WINDOW_GROUP,
+    base = "general", page = PAGE, group = NS.WINDOW_GROUP, toolScale = true,
     strings = {
         TAB = NS.WINDOW_GROUP,
         FADE = L["Fade windows and displays"],
@@ -166,6 +167,8 @@ NS.RegisterSchemaRows(H.FadeRows and H.FadeRows({
         FADE_IN_TIP = L["How long a window or a lane takes to fade in, in seconds. 0 shows it at once."],
         FADE_OUT = L["Fade-out duration (s)"],
         FADE_OUT_TIP = L["How long a window or a lane takes to fade out, in seconds. 0 hides it at once."],
+        TOOL_SCALE = L["Tool window scale"],
+        TOOL_SCALE_TIP = L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."],
     },
 }) or {})
 

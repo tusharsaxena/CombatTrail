@@ -122,7 +122,7 @@ every release*: an event the player can meet has a scenario, or this list says w
   fight reached; and the *Results window* step opens a folded Results window folded. Covered by
   `tests/test_sim.lua`, `tests/test_sim_race.lua` and `tests/test_minimize.lua`, and by SM-CT-M22.
 - *Locking a window, or changing General > Window's fade.* Both are stored profile keys
-  (`general.locked`, `sequence.window.locked`; `general.fade`, `general.fadeIn`, `general.fadeOut`),
+  (`general.locked`, `sequence.window.locked`; `general.fade`, `general.fadeIn`, `general.fadeOut`, `general.toolScale`),
   and a sim never writes SavedVariables (preview-mode, *The in-game simulator*), so each stays the
   player's own act during any scenario, never a step (test-sim 2026-12-16 TS-4). Every window a step
   opens or a stop lets go fades through the fader (standalone-windows, *Fading in and out*), and a
