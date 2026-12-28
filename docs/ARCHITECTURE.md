@@ -370,7 +370,7 @@ Out of scope, named once as directories: `docs/superpowers/`, `docs/audits/`, `d
 |---|---|
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 | `tooltips.md` | Where each tooltip opens: the body and chrome elements per window, the window group, late growth, the fallback, and the tooltips left to the client and the library |
-| `validate-seeds.md` | The seed-validation contract (`/dev-copilot:validate-seeds`): the hearthstone, ignore-seed, dummy and buff lists per client, the tool and its rulings |
+| `validate-seeds.md` | The seed-validation contract (`/dev-copilot:wow-validate-seeds`): the hearthstone, ignore-seed, dummy and buff lists per client, the tool and its rulings |
 
 ## Documented deviations
 

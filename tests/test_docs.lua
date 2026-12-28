@@ -65,12 +65,12 @@ test("docs: README badge row tracks the TOC and the case inventory", function()
     local s = mustRead("README.md")
     assertTrue(contains(s, "![Interface](https://img.shields.io/badge/Midnight-12.1.7-purple)\n![Interface](https://img.shields.io/badge/Forever-1.60.1-brown)\n"),
         "one Interface badge per client, Retail first, must match ## Interface: 120107, 16001")
-    assertTrue(contains(s, "/curseforge/v/1864863)\n<br>\n![License]("),
+    assertTrue(contains(s, "/curseforge/v/1864863)\n<br>\n[![License]("),
         "the <br> line splits the badge row after the published-version badge")
     assertTrue(contains(mustRead("CombatTrail.toc"), "## Interface: 120107, 16001"))
-    assertTrue(contains(s, "![License](https://img.shields.io/badge/License-MIT-orange)"))
-    assertTrue(contains(s, "\n![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)\n"),
-        "the standard badge is a bare image, never a link")
+    assertTrue(contains(s, "[![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)"))
+    assertTrue(contains(s, "\n[![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)\n"),
+        "the standard badge links to the standard (documentation-§1)")
     local cases = mustRead("docs/test-cases.md")
     local total = cases:match("| %*%*Total%*%* | %*%*(%d+)%*%* |")
     assertTrue(total ~= nil, "docs/test-cases.md has no Total row")
@@ -79,7 +79,7 @@ test("docs: README badge row tracks the TOC and the case inventory", function()
     assertEqual(y, total, "the Tests badge's total")
     -- The supported-clients sentence closes the description, a paragraph of its own (documentation-§1,
     -- v2.130.0). red under: the sentence left opening the description, or folded into a paragraph
-    local desc = s:match("%-green%)\r?\n(.-)\r?\n## ")
+    local desc = s:match("%-green%)%]%(docs/automated%-tests/RESULTS%.md%)\r?\n(.-)\r?\n## ")
     assertTrue(desc ~= nil and desc:find("\r?\n\r?\nSupports Retail and WoW Forever%.\r?\n$") ~= nil,
         "description: " .. tostring(desc))
 end)

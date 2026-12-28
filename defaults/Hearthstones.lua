@@ -19,7 +19,7 @@ local _, NS = ...
 -- Scrolls of Recall and the other consumables and items that send a player home on the hearthstone's
 -- cooldown are kept (DPS Race's owner call, 2026-10-28).
 --
--- To refresh it for a new build: `/dev-copilot:validate-seeds CombatTrail retail`, the contract in
+-- To refresh it for a new build: `/dev-copilot:wow-validate-seeds CombatTrail retail`, the contract in
 -- docs/validate-seeds.md. Its tool, tools/seeds/seeds.py, runs the four rules on a pinned build and
 -- is the only writer of the rows; roll the pin test (tests/test_late_ignore.lua: the count, 8690,
 -- 222695 and 171253 in, 556 out) by hand. The names in the comments are enUS, for review only.

@@ -1,6 +1,6 @@
 # Seed validation — Combat Trail
 
-This is the seed-validation contract that `/dev-copilot:validate-seeds CombatTrail <flavor>` runs. The
+This is the seed-validation contract that `/dev-copilot:wow-validate-seeds CombatTrail <flavor>` runs. The
 command supplies the loop: a clean tree, one date, then status, derive, rule, apply, gate and hand-back,
 along with its standing rules. This file supplies Combat Trail's side: the tool, the files it writes, the
 precedent a ruling follows and each client's nuances. The command reads the headings below by name, so
