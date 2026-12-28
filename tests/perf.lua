@@ -265,7 +265,9 @@ local BUDGET_CEIL = {
     -- bytes and 20 -> 26 calls. Small figures keep their 1 KB headroom.
     resultsTabInsights        = { bytes = 7500, api = 59, frames = 0, rows = 0 },
     resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
-    insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
+    -- insightsFilter re-pinned at the heatmap (CT-169, LibKa0s#169): When You Fight adds 168 cells to each
+    -- layout. Retail, three runs each, deterministic: 1,273,759 -> 1,339,404 bytes, 2,688 -> 3,126 calls.
+    insightsFilter            = { bytes = 1366200, api = 3189, frames = 0, rows = 0 },
     -- testModeStart, testRaceSwitch, timelineOpen and logWindowOpen re-pinned at the icon crop
     -- (IR-R-CombatTrail, skinning-§11): every icon crop now goes through LibKa0s Core.CropIcon, which
     -- asks issecretvalue of its inset once a crop (five times for a class piece's coords). Retail
