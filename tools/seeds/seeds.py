@@ -2,7 +2,7 @@
 """tools/seeds/seeds.py — re-validate Combat Trail's seed lists against one client's wago.tools build.
 
 WHAT THIS IS
-    The contract `/dev-copilot:validate-seeds CombatTrail <flavor>` runs (docs/validate-seeds.md). It
+    The contract `/dev-copilot:wow-validate-seeds CombatTrail <flavor>` runs (docs/validate-seeds.md). It
     supersedes DPS Race's contract (DPS Race is retired and archived; its Hearthstones list and its
     dummy catalog live here now). Combat Trail ships these seed lists:
 

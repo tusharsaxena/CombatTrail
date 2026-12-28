@@ -34,7 +34,7 @@ local _, NS = ...
 -- the stats (Forever's Songflower Serenade 15366): kept, because matching an id that never shows up
 -- costs nothing and missing the one the server sends loses the buff.
 --
--- To refresh it for a new build: `/dev-copilot:validate-seeds CombatTrail <flavor>`, the contract in
+-- To refresh it for a new build: `/dev-copilot:wow-validate-seeds CombatTrail <flavor>`, the contract in
 -- docs/validate-seeds.md. Its tool is the only writer of the rows and of foodSubclass; this header is
 -- rolled by hand. The rulings are tools/seeds/<flavor>_rulings.json, and tools/seeds/test_seeds.py's
 -- gate holds each client's shipped ids to them. The names in the comments are enUS, for review only;
