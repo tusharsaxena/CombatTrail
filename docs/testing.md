@@ -87,7 +87,7 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   expand and on a show while locked, and each footer follows its grip with no inset set by hand; the
   Results window has no lock and its grip ignores it.
 - `tests/test_fade.lua` is the fade's suite (LibKa0s#98, FF-2): the Window tab's three rows, the Tool window
-  scale beside them (its row, its write and an open console resized, LibKa0s#167), the default a composed
+  scale beside them (its row, its write and an open console resized, LibKa0s#167; the windows its tooltip names, LibKa0s#179), the default a composed
   row's tooltip says once (LibKa0s#168) and the config the fader reads, then one case per routed family (the DPS HUD, the Results window, the
   detached Combat Sequence, the Race window on Retail, the compare, gear view and timeline, a cast
   lane) with the fade switched to `live` and stepped (`W.FadeStep`, `W.FadeFinish`): shown at its

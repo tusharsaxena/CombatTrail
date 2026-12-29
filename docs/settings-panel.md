@@ -92,10 +92,11 @@ every show and hide (core/WidgetsSetup.lua registers `general` with the fader), 
 | Fade-out duration (s) | `general.fadeOut` |
 | Tool window scale | `general.toolScale` |
 
-*Tool window scale* (LibKa0s#167; `FadeRows{ toolScale = true }`) runs 0.5 to 2 in 0.05 steps and starts at
+*Tool window scale* (LibKa0s#167; `FadeRows{ toolScale = TOOL_SCALE }`) runs 0.5 to 2 in 0.05 steps and starts at
 1. It scales the debug console, copy, simulator, performance and skin picker windows, separate from Master
-scale; its tooltip is the library's wording and also names the export and icon windows, which this addon has
-none of. A change resizes the open windows at once, each around its own center, through the library's own
+scale. Its tooltip is the library's, composed from the windows `settings/General.lua`'s `TOOL_SCALE` names
+(LibKa0s#179): "Scales this addon's debug console, copy, simulator, performance and skin picker windows.
+Separate from Master scale." A change resizes the open windows at once, each around its own center, through the library's own
 reaction, and the fade switch does not dim the row.
 
 A show during a fade-out turns it back from where it stands, and a toggle reads the window's logical

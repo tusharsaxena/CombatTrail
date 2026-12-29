@@ -1986,10 +1986,11 @@ Total.
 - grip lock: the Results window has no lock, and its grip ignores it
 - grip lock: Sizing hands isLocked to the library; a locked press starts no drag and the grip hides
 
-### test_fade.lua (23)
+### test_fade.lua (24)
 
 - fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - window tab: a composed row's tooltip says its default once
 - fade: the fader reads the profile's Window rows, a write at once
@@ -2511,7 +2512,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_minimize.lua | 19 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 23 |
+| test_fade.lua | 24 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2540,4 +2541,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2078** |
+| **Total** | **2079** |
