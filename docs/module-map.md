@@ -135,8 +135,8 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `modules/Results_TimelineMarks.lua` | The timeline's cast marks on the same `NS.ResultsTimeline`: By ability's icons or ticks (`results.timelineMarks`), the caster colors and every cast icon's art and edge |
 | `modules/Results_Gear.lua` | The gear view window |
 | `modules/Results_Compare.lua` | The compare window |
-| `modules/Results_InsightsData.lua` | The Insights tab's pure half: its filters, the faceted options with counts, the one stats pass (Race mode plan D2) |
-| `modules/Results_Insights.lua` | The Insights tab: its filter bar, the stat cards and the chart sections over every saved fight, races as a filter (Race mode plan D2) |
+| `modules/Results_InsightsData.lua` | The Insights tab's pure half: its filters, the faceted options with counts, the one stats pass, the weekday by hour counts among it (`stats.heat`, CT-169) (Race mode plan D2) |
+| `modules/Results_Insights.lua` | The Insights tab: its filter bar, the stat cards and the chart sections over every saved fight, the heatmap When You Fight among them (LibKa0s-Charts' `renderHeatmap`, CT-169), races as a filter (Race mode plan D2) |
 | `modules/Results.lua` | The Results window's shell, its Fights and Insights tabs, the row menu and its public toggles; its fold to the title band (`Results.SetFolded`, `results.window.folded`, MIN-CT) |
 | `modules/MockRotations.lua` | The sample rotation per client, data only |
 | `modules/MockFights.lua` | The sample history and the sample fight, each record carrying a sample Combat Sequence built by the pure, seeded `SequenceOf(plan)` from the plan's casts and made-up buffs and debuffs (R4-CT-01) |

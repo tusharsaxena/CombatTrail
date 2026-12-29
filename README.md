@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2071%2F2071_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2078%2F2078_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2505/159/combattrail-showcase-webp.webp)
 
@@ -126,8 +126,8 @@ dummies fights, and `/ct dummy add` adds your target to them on either client (`
 count). Open the Results window with `/ct results` or the HUD's chart button.
 It lists your fights with filters for character, spec, content, target, difficulty and date; each row
 shows the gap to your best (a trophy marks the best), the trinkets and consumables used and your note.
-The **Insights** tab (`/ct results insights`) sums up your progress, how consistent each spec is and
-your recent bests. On WoW Forever the talent tree with the most points stands in for the spec.
+The **Insights** tab (`/ct results insights`) sums up your progress, how consistent each spec is, the
+days and hours you fight and your recent bests. On WoW Forever the talent tree with the most points stands in for the spec.
 
 ### Fight details
 

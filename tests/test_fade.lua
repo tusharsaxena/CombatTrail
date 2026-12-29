@@ -1,5 +1,6 @@
 -- tests/test_fade.lua — the fade (LibKa0s#98; Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER,
--- item FF-2, calls C1 to C5 and C8). General > Window's three rows, the config the library's fader reads,
+-- item FF-2, calls C1 to C5 and C8). General > Window's three rows, the Tool window scale beside them
+-- (LibKa0s#167), the default a composed row's tooltip says (LibKa0s#168), the config the fader reads,
 -- and every window this addon builds and the two cast lanes routed through the fader
 -- (core/WidgetsSetup.lua NS.FadeShow, NS.FadeHide, NS.FadeShown, NS.FadeEnded, NS.FadeAlpha).
 --
@@ -117,6 +118,76 @@ test("fade: General > Window carries the library's three rows, on, 0.2 s and 0.2
     assertEqual(NS.GetSetting("general.fade"), true)
     assertEqual(NS.GetSetting("general.fadeIn"), 0.2)
     assertEqual(NS.GetSetting("general.fadeOut"), 0.2)
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row.
+-- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    local inst, NS = fresh()
+    local rows = {}
+    for _, r in ipairs(NS.SchemaForPage("general")) do
+        if r.group == "Window" then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4)
+    local row = rows[4]
+    assertEqual(row.path, "general.toolScale")
+    assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale")
+    assertEqual(row.default, 1)
+    assertEqual(row.min, 0.5)
+    assertEqual(row.max, 2)
+    assertEqual(row.step, 0.05)
+    assertTrue(row.disabledIf == nil, "the fade switch does not dim it")
+    assertEqual(NS.GetSetting("general.toolScale"), 1, "the profile default")
+    assertEqual(NS.db.profile.general.toolScale, 1, "stored in the profile")
+    assertEqual(inst.W.ToolScale("CombatTrail"), 1)
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(inst.W.ToolScale("CombatTrail"), 1.5, "the fade source answers it")
+end)
+
+-- red under: a host onChange in place of the library's (the console keeps its size until reopened).
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    local _, NS = fresh()
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    rawset(f, "SetScale", function(_, s) got[#got + 1] = s end)
+    rawset(f, "GetScale", function() return got[#got] or 1 end)
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(#got, 1, "resized while open")
+    assertTrue(near(got[1], 1.5), "the new scale")
+    NS.SetByPath("general.toolScale", 1)
+    assertEqual(#got, 2, "and back")
+    assertTrue(near(got[2], 1), "the default")
+end)
+
+-- LibKa0s#168 (v1.148.0): the default is worked out at the hover, and the library adds nothing to words
+-- that already hold "Default: ", so this addon's own must not.
+-- red under: a "Default: " typed into a composed row's words, or the row's stamp lost on the way in.
+test("window tab: a composed row's tooltip says its default once", function()
+    local inst, NS = fresh()
+    local H, tip = NS.Helpers, inst.mocks.GameTooltip
+    inst.mocks.__subcategories["General"]:__fire("OnShow")
+    local ctx = H.__panelFor("general")
+    local function hover(path)
+        local w = H.RenderField(ctx, NS.FindSchemaRow(path), H.EnsureScroll(ctx))
+        local body
+        local saved = rawget(tip, "AddLine")
+        rawset(tip, "AddLine", function(_, text) body = text end)
+        w:__fire("OnEnter")
+        rawset(tip, "AddLine", saved)
+        return body
+    end
+    for path, want in pairs({
+        ["general.scale"] = "Default: 1.", ["general.fadeIn"] = "Default: 0.2 seconds.",
+        ["general.fade"] = "Default: on.", ["general.toolScale"] = "Default: 1.",
+    }) do
+        local body = hover(path)
+        local _, n = body:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. body)
+        assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+    end
 end)
 
 -- red under: no W.RegisterFade (the library's defaults stand whatever the rows say).

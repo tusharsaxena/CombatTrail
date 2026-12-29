@@ -11,7 +11,8 @@ local _, NS = ...
 --
 -- THE SECTIONS. The general ones run on every fight: DPS Progression, the board tabs (each board the
 -- fights compare on; Spec Comparison and Consistency under a picked tab), By Character, By Character
--- x Content and Recent New Bests. Under the Races filter (Retail) the race-only ones join them: the
+-- x Content, When You Fight (a map of the week by hour, over every fight the filters pass, whatever the
+-- board tab: CT-169) and Recent New Bests. Under the Races filter (Retail) the race-only ones join them: the
 -- tabs become DPS Race's Target x Length boards, the split is by dummy kind, and Races By Character x
 -- Length, Late Casts, Races Per Day and Damage Tail After The Buzzer show. The Clean races card counts
 -- races only and shows under Races and All, never under Fights or on WoW Forever (ruling X12).
@@ -642,6 +643,41 @@ local function layoutPerDay(self, stats, y, w, pad)
     return self.ctx:renderStrip(self.ctx:Pool("perDay"), self.headers.perDay, self.strips.perDay, buckets, y, w, pad)
 end
 
+-- When You Fight: the week by hour, Monday first, on the chart's own green, yellow and red. A general
+-- section, so a race is a fight here under every filter, and it reads the tab's own stats, never the
+-- board tab's: when you fight is no board's figure. The grid's columns count from 1, the hours from 0.
+local WEEK_SHORT = { L["Mon"], L["Tue"], L["Wed"], L["Thu"], L["Fri"], L["Sat"], L["Sun"] }
+local WEEK_DAYS = { L["Monday"], L["Tuesday"], L["Wednesday"], L["Thursday"], L["Friday"], L["Saturday"], L["Sunday"] }
+local HOURS, HOUR_LABEL_EVERY = 24, 6
+
+local function hourText(hour) return ("%02d:00"):format(hour) end
+
+local function heatDay(cells, row)
+    local n = 0
+    for hour = 0, HOURS - 1 do n = n + cells[row][hour] end
+    return { WEEK_DAYS[row], fightsWord(n) }
+end
+
+local function heatHour(cells, hour)
+    local n = 0
+    for row = 1, #WEEK_DAYS do n = n + cells[row][hour] end
+    return { hourText(hour), fightsWord(n) }
+end
+
+local function layoutHeat(self, _, y, w, pad)
+    local cells, max = self.stats.heat.cells, self.stats.heat.max
+    return (self.ctx:renderHeatmap("heat", self.headers.heat, {
+        rows = WEEK_SHORT, cols = HOURS, max = max,
+        count = function(r, c) return cells[r][c - 1] end,
+        colLabel = function(c) return (c - 1) % HOUR_LABEL_EVERY == 0 and ("%02d"):format(c - 1) or nil end,
+        info = function(r, c, n) return { L["%s %s"]:format(WEEK_DAYS[r], hourText(c - 1)), fightsWord(n) } end,
+        rowTip = function(r) return heatDay(cells, r) end,
+        colTip = function(c) return heatHour(cells, c - 1) end,
+        legend = { few = L["Fewer"], many = L["More"],
+                   tip = { L["Fights in an hour"], L["The busiest hour has %d. An empty hour has no color."]:format(max) } },
+    }, y, w, pad))
+end
+
 -- Under Races: the damage tail after the buzzer in 5 s buckets, the last open-ended. No color of its
 -- own: the rows are no best, so they draw the context's bar color, ct.chart.bar (SD-SK-CT.2).
 local function layoutTail(self, stats, y, w, pad)
@@ -688,7 +724,8 @@ end
 -- In draw order; `races` marks a race-only section (shown under the Races filter only).
 local SECTIONS = {
     { fn = layoutProgression }, { fn = layoutBoards, boards = true }, { fn = layoutCharacters },
-    { fn = layoutCharSplit }, { fn = layoutCharLength, races = true }, { fn = layoutLateCasts, races = true },
+    { fn = layoutCharSplit }, { fn = layoutHeat },
+    { fn = layoutCharLength, races = true }, { fn = layoutLateCasts, races = true },
     { fn = layoutPerDay, races = true }, { fn = layoutTail, races = true }, { fn = layoutNewBests },
 }
 
@@ -700,6 +737,7 @@ local HEADERS = {
     { key = "consistency", title = "Consistency" },
     { key = "chars", title = "By Character" },
     { key = "charSplit", title = "By Character \195\151 Content" },
+    { key = "heat", title = "When You Fight" },
     { key = "charLength", title = "Races By Character \195\151 Length" },
     { key = "perDay", title = "Races Per Day" },
     { key = "tail", title = "Damage Tail After The Buzzer" },

@@ -385,6 +385,25 @@ local function midnight(t)
     return time({ year = d.year, month = d.month, day = d.day, hour = 0, min = 0, sec = 0 })
 end
 
+-- A fight's local midnight and its slot on the week, 0 to 167 (Monday 00:00 first). The calendar is
+-- read once per quarter hour the history touches: every zone's offset is a multiple of one,
+-- so a quarter never straddles an hour or a midnight, and the hour is the client's own on a day the
+-- clocks change.
+local QUARTER = 900
+
+local function placeOf(acc, t)
+    local q = math.floor(t / QUARTER)
+    local day = acc.dayAt[q]
+    if not day then
+        local d = date("*t", t)
+        acc.slotAt[q] = (d.wday + 5) % 7 * 24 + d.hour
+        d.hour, d.min, d.sec, d.isdst = 0, 0, 0, nil
+        day = time(d)
+        acc.dayAt[q] = day
+    end
+    return day, acc.slotAt[q]
+end
+
 -- The next local midnight (time() normalizes day + 1, and a daylight saving change with it).
 local function nextDay(t)
     local d = date("*t", t)
@@ -446,7 +465,8 @@ end
 -- ── the stats pass: reducers (one call per fight each) ──────────────────────────────────────────
 
 local REDUCERS = {
-    -- The headline counts: the fights, their time, the races and the clean ones, the dates and days.
+    -- The headline counts: the fights, their time, the races and the clean ones, the dates and days, and
+    -- the weekday and hour (a race is a fight, counted once; no time, no place).
     function(acc, r, facts)
         acc.n = acc.n + 1
         acc.secs = acc.secs + InsightsData.Seconds(r)
@@ -458,8 +478,9 @@ local REDUCERS = {
         if type(d) ~= "number" then return end
         if not acc.first or d < acc.first then acc.first = d end
         if not acc.last or d > acc.last then acc.last = d end
-        local day = midnight(d)
+        local day, slot = placeOf(acc, d)
         acc.days[day] = (acc.days[day] or 0) + 1
+        acc.heat[slot] = (acc.heat[slot] or 0) + 1
     end,
     -- Who fought: each character with its content kinds and its races' dummy kinds, and the specs.
     function(acc, r, facts)
@@ -720,6 +741,20 @@ local FINALIZERS = {
         out.lateBySpell = { counted = lateList(acc.lateCounted), ignored = lateList(acc.lateIgnored) }
     end,
     byDay,
+    -- When you fight: every one of the 168 cells filled, an hour with no fight 0.
+    function(acc, out)
+        local cells, max = {}, 0
+        for row = 1, 7 do
+            local hours = {}
+            for hour = 0, 23 do
+                local n = acc.heat[(row - 1) * 24 + hour] or 0
+                hours[hour] = n
+                if n > max then max = n end
+            end
+            cells[row] = hours
+        end
+        out.heat = { cells = cells, max = max }
+    end,
     -- The damage tail's buckets; the last is open-ended. None when no race had a tail.
     function(acc, out)
         local any = false
@@ -738,7 +773,8 @@ local function newAcc()
     for i = 1, #TAIL_EDGES + 1 do tail[i] = 0 end
     return {
         n = 0, secs = 0, races = 0, clean = 0, chars = {}, charList = {}, contents = {}, categories = {},
-        specs = {}, days = {}, lengths = {}, lateCounted = {}, lateIgnored = {}, tail = tail, complete = {},
+        specs = {}, days = {}, dayAt = {}, slotAt = {}, heat = {}, lengths = {},
+        lateCounted = {}, lateIgnored = {}, tail = tail, complete = {},
         set = NS.LateIgnore and NS.LateIgnore.Set() or nil,
     }
 end
@@ -771,6 +807,7 @@ end
 ---   progression ({ record, dps, key, pct } in date order), boardTabs ({ key, race, category, length,
 ---   label, n, specs, consistency }), byChar, byCharContent / byCharTarget / byCharLength ({ rows,
 ---   keys }), lateBySpell ({ counted, ignored }, each { id, unknown?, count }), byDay ({ day, n }),
+---   heat ({ cells = { [1..7] = { [0..23] = n } }, max }: the fights by weekday, 1 Monday, and local hour),
 ---   tail ({ lo, hi?, n }, empty with no tail), newBests ({ record, dps, key, prev, prevDps, gain }) }
 function InsightsData.Compute(records)
     local flagged, acc = flaggedMemo(), newAcc()

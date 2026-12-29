@@ -4,7 +4,7 @@
 -- All, Clean only, Include incomplete, and under Races the race length and the dummy kind), the
 -- faceted options with their counts, the fallback of an emptied selection, and the one stats pass:
 -- the cards, the boards (a fight's or a race's, each board-relative), the board tabs, the new bests,
--- the counts by character and day, the damage tail and the late casts. Runs under both kit profiles:
+-- the counts by character and day, the weekday by hour map, the damage tail and the late casts. Runs under both kit profiles:
 -- on WoW Forever there is no race control, and a saved race counts as a fight with its race DPS.
 
 local T = _G.CT_TEST
@@ -261,6 +261,37 @@ test("insights: counts by character, dummy kind, race length and day, gap days i
     assertEqual(flame.byLength[60], 1)
     assertEqual(table.concat(s.byCharTarget.keys, ","), "cleave,boss", "the catalog's order")
     assertEqual(table.concat(s.byCharLength.keys, ","), "60,180", "shortest first")
+end)
+
+-- CT-169 (LibKa0s#169): Monday is row 1, the hours count from 0, every one of the 168 cells filled.
+-- red under: no `heat`, a row from the client's wday (Sunday first), or an empty hour left nil.
+test("insights: the heatmap counts fights by weekday and local hour", function()
+    local NS = fresh()
+    local D = NS.InsightsData
+    local thu = os.time({ year = 2026, month = 11, day = 5, hour = 14, min = 30, sec = 0 })
+    local sun = os.time({ year = 2026, month = 11, day = 8, hour = 0, min = 10, sec = 0 })
+    local heat = D.Compute({ F.fight(NS, { t = thu }), F.fight(NS, { t = thu + 29 * 60 }), F.fight(NS, { t = sun }) }).heat
+    assertEqual(heat.cells[4][14], 2, "Thursday 14:00")
+    assertEqual(heat.cells[7][0], 1, "Sunday 00:00")
+    assertEqual(heat.cells[4][15], 0, "an empty hour reads 0")
+    assertEqual(heat.max, 2)
+    -- A race is a fight: counted once, at its own time.
+    local race = D.Compute({ F.race(NS, { t = thu }) }).heat
+    assertEqual(race.cells[4][14], 1)
+    assertEqual(race.max, 1)
+    -- A record with no time counts nowhere and raises nothing.
+    local lost = F.fight(NS)
+    lost.t = nil
+    assertEqual(D.Compute({ lost }).heat.max, 0)
+    local none, cells = D.Compute({}).heat, 0
+    assertEqual(none.max, 0)
+    for day = 1, 7 do
+        for hour = 0, 23 do
+            assertEqual(none.cells[day][hour], 0)
+            cells = cells + 1
+        end
+    end
+    assertEqual(cells, 168)
 end)
 
 test("insights: Compute buckets the damage tail, the 25 s outlier in 20+", function()

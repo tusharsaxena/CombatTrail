@@ -265,7 +265,9 @@ local BUDGET_CEIL = {
     -- bytes and 20 -> 26 calls. Small figures keep their 1 KB headroom.
     resultsTabInsights        = { bytes = 7500, api = 59, frames = 0, rows = 0 },
     resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
-    insightsFilter            = { bytes = 1286400, api = 2729, frames = 0, rows = 0 },
+    -- insightsFilter re-pinned at the heatmap (CT-169, LibKa0s#169): When You Fight adds 168 cells to each
+    -- layout. Retail, three runs each, deterministic: 1,273,759 -> 1,339,404 bytes, 2,688 -> 3,126 calls.
+    insightsFilter            = { bytes = 1366200, api = 3189, frames = 0, rows = 0 },
     -- testModeStart, testRaceSwitch, timelineOpen and logWindowOpen re-pinned at the icon crop
     -- (IR-R-CombatTrail, skinning-§11): every icon crop now goes through LibKa0s Core.CropIcon, which
     -- asks issecretvalue of its inset once a crop (five times for a class piece's coords). Retail
@@ -330,7 +332,9 @@ local BUDGET_CEIL = {
     -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
     -- redraws for the sample view a start applies under it.
     -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.
-    simStart                  = { bytes = 641900, api = 271, frames = 38, rows = 20 },
+    -- RV-CT (LibKa0s v1.148.0): the sim's step window takes the Tool window scale as it opens (274 calls
+    -- on Retail, 271 before).
+    simStart                  = { bytes = 641900, api = 280, frames = 38, rows = 20 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font

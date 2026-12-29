@@ -1745,7 +1745,7 @@ Total.
 - results: an incomplete race's Delta is shown muted, compared but never the best
 - results: the sample history's clean board drops on an ignore-list edit
 
-### test_insights_data.lua (15)
+### test_insights_data.lua (16)
 
 - insights: Filter opens wide; on Retail Include incomplete and Clean only judge the races
 - insights: Options lists each facet's values among the fights every other filter passes, with counts
@@ -1759,11 +1759,12 @@ Total.
 - insights: board tabs, the races' kind x length first in the catalog's order, then the fight boards
 - insights: new bests beat an earlier best on their board, in date order; a board's first never counts
 - insights: counts by character, dummy kind, race length and day, gap days included
+- insights: the heatmap counts fights by weekday and local hour
 - insights: Compute buckets the damage tail, the 25 s outlier in 20+
 - insights: Compute lists late casts by spell, ignored apart, a sealed one as Unknown
 - insights: on WoW Forever there is no Races filter and no race-only section
 
-### test_insights.lua (25)
+### test_insights.lua (27)
 
 - insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
 - insights tab: the dropdowns list the stored fights with their counts, led by All
@@ -1775,6 +1776,8 @@ Total.
 - insights tab: the wheel scrolls the content, clamped to it
 - insights: the Clean races card counts races only, under Races and All, never under Fights
 - insights: the race-only sections show under the Races filter only
+- insights tab: When You Fight maps the week by hour under every filter, whatever the board tab
+- insights tab: When You Fight names its days, hours and counts, a race a fight too
 - insights tab: no line is drawn under the board tabs
 - insights tab: a tab per board, Overall first, the sections under it read the tab picked
 - insights tab: a Recent New Bests row opens its fight on the Fights tab; a right-click its row menu
@@ -1983,9 +1986,12 @@ Total.
 - grip lock: the Results window has no lock, and its grip ignores it
 - grip lock: Sizing hands isLocked to the library; a locked press starts no drag and the grip hides
 
-### test_fade.lua (20)
+### test_fade.lua (23)
 
 - fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
+- window tab: a composed row's tooltip says its default once
 - fade: the fader reads the profile's Window rows, a write at once
 - fade: the DPS HUD fades in, out, and a show during its fade-out turns it back
 - fade: the HUD's toggle during a fade-out opens it again
@@ -2296,12 +2302,13 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -2491,8 +2498,8 @@ Total.
 | test_target_level.lua | 12 |
 | test_results_sections.lua | 5 |
 | test_results_races.lua | 27 |
-| test_insights_data.lua | 15 |
-| test_insights.lua | 25 |
+| test_insights_data.lua | 16 |
+| test_insights.lua | 27 |
 | test_share.lua | 17 |
 | test_timeline.lua | 16 |
 | test_timeline_marks.lua | 11 |
@@ -2504,7 +2511,7 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_minimize.lua | 19 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 20 |
+| test_fade.lua | 23 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
@@ -2525,7 +2532,7 @@ Total.
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_diagnostics_contract.lua | 8 |
@@ -2533,4 +2540,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2071** |
+| **Total** | **2078** |

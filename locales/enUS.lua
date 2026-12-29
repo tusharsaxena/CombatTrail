@@ -77,7 +77,7 @@ L["All settings reset to defaults."] = "All settings reset to defaults."
 L["Restore every General setting on this profile to its addon default: Master controls, the window fade and the skin."] =
     "Restore every General setting on this profile to its addon default: Master controls, the window fade and the skin."
 
--- Window tab (settings/General.lua; the library's fade rows, LibKa0s#98)
+-- Window tab (settings/General.lua; the library's fade rows, LibKa0s#98, and its Tool window scale, LibKa0s#167)
 L["Fade windows and displays"] = "Fade windows and displays"
 L["Fade the DPS HUD, the Race window, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."] =
     "Fade the DPS HUD, the Race window, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."
@@ -89,6 +89,9 @@ L["How long a window or a lane takes to fade in, in seconds. 0 shows it at once.
 L["Fade-out duration (s)"] = "Fade-out duration (s)"
 L["How long a window or a lane takes to fade out, in seconds. 0 hides it at once."] =
     "How long a window or a lane takes to fade out, in seconds. 0 hides it at once."
+L["Tool window scale"] = "Tool window scale"
+L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."] =
+    "Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."
 L["It fills the lanes, the HUD and the Results window with sample data."] =
     "It fills the lanes, the HUD and the Results window with sample data."
 L["It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."] =
