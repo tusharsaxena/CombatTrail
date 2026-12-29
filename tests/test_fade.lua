@@ -145,6 +145,22 @@ test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", fun
     assertEqual(inst.W.ToolScale("CombatTrail"), 1.5, "the fade source answers it")
 end)
 
+-- LK-179 (LibKa0s#179, v1.149.0): the tooltip is composed from the windows settings/General.lua names. This addon
+-- opens five of the library's seven, and its Master controls hold a Master scale row.
+-- red under: a TOOL_SCALE_TIP of this addon's own, `toolScale = true` (no window named), a window this addon
+-- cannot open named, one it opens left out, or masterScale left out.
+test("window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale", function()
+    local _, NS = fresh()
+    local tip = NS.FindSchemaRow("general.toolScale").desc
+    for word, here in pairs({ ["debug console"] = true, copy = true, simulator = true, performance = true,
+        ["skin picker"] = true, export = false, icon = false }) do
+        assertEqual(tip:find(word, 1, true) ~= nil, here, word .. ": " .. tip)
+    end
+    assertEqual(NS.FindSchemaRow("general.scale").label, "Master scale", "the row the last sentence speaks of")
+    assertEqual(tip, "Scales this addon's debug console, copy, simulator, performance and skin picker windows. "
+        .. "Separate from Master scale.")
+end)
+
 -- red under: a host onChange in place of the library's (the console keeps its size until reopened).
 test("window tab: a new Tool window scale reaches the open debug console at once", function()
     local _, NS = fresh()

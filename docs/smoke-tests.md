@@ -47,6 +47,7 @@ builds' checks blank. New results go on the checks.
 | (not run yet) | 2.1.0, branch `feat/2026-12-21-is-redesign-lk140` (LibKa0s v1.138.0, standard v2.137.0; IR-R-CombatTrail, Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`: every game icon cropped 0.08 through the library and the lanes' Icon zoom floored at it, SM-CT-IC1 to SM-CT-IC5; the library's title bounding, LibKa0s#140, SM-CT-IC6; the settings pages' kept bodies, LibKa0s#160, SM-CT-IC7) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-26-figure-boxes` (skinning-§12, one look for every figure box: SM-CT-FB1 to SM-CT-FB5; amended SM-CT-RM52 and RM71) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-28-issue-batch` (LibKa0s v1.148.0, RV-CT: Tool window scale, SM-CT-FD13, and the default a composed row's tooltip says, SM-CT-FD14; CT-169: the Insights tab's heatmap, SM-CT-R47) | |
+| (not run yet) | 2.2.0, branch `feat/2026-12-29-issue-batch-2` (LibKa0s v1.149.0, R2-CT: the windows Tool window scale's tooltip names, SM-CT-FD15) | |
 
 ## How to run it
 
@@ -357,6 +358,7 @@ Window (FF-2, Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, c
 | SM-CT-FD12 | Both | Set fade-in to 0.5 on one profile and leave the default on another; switch between them (Profiles page) and open the HUD on each | Each profile fades at its own speed, with no `/reload` | pass (owner-marked, 2026-12-16) |
 | SM-CT-FD13 | Both | General → Window: a fourth row, *Tool window scale* (LibKa0s v1.148.0). Set it to 1.5 with the debug console open (`/ct debug`); open the copy window (the console's Copy), the performance panel (`/ct perf`), the sim step window (`/ct sim`) and the skin picker (`/ct skin`); fold the console; set the row back to 1; then 2 on the smallest screen you use, drag the console, `/reload` and open it | The row runs 0.5 to 2 and starts at 1. The console grows around its own center; the others are larger, and each opens where it did before. The DPS HUD, the Results window and the lanes keep their size. Folded, the console's title bar stays put. Back at 1 every open one returns to its size. At 2 the console's title bar and close mark can still be reached, and after the `/reload` it is on screen. No Lua error | pass (owner-marked 2026-12-29) |
 | SM-CT-FD14 | Both | Hover *Master scale* (General → Master controls), *Fade windows and displays* and *Fade-in duration (s)* (General → Window) (LibKa0s v1.148.0) | Each tooltip gives its default once (`Default: 1.`, `Default: on.`, `Default: 0.2 seconds.`), and before any "Needs ..." line. No Lua error | pass (owner-marked 2026-12-29) |
+| SM-CT-FD15 | Both | General → Window: hover *Tool window scale* (LibKa0s v1.149.0, LibKa0s#179) | The tooltip reads "Scales this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale. Default: 1." It names no export and no icon window. No Lua error | |
 
 ### The locked grip (owner ruling 2026-12-16)
 

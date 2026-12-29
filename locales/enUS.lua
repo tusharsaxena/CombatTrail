@@ -90,8 +90,6 @@ L["Fade-out duration (s)"] = "Fade-out duration (s)"
 L["How long a window or a lane takes to fade out, in seconds. 0 hides it at once."] =
     "How long a window or a lane takes to fade out, in seconds. 0 hides it at once."
 L["Tool window scale"] = "Tool window scale"
-L["Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."] =
-    "Scales this addon's debug console, copy, export, simulator, performance, icon and skin picker windows. Separate from Master scale."
 L["It fills the lanes, the HUD and the Results window with sample data."] =
     "It fills the lanes, the HUD and the Results window with sample data."
 L["It covers the lanes, the DPS HUD and the Combat Sequence window; the Results window shows when you open it, and test mode shows everything."] =
