@@ -218,7 +218,7 @@ local function buildChrome(f)
     -- The title on the title band by the skin's `title.align`: the skin's Shell paints it, Style.Header
     -- places it and the controls on the band's middle.
     f.title = Style.PlainText(f, Style.FONT.TITLE, "CENTER")
-    f.title:SetText(L["Combat Trail \226\128\148 Results"])
+    f.title:SetText(L["Combat Trail \194\183 Results"])
     -- W.HeaderButtons (NS.MakeHeader; LibKa0s#86): the view toggle, Settings (the launcher's registered
     -- opener; the window sits in the HIGH tier beside the panel, so it stays up), the Close.
     local hb = NS.MakeHeader(f, { close = function() Results.Hide() end, settingsTip = L["Settings"],
@@ -679,8 +679,8 @@ function applySampleMarker()
     end
     -- No library, no strip: the title says it. Folded, the fold's marker does (NS.FoldMarker).
     local bare = mode ~= nil and not (mode == "sim" and ensureStrip(true) or ensureStrip(false))
-    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \226\128\148 Results"],
-        L["Combat Trail \226\128\148 Results \194\183 %s"], bare))
+    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \194\183 Results"],
+        L["Combat Trail \194\183 Results \194\183 %s"], bare))
     if ui.fold then ui.fold:RefreshMarker() end
 end
 

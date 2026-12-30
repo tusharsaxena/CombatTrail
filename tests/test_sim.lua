@@ -506,7 +506,7 @@ test("sim: a whole session with the HUD, the Results window and the Combat Seque
     local fold = NS.Results.__ui().fold
     assertTrue(fold:MarkerShown(), "its band marked")
     assertEqual(fold:Marker():GetText(), "SIM", "the fold's marker reads SIM")
-    assertEqual(NS.Results.__ui().frame.title:GetText(), "Combat Trail \226\128\148 Results", "the title its own words")
+    assertEqual(NS.Results.__ui().frame.title:GetText(), "Combat Trail \194\183 Results", "the title its own words")
     assertTrue(NS.Hud.IsFolded() and NS.LogWindow.IsFolded(), "the HUD and the Combat Sequence still folded")
     NS.RunSimVerb("stop")
     NS.Preview.Stop()

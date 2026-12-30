@@ -690,7 +690,7 @@ L["vs best pace"] = "vs best pace"
 
 -- The Results window (modules/Results.lua, Results_Fights.lua, Results_Table.lua, Results_Tips.lua)
 L["Right-click a fight for options"] = "Right-click a fight for options"
-L["Combat Trail \226\128\148 Results"] = "Combat Trail \226\128\148 Results"
+L["Combat Trail \194\183 Results"] = "Combat Trail \194\183 Results"
 L["Fights are kept for %d days"] = "Fights are kept for %d days"
 L["Fights are kept until you delete them"] = "Fights are kept until you delete them"
 L["Sim: a made-up fight, not your data. /ct sim ends it."] =
@@ -702,7 +702,7 @@ L["Test mode: sample fights. Nothing here is saved."] = "Test mode: sample fight
 L["TEST"] = "TEST"
 L["SIM"] = "SIM"
 -- A folded window's title carries the mode's tag (TEST or SIM) after its own words (test-sim 2026-12-14 TS-1)
-L["Combat Trail \226\128\148 Results \194\183 %s"] = "Combat Trail \226\128\148 Results \194\183 %s"
+L["Combat Trail \194\183 Results \194\183 %s"] = "Combat Trail \194\183 Results \194\183 %s"
 L["Usage: /ct results, or /ct results show, hide, toggle or insights"] =
     "Usage: /ct results, or /ct results show, hide, toggle or insights"
 L["Edit Note"] = "Edit Note"
@@ -870,7 +870,7 @@ L["this fight"] = "this fight"
 L["Item %d"] = "Item %d"
 L["Spell %d"] = "Spell %d"
 L["Gear and Talents"] = "Gear and Talents"
-L["Gear view"] = "Gear view"
+L["Combat Trail \194\183 Gear view"] = "Combat Trail \194\183 Gear view"
 L["Gear not recorded"] = "Gear not recorded"
 L["View gear"] = "View gear"
 L["View Talents"] = "View Talents"
@@ -956,6 +956,7 @@ L["Shift+mouse wheel: scroll left and right (zoomed in)"] =
     "Shift+mouse wheel: scroll left and right (zoomed in)"
 L["Ctrl+mouse wheel: zoom in and out"] = "Ctrl+mouse wheel: zoom in and out"
 L["Ability timeline"] = "Ability timeline"
+L["Combat Trail \194\183 Ability timeline"] = "Combat Trail \194\183 Ability timeline"
 L["Pet abilities"] = "Pet abilities"
 L["Right: casts in each lane"] = "Right: casts in each lane"
 L["Scroll right, toward the end (or Shift+mouse wheel down)"] =
@@ -990,6 +991,7 @@ L["Runner-up"] = "Runner-up"
 L["This fight beside the best on its board, the runner-up when it is the best, or the fight you picked with Compare With This Fight."] =
     "This fight beside the best on its board, the runner-up when it is the best, or the fight you picked with Compare With This Fight."
 L["Compare"] = "Compare"
+L["Combat Trail \194\183 Compare"] = "Combat Trail \194\183 Compare"
 L["Clear pick"] = "Clear pick"
 L["Compare with the best on this fight's board again."] = "Compare with the best on this fight's board again."
 L["Spell"] = "Spell"

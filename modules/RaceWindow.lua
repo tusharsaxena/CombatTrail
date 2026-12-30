@@ -294,7 +294,7 @@ local function canDrag() return not locked and not attached() end
 local function buildHeader(f)
     local Style = NS.Style
     f.title = f:CreateFontString(nil, "OVERLAY", Style.FONT.TITLE)
-    f.title:SetText(L["Race"])
+    f.title:SetText(L["Combat Trail \194\183 Race"])
     -- W.HeaderButtons (NS.MakeHeader; LibKa0s#86): Lock, Attach, then Settings, which opens the Race
     -- mode page (the window's own opener), and the Close in the corner.
     local hb = NS.MakeHeader(f, {
@@ -451,7 +451,7 @@ local function applyWindow()
     local f = ui.frame
     local foot = A.On("hud.window.footer")
     if ui.minimize then ui.minimize:SetShown(ui.withMin == true) end
-    NS.Preview.WriteTitle(f.title, L["Race"], L["Race \194\183 %s"], ui.tagDue, A.On("hud.window.title"))
+    NS.Preview.WriteTitle(f.title, L["Combat Trail \194\183 Race"], L["Combat Trail \194\183 Race \194\183 %s"], ui.tagDue, A.On("hud.window.title"))
     ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())

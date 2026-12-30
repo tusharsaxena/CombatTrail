@@ -1828,7 +1828,7 @@ Total.
 - share: a lost race prints that it could not be read, and has no score line
 - share: on WoW Forever a saved race still shares, and no race line is printed
 
-### test_timeline.lua (16)
+### test_timeline.lua (17)
 
 - timeline: rows order long CDs first
 - timeline: decodes packed casts
@@ -1846,6 +1846,7 @@ Total.
 - timeline: a stand-down refuses the open
 - timeline: no authored file gives SetFrameLevel a bare number
 - timeline: a re-open of the same pair builds and lays out nothing; the pet toggle rebuilds
+- window titles: every view's window reads the addon's name, a middle dot and the view
 
 ### test_timeline_marks.lua (11)
 
@@ -2517,7 +2518,7 @@ Total.
 | test_insights_data.lua | 16 |
 | test_insights.lua | 27 |
 | test_share.lua | 17 |
-| test_timeline.lua | 16 |
+| test_timeline.lua | 17 |
 | test_timeline_marks.lua | 11 |
 | test_compare.lua | 13 |
 | test_gear.lua | 6 |
@@ -2556,4 +2557,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2094** |
+| **Total** | **2095** |

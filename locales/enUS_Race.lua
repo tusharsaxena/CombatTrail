@@ -72,6 +72,7 @@ L["Race mode: /ct race arm [length], cancel, show, hide, toggle or ignore"] =
 
 -- The Race mode page (settings/Race.lua)
 L["Race"] = "Race"
+L["Combat Trail \194\183 Race"] = "Combat Trail \194\183 Race"
 L["End of the race"] = "End of the race"
 L["Late-cast ignore list"] = "Late-cast ignore list"
 L["Race window"] = "Race window"
@@ -445,4 +446,4 @@ L["Move the lanes, the DPS HUD, the Race window, the Results window and the new-
 -- word with no Widgets library)
 L["Test mode: a sample race. Nothing here is saved."] = "Test mode: a sample race. Nothing here is saved."
 L["Sim: a made-up race, not your data. /ct sim ends it."] = "Sim: a made-up race, not your data. /ct sim ends it."
-L["Race \194\183 %s"] = "Race \194\183 %s"
+L["Combat Trail Race \194\183 %s"] = "Combat Trail Race \194\183 %s"

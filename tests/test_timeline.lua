@@ -476,3 +476,33 @@ test("timeline: a re-open of the same pair builds and lays out nothing; the pet 
     assertEqual(builds, 3, "a moved change sequence rebuilds")
     D.Build = real
 end)
+
+-- ── the window titles (CT-20) ───────────────────────────────────────────────────────────────────
+-- Every window that shows one view reads `<Name> · <View>`, the plain name without the brand
+-- (standalone-windows, *Title text*). The HUD's bare name and the Combat Sequence's are held in
+-- tests/test_minimize.lua and tests/test_log_window.lua, the library windows' in tests/test_load.lua.
+-- red under: any of the five back to its old words ("Race", "Compare", "Gear view", "Ability timeline")
+test("window titles: every view's window reads the addon's name, a middle dot and the view", function()
+    local NS = fresh()
+    save(NS, rec(NS, { id = "this", casts = THIS }), rec(NS, { id = "best", casts = OTHER, dps = 9000 }))
+    NS.Results.ShowFight("this")
+    local pane = NS.Results.__ui().detail
+    assertTrue(NS.ResultsTimeline.Open(pane), "the timeline opened")
+    NS.ResultsCompare.Open(pane)
+    NS.ResultsGear.Open(pane)
+    local titles = {
+        { NS.Results, "Combat Trail \194\183 Results" },
+        { NS.ResultsTimeline, "Combat Trail \194\183 Ability timeline" },
+        { NS.ResultsCompare, "Combat Trail \194\183 Compare" },
+        { NS.ResultsGear, "Combat Trail \194\183 Gear view" },
+    }
+    if not NS.Compat.IsForever() then
+        NS.RaceWindow.Show()
+        titles[#titles + 1] = { NS.RaceWindow, "Combat Trail \194\183 Race" }
+    end
+    for _, t in ipairs(titles) do
+        local ui = t[1].__ui()
+        assertTrue(ui ~= nil, "not built: " .. t[2])
+        assertEqual(ui.frame.title:GetText(), t[2])
+    end
+end)

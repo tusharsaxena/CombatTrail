@@ -350,9 +350,9 @@ end
 
 local OWN = {
     hud = "Combat Trail",
-    results = "Combat Trail \226\128\148 Results",
+    results = "Combat Trail \194\183 Results",
     sequence = "Combat Trail \194\183 Combat Sequence",
-    race = "Race",
+    race = "Combat Trail \194\183 Race",
 }
 
 local function assertTagged(NS, tag, what)
