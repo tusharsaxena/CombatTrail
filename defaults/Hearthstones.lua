@@ -23,8 +23,8 @@ local _, NS = ...
 -- docs/validate-seeds.md. Its tool, tools/seeds/seeds.py, runs the four rules on a pinned build and
 -- is the only writer of the rows; roll the pin test (tests/test_late_ignore.lua: the count, 8690,
 -- 222695 and 171253 in, 556 out) by hand. The names in the comments are enUS, for review only.
--- Re-validated 2026-11-25 against Retail 12.1.5.70961 (docs/seed-research/2026-11-25-retail/): the
--- rules derive the same 58 ids; 1310840 is not named on live and is kept (the 12.1.7 PTR names it).
+-- Re-validated 2026-12-30 against Retail 12.1.7.71586 (docs/seed-research/2026-12-30-retail/): the
+-- rules derive all 59 ids, 1310840 among them now that the live build names it.
 
 NS.HEARTHSTONE_SPELLS = {
     8690,     -- Hearthstone
