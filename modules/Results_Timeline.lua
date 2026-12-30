@@ -85,12 +85,11 @@ Timeline.CAST_ICON = 14
 Timeline.CLIP_PAD = 8       -- the strips' clip reaches past the lanes at each end: an icon at 0:00 shows whole
 Timeline.BOTTOM = 6         -- the pinned axis's (or the scrollbar's) gap to the window's bottom
 -- The Casts heading line's controls: each a 16 px box, an icon 11 px, 2 px apart and SCROLL_SEP
--- between the zoom controls and the arrows and between the arrows and the `?`. `-` and `+` are BAR
--- strokes (a font's minus is short and thin at any size), the `?` a 13 px glyph and the level 14 px.
+-- between the zoom controls and the arrows and between the arrows and the help mark, every mark the
+-- shared catalog's. The zoom level is 14 px; HELP_SIZE is the typed `?` drawn with no library.
 Timeline.CONTROL = 16
 Timeline.CONTROL_ICON = 11
 Timeline.CONTROL_FONT = "GameFontHighlightLarge"
-Timeline.BAR = { 9, 2 }
 Timeline.HELP_SIZE = 13
 Timeline.LEVEL_SIZE = 14
 Timeline.SCROLL_SEP = 8
@@ -107,7 +106,6 @@ Timeline.OTHER = { PALETTE.BEST_TEXT[1], PALETTE.BEST_TEXT[2], PALETTE.BEST_TEXT
 -- blue, each translucent over the window's fill. Read at paint time (paint, as layout draws them).
 Timeline.CORRIDOR = { this = { 0.30, 0.24, 0.02, 0.45 }, other = { 0.06, 0.16, 0.32, 0.45 } }
 local DISC = "Interface\\CharacterFrame\\TempPortraitAlphaMask"   -- a white disc, tinted (the legend's swatches)
-local WHITE = "Interface\\Buttons\\WHITE8x8"                      -- the `-` and `+` strokes
 local TRACK = Style.Tok("ct.chart.bg")
 local GRID = Style.Tok("ct.chart.grid")
 local HEADER_H = Style.TITLE_BAR_H
@@ -214,7 +212,7 @@ local function clipLayer(parent)
     return clip, layer
 end
 
--- The `?` control's hover: the mouse controls on bullets, placed as the other controls' tooltips are
+-- The help control's hover: the mouse controls on bullets, placed as the other controls' tooltips are
 -- (a control on the Casts heading line is a body element: beside the window, Style.PlaceBody,
 -- LibKa0s#92).
 local function helpTip(self)
@@ -228,28 +226,10 @@ local function helpTip(self)
     Style.PlaceBody(tip, self)
 end
 
--- The skin's body face at `size` px on `fs` (its color kept): the `?` and the level.
+-- The skin's body face at `size` px on `fs` (its color kept): the typed `?` and the level.
 local function sizeFont(fs, size)
     fs:SetFont(STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", size, "")
     NS.Skin.Font(fs)
-end
-
--- `-` or `+` drawn as strokes: the control's icon a BAR across, and for `+` a stroke down through it,
--- which the strip tints with the icon (Style.PaintStrip); the glyph stays the hidden text.
-local function strokes(b, plus)
-    local w, h = Timeline.BAR[1], Timeline.BAR[2]
-    b.icon:SetTexture(WHITE)
-    b.icon:SetSize(w, h)
-    b.icon:Show()
-    b.glyph:Hide()
-    if plus then
-        b.stroke = b:CreateTexture(nil, "OVERLAY")
-        b.stroke:SetTexture(WHITE)
-        b.stroke:SetPoint("CENTER", b, "CENTER", 0, 0)
-        b.stroke:SetSize(h, w)
-    end
-    Style.PaintStrip(ui.zoomStrip)
-    return b
 end
 
 -- One control on the Casts heading line, over the strips' clip. The line is a section heading in the
@@ -268,13 +248,13 @@ local function control(name, glyph, tip, onClick, onEnter)
     return b
 end
 
--- The controls at the right end of the Casts heading line, right to left: the `?` (on the lanes'
+-- The controls at the right end of the Casts heading line, right to left: help (on the lanes'
 -- right edge, placeControls), scroll right and scroll left, then reset, zoom in, zoom out; the zoom
--- level left of them (read left to right: "1x - + reset < > ?").
+-- level left of them (read left to right: the level, zoom out, zoom in, reset, left, right, help).
 local function buildZoom()
     ui.zoomStrip = Style.NewStrip(Style.GOLD)
     -- Always live; a click does nothing (its tooltip is the point).
-    ui.help = control(nil, "?", nil, function() end, helpTip)
+    ui.help = control("help", "?", nil, function() end, helpTip)
     sizeFont(ui.help.glyph, Timeline.HELP_SIZE)
     ui.scrollRight = control("chevron-right", ">", L["Scroll right, toward the end (or Shift+mouse wheel down)"],
         function() Timeline.Pan(-1) end)
@@ -284,16 +264,16 @@ local function buildZoom()
     ui.scrollLeft:SetPoint("RIGHT", ui.scrollRight, "LEFT", -2, 0)
     ui.zoomReset = control("reset", "R", L["Reset zoom"], function() Timeline.ResetZoom() end)
     ui.zoomReset:SetPoint("RIGHT", ui.scrollLeft, "LEFT", -Timeline.SCROLL_SEP, 0)
-    ui.zoomIn = strokes(control(nil, "+", L["Zoom in (or Ctrl+mouse wheel up)"], function() Timeline.ZoomBy(1) end), true)
+    ui.zoomIn = control("zoom-in", "+", L["Zoom in (or Ctrl+mouse wheel up)"], function() Timeline.ZoomBy(1) end)
     ui.zoomIn:SetPoint("RIGHT", ui.zoomReset, "LEFT", -2, 0)
-    ui.zoomOut = strokes(control(nil, "-", L["Zoom out (or Ctrl+mouse wheel down)"], function() Timeline.ZoomBy(-1) end))
+    ui.zoomOut = control("zoom-out", "-", L["Zoom out (or Ctrl+mouse wheel down)"], function() Timeline.ZoomBy(-1) end)
     ui.zoomOut:SetPoint("RIGHT", ui.zoomIn, "LEFT", -2, 0)
     ui.zoomText = Style.PlainText(ui.content, FONT.CAPTION, "RIGHT")
     sizeFont(ui.zoomText, Timeline.LEVEL_SIZE)
     ui.zoomText:SetPoint("RIGHT", ui.zoomOut, "LEFT", -6, 0)
 end
 
--- The controls' right end (the `?`) on the lanes' right edge at this geometry, so the row follows a resize.
+-- The controls' right end (help) on the lanes' right edge at this geometry, so the row follows a resize.
 local function placeControls(g)
     ui.help:ClearAllPoints()
     ui.help:SetPoint("TOPRIGHT", ui.content, "TOPLEFT", g.laneX + g.laneW, 0)
