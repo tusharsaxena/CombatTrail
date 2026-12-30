@@ -120,6 +120,19 @@ test("fade: General > Window carries the library's three rows, on, 0.2 s and 0.2
     assertEqual(NS.GetSetting("general.fadeOut"), 0.2)
 end)
 
+-- CT-21 (options-ui-§24, *The words are the library's*): `strings` only translates the library's words, so
+-- the drawn labels and tooltips are its own.
+-- red under: a FADE_TIP, FADE_IN_TIP or FADE_OUT_TIP of this addon's own in settings/General.lua's `strings`
+test("window tab: the fade rows' labels and tooltips are the library's own words", function()
+    local inst, NS = fresh()
+    local W = inst.mocks.LibStub("LibKa0s-Options-1.0").WINDOW_STRINGS
+    for path, key in pairs({ fade = "FADE", fadeIn = "FADE_IN", fadeOut = "FADE_OUT" }) do
+        local row = NS.FindSchemaRow("general." .. path)
+        assertEqual(row.label, W[key], path .. ": the label")
+        assertEqual(row.desc, W[key .. "_TIP"], path .. ": the tooltip")
+    end
+end)
+
 -- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row.
 -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key.
 test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()

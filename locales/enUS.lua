@@ -79,16 +79,8 @@ L["Restore every General setting on this profile to its addon default: Master co
 
 -- Window tab (settings/General.lua; the library's fade rows, LibKa0s#98, and its Tool window scale, LibKa0s#167)
 L["Fade windows and displays"] = "Fade windows and displays"
-L["Fade the DPS HUD, the Race window, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."] =
-    "Fade the DPS HUD, the Race window, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."
-L["Fade the DPS HUD, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."] =
-    "Fade the DPS HUD, the Results window, the Combat Sequence window and the cast lanes in when they open and out when they close, instead of showing and hiding them at once."
 L["Fade-in duration (s)"] = "Fade-in duration (s)"
-L["How long a window or a lane takes to fade in, in seconds. 0 shows it at once."] =
-    "How long a window or a lane takes to fade in, in seconds. 0 shows it at once."
 L["Fade-out duration (s)"] = "Fade-out duration (s)"
-L["How long a window or a lane takes to fade out, in seconds. 0 hides it at once."] =
-    "How long a window or a lane takes to fade out, in seconds. 0 hides it at once."
 L["Tool window scale"] = "Tool window scale"
 L["It fills the lanes, the HUD and the Results window with sample data."] =
     "It fills the lanes, the HUD and the Results window with sample data."

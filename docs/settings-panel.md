@@ -77,8 +77,8 @@ locks them."
 
 ### Window
 
-The fade (LibKa0s#98; LibKa0s-Options-1.0's `FadeRows` in this addon's words, under `general.`). Every
-window this addon builds (the DPS HUD, the Race window on Retail, the Results window and its compare,
+The fade (LibKa0s#98; LibKa0s-Options-1.0's `FadeRows`, its labels and tooltips the library's own words,
+under `general.`). Every window this addon builds (the DPS HUD, the Race window on Retail, the Results window and its compare,
 gear view and timeline, the detached Combat Sequence window) and the two cast lanes fade in when they
 open and out when they close, and so do the library's own windows (the debug console, the copy window,
 the perf panel, the sim step panel). On by default, 0.2 s each way. The sliders run 0 to 1 s in 0.05 s
