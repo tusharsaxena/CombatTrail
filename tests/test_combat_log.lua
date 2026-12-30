@@ -982,7 +982,7 @@ test("combat log: a fight's log goes with it when retention purges the fight", f
     local NS = inst.NS
     local r = fightThrough(inst, meter, saved, 40, function(i) cast(i, 12, "player", FIREBALL) end)
     assertTrue(NS.CombatLog.Of(r) ~= nil)
-    r.t = os.time() - 30 * 86400
+    r.t = os.time() - 100 * 86400
     NS.SetByPath("history.keepBests", false)
     NS.Retention.Purge()
     assertNil(NS.Recorder.Get(r.id))

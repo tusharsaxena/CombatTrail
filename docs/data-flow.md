@@ -114,8 +114,9 @@ FIGHT_ENDED
 ```
 
 `modules/Retention.lua` purges at login, every stand-up, once a day and on `/ct purge`: older than
-`history.days`, except a fight holding a best while `history.keepBests` is on, then the cap
-`history.maxFights`. It sends FIGHTS_CHANGED when it removed anything. Every run but `/ct purge` waits
+`history.days`, except a fight holding a best while `history.keepBests` is on, then the cap:
+the newest `history.maxFights` that hold no best stay, and every best beside them, not counted (with
+`keepBests` off the cap counts every fight). It sends FIGHTS_CHANGED when it removed anything. Every run but `/ct purge` waits
 out combat and an open fight (`Retention.RETRY`).
 
 ## 4. What the player sees

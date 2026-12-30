@@ -192,7 +192,7 @@ proportion (an in-game figure for a typical pull is still owed), and the lines k
 
 **The total is bounded by `sequence.store.fights`** (100 by default, 0 to 500; modules/Retention.lua). Age
 (`history.days`) and the cap (`history.maxFights`, 500) alone did not bound it: a best-holding fight
-is kept for ever with its sequence, so 500 fights at the cap would have been about 19 MB of SavedVariables,
+is kept for ever with its sequence (and since 2026-12-30 beside the cap, not in it), so 500 fights would have been about 19 MB of SavedVariables,
 a real cost at load, logout and `/reload`. Each purge run (login, daily, `/ct purge`) now strips the
 saved sequence from every stored fight but the newest 100 carrying one, so the worst case at the
 defaults is 100 sequences at the cap, about 3.7 MB, plus the fights a session stores before the next
@@ -301,6 +301,10 @@ The Combat Sequence and Race windows read the fight being fought, never the stor
 (`Retention.Sync`, at `PLAYER_LOGIN` and each stand-up, waiting out combat and an open fight) measured
 1.5 to 2.4 ms over 500 and 1000 stored fights with nothing to remove, and 6.4 to 14.4 ms on a first run
 that removed 300 to 800 aged fights.
+
+At the 90-day retention (2026-12-30) the whole 500-fight sample history survives that purge, where 7 days kept 194 of
+it, so `storeBytesCount`, `reportDiag` and `reportDiagCold` now measure all 500 and their ceilings moved: 245,336 bytes;
+403,806 bytes and 1,657 calls; 152,508 bytes and 643 calls. Their times did not leave the budget.
 
 **In game.** Every own window's open (Results, Timeline, Compare, Gear, the Combat Sequence and Race
 windows) and the heavy transitions (show fight, select, tab, view arrow, a Fights filter or Group by

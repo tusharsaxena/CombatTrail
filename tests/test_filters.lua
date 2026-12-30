@@ -24,7 +24,7 @@ test("filters: the history defaults are the plan's", function()
     local NS = fresh()
     local h = NS.defaults.profile.history
     assertEqual(h.bossesOnly, false)
-    assertEqual(h.days, 7)
+    assertEqual(h.days, 90)
     assertEqual(h.keepBests, true)
     assertEqual(h.maxFights, 500)
 end)

@@ -645,6 +645,9 @@ all three; stored fights are not touched.
 | Never purge a fight that holds a best | `history.keepBests` |
 | Maximum stored fights (0 = no limit) | `history.maxFights` |
 
+While *Never purge a fight that holds a best* is on, *Maximum stored fights* counts only the fights that hold no
+best (the owner's ruling of 2026-12-30, CT-02): the bests stay beside them. With it off, every fight counts.
+
 ### Results window
 
 Subsections: *Size* (Window scale, Row height), *Behavior* (Close when combat starts, and Include

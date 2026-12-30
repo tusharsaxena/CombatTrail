@@ -1,6 +1,6 @@
 -- tests/test_retention.lua — modules/Retention.lua (plan Task 2.5, spec §5): the purge drops fights
 -- older than `history.days` (0 keeps them for ever) except those holding a best (`history.keepBests`),
--- then caps the store at `history.maxFights`, the oldest non-best first, then strips the Combat Log
+-- then keeps the newest `history.maxFights` of those holding none (CT-02), then strips the Combat Log
 -- from every fight but the newest `log.store.fights` carrying one; it runs at login, on a daily timer
 -- while logged in and from `/ct purge`, and fires FIGHTS_CHANGED once. EstimateBytes sizes the store
 -- as SavedVariables writes it.
@@ -93,8 +93,32 @@ test("retention: only the newest log.store.fights fights keep their log, bests i
     assertTrue(store(NS)[again.id].log ~= nil, "0 keeps every log")
 end)
 
+-- CT-01 (2026-12-30): 90 days by default, 7 until then. No schema step: a stored value is the player's own.
+test("retention: fights are kept for 90 days where nothing was chosen, and a stored choice stays", function()
+    local function keptFor(days, stamp)
+        local NS = boot({ global = { schemaVersion = stamp or T.NS.SCHEMA_VERSION },
+            profileKeys = {}, profiles = { Default = { history = { days = days } } } })
+        return NS.GetSetting("history.days"), NS
+    end
+    -- red under: a default still at 7
+    local days, NS = keptFor(nil)
+    assertEqual(days, 90)
+    local old, edge = rec({ t = NOW - 91 * DAY }), rec({ t = NOW - 90 * DAY })
+    NS.Recorder.Save(old)
+    NS.Recorder.Save(edge)
+    assertEqual(NS.Retention.Purge(NOW), 1)
+    assertNil(NS.db.global.fights[old.id], "older than 90 days")
+    assertTrue(NS.db.global.fights[edge.id] ~= nil, "exactly 90 days old is not older")
+    -- red under: a step that moves a stored 30, as the other addons' does; here it was never the default
+    for _, chosen in ipairs({ 7, 14, 30, 0 }) do
+        assertEqual((keptFor(chosen)), chosen)
+        assertEqual((keptFor(chosen, T.NS.SCHEMA_VERSION - 1)), chosen, "from the build before")
+    end
+end)
+
 test("retention: purge removes >7 days except bests", function()
     local NS = fresh()
+    NS.db.profile.history.days = 7
     local R = NS.Recorder
     -- Each on its own board, so each is its board's best; then a second, weaker one on a shared board.
     local oldBest = rec({ t = NOW - 10 * DAY, boardKey = "c:1:0", dps = 900 })
@@ -121,6 +145,7 @@ end)
 
 test("retention: a race holding a best survives the purge", function()
     local NS = fresh()
+    NS.db.profile.history.days = 7
     local R = NS.Recorder
     -- Three old races on one race board: the fastest holds it, a flagged one is beaten by it, and the
     -- clean board's holder is the fastest clean one. A slower clean race holds neither and goes.
@@ -148,7 +173,7 @@ end)
 test("retention: keepBests off lets an old best go", function()
     local NS = fresh()
     NS.db.profile.history.keepBests = false
-    local old = rec({ t = NOW - 30 * DAY, boardKey = "c:1:0" })
+    local old = rec({ t = NOW - 100 * DAY, boardKey = "c:1:0" })
     NS.Recorder.Save(old)
     assertEqual(NS.Retention.Purge(NOW), 1)
     assertNil(NS.db.global.fights[old.id])
@@ -162,7 +187,7 @@ test("retention: days=0 keeps forever", function()
     assertEqual(count(NS), 5)
 end)
 
-test("retention: purge of 600 fights keeps bests and caps at 500", function()
+test("retention: purge of 600 fights keeps the bests and the newest 500 beside them", function()
     local NS = fresh()
     NS.db.profile.history.days = 0     -- the cap alone
     local bests = {}
@@ -180,18 +205,81 @@ test("retention: purge of 600 fights keeps bests and caps at 500", function()
     end
     local sharedBest = NS.db.global.fightOrder[1]
     local removed = NS.Retention.Purge(NOW)
-    assertEqual(removed, 100)
-    assertEqual(count(NS), 500)
-    assertEqual(#NS.db.global.fightOrder, 500)
+    -- 21 bests and 579 others: the cap counts the others alone (CT-02).
+    assertEqual(removed, 79)
+    assertEqual(count(NS), 521)
+    assertEqual(#NS.db.global.fightOrder, 521)
     for _, id in ipairs(bests) do assertTrue(NS.db.global.fights[id] ~= nil, "best " .. id .. " kept") end
     assertTrue(NS.db.global.fights[sharedBest] ~= nil)
-    -- The oldest non-bests went: the 100 after the 20 bests.
+    -- The oldest non-bests went: the 79 after the 20 bests.
     local fights = NS.db.global.fights
     local oldestLeft = math.huge
     for _, r in pairs(fights) do
         if r.boardKey == "c:1:0" and r.t < oldestLeft then oldestLeft = r.t end
     end
-    assertEqual(oldestLeft, NOW - (1000 - 121) * 60)
+    assertEqual(oldestLeft, NOW - (1000 - 100) * 60)
+end)
+
+-- `bests` fights each holding a board of its own, then `others` (newer, or older with `older`) holding none.
+local function capStore(cap, bests, others, older)
+    local NS = fresh()
+    NS.db.profile.history.days, NS.db.profile.history.maxFights = 0, cap
+    local ids = { best = {}, other = {} }
+    for i = 1, bests do
+        local r = rec({ t = NOW - 1000 - i, boardKey = "c:" .. (7000 + i) .. ":0" })
+        NS.Recorder.Save(r)
+        ids.best[i] = r.id
+    end
+    for i = 1, others do   -- newest first
+        local r = rec({ t = NOW - (older and 5000 or 0) - i })
+        NS.Recorder.Save(r)
+        ids.other[i] = r.id
+    end
+    return NS, ids
+end
+
+local function stored(NS, list)
+    local c = 0
+    for _, id in ipairs(list) do if NS.db.global.fights[id] then c = c + 1 end end
+    return c
+end
+
+-- The owner's ruling of 2026-12-30 (CT-02): his store held more bests than the cap, so every purge took
+-- nearly every other fight, whatever the days said.
+test("retention: the cap counts only the fights holding no best", function()
+    -- red under: a cap counting the bests (40 over 10 took all 8 others, the newest among them)
+    for _, older in ipairs({ false, true }) do
+        local NS, ids = capStore(10, 40, 8, older)
+        assertEqual(NS.Retention.Purge(NOW), 0, "8 others under a cap of 10")
+        assertEqual(stored(NS, ids.best) .. "/" .. stored(NS, ids.other), "40/8")
+    end
+end)
+
+test("retention: past the cap only the oldest fights holding no best go", function()
+    local NS, ids = capStore(10, 40, 14)
+    assertEqual(NS.Retention.Purge(NOW), 4)
+    assertEqual(stored(NS, ids.best), 40)
+    for i, id in ipairs(ids.other) do
+        assertEqual(NS.db.global.fights[id] ~= nil, i <= 10, "the newest 10 stay: " .. i)
+    end
+    assertEqual(#NS.db.global.fightOrder, 50, "the order follows the store")
+    assertEqual(NS.Retention.Purge(NOW), 0, "a second run removes nothing")
+end)
+
+test("retention: with keepBests off the cap counts every fight", function()
+    local NS, ids = capStore(10, 40, 8)
+    NS.db.profile.history.keepBests = false
+    assertEqual(NS.Retention.Purge(NOW), 38)
+    assertEqual(stored(NS, ids.other), 8, "the newest")
+    assertEqual(stored(NS, ids.best), 2, "a best is not exempt")
+end)
+
+test("retention: a cap of 0 keeps any number, bests or not", function()
+    local NS = capStore(0, 40, 30)
+    assertEqual(NS.Retention.Purge(NOW), 0)
+    NS.db.profile.history.keepBests = false
+    assertEqual(NS.Retention.Purge(NOW), 0)
+    assertEqual(count(NS), 70)
 end)
 
 test("retention: maxFights 0 is no cap", function()
@@ -206,7 +294,7 @@ test("retention: a purge sweeps the loadouts no fight holds any more", function(
     local NS = fresh()
     local keyOld = NS.Loadouts.Store("OLDSTRING")
     local keyNew = NS.Loadouts.Store("NEWSTRING")
-    NS.Recorder.Save(rec({ t = NOW - 30 * DAY, loadout = keyOld }))
+    NS.Recorder.Save(rec({ t = NOW - 100 * DAY, loadout = keyOld }))
     NS.Recorder.Save(rec({ t = NOW, loadout = keyNew }))
     assertEqual(NS.Loadouts.Count(), 2)
     NS.Retention.Purge(NOW)
@@ -242,7 +330,7 @@ test("retention: the purge runs at login and on a daily timer", function()
     local seeded = {
         global = { schemaVersion = T.NS.SCHEMA_VERSION, fights = {}, fightOrder = {} },
     }
-    local old = rec({ t = 1000 })          -- 1970: far older than 7 days
+    local old = rec({ t = 1000 })          -- 1970: far older than 90 days
     seeded.global.fights[old.id] = old
     seeded.global.fightOrder = { old.id }
     local NS, M = boot(seeded)

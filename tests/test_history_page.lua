@@ -252,7 +252,7 @@ test("history page: purge now confirm", function()
     local inst = T.load({ mutate = withPopups() })
     local NS, M = inst.NS, inst.mocks
     local now = os.time()
-    local old = rec(now - 30 * DAY)
+    local old = rec(now - 100 * DAY)
     local recent = rec(now - DAY)
     NS.Recorder.Save(old)
     NS.Recorder.Save(recent)

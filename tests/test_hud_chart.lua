@@ -223,3 +223,46 @@ test("chart: the pure layout helpers", function()
     assertEqual(#marks[1].members, 2)
     assertNil(Chart.BurstColumns, "the burst window is gone")
 end)
+
+-- A hunter's fight as Retail's meter gives it (the owner, 2026-12-30): in combat the pet's damage sits in the
+-- player's total and there is no pet source, so each column holds both; after combat the split is known.
+local function hunterFight(inst, pets)
+    local S, values, pet = inst.NS.Slices, {}, {}
+    for i = 1, 30 do
+        values[i] = T.secret(i * (pets and 300 or 800))
+        if pets then pet[i] = T.secret(i * 500) end
+    end
+    S.Seed("hunter", { values = values, pet = pet })
+    return { id = "hunter" }, { duration = 60, player = { total = 9000 }, pet = { total = 15000 }, merged = { total = 24000 } }
+end
+local BEST = { duration = 60, playerAt = function(_, t) return 170 * t end, damageAt = function(_, t) return 500 * t end }
+
+test("chart: columns that hold the pet's damage too are scaled to the merged damage and the best's merged pace", function()
+    -- red under: a scale of the player's part alone, which the columns passed a third of the way in.
+    local inst = H.fresh()
+    local C = inst.NS.HudChart
+    local fight, final = hunterFight(inst, false)
+    local over = C.OverView(fight, BEST, final)
+    near(over.max, 30000 * C.HEADROOM, "the best's merged damage, the larger")
+    near(over.best, 1 / C.HEADROOM)
+    assertTrue(T.reveal(over.values[30]) < over.best * over.max, "a fight behind its best ends under the line")
+    near(C.LiveView(fight, BEST, { player = {} }, 60).max, 30000 * C.HEADROOM, "live too")
+    near(C.OverView(fight, nil, final).max, 24000, "with no best, the fight's own merged damage")
+end)
+
+test("chart: columns with the pet beside them keep the player's scale", function()
+    local inst = H.fresh()
+    local C = inst.NS.HudChart
+    local fight, final = hunterFight(inst, true)
+    near(C.OverView(fight, BEST, final).max, 10200 * C.HEADROOM)
+    near(C.LiveView(fight, BEST, { player = {}, pet = {} }, 60).max, 10200 * C.HEADROOM)
+    near(C.OverView(fight, nil, final).max, 9000)
+end)
+
+test("chart: a stored fight's detail scales merged columns to its merged damage", function()
+    local inst = H.fresh()
+    local fight = hunterFight(inst, false)
+    local record = { id = fight.id, status = "final", duration = 60, damage = { player = 9000, pet = 15000, merged = 24000 } }
+    inst.NS.Slices.Drawable = function() return true end
+    near(inst.NS.ResultsDetail.ChartView(record).max, 24000)
+end)

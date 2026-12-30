@@ -1106,8 +1106,8 @@ L["Keep a fight however old it is while it is your best on its board: your top D
 L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty."] =
     "Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty."
 L["Maximum stored fights (0 = no limit)"] = "Maximum stored fights (0 = no limit)"
-L["The most fights kept. Past it the oldest go first, except a fight that holds a best while Never purge a fight that holds a best is on. 0 keeps any number."] =
-    "The most fights kept. Past it the oldest go first, except a fight that holds a best while Never purge a fight that holds a best is on. 0 keeps any number."
+L["The most fights kept; past it the oldest go first. While Never purge a fight that holds a best is on, a fight that holds a best always stays and is not counted here. 0 keeps any number."] =
+    "The most fights kept; past it the oldest go first. While Never purge a fight that holds a best is on, a fight that holds a best always stays and is not counted here. 0 keeps any number."
 L["Window scale"] = "Window scale"
 L["The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."] =
     "The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."

@@ -20,7 +20,7 @@ local _, NS = ...
 -- TWO MEASURES. `damageAt(t)` is the best's MERGED damage (player and pet), the pace bar's reference
 -- for a merged total (spec §6); `playerAt(t)` is the best's own player damage alone, which the bar
 -- paces against when the pet has a live source of its own and which the damage chart
--- draws its best line from (the chart's columns are the player's live total alone: modules/Slices.lua
+-- draws its best line from where its columns are the player's alone (Slices.PlayerOnly: modules/Slices.lua
 -- keeps the pet beside it, and the two can never be summed in combat).
 --
 -- PLAIN ONLY. Every number here is a stored record's (plain since NS.Secrets took it in) or a slice

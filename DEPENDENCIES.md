@@ -22,7 +22,7 @@ such rather than listed as a requirement.
 - **Large data: none** (performance-§14). The addon loads no load-on-demand data and no ForeverDB or
   QuestieDB table. Its one large own data is the SavedVariables fight history
   (`CombatTrailDB.global.fights`, up to `history.maxFights`, 500 by default and 1000 at most unless set
-  to 0, no limit), read in place: its costs are measured and kept under the frame budgets in
+  to 0, no limit, plus every fight that holds a best), read in place: its costs are measured and kept under the frame budgets in
   [`docs/performance.md`](docs/performance.md) (*Frame budgets*), and the store's size is counted per
   record, in steps when cold (`/ct diagnostics` and the History tab say "counting" until it is).
 

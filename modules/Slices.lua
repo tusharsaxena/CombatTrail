@@ -242,6 +242,16 @@ function Slices.Columns(id, length, maxColumns, shift)
     return view
 end
 
+--- Whether the totals in `rec` are the player's ALONE: the newest filled step has the pet's own total beside
+--- it. With none beside it the player's total holds the pet's damage too (or there is no pet), as in
+--- combat on both clients, and only a merged figure measures it. Asks `~= nil` of a value, nothing else.
+--- @param rec table|nil  Slices.Get's
+--- @return boolean
+function Slices.PlayerOnly(rec)
+    local i = rec and latestFilled(rec.values, 1, rec.count or 0)
+    return i ~= nil and rec.pet ~= nil and rec.pet[i] ~= nil
+end
+
 --- The live chart's other view: the last MAX steps, one column a step. Cached until the next capture.
 --- @param id any  a fight id or a record id
 --- @return table|nil view  { step, first (the first step's index), count, values, pet }

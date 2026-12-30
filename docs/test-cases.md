@@ -761,14 +761,19 @@ Total.
 - bests: Before is the best on the board fought before; Delta the verdict against it
 - bests: Delta works for fights too, and defaults its list to the store
 
-### test_retention.lua (20)
+### test_retention.lua (25)
 
 - retention: only the newest log.store.fights fights keep their log, bests included
+- retention: fights are kept for 90 days where nothing was chosen, and a stored choice stays
 - retention: purge removes >7 days except bests
 - retention: a race holding a best survives the purge
 - retention: keepBests off lets an old best go
 - retention: days=0 keeps forever
-- retention: purge of 600 fights keeps bests and caps at 500
+- retention: purge of 600 fights keeps the bests and the newest 500 beside them
+- retention: the cap counts only the fights holding no best
+- retention: past the cap only the oldest fights holding no best go
+- retention: with keepBests off the cap counts every fight
+- retention: a cap of 0 keeps any number, bests or not
 - retention: maxFights 0 is no cap
 - retention: a purge sweeps the loadouts no fight holds any more
 - retention: the purge repairs an order that lost step with the store
@@ -1326,7 +1331,7 @@ Total.
 - hud pace: a race resumed after a /reload goes live on the HUD and paces on its race board
 - hud pace: a race on a shared session draws no pace bar and no chart, live or on the card
 
-### test_hud_chart.lua (9)
+### test_hud_chart.lua (12)
 
 - chart cooldown icons for base CD >= 29 s
 - chart: unchanged cooldown icons are not laid again on the next ticks
@@ -1337,6 +1342,9 @@ Total.
 - chart: with no best the scale is the live total itself, and no line
 - chart: hud.chart.columns caps the columns; the layout's chart off hides it
 - chart: the pure layout helpers
+- chart: columns that hold the pet's damage too are scaled to the merged damage and the best's merged pace
+- chart: columns with the pet beside them keep the player's scale
+- chart: a stored fight's detail scales merged columns to its merged damage
 
 ### test_hud_breakdown.lua (18)
 
@@ -2458,7 +2466,7 @@ Total.
 | test_loadouts.lua | 22 |
 | test_filters.lua | 12 |
 | test_bests.lua | 21 |
-| test_retention.lua | 20 |
+| test_retention.lua | 25 |
 | test_record.lua | 18 |
 | test_race_record.lua | 16 |
 | test_race_scoring.lua | 20 |
@@ -2479,7 +2487,7 @@ Total.
 | test_slices.lua | 19 |
 | test_hud_states.lua | 32 |
 | test_hud_pace.lua | 12 |
-| test_hud_chart.lua | 9 |
+| test_hud_chart.lua | 12 |
 | test_hud_breakdown.lua | 18 |
 | test_hud_appearance.lua | 9 |
 | test_figure_boxes.lua | 7 |
@@ -2541,4 +2549,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2079** |
+| **Total** | **2087** |

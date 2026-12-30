@@ -46,7 +46,9 @@ owner's open decisions are listed in the plan's *Owner decisions*.
   the trash before the boss is part of the boss fight. *Unverified* on both clients.
 - **The pet is its own source.** `Meter.PET_SEPARATE = true` assumes the meter reports the pet beside
   the player and that the player's total does not already hold the pet's damage. The probe cannot see
-  double counting. *Unverified* in combat. On WoW Forever, out of combat, the pet's source came back
+  double counting. On Retail the live total does hold it in combat (the owner's hunter, 2026-12-30: columns past
+  the player's own damage a third of the way in), so with no pet part beside it the live figures, the pace bar
+  and the damage chart are all the merged damage; the after-combat read splits them. On WoW Forever, out of combat, the pet's source came back
   empty and the player's list held no pet spells (forever-quirks.md): the pet's damage is most likely
   folded into the player's, and fights since show it is: the pet's rows sit in the player's source,
   each named by `creatureName` (forever-quirks.md), and are split out by that name. In combat the

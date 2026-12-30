@@ -150,37 +150,45 @@ local function instance()
     return formatter or nil
 end
 
--- ── AbbreviateNumbers with the ladder (Retail) ──────────────────────────────────────────────────
+-- ── AbbreviateNumbers with the ladder ───────────────────────────────────────────────────────────
 --
--- Retail's AbbreviateNumbers is taken to accept a second argument, a config CreateAbbreviateConfig
--- builds from a breakpoint list in the ladder's shape, and a secret from addon code as the plain call
--- does (the checks below are what decide it, not this assumption).
+-- AbbreviateNumbers(number, options) takes a secret from addon code, and `options.config` is what
+-- CreateAbbreviateConfig builds from a list of tiers, LARGEST FIRST (the client's own API documentation,
+-- LocalizationDocumentation.lua). Until 2026-12-30 the config went over bare and smallest first, so
+-- the client ignored it, the checks failed and a live rate drew "19.3076923076...".
 -- Without it the live figures drew the plain table's "24M" and FloorToNearestString's whole
 -- "363477" (the owner's Retail screenshot, 2026-11-13). The config is built once and trusted only
 -- when it renders CONFIG_CHECKS exactly: the ladder's two checks, and a fraction under a thousand that
--- must come back whole, since a rate goes here too. A client whose AbbreviateNumbers ignores the
--- config renders "2.8M" for the first check and is never used. Not measured in game: `/ct probe`'s
--- trial and `/ct debug`'s path line say whether it served.
+-- must come back whole, since a rate goes here too, one under 1 as well. A client whose AbbreviateNumbers
+-- ignores the config renders "2.8M" for the first check and is never used. `/ct probe`'s trial and
+-- `/ct debug`'s path line say whether it served.
 
+-- LADDER from the top, then a tier under 1: a value below every tier is written raw, and 0 is refused as
+-- a breakpoint.
+local CONFIG_LADDER = {
+    LADDER[4], LADDER[3], LADDER[2], LADDER[1],
+    { breakpoint = 1e-9, abbreviation = "", significandDivisor = 1, fractionDivisor = 1, abbreviationIsGlobal = false },
+}
 local CONFIG_CHECKS = { CHECKS[1], CHECKS[2], { value = 69.5625, text = "69" } }
--- nil = not built yet, false = this client has none that passes, else the config.
+-- nil = not built yet, false = this client has none that passes, else AbbreviateNumbers' options.
 local ladderConfig
 
-local function abbreviateWith(v, config)
-    return AbbreviateNumbers(v, config)
+local function abbreviateWith(v, options)
+    return AbbreviateNumbers(v, options)
 end
 
 -- The config, or false (logged why).
 local function buildConfig()
     local make = CreateAbbreviateConfig
     if type(make) ~= "function" or type(AbbreviateNumbers) ~= "function" then return false end
-    local ok, config = pcall(make, LADDER)
+    local ok, config = pcall(make, CONFIG_LADDER)
     if not ok or not Secrets.IsPresent(config) then
         debug("CreateAbbreviateConfig built no config (%s)", ok and "it answered nothing" or ("raised: " .. errText(config)))
         return false
     end
+    local options = { config = config }
     for _, check in ipairs(CONFIG_CHECKS) do
-        local okDraw, out = pcall(abbreviateWith, check.value, config)
+        local okDraw, out = pcall(abbreviateWith, check.value, options)
         if not okDraw or out ~= check.text then
             debug("AbbreviateNumbers with the ladder's config rendered %s as %s; not used", tostring(check.value),
                 okDraw and tostring(out) or ("an error: " .. errText(out)))
@@ -188,7 +196,7 @@ local function buildConfig()
         end
     end
     debug("AbbreviateNumbers with the ladder's config passed its checks; secret numbers and rates go to it")
-    return config
+    return options
 end
 
 -- A secret through AbbreviateNumbers with the ladder's config: the client's answer, or nil. A config
@@ -346,9 +354,9 @@ local function configTrial(v)
     local make = CreateAbbreviateConfig
     if type(make) ~= "function" then return "CreateAbbreviateConfig missing" end
     if type(AbbreviateNumbers) ~= "function" then return "AbbreviateNumbers missing" end
-    local ok, config = pcall(make, LADDER)
+    local ok, config = pcall(make, CONFIG_LADDER)
     if not ok then return "CreateAbbreviateConfig raised: " .. errText(config) end
-    return answerOf(pcall(abbreviateWith, v, config))
+    return answerOf(pcall(abbreviateWith, v, { config = config }))
 end
 
 -- The trial's lines for each client formatter candidate, appended to `out`.

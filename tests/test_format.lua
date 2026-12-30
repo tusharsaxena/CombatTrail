@@ -280,6 +280,9 @@ test("format: a secret rate takes the ladder's config before FloorToNearestStrin
     assertTrue(T.isSecret(out), "the client's secret string, untouched")
     assertEqual(T.reveal(out), "363.4K")
     assertEqual(T.reveal(NS.Format.Rate(T.secret(69.5625))), "69", "no decimal tail under a thousand")
+    -- The owner's Retail screenshot, 2026-12-30: 251 damage in 13 s drew "19.3076923076...".
+    assertEqual(T.reveal(NS.Format.Rate(T.secret(251 / 13))), "19")
+    assertEqual(T.reveal(NS.Format.Rate(T.secret(0.4))), "0", "nor under one")
 end)
 
 test("format: a config that draws a fraction raw is never used; the rate takes the client's next path", function()

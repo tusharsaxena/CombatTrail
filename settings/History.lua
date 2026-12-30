@@ -125,7 +125,7 @@ row("history.keepBests", { type = "bool", label = L["Never purge a fight that ho
         or L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty."] })
 row("history.maxFights", { type = "number", label = L["Maximum stored fights (0 = no limit)"], min = 0, max = 1000, step = 50,
     validate = whole(0, 1000), startsLine = true,
-    tooltip = L["The most fights kept. Past it the oldest go first, except a fight that holds a best while Never purge a fight that holds a best is on. 0 keeps any number."] })
+    tooltip = L["The most fights kept; past it the oldest go first. While Never purge a fight that holds a best is on, a fight that holds a best always stays and is not counted here. 0 keeps any number."] })
 
 -- Results window
 at(TAB.results, L["Size"])
