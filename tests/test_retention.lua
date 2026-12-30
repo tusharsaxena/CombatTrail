@@ -93,8 +93,32 @@ test("retention: only the newest log.store.fights fights keep their log, bests i
     assertTrue(store(NS)[again.id].log ~= nil, "0 keeps every log")
 end)
 
+-- CT-01 (2026-12-30): 90 days by default, 7 until then. No schema step: a stored value is the player's own.
+test("retention: fights are kept for 90 days where nothing was chosen, and a stored choice stays", function()
+    local function keptFor(days, stamp)
+        local NS = boot({ global = { schemaVersion = stamp or T.NS.SCHEMA_VERSION },
+            profileKeys = {}, profiles = { Default = { history = { days = days } } } })
+        return NS.GetSetting("history.days"), NS
+    end
+    -- red under: a default still at 7
+    local days, NS = keptFor(nil)
+    assertEqual(days, 90)
+    local old, edge = rec({ t = NOW - 91 * DAY }), rec({ t = NOW - 90 * DAY })
+    NS.Recorder.Save(old)
+    NS.Recorder.Save(edge)
+    assertEqual(NS.Retention.Purge(NOW), 1)
+    assertNil(NS.db.global.fights[old.id], "older than 90 days")
+    assertTrue(NS.db.global.fights[edge.id] ~= nil, "exactly 90 days old is not older")
+    -- red under: a step that moves a stored 30, as the other addons' does; here it was never the default
+    for _, chosen in ipairs({ 7, 14, 30, 0 }) do
+        assertEqual((keptFor(chosen)), chosen)
+        assertEqual((keptFor(chosen, T.NS.SCHEMA_VERSION - 1)), chosen, "from the build before")
+    end
+end)
+
 test("retention: purge removes >7 days except bests", function()
     local NS = fresh()
+    NS.db.profile.history.days = 7
     local R = NS.Recorder
     -- Each on its own board, so each is its board's best; then a second, weaker one on a shared board.
     local oldBest = rec({ t = NOW - 10 * DAY, boardKey = "c:1:0", dps = 900 })
@@ -121,6 +145,7 @@ end)
 
 test("retention: a race holding a best survives the purge", function()
     local NS = fresh()
+    NS.db.profile.history.days = 7
     local R = NS.Recorder
     -- Three old races on one race board: the fastest holds it, a flagged one is beaten by it, and the
     -- clean board's holder is the fastest clean one. A slower clean race holds neither and goes.
@@ -148,7 +173,7 @@ end)
 test("retention: keepBests off lets an old best go", function()
     local NS = fresh()
     NS.db.profile.history.keepBests = false
-    local old = rec({ t = NOW - 30 * DAY, boardKey = "c:1:0" })
+    local old = rec({ t = NOW - 100 * DAY, boardKey = "c:1:0" })
     NS.Recorder.Save(old)
     assertEqual(NS.Retention.Purge(NOW), 1)
     assertNil(NS.db.global.fights[old.id])
@@ -206,7 +231,7 @@ test("retention: a purge sweeps the loadouts no fight holds any more", function(
     local NS = fresh()
     local keyOld = NS.Loadouts.Store("OLDSTRING")
     local keyNew = NS.Loadouts.Store("NEWSTRING")
-    NS.Recorder.Save(rec({ t = NOW - 30 * DAY, loadout = keyOld }))
+    NS.Recorder.Save(rec({ t = NOW - 100 * DAY, loadout = keyOld }))
     NS.Recorder.Save(rec({ t = NOW, loadout = keyNew }))
     assertEqual(NS.Loadouts.Count(), 2)
     NS.Retention.Purge(NOW)
@@ -242,7 +267,7 @@ test("retention: the purge runs at login and on a daily timer", function()
     local seeded = {
         global = { schemaVersion = T.NS.SCHEMA_VERSION, fights = {}, fightOrder = {} },
     }
-    local old = rec({ t = 1000 })          -- 1970: far older than 7 days
+    local old = rec({ t = 1000 })          -- 1970: far older than 90 days
     seeded.global.fights[old.id] = old
     seeded.global.fightOrder = { old.id }
     local NS, M = boot(seeded)

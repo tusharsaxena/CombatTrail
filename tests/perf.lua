@@ -326,9 +326,13 @@ local BUDGET_CEIL = {
     reportDummyShow           = { bytes = 6100, api = 4, frames = 0, lines = 3 },
     reportRaceIgnore          = { bytes = 10100, api = 15, frames = 0, lines = 8 },
     historyTabHistory         = { bytes = 155700, api = 514, frames = 0, widgets = 13 },
-    storeBytesCount           = { bytes = 224200, api = 0, frames = 0 },
-    reportDiag                = { bytes = 361400, api = 799, frames = 18 },
-    reportDiagCold            = { bytes = 152000, api = 347, frames = 0 },
+    -- storeBytesCount, reportDiag and reportDiagCold re-pinned at the 90-day retention (CT-01, 2026-12-30). The
+    -- same code over more fights: settleCount fires the daily purge, and at 7 days it took 306 of the 500
+    -- sample fights before these three ran; at 90 days all 500 stay. Retail, the larger profile: 219,514 ->
+    -- 245,336 bytes; 357,134 -> 403,806 and 781 -> 1,657 calls; 141,023 -> 152,508 and 337 -> 643.
+    storeBytesCount           = { bytes = 250300, api = 0, frames = 0 },
+    reportDiag                = { bytes = 411900, api = 1691, frames = 18 },
+    reportDiagCold            = { bytes = 162000, api = 656, frames = 0 },
     -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
     -- redraws for the sample view a start applies under it.
     -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.

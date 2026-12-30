@@ -48,6 +48,7 @@ builds' checks blank. New results go on the checks.
 | (not run yet) | 2.2.0, branch `feat/2026-12-26-figure-boxes` (skinning-§12, one look for every figure box: SM-CT-FB1 to SM-CT-FB5; amended SM-CT-RM52 and RM71) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-28-issue-batch` (LibKa0s v1.148.0, RV-CT: Tool window scale, SM-CT-FD13, and the default a composed row's tooltip says, SM-CT-FD14; CT-169: the Insights tab's heatmap, SM-CT-R47) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-29-issue-batch-2` (LibKa0s v1.149.0, R2-CT: the windows Tool window scale's tooltip names, SM-CT-FD15) | |
+| (not run yet) | 2.2.0, branch `feat/2026-12-30-retention-90` (CT-01: fights are kept for 90 days by default, SM-CT-S23) | |
 
 ## How to run it
 
@@ -474,6 +475,7 @@ Timeline have no lock and keep their grips. Branch `feat/2026-12-16-owner-feedba
 | SM-CT-S20 | Both | `/ct test`, then General > Master controls > *Reset all settings* and Yes; close the skin picker if it shows. Then `/ct sim` and start a scenario, and while it plays type `/ct set general.testMode false` (LibKa0s v1.130.0, OptionsComposeMaster minor 2, options-ui-§15) | The reset ends test mode: the sample data and the amber strips go. The sim keeps playing after the `set`, with its cyan strips and step window, and chat shows no line about test mode | pass (owner-marked 2026-12-10), from the owner's smoke sheet, Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`, recorded on the owner's word, on both clients |
 | SM-CT-S21 | Both | Log in on a profile that had *Global font scale* set away from 100% before this build (LibKa0s#135, CombatTrail S-1; schema step 13; RV-CT); open General → Skin; `/ct get general.fontScale`; `/ct diagnostics` | No Lua error. The Skin tab shows the library's skin controls and no *Global font scale* row; `/ct get general.fontScale` answers *Setting not found: general.fontScale*; diagnostics reads `schema stored=13 code=13`. No text in the lanes, the DPS HUD or the Results window changes size | pass (owner-marked, 2026-12-16) |
 | SM-CT-S22 | Both | Log in on a profile that had *Show title bar* off before this build (schema step 14; TB-CT, owner ruling D3); open DPS HUD → Window; then show the DPS HUD, the Race window (Retail, attached and detached) and the detached Combat Sequence window; `/ct diagnostics` | No Lua error. Every window shows its title bar with its marks and drags by it. The Window tab has no *Show title bar* row; *Show title* starts the line, its tooltip reads *Write Combat Trail in the title bar.* with no *Needs* clause, and unticking it hides only the words. `/ct get hud.window.titleBar` finds no setting. `/ct diagnostics` reads `schema stored=14 code=14` | pass (owner-marked, 2026-12-16) |
+| SM-CT-S23 | Both | On a profile that never changed *Keep history for* (7 days before this build), open History → History; then type `/ct set history.days 30`, `/reload` and look again; then `/ct reset history.days` (CT-01) | The row reads 90 on the first look, and the Results window's footer says *Fights are kept for 90 days*. 30 is still 30 after the reload. The reset puts 90 back | |
 
 ## 8. Test mode and the sim
 

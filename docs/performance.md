@@ -302,6 +302,10 @@ The Combat Sequence and Race windows read the fight being fought, never the stor
 1.5 to 2.4 ms over 500 and 1000 stored fights with nothing to remove, and 6.4 to 14.4 ms on a first run
 that removed 300 to 800 aged fights.
 
+At the 90-day retention (2026-12-30) the whole 500-fight sample history survives that purge, where 7 days kept 194 of
+it, so `storeBytesCount`, `reportDiag` and `reportDiagCold` now measure all 500 and their ceilings moved: 245,336 bytes;
+403,806 bytes and 1,657 calls; 152,508 bytes and 643 calls. Their times did not leave the budget.
+
 **In game.** Every own window's open (Results, Timeline, Compare, Gear, the Combat Sequence and Race
 windows) and the heavy transitions (show fight, select, tab, view arrow, a Fights filter or Group by
 change, a sort, an Insights filter change, a test mode start) run under the library's open timer:
