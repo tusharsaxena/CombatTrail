@@ -143,7 +143,7 @@ if not lib then
         "RefreshScalars", "RefreshPanel", "RestoreDefaults", "PatchAlwaysShowScrollbar",
         "RegisterOptionsPage", "CreateOptionsPanel", "OpenOptionsPanel", "SetChromeHeight", "TabStrip",
         "PageBanner", "RenderTabbedSchema", "SelectTab", "ChoiceGrid", "IdInput", "IdList", "NavRail", "SideTabs",
-        "Drawer", "Relayout", "KeybindingsTab", "KeybindRows",
+        "Drawer", "Relayout", "KeybindingsTab", "KeybindRows", "SaveBox", "SaveBoxState", "DropSaveDrafts",
     }) do
         Helpers[name] = function() end
     end

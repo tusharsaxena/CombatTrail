@@ -2021,7 +2021,7 @@ Total.
 - fade: test mode fades its windows and lanes in and out, and a second /ct test inside the fade-out turns them back
 - fade: a sim's windows fade in at their steps and out when it stops; Escape during the Results window's fade-in is still the player's close
 
-### test_master.lua (8)
+### test_master.lua (9)
 
 - master: Master controls carries General visibility, Master scale and Master opacity
 - master: Master scale multiplies every window's own scale
@@ -2031,6 +2031,7 @@ Total.
 - master: the combat events are registered only for a combat mode, and never while stood down
 - master: test mode shows the displays whatever General visibility says
 - master: a profile switch re-syncs the combat edges and re-applies the new profile's scale
+- master: a profile switch, copy and reset each forget unsaved settings text, once and first
 
 ### test_usage_edit.lua (4)
 
@@ -2521,7 +2522,7 @@ Total.
 | test_minimize.lua | 19 |
 | test_grip_lock.lua | 8 |
 | test_fade.lua | 24 |
-| test_master.lua | 8 |
+| test_master.lua | 9 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 19 |
@@ -2549,4 +2550,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2087** |
+| **Total** | **2088** |

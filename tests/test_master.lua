@@ -170,3 +170,28 @@ test("master: a profile switch re-syncs the combat edges and re-applies the new 
     -- A window the gate held down takes its scale as it shows; the Results window is never gated.
     for name, f in pairs(w) do near(f:GetScale(), own[name] * 1.5, name .. " at the new scale") end
 end)
+
+-- red under: NS.OnProfileChanged not calling NS.Helpers.DropSaveDrafts (text typed for one profile
+-- and not saved could come back on another; LibKa0s v1.151.0's save box)
+test("master: a profile switch, copy and reset each forget unsaved settings text, once and first", function()
+    local _, NS = fresh()
+    local calls, skinned = 0, nil
+    local drop, skin = NS.Helpers.DropSaveDrafts, NS.ApplySkinChoice
+    assertEqual(type(drop), "function", "the vendored Options has no DropSaveDrafts")
+    NS.Helpers.DropSaveDrafts = function(rows)
+        assertEqual(rows, nil, "all of it, not some rows'")
+        calls = calls + 1
+        return drop(rows)
+    end
+    NS.ApplySkinChoice = function(...)
+        skinned = calls
+        return skin(...)
+    end
+    NS.db:SetProfile("Fight")
+    assertEqual(calls, 1, "a switch")
+    assertEqual(skinned, 1, "before anything redraws")
+    NS.db:CopyProfile("Default")
+    assertEqual(calls, 2, "a copy")
+    NS.db:ResetProfile()
+    assertEqual(calls, 3, "a reset")
+end)
