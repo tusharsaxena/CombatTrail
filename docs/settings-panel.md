@@ -889,3 +889,47 @@ height the content needs, and the screens' bodies stretch to fill what it gives 
 
 AceDBOptions' own table, drawn by AceConfigDialog into the library's panel (settings/Profiles.lua):
 choose, create, copy, reset and delete profiles. See [`profiles.md`](profiles.md).
+
+## Fixed by design
+
+What a player sees or the addon decides, and cannot change, each with its reason (options-ui-§27). A row
+goes back to the next settings review when its *Re-open when* comes true. Colors and textures the skin
+values gate allows are listed there (`tests/run.lua`), not here.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Lanes: Stack count and spell name size | `modules/LaneRender.lua:397` | 40% and 35% of the icon, at least 8 pt | They follow Icon size, so they always fit the icon. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Lanes: Gap between a lane and its label | `modules/LaneRender.lua:566` | 4 px beside, 2 px above or below | A small gap that reads the same at every size. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Lanes: Pet label dimmed with no pet out | `modules/LaneRender.lua:65` | half | It says the lane is waiting; a label you type is never dimmed. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Lanes: Most icons on one lane | `modules/LaneRender.lua:60` | 64 | A safety cap no real cast rate reaches. | A lane is seen losing icons before its far end. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Smallest and largest width, and spell rows | `modules/Hud.lua:162` | 260 to 600 px, 3 to 15 rows | Below them the text no longer fits; the range of the rows and of the drag. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Closing delay when the fight-over card is off, and after the mouse leaves | `modules/Hud.lua:167` | 2 s | Just long enough not to flicker. Fade after a fight is the setting. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Clock drawn larger than its Font size | `modules/Hud_States.lua:82` | about 1.5 times | It follows the clock's own Font size. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Share's size and column | `modules/Hud_Breakdown.lua:47` | 2 pt under the amount, 44 px | It follows the row's Font size. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Gap between spell rows | `modules/Hud_Breakdown.lua:44` | 2 px | Row height is the setting that makes the list airy or tight. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Pace line's width and the chart's icon size | `modules/Hud_Chart.lua:60` | 2 px, 12 px | The icons share one row above the columns, and that row's height is part of the chart's geometry. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Room above the best on the chart | `modules/Hud_Chart.lua:55` | 15% | Room to see yourself pass your best. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Pace bar's height | `modules/Hud_Chart.lua:64` | 8 px | One thin bar, the same on the HUD at every width. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| DPS HUD: Title bar | `modules/Hud.lua:172` | always shown | Ruled 2026-12-14 (D3): every window keeps its title bar. | The ruling changes. | 2026-12-31, `settings/2026-12-30` |
+| Fight: How long a fight survives Feign Death or Vanish | `core/Constants.lua:69` | 4 s, then 2 s of quiet | It decides what one fight is, and records must agree on that. | Fights are seen split or merged in play. | 2026-12-31, `settings/2026-12-30` |
+| Fight: Casts counted before the pull | `modules/Casts.lua:41` | 10 s | Part of what a stored fight holds, so every fight must be alike. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Fight: What counts as a long cooldown in the timeline and the Combat Sequence | `modules/Casts.lua:43` | 29 s | The order and the tint of saved fights stay the same for everyone. The lanes and the chart have their own setting. | A player asks why the two differ. | 2026-12-31, `settings/2026-12-30` |
+| Fight: Targets kept per fight, note length | `modules/Recorder.lua:64` | 10, 200 characters | Keeps the saved history small. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Combat Sequence: Lines held in memory | `core/Constants.lua:80` | 2000 | A memory cap well past the 1000 lines a fight can save. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Results window: Smallest size and detail width | `modules/Results.lua:50` | 360 px high, detail 440 px | Below them columns and cards overlap. The grip sets the size. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Results window: Opacity | `modules/Results.lua:853` | Master opacity only | A reading window you open and close, never left over the game. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Results window: Columns and their order | `modules/Results_Fights.lua:891` | fixed | The columns are what the filters and Insights work on. | A player asks to hide or move a column. | 2026-12-31, `settings/2026-12-30` |
+| Results window: Rows a wheel notch moves | `modules/Results_Table.lua:37` | 3 | The game's own habit. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Results window: Zoom steps and pan of the timeline | `modules/Results_TimelineData.lua:62` | 1 to 8 times, a quarter at a time | Buttons over one picture; the zoom is chosen each time. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Results window: Green and red limits of an Insights share | `modules/Results_Insights.lua:246` | 90% and 70% | One yardstick, so two players' windows read alike. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Results window: Fights before Insights rates consistency | `modules/Results_InsightsData.lua:56` | 3 | Fewer fights say nothing about consistency. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Share to chat: What a shared line says | `modules/Share.lua:38` | target, length, DPS, spec, item level, top 2 spells | The line must fit one chat message, and more spells rarely do. | A player asks for other parts. | 2026-12-31, `settings/2026-12-30` |
+| New-best toast: Its size and what it says | `modules/BestToast.lua:73` | 355 px of text | Toast scale is the setting; the text needs the width. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Race mode: Races listed under Top races | `modules/RaceWindow_Board.lua:73` | 3 | The window shares the HUD's height; the full list is in the Results window. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Race mode: Sections of the Race window | `modules/RaceWindow_Board.lua:57` | all shown | The window is short, and each state shows only what it needs. | A player asks to hide a section. | 2026-12-31, `settings/2026-12-30` |
+| Race mode: Scale and opacity of the Race window | `modules/RaceWindow.lua:257` | the DPS HUD's | The two windows stand together and always match. | A player asks for a detached Race window of another size. | 2026-12-31, `settings/2026-12-30` |
+| Race mode: Clock color through a race | `modules/RaceWindow_Board.lua:79` | green for half, red for the last 10 s | A signal, and its three colors are the skin's. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Race mode: Race lengths offered | `modules/Race.lua:81` | 0:30 to 5:00, or 10 to 900 s typed | Each length has its own best list, so a short set keeps them full. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| Race mode: How long the windows stay after the last dummy | `modules/AutoArm.lua:64` | 3 s | Just long enough not to flicker as you walk between dummies. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| History: When old fights are removed | `modules/Retention.lua:38` | at login and once a day | Housekeeping; /ct purge does it now. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |
+| First run: When the skin picker opens | `core/CombatTrail.lua:38` | 2 s after login, once | After the login rush, and never again. | A player asks for it. | 2026-12-31, `settings/2026-12-30` |

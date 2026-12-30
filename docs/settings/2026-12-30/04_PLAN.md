@@ -69,7 +69,7 @@ The *Commit* column gives the start of the commit's subject.
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-1, SC-2 | build | `modules/LaneRender.lua`, `settings/Lanes.lua`, `defaults/Profile.lua` | `test_lane_render`, `test_lanes_page` | SM-CT-N28, SM-CT-N29 | done | SET-1 |
-| D-2 | SC-3 to SC-36, and the title bar | fixed | `docs/settings-panel.md` | none, documentation only | none | open | SET-2 |
+| D-2 | SC-3 to SC-36, and the title bar | fixed | `docs/settings-panel.md` | none, documentation only | none | done | SET-2 |
 | D-3 | SR-1 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
 | D-4 | SR-2 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
 | D-5 | SR-3 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
