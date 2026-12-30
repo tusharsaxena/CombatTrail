@@ -1844,7 +1844,7 @@ Total.
 - timeline: Escape goes to it first, and it closes with the Results window
 - timeline: the empty cases
 - timeline: a stand-down refuses the open
-- timeline: no authored file adds a literal number to GetFrameLevel()
+- timeline: no authored file gives SetFrameLevel a bare number
 - timeline: a re-open of the same pair builds and lays out nothing; the pet toggle rebuilds
 
 ### test_timeline_marks.lua (11)

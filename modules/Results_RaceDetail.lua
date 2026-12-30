@@ -281,7 +281,7 @@ local function buildTiming(p, c, x)
     -- The marks' own frame above the segments: a child frame draws over its parent's textures.
     x.marks = CreateFrame("Frame", nil, x.strip)
     x.marks:SetAllPoints(x.strip)
-    x.marks:SetFrameLevel((x.strip:GetFrameLevel() or 0) + 2)
+    x.marks:SetFrameLevel((x.strip:GetFrameLevel() or 0) + NS.Constants.LAYERS.LEVEL.TIMING_MARKS)
     local cc = C()
     x.raceFill = mark(x.marks, RD.RACE, 0.5)
     x.tail = mark(x.marks, cc.amber, 0.45)

@@ -415,8 +415,23 @@ end)
 
 -- FRAME LEVELS FROM THE TABLE (frame-layering-§5, anti-patterns #99): no authored file lifts a frame
 -- with a literal offset; every relative level is a named member of Constants.LAYERS.LEVEL.
--- red under: the timeline's controls or clips at `GetFrameLevel() + 10` / `+ 5`
-test("timeline: no authored file adds a literal number to GetFrameLevel()", function()
+-- red under: the timeline's controls or clips at `GetFrameLevel() + 10` / `+ 5`, or a column grip at
+-- `(b:GetFrameLevel() or 0) + 2`
+local BARE_LEVELS = {
+    "GetFrameLevel%(%)%s*[%+%-]%s*%d",                 -- an offset right after the read
+    "SetFrameLevel%(.*[%+%-]%s*%d+%s*%)%s*;?%s*$",     -- the argument ends in a bare offset
+    "SetFrameLevel%(%s*%d+%s*%)",                      -- an absolute level
+}
+
+local function takesBareLevel(code)
+    for _, pattern in ipairs(BARE_LEVELS) do
+        if code:find(pattern) then return true end
+    end
+    return false
+end
+
+test("timeline: no authored file gives SetFrameLevel a bare number", function()
+    assertTrue(takesBareLevel("g:SetFrameLevel((b:GetFrameLevel() or 0) + 2)"), "the scan misses a guarded read")
     local hits = {}
     for _, rel in ipairs(T.loadedAddonFiles) do
         rel = rel:gsub("\\", "/")
@@ -425,8 +440,8 @@ test("timeline: no authored file adds a literal number to GetFrameLevel()", func
             local ln = 0
             for line in f:lines() do
                 ln = ln + 1
-                local code = line:gsub("%-%-.*$", "")
-                if code:find("GetFrameLevel%(%)%s*[%+%-]%s*%d") then hits[#hits + 1] = rel .. ":" .. ln end
+                local code = line:gsub("%-%-.*$", ""):gsub("%s+$", "")
+                if takesBareLevel(code) then hits[#hits + 1] = rel .. ":" .. ln end
             end
             f:close()
         end
