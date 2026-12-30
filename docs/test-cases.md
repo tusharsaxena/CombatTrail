@@ -1331,7 +1331,7 @@ Total.
 - hud pace: a race resumed after a /reload goes live on the HUD and paces on its race board
 - hud pace: a race on a shared session draws no pace bar and no chart, live or on the card
 
-### test_hud_chart.lua (9)
+### test_hud_chart.lua (12)
 
 - chart cooldown icons for base CD >= 29 s
 - chart: unchanged cooldown icons are not laid again on the next ticks
@@ -1342,6 +1342,9 @@ Total.
 - chart: with no best the scale is the live total itself, and no line
 - chart: hud.chart.columns caps the columns; the layout's chart off hides it
 - chart: the pure layout helpers
+- chart: columns that hold the pet's damage too are scaled to the merged damage and the best's merged pace
+- chart: columns with the pet beside them keep the player's scale
+- chart: a stored fight's detail scales merged columns to its merged damage
 
 ### test_hud_breakdown.lua (18)
 
@@ -2484,7 +2487,7 @@ Total.
 | test_slices.lua | 19 |
 | test_hud_states.lua | 32 |
 | test_hud_pace.lua | 12 |
-| test_hud_chart.lua | 9 |
+| test_hud_chart.lua | 12 |
 | test_hud_breakdown.lua | 18 |
 | test_hud_appearance.lua | 9 |
 | test_figure_boxes.lua | 7 |
@@ -2546,4 +2549,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2084** |
+| **Total** | **2087** |

@@ -10,13 +10,15 @@ local _, NS = ...
 --
 -- A VISUAL INDICATOR, NO MATH ON A VALUE. A column's value is the player's live total copied at its
 -- step: secret in combat, and it stays secret. It goes to StatusBar:SetValue and nowhere else. The
--- columns are the PLAYER's alone (Slices keeps the pet beside them, and the two cannot be summed in
--- combat), so every scale and the best's line are the player's too. The scale is one of three:
---   * live with a best: the best's plain player damage at the chart's end x HEADROOM, with the
+-- live total holds the pet's damage too unless the pet has a part of its own beside it, so the scale
+-- and the best's line are the MERGED damage's then, and the player's alone where Slices has the pet
+-- beside the columns (Slices.PlayerOnly; the pace bar's rule, HudBest.LiveView). Until 2026-12-30 they
+-- were always the player's alone, and a hunter's chart filled a third of the way in. One of three scales:
+--   * live with a best: the best's plain damage at the chart's end x HEADROOM, with the
 --     best's average pace a line from 0:00 to that level;
 --   * live with none: the live total itself (SetMinMaxValues takes a secret max), so the newest
 --     column is always full; no line;
---   * the fight-over card: the plain final player damage, or with a best the larger of it and the
+--   * the fight-over card: the plain final damage, or with a best the larger of it and the
 --     best's at the fight's length, x HEADROOM, with the best's line.
 -- Every column draws in the chart's own bar look: a cooldown marks the chart with its icon only, and
 -- never recolors a column (owner, 2026-11-10: DPS Race parity, "don't change the chart color").
@@ -188,7 +190,7 @@ local function columnsOf(fightID, span, shift)
     return { count = cols.count, step = cols.step, values = cols.values, span = cols.count * cols.step }
 end
 
--- The best's line and the plain scale for a best player level `at`, over a plain own level `own`.
+-- The best's line and the plain scale for a best level `at`, over a plain own level `own`.
 local function withBest(view, at, own)
     if type(at) ~= "number" or at <= 0 then
         view.max = own
@@ -215,7 +217,7 @@ function Chart.LiveView(fight, curve, live, elapsed, cooldowns)
     view.cooldowns = cooldowns
     view.note = L["no best yet"]   -- short beside the heading (owner, 2026-11-11), "vs best pace"'s pair
     if curve then
-        withBest(view, curve:playerAt(view.span), nil)
+        withBest(view, NS.HudBest.PaceAt(curve, view.span, NS.Slices.PlayerOnly(NS.Slices.Get(fight.id))), nil)
     else
         -- Opaque: copied, never truth-tested (`x or nil` would test it).
         local player = type(live) == "table" and live.player
@@ -233,8 +235,15 @@ local function overSpan(rec, final, clock)
     return math.max(duration - shift, steps - shift, length, NS.Slices.STEP), shift, length
 end
 
+-- The final read's plain damage in the columns' own measure: the player's, or with the pet's; nil for none.
+local function finalDamage(final, playerOnly)
+    local part = final and (not playerOnly and final.merged or final.player)
+    local total = part and NS.Secrets.PlainNumber(part.total)
+    return total and total > 0 and total or nil
+end
+
 --- The fight-over card's chart: the fight's columns over its length, scaled to its plain final
---- player damage, against the best it was paced on when there is one. With a race's `clock` (the
+--- damage, against the best it was paced on when there is one. With a race's `clock` (the
 --- Results detail, ruling X9) the columns run from its first hit (`shift` seconds in), the span reaches
 --- at least its `length`, and `buzzer` is where that length falls (a fraction of the span). Nil when
 --- this session holds no columns for it.
@@ -251,10 +260,11 @@ function Chart.OverView(fight, curve, final, cooldowns, clock)
     local view = columnsOf(fight.id, span, shift)
     if not view then return nil end
     if length > 0 then view.buzzer = length / view.span end
-    local player = final and final.player and NS.Secrets.PlainNumber(final.player.total)
-    if not player or player <= 0 then return nil end
+    local playerOnly = NS.Slices.PlayerOnly(rec)
+    local own = finalDamage(final, playerOnly)
+    if not own then return nil end
     view.cooldowns, view.note = cooldowns, ""
-    withBest(view, curve and curve:playerAt(view.span) or nil, player)
+    withBest(view, curve and NS.HudBest.PaceAt(curve, view.span, playerOnly) or nil, own)
     return view
 end
 
