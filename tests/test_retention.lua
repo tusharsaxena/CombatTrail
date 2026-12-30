@@ -1,6 +1,6 @@
 -- tests/test_retention.lua — modules/Retention.lua (plan Task 2.5, spec §5): the purge drops fights
 -- older than `history.days` (0 keeps them for ever) except those holding a best (`history.keepBests`),
--- then caps the store at `history.maxFights`, the oldest non-best first, then strips the Combat Log
+-- then keeps the newest `history.maxFights` of those holding none (CT-02), then strips the Combat Log
 -- from every fight but the newest `log.store.fights` carrying one; it runs at login, on a daily timer
 -- while logged in and from `/ct purge`, and fires FIGHTS_CHANGED once. EstimateBytes sizes the store
 -- as SavedVariables writes it.
@@ -187,7 +187,7 @@ test("retention: days=0 keeps forever", function()
     assertEqual(count(NS), 5)
 end)
 
-test("retention: purge of 600 fights keeps bests and caps at 500", function()
+test("retention: purge of 600 fights keeps the bests and the newest 500 beside them", function()
     local NS = fresh()
     NS.db.profile.history.days = 0     -- the cap alone
     local bests = {}
@@ -205,18 +205,81 @@ test("retention: purge of 600 fights keeps bests and caps at 500", function()
     end
     local sharedBest = NS.db.global.fightOrder[1]
     local removed = NS.Retention.Purge(NOW)
-    assertEqual(removed, 100)
-    assertEqual(count(NS), 500)
-    assertEqual(#NS.db.global.fightOrder, 500)
+    -- 21 bests and 579 others: the cap counts the others alone (CT-02).
+    assertEqual(removed, 79)
+    assertEqual(count(NS), 521)
+    assertEqual(#NS.db.global.fightOrder, 521)
     for _, id in ipairs(bests) do assertTrue(NS.db.global.fights[id] ~= nil, "best " .. id .. " kept") end
     assertTrue(NS.db.global.fights[sharedBest] ~= nil)
-    -- The oldest non-bests went: the 100 after the 20 bests.
+    -- The oldest non-bests went: the 79 after the 20 bests.
     local fights = NS.db.global.fights
     local oldestLeft = math.huge
     for _, r in pairs(fights) do
         if r.boardKey == "c:1:0" and r.t < oldestLeft then oldestLeft = r.t end
     end
-    assertEqual(oldestLeft, NOW - (1000 - 121) * 60)
+    assertEqual(oldestLeft, NOW - (1000 - 100) * 60)
+end)
+
+-- `bests` fights each holding a board of its own, then `others` (newer, or older with `older`) holding none.
+local function capStore(cap, bests, others, older)
+    local NS = fresh()
+    NS.db.profile.history.days, NS.db.profile.history.maxFights = 0, cap
+    local ids = { best = {}, other = {} }
+    for i = 1, bests do
+        local r = rec({ t = NOW - 1000 - i, boardKey = "c:" .. (7000 + i) .. ":0" })
+        NS.Recorder.Save(r)
+        ids.best[i] = r.id
+    end
+    for i = 1, others do   -- newest first
+        local r = rec({ t = NOW - (older and 5000 or 0) - i })
+        NS.Recorder.Save(r)
+        ids.other[i] = r.id
+    end
+    return NS, ids
+end
+
+local function stored(NS, list)
+    local c = 0
+    for _, id in ipairs(list) do if NS.db.global.fights[id] then c = c + 1 end end
+    return c
+end
+
+-- The owner's ruling of 2026-12-30 (CT-02): his store held more bests than the cap, so every purge took
+-- nearly every other fight, whatever the days said.
+test("retention: the cap counts only the fights holding no best", function()
+    -- red under: a cap counting the bests (40 over 10 took all 8 others, the newest among them)
+    for _, older in ipairs({ false, true }) do
+        local NS, ids = capStore(10, 40, 8, older)
+        assertEqual(NS.Retention.Purge(NOW), 0, "8 others under a cap of 10")
+        assertEqual(stored(NS, ids.best) .. "/" .. stored(NS, ids.other), "40/8")
+    end
+end)
+
+test("retention: past the cap only the oldest fights holding no best go", function()
+    local NS, ids = capStore(10, 40, 14)
+    assertEqual(NS.Retention.Purge(NOW), 4)
+    assertEqual(stored(NS, ids.best), 40)
+    for i, id in ipairs(ids.other) do
+        assertEqual(NS.db.global.fights[id] ~= nil, i <= 10, "the newest 10 stay: " .. i)
+    end
+    assertEqual(#NS.db.global.fightOrder, 50, "the order follows the store")
+    assertEqual(NS.Retention.Purge(NOW), 0, "a second run removes nothing")
+end)
+
+test("retention: with keepBests off the cap counts every fight", function()
+    local NS, ids = capStore(10, 40, 8)
+    NS.db.profile.history.keepBests = false
+    assertEqual(NS.Retention.Purge(NOW), 38)
+    assertEqual(stored(NS, ids.other), 8, "the newest")
+    assertEqual(stored(NS, ids.best), 2, "a best is not exempt")
+end)
+
+test("retention: a cap of 0 keeps any number, bests or not", function()
+    local NS = capStore(0, 40, 30)
+    assertEqual(NS.Retention.Purge(NOW), 0)
+    NS.db.profile.history.keepBests = false
+    assertEqual(NS.Retention.Purge(NOW), 0)
+    assertEqual(count(NS), 70)
 end)
 
 test("retention: maxFights 0 is no cap", function()

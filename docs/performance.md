@@ -192,7 +192,7 @@ proportion (an in-game figure for a typical pull is still owed), and the lines k
 
 **The total is bounded by `sequence.store.fights`** (100 by default, 0 to 500; modules/Retention.lua). Age
 (`history.days`) and the cap (`history.maxFights`, 500) alone did not bound it: a best-holding fight
-is kept for ever with its sequence, so 500 fights at the cap would have been about 19 MB of SavedVariables,
+is kept for ever with its sequence (and since 2026-12-30 beside the cap, not in it), so 500 fights would have been about 19 MB of SavedVariables,
 a real cost at load, logout and `/reload`. Each purge run (login, daily, `/ct purge`) now strips the
 saved sequence from every stored fight but the newest 100 carrying one, so the worst case at the
 defaults is 100 sequences at the cap, about 3.7 MB, plus the fights a session stores before the next

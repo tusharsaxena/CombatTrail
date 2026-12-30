@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2080%2F2080_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2084%2F2084_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2505/159/combattrail-showcase-webp.webp)
 
@@ -136,7 +136,7 @@ Click a fight to open its detail, from DPS and spells to gear, talents and its s
 **View gear** shows your gear and stats. **Edit** on the Usage section fixes what the fight used, and
 right-clicking an item there while editing hides it from every fight (History → Usage lists what you
 hid). Right-click a fight to add a note, share it to chat, compare with it or delete it. Fights are
-kept for 90 days and the oldest go past 500, but one that holds a best stays; `/ct purge` clears old
+kept for 90 days and the oldest go past 500, but one that holds a best stays and does not count toward the 500; `/ct purge` clears old
 ones now. The Results window closes when combat starts unless you turn
 that off on the History page.
 

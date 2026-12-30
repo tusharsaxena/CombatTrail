@@ -2,8 +2,10 @@ local _, NS = ...
 -- modules/Retention.lua — how long stored fights are kept (spec §5, plan Task 2.5). The purge removes
 -- every fight older than `history.days` days (0 keeps them for ever), except a fight holding a best
 -- while `history.keepBests` is on (modules/Bests.lua HoldingIDs: a fight board's, a race board's or
--- its clean view's, so races follow the one rule, Race mode spec §3.5), then caps the store at `history.maxFights`
--- (0 is no cap): the oldest non-best fights go first. It runs at login (and every stand-up), once a
+-- its clean view's, so races follow the one rule, Race mode spec §3.5), then keeps the newest `history.maxFights`
+-- (0 is no cap) of the fights holding no best, every best beside them and not counted (the owner's ruling of
+-- 2026-12-30, CT-02: more bests than the cap took every other fight). With `keepBests` off no fight is a best
+-- here, so the cap counts them all. It runs at login (and every stand-up), once a
 -- day while logged in (out of combat), and from `/ct purge`. Each run also puts db.global.fightOrder back in step
 -- with the store (newest first, no id without its record), and sweeps the talent loadouts and the
 -- equipment sets no fight refers to any more (modules/Loadouts.lua). FIGHTS_CHANGED fires once when anything was removed.
@@ -115,23 +117,20 @@ local function byAge(records, holding, now, fights)
     return kept, removed
 end
 
--- Remove the oldest non-best records until no more than the cap remain.
+-- Keep the newest `maxFights` of `records` (newest first) that hold no best, and every one that does.
 local function byCap(records, holding, fights)
     local cap = wholeOr0(setting("maxFights"))
-    local excess = cap > 0 and #records - cap or 0
-    if excess <= 0 then return records, 0 end
-    local gone = {}
-    for i = #records, 1, -1 do
-        if excess == 0 then break end
-        local r = records[i]
-        if not holding[r.id] then
-            gone[r.id], fights[r.id] = true, nil
-            excess = excess - 1
-        end
-    end
-    local kept, removed = {}, 0
+    if cap == 0 then return records, 0 end
+    local kept, counted, removed = {}, 0, 0
     for _, r in ipairs(records) do
-        if gone[r.id] then removed = removed + 1 else kept[#kept + 1] = r end
+        local best = holding[r.id]
+        if not best then counted = counted + 1 end
+        if best or counted <= cap then
+            kept[#kept + 1] = r
+        else
+            fights[r.id] = nil
+            removed = removed + 1
+        end
     end
     return kept, removed
 end

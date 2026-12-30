@@ -243,7 +243,7 @@ NS.defaults = {
         -- the minimum length in seconds (30 on Retail, 15 on WoW Forever, where fights run shorter),
         -- bosses only, one toggle per content kind (content(), above),
         -- the days a fight is kept (90 since 2026-12-30, 7 until then; 0 = for ever), whether a fight holding a best is kept past them,
-        -- and the store's cap (0 = none).
+        -- and the most fights kept that hold no best (0 = no cap; every fight counts with keepBests off).
         history = {
             minLength = NS.Compat.ForClient({ "forever" }) and 15 or 30, bossesOnly = false, content = content(),
             days = 90, keepBests = true, maxFights = 500,

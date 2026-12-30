@@ -761,7 +761,7 @@ Total.
 - bests: Before is the best on the board fought before; Delta the verdict against it
 - bests: Delta works for fights too, and defaults its list to the store
 
-### test_retention.lua (21)
+### test_retention.lua (25)
 
 - retention: only the newest log.store.fights fights keep their log, bests included
 - retention: fights are kept for 90 days where nothing was chosen, and a stored choice stays
@@ -769,7 +769,11 @@ Total.
 - retention: a race holding a best survives the purge
 - retention: keepBests off lets an old best go
 - retention: days=0 keeps forever
-- retention: purge of 600 fights keeps bests and caps at 500
+- retention: purge of 600 fights keeps the bests and the newest 500 beside them
+- retention: the cap counts only the fights holding no best
+- retention: past the cap only the oldest fights holding no best go
+- retention: with keepBests off the cap counts every fight
+- retention: a cap of 0 keeps any number, bests or not
 - retention: maxFights 0 is no cap
 - retention: a purge sweeps the loadouts no fight holds any more
 - retention: the purge repairs an order that lost step with the store
@@ -2459,7 +2463,7 @@ Total.
 | test_loadouts.lua | 22 |
 | test_filters.lua | 12 |
 | test_bests.lua | 21 |
-| test_retention.lua | 21 |
+| test_retention.lua | 25 |
 | test_record.lua | 18 |
 | test_race_record.lua | 16 |
 | test_race_scoring.lua | 20 |
@@ -2542,4 +2546,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2080** |
+| **Total** | **2084** |
