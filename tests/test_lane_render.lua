@@ -339,6 +339,34 @@ test("lane render: background and now line follow their switches", function()
     assertFalse(R.__now("player"):IsShown())
 end)
 
+-- red under: the now line's width a literal again, or its default anything but the 2 px it drew before
+test("lane render: Now line width defaults to 2 px and widens the line whichever way the lane runs", function()
+    local inst, R = setup()
+    assertEqual(inst.NS.FindSchemaRow("lanes.player.nowWidth").default, 2)
+    for _, dir in ipairs({ "left", "right", "up", "down" }) do
+        set(inst, "player", "direction", dir)
+        local thick = (dir == "left" or dir == "right") and "GetWidth" or "GetHeight"
+        set(inst, "player", "nowWidth", 2)
+        assertEqual(R.__now("player")[thick](R.__now("player")), 2, dir .. ": today's line")
+        assertTrue(inst.NS.SetByPath("lanes.player.nowWidth", 6))
+        assertEqual(R.__now("player")[thick](R.__now("player")), 6, dir .. ": widened at once")
+    end
+end)
+
+-- red under: the glow's reach a literal again, or its default anything but the 2 px it drew before
+test("lane render: Glow thickness defaults to 2 px and moves a live icon's ring out by what it is set to", function()
+    local inst, R = setup(function(m) m.__baseCooldowns[12472] = 120000 end)
+    assertEqual(inst.NS.FindSchemaRow("lanes.player.glowSize").default, 2)
+    R.Push("player", item(12472, 0))
+    local top = R.__icons("player")[1].glow[1]
+    local function reach() return select(5, top:GetPoint(1)) end
+    assertEqual(top:GetHeight(), 2, "today's ring")
+    assertEqual(reach(), 2, "just outside the icon")
+    assertTrue(inst.NS.SetByPath("lanes.player.glowSize", 4))
+    assertEqual(top:GetHeight(), 4)
+    assertEqual(reach(), 4)
+end)
+
 -- ── the layering (spec §4, Layering) ───────────────────────────────────────────────────────────
 
 test("lane render: icon levels stay within laneLevel+1..laneLevel+8 after 500 pushes", function()

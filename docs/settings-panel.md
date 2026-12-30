@@ -212,6 +212,7 @@ and *Glow*.
 | Use the skin's color | `lanes.<k>.borderColorFromSkin` |
 | Glow long cooldowns | `lanes.<k>.glowLongCD` |
 | Long cooldown (seconds) | `lanes.<k>.glowMinCD` |
+| Glow thickness (px) (1 to 6, default 2; gray while *Glow long cooldowns* is off) | `lanes.<k>.glowSize` |
 | Glow color | `lanes.<k>.glowColor` |
 | Use class color | `lanes.<k>.glowClassColor` |
 | Use the skin's color | `lanes.<k>.glowColorFromSkin` |
@@ -246,6 +247,7 @@ and *Glow*.
 | Use class color | `lanes.<k>.tickClassColor` |
 | Use the skin's color (on by default: the skin's chart grid) | `lanes.<k>.tickColorFromSkin` |
 | Show now line | `lanes.<k>.now` |
+| Now line width (px) (1 to 6, default 2; gray while *Show now line* is off) | `lanes.<k>.nowWidth` |
 | Now line color | `lanes.<k>.nowColor` |
 | Use class color | `lanes.<k>.nowClassColor` |
 | Use the skin's color (on by default: the skin's chart marker) | `lanes.<k>.nowColorFromSkin` |

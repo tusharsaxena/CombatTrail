@@ -208,7 +208,7 @@ Total.
 - lane layout: TickStep reads the spacing setting and the haste
 - lane layout: LaneSize is length by icon, plus the padding, turned for up and down
 
-### test_lane_render.lua (41)
+### test_lane_render.lua (43)
 
 - lane render: a push shows one icon with the cast's texture
 - lane render: the pool reuses frames after expiry
@@ -234,6 +234,8 @@ Total.
 - lane render: the size follows width, icon size, padding and direction
 - lane render: the label reads You, and the pet's name or a dimmed Pet
 - lane render: background and now line follow their switches
+- lane render: Now line width defaults to 2 px and widens the line whichever way the lane runs
+- lane render: Glow thickness defaults to 2 px and moves a live icon's ring out by what it is set to
 - lane render: icon levels stay within laneLevel+1..laneLevel+8 after 500 pushes
 - lane render: the newest icon has the highest level in the band
 - lane render: lane uses its configured strata (default LOW) and Apply moves live icons with it
@@ -333,7 +335,7 @@ Total.
 - lane visibility: a lane set to never or switched off needs no event
 - lane visibility: stand-down drops every registration and the hide-after timer
 
-### test_lanes_page.lua (26)
+### test_lanes_page.lua (27)
 
 - lanes page: all seven tabs exist, General first and Ignored spells last
 - lanes page: every lane setting has a row for each lane
@@ -354,6 +356,7 @@ Total.
 - lanes page: preview fills the picked lane with sample casts
 - lanes page: a Use class color companion draws the player's class color
 - lanes page: the words follow options-ui-§16/§21 and frame-layering-§1
+- lanes page: Now line width and Glow thickness run 1 to 6 and gray out with their switch
 - lanes page: every pixel row says (px) (options-ui-§21 Units)
 - lanes page: the three texture pickers offer Flat, so the flat default stays pickable
 - lanes page: the Frame level tooltip says lanes at one level mix their icons (frame-layering-§3)
@@ -2458,11 +2461,11 @@ Total.
 | test_slash.lua | 24 |
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
-| test_lane_render.lua | 41 |
+| test_lane_render.lua | 43 |
 | test_icon_crop.lua | 8 |
 | test_lane_anchor.lua | 34 |
 | test_lane_visibility.lua | 30 |
-| test_lanes_page.lua | 26 |
+| test_lanes_page.lua | 27 |
 | test_probe.lua | 35 |
 | test_meter.lua | 50 |
 | test_format.lua | 25 |
@@ -2560,4 +2563,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2098** |
+| **Total** | **2101** |

@@ -91,7 +91,7 @@ local function lane(key, over)
         -- style and thickness (the composer's icon family), its color and the glow color.
         border = true, borderTexture = "", borderColor = rgba(1, 0.82, 0, 0.9), borderClassColor = false,
         borderSize = 1, borderTextureFromSkin = true, borderColorFromSkin = true, zoom = 0.08,
-        markInterrupted = true, glowLongCD = true, glowMinCD = 29, glowColor = rgba(1, 0.82, 0, 1),
+        markInterrupted = true, glowLongCD = true, glowMinCD = 29, glowSize = 2, glowColor = rgba(1, 0.82, 0, 1),
         glowClassColor = false, glowColorFromSkin = true,
         tooltip = true, showName = false, fade = 0.2, stack = false,
         -- Background and border ("" texture = flat); the background's texture stays the player's, flat,
@@ -107,8 +107,8 @@ local function lane(key, over)
         -- tick and now line colors are their own until a companion is ticked (owner, 2026-11-23: a
         -- skin's chart.grid all but hid the ticks); the lines stay flat.
         ticks = true, tickSpacing = "gcd15", tickColor = rgba(1, 1, 1, 0.25), tickClassColor = false,
-        tickColorFromSkin = false, tickWidth = 1, now = true, nowColor = rgba(1, 1, 1, 0.6),
-        nowClassColor = false, nowColorFromSkin = false,
+        tickColorFromSkin = false, tickWidth = 1, now = true, nowWidth = 2,
+        nowColor = rgba(1, 1, 1, 0.6), nowClassColor = false, nowColorFromSkin = false,
         -- labelText "" = the lane's own name (the pet's name on the Pet lane, modules/LaneCasts.lua).
         -- The label's font is the Lanes page's composed Font block (labelFont "" = the skin's font):
         -- its face, flags ("@skin" = From skin, S.FontFlags), color and shadow follow the skin by

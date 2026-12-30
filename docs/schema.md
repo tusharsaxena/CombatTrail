@@ -34,6 +34,7 @@ default; the file's comments say what each value means.
 | `general.toolScale` | `1` | Tool window scale (LibKa0s#167): the size of the library's own windows for this addon, 0.5 to 2 in 0.05 steps, separate from `general.scale`; read through the same `W.RegisterFade` source. An additive key, no schema step | General → Window |
 | `lanes.player.*`, `lanes.pet.*` | one block per lane, `lane()` in `defaults/Profile.lua` | Lanes (all seven tabs) |
 | `lanes.<k>.anchor` | `{ mode, point, relPoint, x, y, target, gap, frameName }`: the Player lane free at `CENTER` 0, -200, the Pet lane docked under it | Lanes → Size and position |
+| `lanes.<k>.nowWidth`, `lanes.<k>.glowSize` | `2` each (px, 1 to 6): the now line's width and the glow's thickness, the fixed values they drew at before 2026-12-31, so no schema step | Lanes → Ticks and labels, Lanes → Icons |
 | `lanes.<k>.visibility` | `{ show = "always", hideAfter = 5, where, hideMounted, hideVehicle, hidePetBattle, hideResting, alphaCombat, alphaOOC }`; `where` has no `delve` or `arena` key, and there is no `hideVehicle` or `hidePetBattle`, on WoW Forever | Lanes → Visibility |
 | `lanes.<k>.ignore` | `{ [spellID] = true }` from the client's seed; a removed seed is stored as `false` | Lanes → Ignored spells |
 | `lanes.pet.link` | `false`; on, the Pet lane reads every look and visibility key from the Player lane's (`LaneRender.Config`), keeping `enabled`, `anchor`, `strata`, `levelOffset`, `labelText` and `ignore` (`LaneRender.LINK_OWN`); the Player lane has no such key | Lanes → General (Pet lane) |

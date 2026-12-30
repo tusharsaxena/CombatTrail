@@ -129,6 +129,11 @@ end
 
 local PLAYER_CLASS = { source = "player" }
 
+-- A dependent row's gray-out (options-ui-§32): true while the switch at `path` is off.
+local function off(path)
+    return function() return NS.GetSetting(path) == false end
+end
+
 -- One lane's rows, built tab by tab into `out` (declaration order is the drawn order).
 local function laneRows(lane)
     local D = NS.defaults.profile.lanes[lane]
@@ -278,6 +283,9 @@ local function laneRows(lane)
         tooltip = L["Ring the icon of a spell with a long cooldown, read from the spell's base cooldown."] })
     row("glowMinCD", { type = "number", label = L["Long cooldown (seconds)"], min = 5, max = 300, step = 1,
         tooltip = L["The shortest base cooldown, in seconds, that glows."] })
+    row("glowSize", { type = "number", label = L["Glow thickness (px)"], min = 1, max = 6, step = 1, startsLine = true,
+        disabledIf = off(P .. "glowLongCD"),
+        tooltip = L["Thickness of the glow around an icon, in pixels. Default: 2 px. Needs Glow long cooldowns."] })
     colorPair("glowColor", "glowClassColor", L["Glow color"], true)
 
     -- Background and border
@@ -317,6 +325,9 @@ local function laneRows(lane)
     at(TAB.ticks, L["Now line"])
     row("now", { type = "bool", label = L["Show now line"], startsLine = true,
         tooltip = L["Draw a line at the edge where each cast appears."] })
+    row("nowWidth", { type = "number", label = L["Now line width (px)"], min = 1, max = 6, step = 1,
+        disabledIf = off(P .. "now"),
+        tooltip = L["Width of the now line, in pixels. Default: 2 px. Needs Show now line."] })
     colorPair("nowColor", "nowClassColor", L["Now line color"])
 
     at(TAB.ticks, L["Label"])

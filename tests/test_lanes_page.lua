@@ -392,11 +392,35 @@ test("lanes page: the words follow options-ui-§16/§21 and frame-layering-§1",
     assertEqual(strata.tooltip, own .. " " .. NS.Helpers.StrataTooltip({ "BACKGROUND", "LOW", "MEDIUM", "HIGH" }))
 end)
 
+-- red under: either row without its bounds or its gray-out, or a linked or copied lane left behind
+test("lanes page: Now line width and Glow thickness run 1 to 6 and gray out with their switch", function()
+    local NS = T.load().NS
+    for rel, parent in pairs({ nowWidth = "now", glowSize = "glowLongCD" }) do
+        local path = "lanes.pet." .. rel
+        local row = NS.FindSchemaRow(path)
+        assertEqual(row.min, 1, rel)
+        assertEqual(row.max, 6, rel)
+        assertEqual(row.step, 1, rel)
+        assertFalse(row.disabledIf(row), rel .. " is live while its switch is on")
+        NS.SetByPath("lanes.pet." .. parent, false)
+        assertTrue(row.disabledIf(row), rel .. " is gray while its switch is off")
+        NS.SetByPath("lanes.player." .. rel, 5)
+        NS.SetByPath("lanes.pet.link", true)
+        assertEqual(NS.LaneRender.Config("pet")[rel], 5, rel .. ": a linked Pet lane follows")
+        NS.SetByPath("lanes.pet.link", false)
+        NS.LanesPage.CopyFrom("player", "pet")
+        assertEqual(NS.GetSetting(path), 5, rel .. ": copied")
+        NS.LanesPage.AcceptReset("pet")
+        assertEqual(NS.GetSetting(path), 2, rel .. ": reset")
+    end
+end)
+
 -- ── deferred review items (plan Task 5.2b) ──────────────────────────────────────────────────────
 
 test("lanes page: every pixel row says (px) (options-ui-§21 Units)", function()
     local NS = T.load().NS
-    for _, key in ipairs({ "width", "iconSize", "spacing", "anchor.gap", "padding", "tickWidth" }) do
+    for _, key in ipairs({ "width", "iconSize", "spacing", "anchor.gap", "padding", "tickWidth",
+                             "nowWidth", "glowSize" }) do
         local row = NS.FindSchemaRow("lanes.player." .. key)
         assertTrue(row.label:sub(-5) == " (px)", key .. ": " .. tostring(row.label))
     end

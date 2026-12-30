@@ -61,10 +61,8 @@ LaneRender.MAX_ICONS = 64
 
 local LANES = { "player", "pet" }
 local FRAME_NAMES = { player = "CombatTrailPlayerLane", pet = "CombatTrailPetLane" }
--- The Pet lane's label while there is no pet; the "now" line's width; the glow's reach.
+-- The Pet lane's label while there is no pet.
 local LABEL_DIM = 0.5
-local NOW_WIDTH = 2
-local GLOW_SIZE = 2
 local NONE = { r = 0, g = 0, b = 0, a = 0 }
 
 local lanes = {}     -- [laneKey] = { key, frame, pool, factory, icons = {newest first}, ticks = {}, ... }
@@ -390,7 +388,8 @@ local function styleIcon(f, cfg, face)
     placeEdges(f.border, f, edgeSize, 0)
     paintEdges(f.border, cfg, "borderColor", edgeTex)
     showEdges(f.border, edgeShown)
-    placeEdges(f.glow, f, GLOW_SIZE, GLOW_SIZE)
+    local glowSize = math.max(1, num(cfg.glowSize, 2))   -- as thick as it reaches past the icon
+    placeEdges(f.glow, f, glowSize, glowSize)
     paintEdges(f.glow, cfg, "glowColor")
     showEdges(f.glow, wantsGlow(f.spellID, cfg))
     paintMark(f)
@@ -559,7 +558,7 @@ local function applyBackground(st, cfg)
     paintEdges(st.edges, cfg, "laneBorderColor", edgeTex)
     showEdges(st.edges, edgeShown)
     st.now:SetColorTexture(tint(cfg, "nowColor"))
-    placeLine(st.now, st.frame, 0, cfg, NOW_WIDTH)
+    placeLine(st.now, st.frame, 0, cfg, math.max(1, num(cfg.nowWidth, 2)))
     st.now:SetShown(cfg.now ~= false)
 end
 

@@ -284,6 +284,9 @@ L["Glow long cooldowns"] = "Glow long cooldowns"
 L["Ring the icon of a spell with a long cooldown, read from the spell's base cooldown."] =
     "Ring the icon of a spell with a long cooldown, read from the spell's base cooldown."
 L["Long cooldown (seconds)"] = "Long cooldown (seconds)"
+L["Glow thickness (px)"] = "Glow thickness (px)"
+L["Thickness of the glow around an icon, in pixels. Default: 2 px. Needs Glow long cooldowns."] =
+    "Thickness of the glow around an icon, in pixels. Default: 2 px. Needs Glow long cooldowns."
 L["The shortest base cooldown, in seconds, that glows."] =
     "The shortest base cooldown, in seconds, that glows."
 L["Glow color"] = "Glow color"
@@ -313,6 +316,9 @@ L["How thick each tick is, in pixels."] = "How thick each tick is, in pixels."
 L["Tick color"] = "Tick color"
 L["Now line"] = "Now line"
 L["Show now line"] = "Show now line"
+L["Now line width (px)"] = "Now line width (px)"
+L["Width of the now line, in pixels. Default: 2 px. Needs Show now line."] =
+    "Width of the now line, in pixels. Default: 2 px. Needs Show now line."
 L["Draw a line at the edge where each cast appears."] = "Draw a line at the edge where each cast appears."
 L["Now line color"] = "Now line color"
 L["Label"] = "Label"
