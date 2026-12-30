@@ -333,10 +333,13 @@ Each entry follows client-quirks-§1's shape. The WoW Forever findings, most of 
 *Measured:* the owner's screenshot, 2026-11-13: mid-fight the HUD's live Damage read `24M` (the plain
 `AbbreviateNumbers` table, which drops the decimals from 10M up) and its live DPS `363477`
 (`FloorToNearestString`), so neither client formatter served a secret there either. After combat
-the same fight read `24.39M` and `364.0K` (plain values, abbreviated in Lua). Retail has
-`CreateAbbreviateConfig` (the kit's live global list); the assumption, not yet confirmed in game, is
-that Retail's `AbbreviateNumbers` takes the config it builds as a second argument. *Do:* `modules/Format.lua` builds a config from the ladder once,
-trusts it only if `AbbreviateNumbers(value, config)` renders the plain checks exactly (2763000 as
+the same fight read `24.39M` and `364.0K` (plain values, abbreviated in Lua). Again on 2026-12-30: a live DPS of
+251 / 13 drew `19.3076923076...`. The cause was ours: `AbbreviateNumbers(number, options)` wants the config
+`CreateAbbreviateConfig` builds inside its options, `{ config = config }`, and the tiers **largest first**, and it got the
+bare config, smallest first, so the checks below refused it. The client's own API documentation
+(`LocalizationDocumentation.lua`) and three installed addons that draw secrets this way agree. A value below every tier is
+written raw, and a breakpoint of 0 is refused, so the list ends in a tier at `1e-9`. *Do:* `modules/Format.lua` builds the config once,
+trusts it only if `AbbreviateNumbers(value, { config = config })` renders the plain checks exactly (2763000 as
 "2.76M", 30190.4761904 as "30.1K", 69.5625 as "69"), and then sends secret totals and secret rates to it
 ahead of the plain `AbbreviateNumbers` and `FloorToNearestString`. A client that ignores the config
 fails the first check and keeps today's path. Whether it serves in combat is *not measured*: `/ct debug`

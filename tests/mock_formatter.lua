@@ -12,9 +12,11 @@
 --            ladder (no format) is refused
 -- `spec.userdata` = true hands each instance out as a userdata proxy, as a client object may be.
 -- `spec.secretRaises` = true makes every instance raise on a secret, while it passes its plain checks.
--- `spec.config` ("floor" or "raw") installs Retail's CreateAbbreviateConfig(list) and an AbbreviateNumbers
--- that applies a config handed to it, in that mode (a secret in, a secret string out); with no config
--- it answers "abbr" as the plain global does.
+-- `spec.config` ("floor" or "raw") installs CreateAbbreviateConfig(list) and an AbbreviateNumbers(v, options)
+-- that applies `options.config` in that mode (a secret in, a secret string out), as the client documents it
+-- (Blizzard_APIDocumentationGenerated, LocalizationDocumentation.lua): the first tier from the top a value
+-- reaches, so a list goes largest first; a value below every tier is written raw; a breakpoint of 0 is refused.
+-- With no options, or a config handed over bare, it answers "abbr" as the plain global does.
 --
 -- Loaded as `local Formatter = dofile(T.root .. "/tests/mock_formatter.lua")(T)`.
 
@@ -33,6 +35,13 @@ return function(T)
             if n >= (bp.breakpoint or 0) and (best == nil or bp.breakpoint >= best.breakpoint) then best = bp end
         end
         return best
+    end
+
+    -- The client's own walk: in the order given, the first tier the value reaches.
+    local function firstReached(list, n)
+        for _, bp in ipairs(list) do
+            if n >= bp.breakpoint then return bp end
+        end
     end
 
     local function render(mode, bp, n)
@@ -88,7 +97,7 @@ return function(T)
     --- built land in m.__formatters, in build order; AbbreviateNumbers' arguments in m.__abbreviated.
     function F.install(m, spec)
         m.__formatters, m.__abbreviated = {}, {}
-        local util = {}
+        local util, lists = {}, {}
         local function ctor(mode, name)
             return function()
                 local f = F.new(mode, name)
@@ -110,11 +119,12 @@ return function(T)
         if spec.numeric then util.CreateNumericRuleFormatter = ctor(spec.numeric, "numeric") end
         m.C_StringUtil = util
         if spec.abbreviate or spec.config then
-            m.AbbreviateNumbers = function(v, config)
+            m.AbbreviateNumbers = function(v, options)
                 m.__abbreviated[#m.__abbreviated + 1] = v
-                if spec.config and type(config) == "table" and config.breakpointData then
+                local list = spec.config and type(options) == "table" and options.config and lists[options.config]
+                if list then
                     local n = T.reveal(v)
-                    local bp = pick(config.breakpointData, n)
+                    local bp = firstReached(list, n)
                     local out = bp and render(spec.config, bp, n) or tostring(n)
                     return T.isSecret(v) and T.secret(out) or out
                 end
@@ -124,7 +134,12 @@ return function(T)
         if spec.config then
             m.CreateAbbreviateConfig = function(list)
                 if type(list) ~= "table" then error("CreateAbbreviateConfig wants an array", 2) end
-                return { breakpointData = list }
+                for _, bp in ipairs(list) do
+                    if bp.breakpoint <= 0 then error("a breakpoint wants to be above 0", 2) end
+                end
+                local config = {}   -- opaque, as the client's
+                lists[config] = list
+                return config
             end
         end
     end
