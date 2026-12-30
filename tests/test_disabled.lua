@@ -47,7 +47,10 @@ local function eventTargets(inst)
     return names, holders
 end
 
---- The baseline: enabled, the HUD and the Results window on screen, the lanes' combat rule and the
+local function click(b) b:GetScript("OnClick")(b, "LeftButton") end
+
+--- The baseline: enabled, every window on screen (the HUD, the detached Combat Sequence, the Results
+--- window and, on Retail, the Race window), both lanes drawing a cast, the lanes' combat rule and the
 --- probe armed (so their events are live), a fight open, and the SavedVariables trees watched.
 local function scene()
     local inst = T.load()
@@ -57,12 +60,49 @@ local function scene()
     M.InCombatLockdown = function() return true end
     M.__fire("PLAYER_REGEN_DISABLED")
     NS.Hud.Show()
+    NS.HudLog.SetShown(true)
+    click(NS.HudLog.__ui().detach)
     NS.Results.Show()
+    if not NS.Compat.IsForever() then NS.RaceWindow.Show() end
+    for _, lane in ipairs({ "player", "pet" }) do
+        NS.LaneRender.Push(lane, { texture = 133, spellID = 133, t = M.GetTime(), interrupted = false })
+    end
     M.__watchSv("CombatTrailDB")
     M.__watchSv("CombatTrailPerfDB")
     M.__resetSvWrites()
     M.__resetPrinted()
     return inst, NS, M
+end
+
+--- The named frames of the baseline: { { name, frame }, ... }, in a fixed order.
+local function baselineFrames(NS)
+    local out = {
+        { "the DPS HUD", NS.Hud.__ui().frame },
+        { "the Combat Sequence window", NS.LogWindow.__ui().frame },
+        { "the Results window", NS.Results.__ui().frame },
+        { "the Player lane", NS.LaneRender.Get("player") },
+        { "the Pet lane", NS.LaneRender.Get("pet") },
+    }
+    if not NS.Compat.IsForever() then out[#out + 1] = { "the Race window", NS.RaceWindow.__ui().frame } end
+    return out
+end
+
+--- Of `frames`, the names of those shown.
+local function shownNames(frames)
+    local out = {}
+    for _, e in ipairs(frames) do
+        if e[2]:IsShown() then out[#out + 1] = e[1] end
+    end
+    return table.concat(out, ", ")
+end
+
+--- Every shown frame of this build that holds an OnUpdate script, by name or creation number.
+local function onUpdates(M)
+    local out = {}
+    for _, f in ipairs(M.__shownFrames()) do
+        if f:GetScript("OnUpdate") then out[#out + 1] = tostring(f.__name or f.__seq) end
+    end
+    return out
 end
 
 local function disable(NS) assertTrue(NS.SetByPath("general.enabled", false) ~= false, "the write seam refused") end
@@ -76,9 +116,13 @@ local function printedBare(M)
 end
 
 test("disabled 1: enabled, the addon registers something and shows something", function()
-    local inst, NS = scene()
+    local inst, NS, M = scene()
     assertTrue(#regKeys(inst) > 0, "the baseline registration set is empty; nothing below can fail")
-    assertTrue(NS.Hud.IsShown() and NS.Results.IsShown(), "nothing is shown to be hidden")
+    assertTrue(#M.__timers() > 0, "the baseline has no armed timer; step 4 could not fail")
+    assertTrue(#onUpdates(M) > 0, "the baseline has no OnUpdate; step 4 could not fail")
+    for _, e in ipairs(baselineFrames(NS)) do
+        assertTrue(e[2]:IsShown(), e[1] .. " is not on screen to be hidden")
+    end
 end)
 
 test("disabled 2+3: disabling through the write seam leaves NO registration behind", function()
@@ -101,28 +145,36 @@ test("disabled 2+3: /ct disable takes the same route and leaves nothing register
 end)
 
 test("disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms", function()
-    -- red under: drop `addon:CancelAllTimers()` or NS.CancelNextFrames() from standDown
+    -- red under: drop `addon:CancelAllTimers()` or NS.CancelNextFrames() from standDown, or drop the
+    -- SetScript("OnUpdate", nil) from LaneRender.Clear (a lane's icons keep moving)
     local _, NS, M = scene()
     NS.addon:ScheduleTimer(function() NS.Print("timer fired") end, 5)
     NS.NextFrame(function() NS.Print("settle ran") end)
     assertTrue(#M.__timers() >= 2, "the fixture needs armed timers")
+    assertTrue(#onUpdates(M) >= 2, "the fixture needs both lanes moving")
     disable(NS)
     assertEqual(#M.__timers(), 0, "still armed after the stand-down")
+    assertEqual(table.concat(onUpdates(M), ", "), "", "an OnUpdate still runs after the stand-down")
     for _ = 1, 3 do M.__fireTimers() end
+    assertEqual(table.concat(onUpdates(M), ", "), "", "an OnUpdate came back while disabled")
     assertEqual(#M.__timers(), 0, "something re-armed itself while disabled")
     assertEqual(#M.__printed(), 0, "a timer ran while disabled")
 end)
 
-test("disabled 5: every window that was shown is hidden, refused at the source", function()
+test("disabled 5: every window and lane that was shown is hidden, refused at the source", function()
+    -- red under: drop "Results" or "LaneRender" from standDown's MODULES list, drop the isDown() rung
+    -- of Hud.IsShown, or drop the FadeHide from the hideWindow of LogWindow or RaceWindow (those two
+    -- follow the HUD down as well, so dropping only their Suspend leaves nothing on screen)
     local _, NS = scene()
-    local hud = assert(NS.Hud.__ui and NS.Hud.__ui(), "the baseline never built the HUD")
-    local results = assert(NS.Results.__ui(), "the baseline never built the Results window")
-    assertTrue(results.frame:IsShown(), "the Results window is not on screen to be hidden")
+    local frames = baselineFrames(NS)
     disable(NS)
+    assertEqual(shownNames(frames), "", "still on screen after the stand-down")
     assertFalse(NS.Hud.IsShown(), "the HUD still decides to show")
     assertFalse(NS.Results.IsShown(), "the Results window still decides to show")
-    assertFalse(results.frame:IsShown(), "the Results window stayed on screen")
-    assertTrue(hud ~= nil)
+    assertFalse(NS.LogWindow.Visible(), "the Combat Sequence window still decides to show")
+    if not NS.Compat.IsForever() then
+        assertFalse(NS.RaceWindow.Visible(), "the Race window still decides to show")
+    end
 end)
 
 test("disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing", function()

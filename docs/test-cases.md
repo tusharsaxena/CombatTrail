@@ -90,7 +90,7 @@ Total.
 - disabled 2+3: disabling through the write seam leaves NO registration behind
 - disabled 2+3: /ct disable takes the same route and leaves nothing registered
 - disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms
-- disabled 5: every window that was shown is hidden, refused at the source
+- disabled 5: every window and lane that was shown is hidden, refused at the source
 - disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
 - disabled 7: every verb answers while disabled; a feature verb answers exactly one refusal line
 - disabled 8: launcher clicks and the key bindings write nothing and show nothing

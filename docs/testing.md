@@ -69,7 +69,9 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   tracked file), the diagnostics contract, the skin switch and the skin values. `tests/test_docs.lua` holds the doc set to the code.
 - `tests/test_disabled.lua` is the whole-addon disabled-state conformance suite (slash-commands-§7,
   *The conformance test every addon ships*): the ten steps against the real write seam
-  (`general.enabled` and `/ct disable`), with `-- red under:` comments on steps 3, 6 and 10, plus the
+  (`general.enabled` and `/ct disable`), over a baseline with every window and both cast lanes on
+  screen (steps 4 and 5 hold each of them down, OnUpdate scripts included), with `-- red under:`
+  comments on steps 3 to 6 and 10, plus the
   cases for what outlives a stand-down (the skin notice's retry, the next-frame settles, no bare
   `C_Timer.After`, no non-unit event on a private frame).
 - `tests/test_surface_parity.lua` is the stub-surface parity suite (testing-§8): per adopted LibKa0s
