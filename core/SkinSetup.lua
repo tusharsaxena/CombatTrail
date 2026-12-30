@@ -612,8 +612,8 @@ if not Skin then
     local function noop() end
     local S = { owner = addonName, apiVersion = 3, FROM_SKIN = "@skin" }
     -- Every vocabulary name answers, and a primitive with no host meaning is a no-op that never
-    -- raises. The list is LibKa0s-Skin-1.0's VOCAB, copied by hand. No suite holds it to the live
-    -- facade yet, so a name the library adds is missing here until it is added by hand.
+    -- raises. The list is LibKa0s-Skin-1.0's VOCAB, copied by hand; tests/test_surface_parity.lua
+    -- holds it to the live facade, so a name the library adds turns that suite red until it is here.
     for _, name in ipairs({
         "Shell", "Panel", "Inset", "FadeRegions", "FadeNineSlice", "Button", "WhiteButtonLabel",
         "StateButtonLabel", "EditBox", "Checkbox", "Dropdown", "ScrollBar", "Tab", "SetTabSelection",

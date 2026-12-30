@@ -105,7 +105,7 @@ Total.
 - disabled: no authored file arms a bare C_Timer.After but the panel's drag throttle
 - disabled: no authored frame carries a non-unit event registration
 
-### test_surface_parity.lua (15)
+### test_surface_parity.lua (21)
 
 - parity: the degraded load is the library-absent load, and it initializes and answers /ct
 - parity: the DebugLog stub carries every member this addon calls
@@ -122,6 +122,12 @@ Total.
 - parity: the Toast stub carries the live instance's surface
 - parity: the Callout stub answers every member a live call-out has (Retail)
 - parity: the Options stub carries every Helpers member this addon calls
+- parity: the Skin stub carries the library's whole vocabulary and every member this addon calls
+- parity: the Schema stub carries every member this addon calls
+- parity: NS.Compat answers the same surface with and without the library
+- parity: with no Charts major the Insights tab keeps its filters and says so
+- parity: with no Stepper major the store's size is counted in the asker's frame
+- parity: with no Tooltip major every placer attaches the tooltip above its element
 
 ### test_slash.lua (24)
 
@@ -2444,7 +2450,7 @@ Total.
 | test_flow_report.lua | 1 |
 | test_confirm_combat.lua | 4 |
 | test_disabled.lua | 18 |
-| test_surface_parity.lua | 15 |
+| test_surface_parity.lua | 21 |
 | test_slash.lua | 24 |
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
@@ -2550,4 +2556,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2088** |
+| **Total** | **2094** |

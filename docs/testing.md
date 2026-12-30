@@ -76,7 +76,9 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   `C_Timer.After`, no non-unit event on a private frame).
 - `tests/test_surface_parity.lua` is the stub-surface parity suite (testing-§8): per adopted LibKa0s
   module, the members this addon reaches (each list named by the grep that produced it) present with
-  the same type on the live load and on the library-absent load (`T.load({ libFiles = {} })`).
+  the same type on the live load and on the library-absent load (`T.load({ libFiles = {} })`). The
+  Skin case also holds the hand-copied stub list to the library's `VOCAB`. Charts, Stepper and Tooltip
+  have no stub table, so their cases hold each caller's own fallback instead.
 - The test and sim mode cases (`tests/test_preview.lua`, `test_sim.lua`, `test_race_preview.lua`,
   `test_sim_race.lua`, `test_real_name.lua`, and the strip and fold cases in `test_window_chrome.lua`
   and `test_minimize.lua`) feed the samples through the views' own render paths. Each re-look under
