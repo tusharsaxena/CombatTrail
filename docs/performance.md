@@ -249,8 +249,11 @@ the client; the HUD, its drawer and the capture scenes stay on the base mock the
 | `historyTabHistory` | transition | the History page's History tab (the store's size, a cold count each time) |
 | `storeBytesCount` | step | the largest step of the stepped count of a cold 500-fight store |
 | `reportDiag`, `reportDiagCold` | frame | `/ct diagnostics`, with the size counted and cold |
+| `timelineZoom` | transition | a zoom step in the Timeline, the largest of the steps up to 8x and back |
 | `testModeStart`, `testRaceSwitch`, `simStart` | transition | a test mode start, a held race's state word (Retail) and a sim start |
+| `testModeStop`, `simStop` | transition | test mode and a sim turned off: the sample let go, the windows they opened hidden |
 | `resultsFold`, `resultsUnfold` | transition | the window folded to its title band and back |
+| `hudFold`, `hudUnfold`, `logWindowFold`, `logWindowUnfold`, `raceWindowFold`, `raceWindowUnfold` | transition | the same for the DPS HUD, the Combat Sequence window and the detached Race window (Retail) |
 | `timelineOpen` | open | the ability timeline's first open on a fight |
 | `compareOpen`, `compareReopen` | open, transition | the compare's first open, then a re-open |
 | `gearOpen`, `gearReopen` | open, transition | the gear view's first open, then a re-open |

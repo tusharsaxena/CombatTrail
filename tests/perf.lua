@@ -339,6 +339,18 @@ local BUDGET_CEIL = {
     -- RV-CT (LibKa0s v1.148.0): the sim's step window takes the Tool window scale as it opens (274 calls
     -- on Retail, 271 before).
     simStart                  = { bytes = 641900, api = 280, frames = 38, rows = 20 },
+    -- The transitions the first list left out (CT-22), measured 2026-12-31, three runs on each kit
+    -- profile, the larger figure plus 2%: a zoom step (its largest, of the steps up to 8x and back), the
+    -- other windows' folds, and leaving test mode and a sim. All inside 16 ms.
+    timelineZoom              = { bytes = 1232700, api = 1559, frames = 0, rows = 0 },
+    hudFold                   = { bytes = 41000, api = 149, frames = 0, rows = 0 },
+    hudUnfold                 = { bytes = 43100, api = 162, frames = 0, rows = 0 },
+    logWindowFold             = { bytes = 47000, api = 165, frames = 0, rows = 0 },
+    logWindowUnfold           = { bytes = 48000, api = 153, frames = 0, rows = 0 },
+    raceWindowFold            = { bytes = 11100, api = 105, frames = 0, rows = 0 },
+    raceWindowUnfold          = { bytes = 11400, api = 98, frames = 0, rows = 0 },
+    testModeStop              = { bytes = 38200, api = 151, frames = 0, rows = 0 },
+    simStop                   = { bytes = 44900, api = 50, frames = 0, rows = 0 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font
@@ -542,6 +554,16 @@ B:open("timelineOpen", function() NS.ResultsTimeline.Open(pane) end, { ceilings 
 -- A re-open on the same pair (F8: the build kept, nothing laid out; the audit's row 10).
 B:transition("timelineReopen", function() NS.ResultsTimeline.Open(pane) end, {
     iters = 10, setup = function() NS.ResultsTimeline.Hide() end, ceilings = ceil("timelineReopen") })
+-- A zoom step (CT-22): the whole layout again, every step up to 8x and back, so the largest is held.
+do
+    local steps = #NS.ResultsTimelineData.ZOOMS - 1
+    local i = 0
+    B:transition("timelineZoom", function()
+        i = i + 1
+        NS.ResultsTimeline.ZoomBy((i - 1) % (2 * steps) < steps and 1 or -1)
+    end, { iters = 2 * steps, ceilings = ceil("timelineZoom") })
+    check(i > 0 and NS.ResultsTimeline.Zoom() == 1, "the zoom did not come back to 1x")
+end
 NS.ResultsTimeline.Hide()
 B:open("compareOpen", function() NS.ResultsCompare.Open(pane) end, { ceilings = ceil("compareOpen") })
 check(NS.ResultsCompare.IsShown(), "the compare did not open")
@@ -562,6 +584,12 @@ restorePaint()
 -- ── the DPS HUD, the Combat Sequence window and the Race window ──────────────────────────────────
 B:open("hudShow", function() NS.Hud.Show() end, { ceilings = ceil("hudShow") })
 check(NS.Hud.IsShown == nil or NS.Hud.IsShown(), "the HUD did not show")
+-- Each window's fold and unfold (CT-22), as resultsFold above.
+B:transition("hudFold", function() NS.Hud.SetFolded(true) end,
+    { iters = 10, setup = function() NS.Hud.SetFolded(false) end, ceilings = ceil("hudFold") })
+check(NS.Hud.IsFolded(), "the HUD did not fold")
+B:transition("hudUnfold", function() NS.Hud.SetFolded(false) end,
+    { iters = 10, setup = function() NS.Hud.SetFolded(true) end, ceilings = ceil("hudUnfold") })
 
 -- The Combat Sequence window: the drawer open, then detached by its own mark (its first open), a
 -- repaint, and docked back by the window's mark for the scene below.
@@ -571,6 +599,11 @@ B:open("logWindowOpen", function() click(NS.HudLog.__ui().detach) end, { ceiling
 check(NS.LogWindow.Visible(), "the Combat Sequence window did not open")
 B:repaint("logWindowRefresh", function() NS.LogWindow.Refresh() end,
     { iters = 20, ceilings = ceil("logWindowRefresh") })
+B:transition("logWindowFold", function() NS.LogWindow.SetFolded(true) end,
+    { iters = 10, setup = function() NS.LogWindow.SetFolded(false) end, ceilings = ceil("logWindowFold") })
+check(NS.LogWindow.IsFolded(), "the Combat Sequence window did not fold")
+B:transition("logWindowUnfold", function() NS.LogWindow.SetFolded(false) end,
+    { iters = 10, setup = function() NS.LogWindow.SetFolded(true) end, ceilings = ceil("logWindowUnfold") })
 click(NS.LogWindow.__ui().dock)
 NS.HudLog.SetShown(false)
 NS.Hud.Hide()
@@ -580,6 +613,14 @@ if IS_RETAIL then
     check(NS.RaceWindow.Visible(), "the Race window did not open")
     B:repaint("raceWindowRefresh", function() NS.RaceWindow.Refresh() end,
         { iters = 20, ceilings = ceil("raceWindowRefresh") })
+    -- Its own fold needs it detached: attached, it follows the HUD's.
+    NS.RaceWindow.Detach()
+    B:transition("raceWindowFold", function() NS.RaceWindow.SetFolded(true) end,
+        { iters = 10, setup = function() NS.RaceWindow.SetFolded(false) end, ceilings = ceil("raceWindowFold") })
+    check(NS.RaceWindow.IsFolded(), "the Race window did not fold")
+    B:transition("raceWindowUnfold", function() NS.RaceWindow.SetFolded(false) end,
+        { iters = 10, setup = function() NS.RaceWindow.SetFolded(true) end, ceilings = ceil("raceWindowUnfold") })
+    NS.SetByPath("raceWindow.attached", true)
     NS.RaceWindow.Hide()
     NS.Hud.Hide()
 end
@@ -702,6 +743,11 @@ P.Start({ mode = "test" }); P.Stop()
 B:transition("testModeStart", function() P.Start({ mode = "test" }) end, {
     iters = 5, setup = function() P.Stop() end, ceilings = ceil("testModeStart") })
 check(P.active == true, "test mode did not start")
+-- Leaving a mode (CT-22): the sample let go, the windows it opened hidden, the store's view back.
+B:transition("testModeStop", function() P.Stop() end, {
+    iters = 5, setup = function() P.Start({ mode = "test" }) end, ceilings = ceil("testModeStop") })
+check(not P.active, "test mode did not stop")
+P.Start({ mode = "test" })
 if IS_RETAIL then
     local words, wi = { "armed", "running" }, 0
     B:transition("testRaceSwitch", function() wi = wi % #words + 1; P.SetRace(words[wi]) end, {
@@ -712,6 +758,9 @@ P.Stop()
 B:transition("simStart", function() NS.Sim.Start("newbest") end, {
     iters = 5, setup = function() P.Stop() end, ceilings = ceil("simStart") })
 check(NS.Sim.Running(), "the sim did not start")
+B:transition("simStop", function() P.Stop() end, {
+    iters = 5, setup = function() NS.Sim.Start("newbest") end, ceilings = ceil("simStop") })
+check(not NS.Sim.Running(), "the sim did not stop")
 P.Stop()
 NS.Hud.Hide()
 
