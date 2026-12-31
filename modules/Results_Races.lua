@@ -176,9 +176,6 @@ end
 
 -- ── the filters ─────────────────────────────────────────────────────────────────────────────────
 
---- The view keys this file judges, in the bar's order.
-Races.FILTER_KEYS = { "kind", "length", "dummyKind", "hideFlagged", "includeIncomplete", "onlyBest" }
-
 --- Whether the view lists races only (Retail, and the kind filter on Races): the race filters apply
 --- then, and Bosses only stands aside (no dummy is a boss).
 --- @param f table  the view's filters

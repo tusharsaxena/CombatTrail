@@ -2207,7 +2207,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/Share.lua:Share.AcceptWhisper",
