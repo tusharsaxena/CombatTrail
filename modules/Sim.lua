@@ -261,9 +261,24 @@ local function playStep(step)
     return step.label
 end
 
--- The line refusing scenario `key` now (a race scenario with Race mode off), or nil.
+-- A sim start refused, in the log as test mode's are (modules/Preview.lua, DC-15).
+local function logRefused(why)
+    if NS.Debug then NS.Debug("Test", "sim refused: %s", why) end
+end
+
+-- The line refusing scenario `key` now (a race scenario with Race mode off), or nil. A refusal is said in the
+-- log here: every caller stops on it.
 local function raceRefusal(key)
-    return NS.SimRace and NS.SimRace.Refusal(key) or nil
+    local line = NS.SimRace and NS.SimRace.Refusal(key) or nil
+    if line then logRefused("Race mode is off") end
+    return line
+end
+
+-- Preview.SimRefusal's line, said in the log: the step session's own start reads it once, as Sim.Open does.
+local function simRefusal()
+    local line, why = NS.Preview.SimRefusal()
+    if line then logRefused(why) end
+    return line
 end
 
 -- The scenario lines the library's usage ends with (an unknown word).
@@ -338,7 +353,7 @@ local function newSession()
         prepare = prepare,
         play = playStep,
         gate = function() return Sim.Gate() end,
-        refusal = function() return NS.Preview.SimRefusal() end,
+        refusal = simRefusal,
         usage = usageLines(),
         stepDelay = Sim.STEP_DELAY,
         print = function(line) if not quiet then NS.Print(line) end end,
@@ -392,7 +407,7 @@ end
 function Sim.Open(key, arm)
     local session = Sim.session
     local s = find(key) or find(Sim.DEFAULT)
-    local line = raceRefusal(s.key) or NS.Preview.SimRefusal()
+    local line = raceRefusal(s.key) or simRefusal()
     if line then
         NS.Print(line)
         return false

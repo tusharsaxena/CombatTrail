@@ -388,18 +388,29 @@ toast = NS.NewToast({
 --- NEW_BEST, for a real race and a sample alike, follows the same rule (modules/Countdown.lua
 --- ResultWord).
 --- @param record table|nil
---- @return boolean earns, number|nil pct, table|nil prev
+--- @return boolean earns, number|nil pct, table|nil prev, boolean isNew
 function BestToast.Earns(record)
     if type(record) ~= "table" then return false end
     local pct, isNew, prev = NS.Bests.Delta(record)
-    return (isNew and pct ~= nil) == true, pct, prev
+    return (isNew and pct ~= nil) == true, pct, prev, isNew
+end
+
+-- Why a stored fight or race has no toast (DC-12): a line each, so "I beat my best and saw nothing" has an
+-- answer in the log.
+local function noToast(record, pct, prev, isNew)
+    if pct ~= nil then return debug("no toast for %s: %.1f%% behind the best", record.id, -pct) end
+    if isNew and not prev then return debug("no toast for %s: first on its board", record.id) end
+    debug("no toast for %s: not ranked on a board", record.id)
 end
 
 -- A record that may be a new best over an earlier one on its board: toast it if it is, under its
 -- kind ("races" | "fights").
 local function offer(record, kind)
-    local earns, pct, prev = BestToast.Earns(record)
-    if not earns then return false end
+    local earns, pct, prev, isNew = BestToast.Earns(record)
+    if not earns then
+        noToast(record, pct, prev, isNew)
+        return false
+    end
     debug("new best %s: %+.1f%%", record.id, pct)
     local tag = record.sample and NS.Preview.ModeTag() or nil
     local shown = toast:Show(BestToast.Payload(record, pct, prev, tag), { key = record.id }) == true
@@ -426,7 +437,15 @@ end
 --- @param record table|nil
 --- @return boolean shown  queued
 function BestToast.OnRace(record)
-    if not racesOn() or not isRace(record) or record.race.status ~= "complete" then return false end
+    if not isRace(record) then return false end
+    if not racesOn() then
+        debug("no toast for %s: race toasts are off", record.id)
+        return false
+    end
+    if record.race.status ~= "complete" then
+        debug("no toast for %s: the race is not complete", record.id)
+        return false
+    end
     return offer(record, "races")
 end
 
@@ -435,7 +454,11 @@ end
 --- @param record table|nil
 --- @return boolean shown  queued
 function BestToast.OnFight(record)
-    if not fightsOn() or type(record) ~= "table" or isRace(record) then return false end
+    if type(record) ~= "table" or isRace(record) then return false end
+    if not fightsOn() then
+        debug("no toast for %s: fight toasts are off", record.id)
+        return false
+    end
     return offer(record, "fights")
 end
 

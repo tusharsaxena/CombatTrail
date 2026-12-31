@@ -2294,7 +2294,7 @@ Total.
 - diagnostics: the report arms no timer and registers no event
 - diagnostics: a rejected event is listed
 
-### test_debug_coverage.lua (19)
+### test_debug_coverage.lua (23)
 
 - debug coverage: DC-1 no debug call builds its text before the console's gate
 - debug coverage: DC-1 a secret error from the client is logged as <secret>
@@ -2315,6 +2315,10 @@ Total.
 - debug coverage: DC-9 combat's end, an encounter's end and a parked fight are one line each
 - debug coverage: DC-10 a pet's own source is named by its creature number
 - debug coverage: DC-13 a race's quiet ends say what happened
+- debug coverage: DC-12 a stored fight or race with no toast says why
+- debug coverage: DC-14 a lane's ignore list writes a line for each change
+- debug coverage: DC-15 test mode, the sim and a share say what refused them
+- debug coverage: DC-16 the skin picker held, shown and closed are one line each
 
 ### test_skin_surfaces.lua (5)
 
@@ -2615,7 +2619,7 @@ Total.
 | test_real_name.lua | 5 |
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
-| test_debug_coverage.lua | 19 |
+| test_debug_coverage.lua | 23 |
 | test_skin_surfaces.lua | 5 |
 | test_skin_escape.lua | 5 |
 | test_docs.lua | 15 |
@@ -2630,4 +2634,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2160** |
+| **Total** | **2164** |

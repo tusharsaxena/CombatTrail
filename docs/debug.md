@@ -24,17 +24,27 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
 | `AutoArm` | Auto-show and auto-arm (Retail): a dummy session beginning and ending, an auto-arm and its refusal, an auto-arm canceled by a target change |
 | `Countdown` | The race's final seconds (Retail): the call-out handed the race's countdown, the buzzer's STOP, and each word a race or a sample says (NEW_BEST, FAILED) |
 | `Callout` | LibKa0s-Callout-1.0's own lines (Retail): a voice file the copy does not carry, text to speech unavailable, a host callback that raised |
-| `Toast` | The new-best toast: a new best queued with its gain, and the toast shell's own lines |
+| `Toast` | The new-best toast: a new best queued with its gain, a stored fight or race with no toast and why (first on its board, how far behind the best, its kind switched off), and the toast shell's own lines |
 | `Recorder` | A fight stored, or not and why (the length against the least one, bosses only, the content kind switched off), the enemies that could not be read, a fight deleted, its note saved (its length, never its words) or removed, and its used items edited |
 | `Loadouts` | A loadout interned |
 | `Retention` | A purge and what it removed (a login's is held until logging is turned on), a purge that waits and for what (once a wait), and what `/ct purge` found or why it was refused. The daily purge that finds nothing is silent |
 | `Hud`, `Format` | Every open and close of the HUD with its cause (at the pull, at the first hit, by the player, near a training dummy, for the race; by the player, by its fade, with its fight), and a live fight that finds it closed, with the rule that keeps it so; a formatter constructor passed over and why, and which path served a number (written when it changes) |
-| `Results`, `Timeline`, `Compare`, `Gear`, `Share` | The Results window and its modals, a share refused |
+| `Results`, `Timeline`, `Compare`, `Gear`, `Share` | The Results window and its modals; a share refused (in combat, the client has chat locked, the line is too long) or failed |
 | `Probe` | The probe's arm, samples and disarm |
-| `Test` | Test mode and the sim starting and stopping |
+| `Test` | Test mode and the sim starting, stopping (the stand-down's included) and refused, with what refused them |
 | `Migrate` | The saved data upgraded at a login, `v12 -> v14`; held until logging is turned on, since it is off at every login |
-| `Skin`, `Set` | A skin applied, a profile switched, copied, reset or deleted, or a setting written |
+| `Skin`, `Set` | A skin applied, the skin picker held by combat, shown and closed; a profile switched, copied, reset or deleted, a setting written, or a lane's ignore list changed |
 | `Cmd`, `Perf` | The dispatcher's refusals, the perf harness |
+
+## Not traced on purpose
+
+Flows the owner ruled out of the log (debug-logging-§8), each with its reason:
+
+| Flow | Why | Ruled |
+|---|---|---|
+| Each cast drawn on a lane | A line a cast would push everything else out of the log; the guards that keep a cast off a lane are traced | 2026-12-31 |
+| Each read and redraw while a fight is live | Several a second; the fight's start, end and read are traced, and a call that raises is one line | 2026-12-31 |
+| A window while it is being dragged | A line a frame; the place it is dropped at is in its settings | 2026-12-31 |
 
 ## The diagnostics report
 

@@ -20,11 +20,11 @@ under the same ids. Nothing in the addon's code has changed.
 | DC-9 | `DEBUG:missing:modules/Fight.lua:OnCombatEnd` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-9 …* | SM-CT-DL8 | |
 | DC-10 | `DEBUG:missing:modules/Meter.lua:ReadFinal` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-10 …* | SM-CT-DL8 | |
 | DC-11 | `DEBUG:missing:modules/Recorder.lua:enemiesOf` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-11 …* | none: a sealed enemy list cannot be made by hand | |
-| DC-12 | `DEBUG:missing:modules/BestToast.lua:offer` | | | | |
+| DC-12 | `DEBUG:missing:modules/BestToast.lua:offer` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-12 …* | SM-CT-DL10 | |
 | DC-13 | `DEBUG:missing:modules/Race.lua:Finalize` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-13 …* | SM-CT-DL9 | |
-| DC-14 | `DEBUG:missing:modules/LaneIgnore.lua:Add` | | | | |
-| DC-15 | `DEBUG:missing:modules/Preview.lua:Start` | | | | |
-| DC-16 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | | | | |
+| DC-14 | `DEBUG:missing:modules/LaneIgnore.lua:Add` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-14 …* | SM-CT-DL11 | |
+| DC-15 | `DEBUG:missing:modules/Preview.lua:Start` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-15 …* | SM-CT-DL11 | |
+| DC-16 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-16 …* | SM-CT-DL12 | |
 | DC-17 | `DEBUG:missing:diagnostics:windows` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-17 …* | SM-CT-DL7 | |
 | DC-18 | `DEBUG:noise:modules/Meter.lua:Call` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-18 …* | SM-CT-DL1 | |
 | DC-19 | `DEBUG:noise:modules/LaneRender.lua:Sync` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-19 …* | SM-CT-DL5 | |

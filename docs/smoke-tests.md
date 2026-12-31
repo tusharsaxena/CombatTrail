@@ -808,6 +808,9 @@ History's Farm Session panel, in styling and not in size. Open that panel beside
 | SM-CT-DL7 | Both | Sort `/ct results` by another column, filter it to a few days, then `/ct diagnostics` (DC-17) | The results line gives the tab, `view=sort:…` with the filters you changed, and `source=store`; the HUD's line says what opened it and why it is closed; on Retail the race part ends with an `auto-arm` line | |
 | SM-CT-DL8 | Both | `/ct debug on`; a dungeon boss killed and one wiped on, with a pet out (DC-9, DC-10) | `encounter <id> ended: killed`, then `not killed`; each fight says `combat ended after … s, waiting for the read` once; on Retail a pet with its own meter entry gives `pet part: own source, creature <number>, …` with your pet's creature number | |
 | SM-CT-DL9 | Retail | `/ct debug on`; arm a race, reset the damage meter; pull the dummy and leave combat without a hit; then race and die (or leave combat) before the buzzer (DC-13) | `the meter was reset while armed`, `… ended with no hit: still armed`, `you died at +…: incomplete` | |
+| SM-CT-DL10 | Both | `/ct debug on`; two fights on one target, the second worse than the first; then *New-best toast* for fights off and a third (DC-12) | `no toast for …: first on its board`, `…% behind the best`, `fight toasts are off` | |
+| SM-CT-DL11 | Both | `/ct debug on`; `/ct ignore add` a spell, remove it, `/ct ignore reset`; in combat `/ct test`, `/ct sim` and a share from `/ct results`; test mode on, then turn the addon off (DC-14, DC-15) | One `[Set] lanes.player.ignore …` line a change; `test refused: in combat`, `sim refused: in combat`, `[Share] refused: in combat`; `test off (stood down)` | |
+| SM-CT-DL12 | Both | `/ct debug on`; make a new profile while in combat (a dummy will do), leave combat, close the skin picker (DC-16) | `picker held: in combat`, `picker shown`, `picker closed`, one each | |
 
 ## In-game verification list
 

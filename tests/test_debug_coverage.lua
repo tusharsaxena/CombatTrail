@@ -507,3 +507,110 @@ if RETAIL then
         none(lines, "combat ended before the buzzer")
     end)
 end
+
+-- ── DC-12, DC-14, DC-15, DC-16: no toast, the ignore lists, refusals, the skin picker ───────────
+
+-- red under: a fight with no toast in silence
+test("debug coverage: DC-12 a stored fight or race with no toast says why", function()
+    local S = boar()
+    local NS = S.NS
+    local worse = { damage = 39160, dps = 979, duration = 40, spells = { { id = 133, dmg = 39160, dps = 979 } } }
+    local better = { damage = 44000, dps = 1100, duration = 40, spells = { { id = 133, dmg = 44000, dps = 1100 } } }
+    NS.SetByPath("toast.fights", true)
+    -- The store's order follows the epoch, so it moves with the clock.
+    S.M.time = function() return 1798000000 + S.M.__now end
+    one(logged(NS, function() fight(S, 200, 26) end), ": first on its board")
+    one(logged(NS, function() fight(S, 400, 27, worse) end), ": 2.1% behind the best")
+    local lines = logged(NS, function() fight(S, 600, 28, better) end)
+    one(lines, "[Toast] new best ")
+    none(lines, "no toast")
+    NS.SetByPath("toast.fights", false)
+    one(logged(NS, function() fight(S, 800, 29, worse) end), ": fight toasts are off")
+    if RETAIL then
+        local record = { id = "r-1", race = { status = "incomplete", length = 60 } }
+        one(logged(NS, function() NS.BestToast.OnRace(record) end), "no toast for r-1: the race is not complete")
+        NS.SetByPath("toast.races", false)
+        one(logged(NS, function() NS.BestToast.OnRace(record) end), "no toast for r-1: race toasts are off")
+        none(logged(NS, function() NS.BestToast.OnFight(record) end), "no toast")
+    end
+end)
+
+-- red under: the lists' own writes in silence
+test("debug coverage: DC-14 a lane's ignore list writes a line for each change", function()
+    local NS = boar().NS
+    local I = NS.LaneIgnore
+    one(logged(NS, function() I.Add("player", 133) I.Add("player", 133) end), "[Set] lanes.player.ignore + 133")
+    one(logged(NS, function() I.Remove("player", 133) I.Remove("player", 133) end), "[Set] lanes.player.ignore - 133")
+    local seeds = 0
+    for _ in pairs(NS.IgnoreSeedSet("pet")) do seeds = seeds + 1 end
+    one(logged(NS, function() I.OnVerb("reset pet") end), ("[Set] lanes.pet.ignore reset: %d spells"):format(seeds))
+    silent(NS, function() I.Add("pet", 133) I.ResetToSeed("pet") end)
+end)
+
+-- red under: the refusals in chat alone, or one said twice
+test("debug coverage: DC-15 test mode, the sim and a share say what refused them", function()
+    local S = boar()
+    local NS = S.NS
+    local function refused(what, want, fn)
+        local lines = logged(NS, fn)
+        one(lines, ("[Test] %s refused: %s"):format(what, want))
+        assertEqual(count(lines, "refused"), 1)
+        T.assertFalse(NS.Preview.IsActive())
+    end
+    local function test_() NS.Preview.Start({ mode = "test" }) end
+    local function sim() NS.Sim.Start() end
+    fight(S, 200, 26)
+    local record = NS.Recorder.List()[1]
+    S.M.UnitAffectingCombat = function() return true end
+    refused("test", "in combat", test_)
+    refused("sim", "in combat", sim)
+    one(logged(NS, function() NS.Share.Send(record, "SAY") end), "[Share] refused: in combat")
+    S.M.UnitAffectingCombat = function() return false end
+    NS.Compat.InGroup = function() return true end
+    refused("sim", "in a group", sim)
+    NS.Compat.InGroup = function() return false end
+    NS.Compat.InInstance = function() return true end
+    refused("sim", "in an instance", sim)
+    refused("sim", "in an instance", function() NS.Sim.RunVerb("start " .. NS.Sim.DEFAULT) end)
+    NS.Compat.InInstance = function() return false end
+    F.enter(S, 400)
+    S.M.InCombatLockdown = function() return false end
+    refused("test", "a fight is being read", test_)
+    F.leave(S, 401)
+    F.run(S, 500)
+    NS.Compat.ChatLocked = function() return true end
+    one(logged(NS, function() NS.Share.Send(record, "SAY") end), "[Share] refused: the client has chat locked")
+    NS.Compat.ChatLocked = function() return false end
+    if RETAIL then
+        NS.SetByPath("race.enabled", false)
+        one(logged(NS, function() NS.Preview.TestRace("idle") end), "[Test] test refused: Race mode is off")
+        NS.SetByPath("race.enabled", true)
+        NS.Race.Arm(60)
+        refused("test", "a race is on", test_)
+        NS.Race.Cancel()
+    end
+    test_()
+    assertTrue(NS.Preview.IsActive())
+    one(logged(NS, sim), "[Test] sim refused: test mode is on")
+    one(logged(NS, function() NS.ApplyEnabled(false) end), "[Test] test off (stood down)")
+end)
+
+-- red under: the first-run picker in silence
+test("debug coverage: DC-16 the skin picker held, shown and closed are one line each", function()
+    local inst = T.load{}
+    local NS, M = inst.NS, inst.mocks
+    NS.HideSkinPicker()
+    NS.db.profile.skin.pickerSeen = false
+    local inCombat = true
+    M.InCombatLockdown = function() return inCombat end
+    local lines = logged(NS, function() for _ = 1, 5 do NS.MaybeShowSkinPicker() end end)
+    one(lines, "[Skin] picker held: in combat")
+    none(lines, "picker shown")
+    inCombat = false
+    lines = logged(NS, function() M.__fire("PLAYER_REGEN_ENABLED") M.__fireTimers() end)
+    one(lines, "[Skin] picker shown")
+    lines = logged(NS, function() NS.MaybeShowSkinPicker() NS.HideSkinPicker() end)
+    none(lines, "picker shown")
+    one(lines, "[Skin] picker closed")
+    silent(NS, function() NS.MaybeShowSkinPicker() NS.HideSkinPicker() end)
+end)

@@ -365,11 +365,14 @@ local RACING = { armed = true, running = true, stopping = true }
 --- The line refusing a start now, or nil: in combat, while a real fight is still being read (its
 --- settle), and while a real race is armed or racing. The sim's step session reads it as its refusal
 --- (modules/Sim.lua).
---- @return string|nil
+--- @return string|nil line
+--- @return string|nil why  the guard in plain English, for the log (DC-15)
 function Preview.Refusal()
-    if NS.Secrets.PlainTruth(UnitAffectingCombat("player")) then return L["Test mode is not available in combat."] end
-    if NS.Fight and NS.Fight.Current() then return L["Test mode is not available while a fight is being read."] end
-    if NS.Race and RACING[NS.Race.State()] then return L["Test mode is not available during a race."] end
+    if NS.Secrets.PlainTruth(UnitAffectingCombat("player")) then return L["Test mode is not available in combat."], "in combat" end
+    if NS.Fight and NS.Fight.Current() then
+        return L["Test mode is not available while a fight is being read."], "a fight is being read"
+    end
+    if NS.Race and RACING[NS.Race.State()] then return L["Test mode is not available during a race."], "a race is on" end
     return nil
 end
 
@@ -377,21 +380,22 @@ end
 --- simulator*; the Sim document's H5): Refusal's, then while test mode is on, in an instance and in a
 --- group, each read through NS.Compat at call time. A sim already playing is no refusal: a start
 --- switches it in place. The sim's step session reads it as its refusal (modules/Sim.lua).
---- @return string|nil
+--- @return string|nil line
+--- @return string|nil why  as Refusal's
 function Preview.SimRefusal()
-    local line = Preview.Refusal()
-    if line then return line end
-    if Preview.Mode() == "test" then return L["Sim mode is not available in test mode."] end
-    if NS.Compat.InInstance() then return L["Sim mode is not available in an instance."] end
-    if NS.Compat.InGroup() then return L["Sim mode is not available in a group."] end
+    local line, why = Preview.Refusal()
+    if line then return line, why end
+    if Preview.Mode() == "test" then return L["Sim mode is not available in test mode."], "test mode is on" end
+    if NS.Compat.InInstance() then return L["Sim mode is not available in an instance."], "in an instance" end
+    if NS.Compat.InGroup() then return L["Sim mode is not available in a group."], "in a group" end
     return nil
 end
 
 -- The line refusing a test start now: Refusal's, then while a sim runs (its session or its fight).
 local function testRefusal()
-    local line = Preview.Refusal()
-    if line then return line end
-    if NS.Sim and NS.Sim.Running() then return L["Test mode is not available while a sim runs."] end
+    local line, why = Preview.Refusal()
+    if line then return line, why end
+    if NS.Sim and NS.Sim.Running() then return L["Test mode is not available while a sim runs."], "a sim runs" end
     return nil
 end
 
@@ -441,8 +445,9 @@ function Preview.Start(opts)
     queued = nil
     if NS.IsStoodDown() then return false end
     if delegatesToSession(opts) then return NS.Sim.Open(opts.scenario, opts.arm) end
-    local line = startRefusal(opts)
+    local line, why = startRefusal(opts)
     if line then
+        debug("%s refused: %s", opts.mode == "sim" and "sim" or "test", why)
         NS.Print(line)
         return false
     end
@@ -508,6 +513,7 @@ function Preview.TestRace(word)
         return false
     end
     if not NS.RaceMode.On() then
+        debug("test refused: Race mode is off")
         NS.Print(L["Race mode is off: turn it on on the Race mode page to race."])
         return false
     end
@@ -581,13 +587,15 @@ end
 --- Results window it opened is dropped (the lifecycle hides it next), so the stand-up does not bring
 --- it back.
 function Preview.Suspend()
-    local was = Preview.active
+    local was, which = Preview.active, mode
     Preview.active = false
     stopRun(false, "standDown")
     if resultsOpened and NS.Results then NS.Results.wanted = false end
     mode, dataset, opened, resultsOpened = nil, nil, false, false
     NS.ResultsSource.Restore()
-    if was then repaintPanel() end
+    if not was then return end
+    debug("%s off (stood down)", which)
+    repaintPanel()
 end
 
 --- What the preview is doing, for the diagnostics report and the suites.
