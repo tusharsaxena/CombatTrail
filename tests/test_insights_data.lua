@@ -331,3 +331,71 @@ test("insights: on WoW Forever there is no Races filter and no race-only section
     assertFalse(D.RaceChecks({ kind = "fights" }), "no race check over fights only")
     assertEqual(D.Options(F.history(NS), { kind = "races" }, F.NOW).length ~= nil, onRetail)
 end)
+
+-- ── in steps (CT-25, performance-§13) ───────────────────────────────────────────────────────────
+
+-- Whether `a` and `b` hold the same figures, down to every table (a record is the same record).
+local function same(a, b, path)
+    if a == b then return end
+    if type(a) ~= "table" or type(b) ~= "table" then
+        error(("%s: %s in one pass, %s in steps"):format(path, tostring(a), tostring(b)), 0)
+    end
+    for k, v in pairs(a) do same(v, b[k], path .. "." .. tostring(k)) end
+    for k in pairs(b) do if a[k] == nil then error(path .. "." .. tostring(k) .. " only in steps", 0) end end
+end
+
+--- `n` fights and races by both characters, on several boards, days and hours, unevenly.
+local function longHistory(NS, n)
+    local list = {}
+    for i = 1, n do
+        local o = { id = "s" .. i, char = i % 3 == 0 and "ember" or "flame", t = F.NOW - (i * 7919) % (40 * F.DAY) }
+        if i % 4 == 0 then
+            o.raceDps, o.length = 900 + (i * 37) % 700, i % 8 == 0 and 60 or 180
+            o.kind, o.tail = i % 5 == 0 and "boss" or "cleave", (i * 3) % 27
+            o.flags = i % 12 == 0 and { lateCasts = { { t = 1.5, spellID = 29722 } } } or nil
+            list[i] = F.race(NS, o)
+        else
+            o.dps, o.board = 800 + (i * 53) % 900, ("e:%d:%d"):format(1000 + i % 5, 15)
+            o.content = i % 5 == 0 and "dungeon" or "raid"
+            list[i] = F.fight(NS, o)
+        end
+    end
+    return list
+end
+
+-- red under: a loop that breathes between two halves of one figure, or a step that drops its place.
+test("insights: worked out in steps, the options and every figure equal the one-pass answer", function()
+    local NS, M = fresh()
+    local D = NS.InsightsData
+    local list = longHistory(NS, 300)
+    for _, f in ipairs({ {}, { kind = "races" }, { spec = 63, days = 30 }, { character = "gone" } }) do
+        local f1, options, passed = D.Normalize(list, f, F.NOW)
+        local stats = D.Compute(passed)
+        local got, calls = nil, 0
+        local step = D.Stepped(function()
+            local f2, o2, p2 = D.Normalize(list, f, F.NOW)
+            got = { f2, o2, p2, D.Compute(p2) }
+        end)
+        local done
+        repeat
+            done, calls = step(5), calls + 1
+        until done
+        assertTrue(calls > 3, "it took steps: " .. calls)
+        same({ f1, options, passed, stats }, got, "figures")
+    end
+    -- The clock ends a step as well: a millisecond a read, so a 5 ms budget is a few fights.
+    local ms = 0
+    M.debugprofilestop = function() ms = ms + 1; return ms end
+    local before = ms
+    D.Stepped(function() D.Compute(list) end)(5)
+    assertTrue(ms - before <= 5, "the step stopped inside its budget: " .. ms - before .. " ms")
+end)
+
+test("insights: a step that raises passes its error on, and leaves a one-frame call whole", function()
+    local NS = fresh()
+    local D = NS.InsightsData
+    local ok, err = pcall(D.Stepped(function() error("boom", 0) end), 5)
+    assertFalse(ok)
+    assertEqual(err, "boom")
+    assertEqual(D.Compute(longHistory(NS, 30)).totals.count, 30)
+end)

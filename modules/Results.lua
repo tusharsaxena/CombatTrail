@@ -1162,6 +1162,7 @@ function Results.Suspend()
     stopTreeWait()
     restylePending = false
     savePending = false
+    if ui and ui.insights then ui.insights:Cancel() end
     hideWindow()
 end
 

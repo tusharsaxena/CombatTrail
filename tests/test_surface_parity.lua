@@ -118,7 +118,7 @@ test("parity: the Widgets seam carries every member this addon calls", function(
     -- members from: grep -rhoE "NS\.(MakeDropdown|MakeTestStrip|MakeSimStrip|MakeFooter|MakeHeader|OpenMenu|CloseMenu|CanOpenMenu|IconText)\b" core/ modules/ settings/ | sort -u
     bothArms("NS", function(NS) return NS end, fns({
         "MakeDropdown", "MakeTestStrip", "MakeSimStrip", "MakeFooter", "MakeHeader", "OpenMenu",
-        "CloseMenu", "CanOpenMenu", "IconText",
+        "CloseMenu", "CanOpenMenu", "IconText", "MakeLoading",
     }))
 end)
 
@@ -275,6 +275,11 @@ test("parity: with no Stepper major the store's size is counted in the asker's f
     local Stepper = whole.mocks.LibStub("LibKa0s-Stepper-1.0")
     local one = Stepper:New({ name = "parity", step = function() return true end })
     for _, hit in ipairs(grepped("\\b(counter|st):[A-Z][A-Za-z]+", "modules/Retention.lua")) do
+        local name = hit:match("([A-Za-z]+)$")
+        assertEqual(type(one[name]), "function", "the live stepper has no " .. name)
+    end
+    -- The Insights pass's own (its library-absent half is in tests/test_insights.lua, in steps).
+    for _, hit in ipairs(grepped("\\bself\\.stepper:[A-Z][A-Za-z]+", "modules/Results_Insights.lua")) do
         local name = hit:match("([A-Za-z]+)$")
         assertEqual(type(one[name]), "function", "the live stepper has no " .. name)
     end

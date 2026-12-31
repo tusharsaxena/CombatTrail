@@ -1772,7 +1772,7 @@ Total.
 - results: an incomplete race's Delta is shown muted, compared but never the best
 - results: the sample history's clean board drops on an ignore-list edit
 
-### test_insights_data.lua (16)
+### test_insights_data.lua (18)
 
 - insights: Filter opens wide; on Retail Include incomplete and Clean only judge the races
 - insights: Options lists each facet's values among the fights every other filter passes, with counts
@@ -1790,8 +1790,10 @@ Total.
 - insights: Compute buckets the damage tail, the 25 s outlier in 20+
 - insights: Compute lists late casts by spell, ignored apart, a sealed one as Unknown
 - insights: on WoW Forever there is no Races filter and no race-only section
+- insights: worked out in steps, the options and every figure equal the one-pass answer
+- insights: a step that raises passes its error on, and leaves a one-frame call whole
 
-### test_insights.lua (27)
+### test_insights.lua (34)
 
 - insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
 - insights tab: the dropdowns list the stored fights with their counts, led by All
@@ -1820,6 +1822,13 @@ Total.
 - insights charts: every bar of data draws the skin's bar texture, under this addon's skin
 - insights charts: the damage tail after the buzzer draws in the chart's bar color, not a best's blue
 - insights tab: a switch back with nothing moved computes and lays out nothing
+- insights in steps: a filter shows at once, the last figures stay under the loading sign
+- insights in steps: the first show waits under the sign, never the empty state
+- insights in steps: a second filter and a saved fight each start the pass again, one result drawn
+- insights in steps: hidden, the pass stops; shown again, it runs
+- insights in steps: the stand-down cancels the pass, and it runs in combat
+- insights in steps: a board tab's own figures are worked out in steps too
+- insights in steps: with no LibKa0s the figures come in the click's frame
 
 ### test_share.lua (17)
 
@@ -2601,8 +2610,8 @@ Total.
 | test_target_level.lua | 12 |
 | test_results_sections.lua | 5 |
 | test_results_races.lua | 27 |
-| test_insights_data.lua | 16 |
-| test_insights.lua | 27 |
+| test_insights_data.lua | 18 |
+| test_insights.lua | 34 |
 | test_share.lua | 17 |
 | test_timeline.lua | 19 |
 | test_timeline_marks.lua | 11 |
@@ -2645,4 +2654,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2171** |
+| **Total** | **2180** |

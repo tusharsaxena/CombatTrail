@@ -27,6 +27,11 @@ local _, NS = ...
 -- ONE PASS. Compute walks the fights once, handing each to every REDUCERS entry, then runs the
 -- FINALIZERS over what they gathered (the boards, sorted lists, gap days). A new section is one
 -- reducer and one finalizer.
+--
+-- IN STEPS (performance-§13, CT-25). Over a long history the options and the stats take longer than a
+-- frame may, so InsightsData.Stepped runs the same functions as a coroutine, a few milliseconds a call:
+-- every loop over the fights calls `breathe`, which yields once the step's time is spent. Outside a
+-- step it does nothing, so a call made in one frame runs the same lines and answers the same figures.
 
 local InsightsData = {}
 NS.InsightsData = InsightsData
@@ -77,6 +82,47 @@ end
 --- the view lists fights only.
 function InsightsData.RaceChecks(f)
     return Races().On() and not (type(f) == "table" and f.kind == "fights")
+end
+
+-- ── the steps ───────────────────────────────────────────────────────────────────────────────────
+
+--- The share of a step's budget the loops spend: the rest is for the work between two breaths (a sort).
+InsightsData.STEP_SHARE = 0.6
+--- At most this many breaths a step, whatever the clock says (a client with no debugprofilestop).
+InsightsData.BREATHS_PER_STEP = 400
+
+local function clockMs()
+    return type(debugprofilestop) == "function" and debugprofilestop() or nil
+end
+
+local spent     -- the running step's "is its time up", nil outside one
+
+local function breathe()
+    if spent and spent() then coroutine.yield() end
+end
+
+local function stepClock(budget)
+    local t0, breaths = clockMs(), 0
+    return function()
+        breaths = breaths + 1
+        if breaths >= InsightsData.BREATHS_PER_STEP then return true end
+        return t0 ~= nil and clockMs() - t0 >= budget * InsightsData.STEP_SHARE
+    end
+end
+
+--- `work` (calls into this module) as a stepped build: each call of the answer runs about `budget` ms
+--- of it and answers true once it has finished.
+--- @param work function
+--- @return function step(budget) -> done
+function InsightsData.Stepped(work)
+    local co = coroutine.create(work)
+    return function(budget)
+        spent = stepClock(budget)
+        local ok, err = coroutine.resume(co)
+        spent = nil
+        if not ok then error(err, 0) end
+        return coroutine.status(co) == "dead"
+    end
 end
 
 -- ── the filters ─────────────────────────────────────────────────────────────────────────────────
@@ -181,6 +227,7 @@ local function byLabel(a, b) return a.label < b.label end
 local function charList(pool)
     local seen, list, names = {}, {}, {}
     for _, r in ipairs(pool) do
+        breathe()
         local key = Fights().CharKey(r)
         if not seen[key] then
             seen[key] = true
@@ -199,6 +246,7 @@ end
 local function specList(pool)
     local seen, list = {}, {}
     for _, r in ipairs(pool) do
+        breathe()
         local w = who(r)
         local kind = type(w.specID)
         if (kind == "number" or kind == "string") and not seen[w.specID] then
@@ -214,6 +262,7 @@ end
 local function contentList(pool)
     local present, list = {}, {}
     for _, r in ipairs(pool) do
+        breathe()
         local c = ident(r).content
         if c then present[c] = true end
     end
@@ -230,6 +279,7 @@ end
 local function lengthList(pool)
     local seen, values = {}, {}
     for _, r in ipairs(pool) do
+        breathe()
         local len = raceLength(r)
         if type(len) == "number" and not seen[len] then seen[len], values[#values + 1] = true, len end
     end
@@ -242,6 +292,7 @@ end
 local function dummyKindList(pool)
     local present, list = {}, {}
     for _, r in ipairs(pool) do
+        breathe()
         local k = Races().KindOf(r)
         if k then present[k] = true end
     end
@@ -269,6 +320,7 @@ end
 local function countInto(list, pool, facet)
     local n = {}
     for _, r in ipairs(pool) do
+        breathe()
         local v = facet.of(r)
         if v ~= nil then n[v] = (n[v] or 0) + 1 end
     end
@@ -299,6 +351,7 @@ local function dateOptions(pool, now)
     for _, o in ipairs(list) do
         local since, n = Fights().Since(o.value, now), 0
         for _, r in ipairs(pool) do
+            breathe()
             if since == nil or (r.t or 0) >= since then n = n + 1 end
         end
         o.count, o.name = n, o.label
@@ -324,6 +377,7 @@ function InsightsData.Options(records, f, now)
     local pools, passed = {}, {}
     for i = 1, DATE do pools[i] = {} end
     for _, r in ipairs(records) do
+        breathe()
         local missed = passesChecks(r, f, flagged) and missedSlot(r, f, since)
         if missed == 0 then
             passed[#passed + 1] = r
@@ -564,6 +618,7 @@ local function boardFigures(acc, out)
     local spread, pctSum = {}, {}
     for _, board in pairs(out.boards) do board.avg = board.sum / board.n end
     for _, e in ipairs(acc.complete) do
+        breathe()
         local board = out.boards[e.key]
         e.pct = board.bestDps > 0 and e.dps / board.bestDps or 0
         board.pct[e.record.id] = e.pct
@@ -631,6 +686,7 @@ end
 local function boardTabs(out)
     local byScope = {}
     for _, board in pairs(out.boards) do
+        breathe()
         local tab = byScope[board.scope]
         if not tab then
             tab = newTab(board)
@@ -683,6 +739,7 @@ local function byDay(acc, out)
     local day, last = midnight(acc.first), midnight(acc.last)
     if (last - day) / 86400 > MAX_DAYS then day = midnight(last - MAX_DAYS * 86400) end
     while day <= last do
+        breathe()
         out.byDay[#out.byDay + 1] = { day = day, n = acc.days[day] or 0 }
         day = nextDay(day)
     end
@@ -705,7 +762,10 @@ local FINALIZERS = {
     -- The boards in date order, the new bests, the peak, then the board figures and the progression.
     function(acc, out)
         table.sort(acc.complete, earlier)
-        for _, e in ipairs(acc.complete) do onBoard(out, e) end
+        for _, e in ipairs(acc.complete) do
+            breathe()
+            onBoard(out, e)
+        end
         boardFigures(acc, out)
         out.progression = acc.complete
     end,
@@ -794,6 +854,7 @@ function InsightsData.Scope(records, key)
     if key == nil or key == InsightsData.OVERALL then return records end
     local out = {}
     for _, r in ipairs(records or {}) do
+        breathe()
         if type(r) == "table" and InsightsData.ScopeKey(r) == key then out[#out + 1] = r end
     end
     return out
@@ -812,6 +873,7 @@ end
 function InsightsData.Compute(records)
     local flagged, acc = flaggedMemo(), newAcc()
     for _, r in ipairs(records or {}) do
+        breathe()
         if type(r) == "table" then
             local facts = factsOf(r, flagged)
             for i = 1, #REDUCERS do REDUCERS[i](acc, r, facts) end

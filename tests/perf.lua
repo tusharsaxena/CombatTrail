@@ -265,9 +265,16 @@ local BUDGET_CEIL = {
     -- bytes and 20 -> 26 calls. Small figures keep their 1 KB headroom.
     resultsTabInsights        = { bytes = 7500, api = 59, frames = 0, rows = 0 },
     resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
-    -- insightsFilter re-pinned at the heatmap (CT-169, LibKa0s#169): When You Fight adds 168 cells to each
-    -- layout. Retail, three runs each, deterministic: 1,273,759 -> 1,339,404 bytes, 2,688 -> 3,126 calls.
-    insightsFilter            = { bytes = 1366200, api = 3189, frames = 0, rows = 0 },
+    -- insightsFilter fell at the stepped pass (CT-25, 2026-12-31): 1,339,404 bytes and 3,126 calls in the
+    -- click's frame are now that frame (16,782 and 30), the pass in steps and the frame it lands in.
+    -- Measured three runs on each kit profile, Retail the larger: the passes 977,448 bytes and 1,414 calls,
+    -- 1,845,821 and 2,808 at 1000 fights; the landings 355,754 and 1,734, 390,526 and 2,336.
+    insightsFilter            = { bytes = 17900, api = 31, frames = 0, rows = 0 },
+    insightsPass              = { bytes = 997000, api = 1443, frames = 0, rows = 0 },
+    insightsLanding           = { bytes = 362900, api = 1769, frames = 0, rows = 0 },
+    insightsFilter1000        = { bytes = 25600, api = 31, frames = 0, rows = 0 },
+    insightsPass1000          = { bytes = 1882800, api = 2865, frames = 0, rows = 0 },
+    insightsLanding1000       = { bytes = 398400, api = 2383, frames = 0, rows = 0 },
     -- testModeStart, testRaceSwitch, timelineOpen and logWindowOpen re-pinned at the icon crop
     -- (IR-R-CombatTrail, skinning-§11): every icon crop now goes through LibKa0s Core.CropIcon, which
     -- asks issecretvalue of its inset once a crop (five times for a class piece's coords). Retail
@@ -440,18 +447,56 @@ check(ui.list:Count() > 100, "the sample history is not in the list: the scenari
 B:transition("resultsReopen", function() R.Show() end, {
     iters = 10, setup = function() R.Hide() end, ceilings = ceil("resultsReopen") })
 -- The tab switches (F7: the Insights stats and layout kept; the audit's row 7) and an Insights filter
--- change (row 8). The first switch to Insights builds the tab: setup, untimed.
-R.ShowTab("insights"); R.ShowTab("fights"); R.ShowTab("insights"); R.ShowTab("fights")
+-- change (row 8). The first switch to Insights builds the tab and works its figures out: setup, untimed.
+local function insightsPane() return R.__ui().insights end
+-- Run a stepped Insights pass out (CT-25), untimed.
+local function settleInsights()
+    for _ = 1, 1000 do
+        if not insightsPane():Counting() then return end
+        M.__fireTimers()
+    end
+    check(false, "the Insights pass did not land")
+end
+R.ShowTab("insights"); settleInsights(); R.ShowTab("fights"); R.ShowTab("insights"); R.ShowTab("fights")
 B:transition("resultsTabInsights", function() R.ShowTab("insights") end, {
     iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights") })
 B:transition("resultsTabBack", function() R.ShowTab("fights") end, {
     iters = 10, setup = function() R.ShowTab("insights") end, ceilings = ceil("resultsTabBack") })
 R.ShowTab("insights")
-local ipane, iflip = R.__ui().insights, false
-B:repaint("insightsFilter", function()
-    iflip = not iflip
-    ipane:SetFilter("days", iflip and 30 or 0)
-end, { iters = 10, ceilings = ceil("insightsFilter") })
+-- An Insights filter change in its three parts (CT-25): the click's own frame (the pick on its control,
+-- the loading sign, the pass armed), the pass itself, its step driven a "frame" at a time as the stepper
+-- drives it (the step's clock reads debugprofilestop, pointed at os.clock for this check, so its
+-- budget binds; its step count follows the machine's clock, so it carries no ceiling), and the frame the
+-- figures land and are laid out in.
+local function insightsChecks(tail)
+    local ipane, flip = insightsPane(), false
+    local function change()
+        flip = not flip
+        ipane:SetFilter("days", flip and 30 or 0)
+    end
+    B:repaint("insightsFilter" .. tail, change, {
+        iters = 10, setup = settleInsights, ceilings = ceil("insightsFilter" .. tail) })
+    check(ipane:Counting(), "insightsFilter" .. tail .. " ran its pass in the click's frame")
+    settleInsights()
+    flip = true     -- the wider view: every fight passes
+    local realProfile = M.debugprofilestop
+    M.debugprofilestop = function() return os.clock() * 1000 end
+    B:stepped("insightsPass" .. tail, function(budget) return ipane.job.step(budget) end, {
+        start = change, ceilings = ceil("insightsPass" .. tail) })
+    M.debugprofilestop = realProfile
+    ipane.job.done = true
+    settleInsights()
+    B:repaint("insightsLanding" .. tail, function() M.__fireTimers() end, {
+        iters = 10, ceilings = ceil("insightsLanding" .. tail), setup = function()
+            change()
+            for _ = 1, 1000 do
+                if ipane.job.done then return end
+                M.__fireTimers()
+            end
+        end })
+    check(not ipane:Counting(), "insightsLanding" .. tail .. " did not land")
+end
+insightsChecks("")
 R.ShowTab("fights")
 local flip = false
 B:repaint("resultsSort", function()
@@ -522,12 +567,11 @@ do
     B:transition("resultsShowFight1000", function() R.ShowFight(another()) end, {
         iters = 10, ceilings = ceil("resultsShowFight1000") })
 end
-R.ShowTab("insights"); R.ShowTab("fights")
+R.ShowTab("insights"); settleInsights(); R.ShowTab("fights")
 B:transition("resultsTabInsights1000", function() R.ShowTab("insights") end, {
     iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights1000") })
--- NOT HERE: an Insights filter change at 1000 fights measures 26.6 to 56.7 ms (its stats pass over
--- every fight that passes), over the 16 ms transition budget at the kit's factor; the kit has no
--- expected-OVER mark, so it is recorded in docs/performance.md (open items) and joins with its fix.
+R.ShowTab("insights")
+insightsChecks("1000")
 R.ShowTab("fights")
 NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
 

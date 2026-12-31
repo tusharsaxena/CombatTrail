@@ -581,3 +581,154 @@ test("insights tab: a switch back with nothing moved computes and lays out nothi
     assertEqual(computes, 3, "a moved change sequence computes again")
     D.Compute, pane.draw = realCompute, realDraw
 end)
+
+-- ── in steps (CT-25, performance-§13) ───────────────────────────────────────────────────────────
+-- From Insights.STEP_FROM fights on, a filter change works its figures out a few milliseconds a frame:
+-- the controls show the pick at once, the last figures stay under the loading sign, and the new ones
+-- are drawn once, when they are all there. The cases bring both limits down to the fixture's history.
+
+local function stepped(NS)
+    NS.ResultsInsights.STEP_FROM = 1
+    NS.InsightsData.BREATHS_PER_STEP = 5
+end
+
+--- Run the pass under way out; answers the frames it took.
+local function settle(M, pane)
+    local n = 0
+    while pane:Counting() do
+        n = n + 1
+        assertTrue(n < 500, "the pass never ends")
+        M.__fireTimers()
+    end
+    return n
+end
+
+local function loading(pane) return pane.loading ~= nil and pane.loading:IsShown() end
+
+-- red under: Insights.STEP_FROM = math.huge (the whole pass in the click's frame, as it was).
+test("insights in steps: a filter shows at once, the last figures stay under the loading sign", function()
+    local NS, M, ui, pane = tab()
+    stepped(NS)
+    local n = forever() and 7 or 6
+    local draws = 0
+    local draw = pane.draw
+    pane.draw = function(...) draws = draws + 1; return draw(...) end
+    assertTrue(pane:SetFilter("spec", 267))
+    assertTrue(pane:Counting(), "a pass is under way")
+    assertEqual(pane.dropdowns.spec.text:GetText(), "Destruction", "the pick, at once")
+    assertTrue(loading(pane), "the loading sign")
+    assertTrue(pane.scrollFrame:GetAlpha() < 1, "over dimmed figures")
+    assertEqual(pane.cards.count.value:GetText(), tostring(n), "the last figures stay")
+    assertEqual(ui.footLeft:GetText():match("^(.-) \194\183"), ("%d fights"):format(n), "and the footer with them")
+    assertTrue(settle(M, pane) > 3, "several frames")
+    assertEqual(draws, 1, "drawn once")
+    assertFalse(loading(pane), "the sign gone")
+    assertEqual(pane.scrollFrame:GetAlpha(), 1)
+    assertEqual(pane.cards.count.value:GetText(), "2")
+    assertEqual(pane:Count(), 2)
+    assertEqual(ui.footLeft:GetText():match("^(.-) \194\183"), "2 fights")
+    assertEqual(F.labels(pane.dropdowns.character._options), "All characters (2)|Mockember (2)")
+    NS.Results.ShowTab("fights"); NS.Results.ShowTab("insights")
+    assertFalse(pane:Counting(), "a switch back with nothing moved owes no pass")
+end)
+
+test("insights in steps: the first show waits under the sign, never the empty state", function()
+    local NS, M = tab(nil, { closed = true })
+    stepped(NS)
+    NS.Results.ShowTab("insights")
+    local pane = NS.Results.__ui().insights
+    assertTrue(pane:Counting() and loading(pane))
+    assertFalse(pane.empty:IsShown(), "no fight matches is not known yet")
+    assertFalse(pane.cards.count.frame:IsShown())
+    settle(M, pane)
+    assertTrue(pane.cards.count.frame:IsShown())
+    assertEqual(pane:Count(), forever() and 7 or 6)
+end)
+
+test("insights in steps: a second filter and a saved fight each start the pass again, one result drawn", function()
+    local NS, M, _, pane = tab()
+    stepped(NS)
+    pane:SetFilter("spec", 267)
+    M.__fireTimers()
+    pane:SetFilter("spec", 63)
+    pane:SetFilter("content", "raid")
+    assertEqual(pane.dropdowns.spec.text:GetText(), (NS.ResultsTable.SpecInfo(63, "Fire")))
+    M.__fireTimers()
+    local more = F.fight(NS, { id = "late", dps = 1300, t = F.NOW })
+    assertTrue(NS.Recorder.Save(more))
+    M.LibStub("AceEvent-3.0"):SendMessage(NS.MSG.FIGHT_SAVED, more)
+    settle(M, pane)
+    M.__fireTimers()
+    settle(M, pane)
+    assertEqual(pane.filters.spec, 63)
+    assertEqual(pane:Count(), 3, "both filters, over the history with the new fight")
+    assertEqual(pane.cards.count.value:GetText(), "3")
+end)
+
+test("insights in steps: hidden, the pass stops; shown again, it runs", function()
+    local NS, M, _, pane = tab()
+    stepped(NS)
+    pane:SetFilter("spec", 267)
+    pane.frame:GetScript("OnHide")(pane.frame)
+    assertFalse(pane:Counting() or loading(pane), "stopped")
+    for _ = 1, 3 do M.__fireTimers() end
+    assertEqual(pane:Count(), forever() and 7 or 6, "nothing landed")
+    pane.frame:GetScript("OnShow")(pane.frame)
+    assertTrue(pane:Counting(), "owed, so it starts again")
+    settle(M, pane)
+    assertEqual(pane:Count(), 2)
+    pane.frame:GetScript("OnHide")(pane.frame)
+    pane.frame:GetScript("OnShow")(pane.frame)
+    assertFalse(pane:Counting(), "nothing owed, nothing run")
+end)
+
+test("insights in steps: the stand-down cancels the pass, and it runs in combat", function()
+    local NS, M, _, pane = tab()
+    stepped(NS)
+    M.InCombatLockdown = function() return true end
+    pane:SetFilter("spec", 267)
+    M.__fireTimers()
+    settle(M, pane)
+    assertEqual(pane:Count(), 2, "a player asked, so a fight does not hold it")
+    pane:SetFilter("spec", 63)
+    assertTrue(pane:Counting())
+    NS.SetByPath("general.enabled", false)
+    assertFalse(pane:Counting(), "no pass while disabled")
+    assertEqual(#M.__timers(), 0, "and no timer left armed")
+end)
+
+test("insights in steps: a board tab's own figures are worked out in steps too", function()
+    local NS, M, _, pane = tab()
+    stepped(NS)
+    local computes = 0
+    local D = NS.InsightsData
+    local compute = D.Compute
+    D.Compute = function(...) computes = computes + 1; return compute(...) end
+    local tabs = active(pane, "boardTabs")
+    tabs[2]:GetScript("OnClick")(tabs[2])
+    assertTrue(pane:Counting() and loading(pane))
+    assertEqual(pane.boardKey, D.OVERALL, "the board on screen stays")
+    settle(M, pane)
+    assertEqual(pane.boardKey, "race:cleave|180")
+    assertEqual(computes, 1, "that board's stats alone, once")
+    assertEqual(#active(pane, "chars"), 1, "the sections read it")
+    -- A filter change with the board picked works both out in its steps, and the layout computes nothing.
+    computes = 0
+    pane:SetFilter("spec", 63)
+    settle(M, pane)
+    assertEqual(computes, 2)
+    assertEqual(pane.boardKey, "race:cleave|180")
+    tabs = active(pane, "boardTabs")
+    tabs[1]:GetScript("OnClick")(tabs[1])
+    assertFalse(pane:Counting(), "Overall reads the tab's own stats, at once")
+    assertEqual(pane.boardKey, D.OVERALL)
+    D.Compute = compute
+end)
+
+test("insights in steps: with no LibKa0s the figures come in the click's frame", function()
+    local NS, _, _, pane = tab(nil, { libFiles = {} })
+    stepped(NS)
+    pane:SetFilter("spec", 267)
+    assertFalse(pane:Counting())
+    assertEqual(pane:Count(), 2)
+end)

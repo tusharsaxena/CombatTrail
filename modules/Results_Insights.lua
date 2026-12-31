@@ -32,6 +32,13 @@ local _, NS = ...
 -- POOLED. Every widget a section draws comes from the chart context's pools: a layout pass releases
 -- them all, then each section acquires what it shows, so a second pass builds no frame. Resize (the
 -- grip held) re-plans the bar and the scroll frame only; the release's Layout redraws.
+--
+-- IN STEPS (performance-§13, CT-25). From Insights.STEP_FROM fights on, the figures are worked out a few
+-- milliseconds a frame (LibKa0s-Stepper-1.0 over InsightsData.Stepped), in combat too, since a player
+-- asked for them. Meanwhile the controls show what was picked and the tab keeps its last figures,
+-- dimmed, under the library's loading sign. `self.filters` is the view asked for and `self.drawn` the
+-- one the figures on screen answer: everything drawn reads `drawn`. A new view, a moved source, the tab
+-- hidden and the stand-down each cancel the pass under way.
 
 local Insights = {}
 NS.ResultsInsights = Insights
@@ -42,8 +49,14 @@ local C = Tbl.COLORS
 local Format = NS.Format
 local RETAIL = { "retail" }
 
+local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+
 local function Data() return NS.InsightsData end
 local function Races() return NS.ResultsRaces end
+
+--- From this many fights on, the figures are worked out in steps; fewer fit in the click's frame.
+Insights.STEP_FROM = 100
+local STALE_ALPHA = 0.35    -- the last figures' alpha while the next ones are worked out
 
 local FILTER_H = 32         -- one row of the filter bar
 -- The bar's first-row dropdowns, left to right, their least widths and their clients.
@@ -502,10 +515,11 @@ end
 local function layoutBoards(self, stats, y, w, pad)
     local tabs = stats.boardTabs
     if #tabs == 0 then return y end
-    local want = Insights.lastBoard or Data().OVERALL
+    -- Laid out again while a pass runs (the window resized): the board on screen stays.
+    local want = (self:Counting() and self.boardKey) or Insights.lastBoard or Data().OVERALL
     local board = findBoard(tabs, want)
     self.boardKey = board and want or Data().OVERALL
-    self.headers.boards:SetText(Data().UnderRaces(self.filters) and L["By Target \195\151 Length"] or L["By Board"])
+    self.headers.boards:SetText(Data().UnderRaces(self.drawn) and L["By Target \195\151 Length"] or L["By Board"])
     y = self.ctx:placeHeader(self.headers.boards, y, pad)
     y = placeBoardTabs(self, tabs, y, w, pad)
     -- Everything under the tabs reads the tab picked; Overall reads every board: the tab's own stats,
@@ -513,7 +527,7 @@ local function layoutBoards(self, stats, y, w, pad)
     if self.boardKey == Data().OVERALL then
         self.scoped = stats
     else
-        local key = tostring(self.keptKey) .. "\031" .. tostring(self.boardKey)
+        local key = self:scopeKey(self.boardKey)
         if self.scopedKey ~= key then
             self.scopedStats, self.scopedKey = Data().Compute(Data().Scope(self.filtered, self.boardKey)), key
         end
@@ -527,12 +541,12 @@ end
 -- The fights (the races under Races) per character, in its class color.
 local function layoutCharacters(self, stats, y, w, pad)
     local rows = {}
-    local word = Data().UnderRaces(self.filters) and racesWord or fightsWord
+    local word = Data().UnderRaces(self.drawn) and racesWord or fightsWord
     for _, e in ipairs(stats.byChar) do
         rows[#rows + 1] = { label = e.name, color = Tbl.ClassColor(e.class), frac = e.n, value = tostring(e.n),
                             tip = { e.name .. "-" .. tostring(e.realm or "?"), word(e.n) } }
     end
-    self.headers.chars:SetText(Data().UnderRaces(self.filters) and L["Races By Character"] or L["By Character"])
+    self.headers.chars:SetText(Data().UnderRaces(self.drawn) and L["Races By Character"] or L["By Character"])
     return self.ctx:renderBarSection(self.ctx:Pool("chars"), self.headers.chars, rows, y, w, pad)
 end
 
@@ -575,7 +589,7 @@ end
 -- Each character's fights split by content, or under Races its races by dummy kind.
 local function layoutCharSplit(self, stats, y, w, pad)
     local H = self.headers.charSplit
-    if Data().UnderRaces(self.filters) then
+    if Data().UnderRaces(self.drawn) then
         H:SetText(L["Races By Character \195\151 Target"])
         return layoutSplit(self, "charTarget", H, stats.byCharTarget, y, w, pad)
     end
@@ -842,9 +856,17 @@ function Insights.Build(parent, hooks)
     frame:SetAllPoints(parent)
     local view = setmetatable({ frame = frame, hooks = hooks or {}, filters = {}, barH = FILTER_H, scroll = 0,
                                 filtered = {} }, View)
+    -- Hidden (another tab, the window closed or folded), a pass stops; shown again, it is started again.
+    frame:SetScript("OnHide", function() view.owed = view:Cancel() end)
+    frame:SetScript("OnShow", function()
+        if not view.owed then return end
+        view.owed = false
+        view:Redraw()
+    end)
     buildBar(view)
     buildBody(view)
     view:ApplyView(Insights.SavedView())
+    view.drawn = view.filters
     return view
 end
 
@@ -958,7 +980,7 @@ end
 -- Lay the bar out by Insights.BarPlan at `width`: re-anchored and the dropdowns re-sized, nothing
 -- repainted, so Resize runs it too. Answers its height.
 function View:layoutBar(width)
-    local plan = Insights.BarPlan(width, self.filters)
+    local plan = Insights.BarPlan(width, self.drawn)
     for _, spec in ipairs(Insights.Dropdowns()) do
         local dd = self.dropdowns[spec.key]
         if dd then
@@ -992,7 +1014,7 @@ end
 function View:layoutCards(y, w)
     local colW = (w - PAD * 2 - CARD_GAP * (CARD_COLS - 1)) / CARD_COLS
     local cardH = NS.Charts.K.CARD_H
-    local defs = Insights.Cards(self.filters)
+    local defs = Insights.Cards(self.drawn)
     local cells, nRows = Insights.CardGrid(defs, CARD_COLS)
     for i, def in ipairs(defs) do
         local cell, card = cells[i], self.cards[def.key]
@@ -1002,7 +1024,7 @@ function View:layoutCards(y, w)
             y - cell.row * (cardH + CARD_GAP))
         card.frame:SetWidth(cw)
         card.frame:Show()
-        local value, tip, caption, color = CARD_FILL[def.key](self.stats.totals, self.filters)
+        local value, tip, caption, color = CARD_FILL[def.key](self.stats.totals, self.drawn)
         card.label:SetText(caption or L[def.caption])
         self.ctx:setCard(card, value, tip, cw - 12, color)
     end
@@ -1020,13 +1042,13 @@ function View:LayoutCharts(y, w, pad)
     for _, region in ipairs(self.chrome) do region:Hide() end
     local stats = self.stats
     if not stats or stats.totals.count == 0 then
-        self.empty:Show()
+        self.empty:SetShown(stats ~= nil or not self:Counting())
         return y
     end
     self.empty:Hide()
     self.scoped = nil
     y = self:layoutCards(y, w)
-    local races = Data().UnderRaces(self.filters)
+    local races = Data().UnderRaces(self.drawn)
     for _, section in ipairs(SECTIONS) do
         if races or not section.races then y = section.fn(self, stats, y, w, pad) end
         if section.boards then stats = self.scoped or stats end
@@ -1087,9 +1109,18 @@ function View:paintFilters(options)
         if list then
             dd:SetOptions(list)
             dd:SelectValue(value)
-            local closed = Data().ClosedLabel(list, value)
-            if closed then dd:SetValue(value, closed) end
         end
+    end
+    self.options = options
+    self:paintPicked()
+end
+
+-- The view asked for on the controls, over the lists they hold: at once, before its figures are ready.
+-- A pick the lists do not hold (a saved view just applied) waits for the new lists.
+function View:paintPicked()
+    for key, dd in pairs(self.dropdowns) do
+        local closed = Data().ClosedLabel(self.options and self.options[key], self.filters[key])
+        if closed then dd:SetValue(self.filters[key], closed) end
     end
     for key, b in pairs(self.checks) do b:SetChecked(self.filters[key] == true) end
 end
@@ -1097,7 +1128,7 @@ end
 --- The count text for the footer: the fights the filters pass ("12 fights"), the races under Races.
 function View:CountText()
     local n = #self.filtered
-    if Data().UnderRaces(self.filters) then return racesWord(n) end
+    if Data().UnderRaces(self.drawn) then return racesWord(n) end
     return fightsWord(n)
 end
 
@@ -1107,46 +1138,159 @@ end
 -- applied under it. They are kept under a key (the source's change sequence, ResultsSource.Seq, the
 -- filters as normalized, the clock to the minute, the current character and spec), and the layout is
 -- kept under that key, the board tab and the size: a render with nothing moved lays out nothing.
-function View:statsKey()
-    local F, cur = NS.ResultsFights, NS.ResultsFights.Current()
-    local parts = { NS.ResultsSource.Seq(), F.Now(), tostring(cur.char), tostring(cur.specID), tostring(self.keep) }
-    local keys = {}
+local function sourceKey()
+    local cur = NS.ResultsFights.Current()
+    return table.concat({ NS.ResultsSource.Seq(), NS.ResultsFights.Now(), tostring(cur.char), tostring(cur.specID) }, "\031")
+end
+
+function View:statsKey(source)
+    local parts, keys = { source, tostring(self.keep) }, {}
     for k in pairs(self.filters) do keys[#keys + 1] = k end
     table.sort(keys)
     for _, k in ipairs(keys) do parts[#parts + 1] = k .. "=" .. tostring(self.filters[k]) end
     return table.concat(parts, "\031")
 end
 
---- Re-read the source: the options (a selection with no fights falls back, `self.keep` never), the
---- filtered fights, the stats and the footer's count. The shell lays the tab out after it. Kept while
---- View:statsKey holds (above).
-function View:Refresh()
-    if self.built and self.keptKey and self:statsKey() == self.keptKey then
-        if self.hooks.count then self.hooks.count(self:CountText()) end
-        return
+-- What the board tab `board`'s own stats are kept under.
+function View:scopeKey(board)
+    return tostring(self.keptKey) .. "\031" .. tostring(board)
+end
+
+-- The board tab last picked, when `stats` holds it; nil under Overall, which reads the tab's own stats.
+local function pickedBoard(stats)
+    local want = Insights.lastBoard
+    if want == nil or want == Data().OVERALL then return nil end
+    return findBoard(stats.boardTabs, want) and want or nil
+end
+
+-- The figures `job` asks for, into it: the options, the fights that pass and their stats, unless the
+-- kept ones still answer (`job.kept`: only the board tab moved), then the picked board tab's stats.
+local function work(job)
+    local D = Data()
+    if not job.kept then
+        job.filters, job.options, job.passed = D.Normalize(job.all, job.want, job.now, job.keep)
+        job.stats = D.Compute(job.passed)
     end
-    local all, now = NS.ResultsSource.All(), NS.ResultsFights.Now()
-    -- The filtered fights come out of Normalize's own pass (item 10), no second walk.
-    local f, options, passed = Data().Normalize(all, self.filters, now, self.keep)
-    self.filters, self.keep = f, nil
-    self:paintFilters(options)
-    self.filtered = passed
-    self.stats = Data().Compute(self.filtered)
-    self.built = true
-    self.keptKey, self.laidKey = self:statsKey(), nil
+    job.board = pickedBoard(job.stats)
+    if job.board then job.scoped = D.Compute(D.Scope(job.passed, job.board)) end
+end
+
+-- Take a finished job's figures: the next Layout draws them.
+function View:take(job)
+    if not job.kept then
+        self.filters, self.drawn, self.keep = job.filters, job.filters, nil
+        self:paintFilters(job.options)
+        self.filtered, self.stats, self.built = job.passed, job.stats, true
+        self.keptKey = self:statsKey(job.source)
+    end
+    if job.board then self.scopedStats, self.scopedKey = job.scoped, self:scopeKey(job.board) end
+    self.laidKey = nil
     if self.hooks.count then self.hooks.count(self:CountText()) end
+end
+
+-- ── the pass in steps ───────────────────────────────────────────────────────────────────────────
+
+--- Whether a stepped pass is under way: the figures on screen are the last ones.
+function View:Counting()
+    return self.job ~= nil and self.stepper:IsRunning()
+end
+
+-- The loading sign over the last figures, dimmed so it reads, or both put back.
+function View:showLoading(on)
+    if on and not self.loading then self.loading = NS.MakeLoading(self.frame) end
+    self.scrollFrame:SetAlpha(on and STALE_ALPHA or 1)
+    if not self.loading then return end
+    if on then self.loading:Show() else self.loading:Hide() end
+end
+
+--- Drop the pass under way, if any; the figures it would have replaced stay, and the next Refresh of
+--- a shown tab starts it again. Answers whether there was one.
+function View:Cancel()
+    if not self.job then return false end
+    self.job = nil
+    self.stepper:Cancel()
+    self:showLoading(false)
+    return true
+end
+
+-- The pass is done: its figures taken and drawn. In a frame of its own (stepOf), never a step's.
+function View:land()
+    local job = self.job
+    self.job = nil
+    self:showLoading(false)
+    self:take(job)
+    if self.width then self:Layout(self.width, self.height) end
+end
+View.land = NS.TimedFn("Insights figures", "transition", View.land)
+
+-- The stepper's step over the view's job: one more call after the work ends, so the landing's layout
+-- shares its frame with no work.
+local function stepOf(view)
+    return function(budget)
+        local job = view.job
+        if job.done then return true end
+        job.done = job.step(budget)
+        return false
+    end
+end
+
+-- Work `job` out in steps; false where no stepper can run (no LibKa0s, no C_Timer, stood down).
+function View:startSteps(job)
+    if not (Stepper and Stepper.New) then return false end
+    self.stepper = self.stepper or Stepper:New({
+        name      = "insights",
+        step      = stepOf(self),
+        combat    = "run",
+        lifecycle = NS.lifecycle,
+        onDone    = function() self:land() end,
+        debug     = function(tag, msg) if NS.Debug then NS.Debug(tag, "%s", msg) end end,
+    })
+    if not self.stepper:Start() then return false end
+    job.step = Data().Stepped(function() work(job) end)
+    self.job = job
+    self:paintPicked()
+    self:showLoading(true)
+    return true
+end
+
+--- Re-read the source: the options (a selection with no fights falls back, `self.keep` never), the
+--- filtered fights, the stats, the picked board tab's own and the footer's count. The shell lays the
+--- tab out after it. Kept while View:statsKey holds (above). Answers true while the figures are being
+--- worked out in steps: they draw themselves when they land.
+function View:Refresh()
+    local source = sourceKey()
+    local key = self:statsKey(source)
+    local kept = self.built and key == self.keptKey
+    local board = kept and pickedBoard(self.stats)
+    if kept and (not board or self.scopedKey == self:scopeKey(board)) then
+        if self:Cancel() then self:paintPicked() end
+        if self.hooks.count then self.hooks.count(self:CountText()) end
+        return false
+    end
+    local jobKey = key .. "\031" .. tostring(Insights.lastBoard)
+    if self:Counting() and self.job.key == jobKey then return true end
+    self:Cancel()
+    local job = { key = jobKey, source = source, kept = kept, keep = self.keep, want = self.filters,
+                  now = NS.ResultsFights.Now(), all = NS.ResultsSource.All(),
+                  passed = self.filtered, stats = self.stats }
+    if #job.all >= Insights.STEP_FROM and self:startSteps(job) then return true end
+    work(job)
+    self:take(job)
+    return false
 end
 
 --- Refresh, then lay out again at the size laid out (a filter or a view changed while the tab
 --- shows: the bar's second group follows the kind filter).
 function View:Redraw()
-    self:Refresh()
+    if self:Refresh() then return end
     if self.width then self:Layout(self.width, self.height) end
 end
 
 --- Set one filter and redraw: the dropdown changed keeps its value through the fallback.
 function View:SetFilter(key, value)
     if Data().Stock()[key] == nil then return false end
+    -- A new table: `drawn` may be this one, and the figures on screen answer it.
+    self.filters = Data().Merged(self.filters)
     self.filters[key] = value
     self.keep = key
     self:Redraw()
@@ -1156,12 +1300,10 @@ end
 --- Show the board tab `key` ("race:cleave|180", "fight:<board key>"): kept while the filters leave
 --- it present, and for the session (Insights.lastBoard, here and in the next tab built); never saved.
 function View:SelectBoard(key)
-    self.boardKey = key
     Insights.lastBoard = key
-    if self.width then
-        self:draw()
-        self.laidKey = table.concat({ tostring(self.keptKey), tostring(key), self.width, self.height }, "\031")
-    end
+    if self:Refresh() then return end
+    self.laidKey = nil
+    if self.width then self:Layout(self.width, self.height) end
 end
 
 --- How many fights pass the filters now.

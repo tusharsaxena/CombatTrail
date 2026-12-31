@@ -48,7 +48,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `core/Secrets.lua` | The only file that inspects a value that may be secret |
 | `core/Bus.lua` | Every message name, declared once, and the record of the bus receivers |
 | `core/PoolSetup.lua` | `NS.Pool`, the widget pool the lanes, the HUD and the Results window use |
-| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), the fold and its mode marker (`NS.MakeFold`, `NS.FoldMarker`) and the fade seam every window and lane shows and hides through (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.FadeEnded`, `NS.FadeAlpha`; `general.fade*` registered with the fader, LibKa0s#98) and inline icon markup cropped 0.08 (`NS.IconText`), from LibKa0s-Widgets |
+| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), the loading sign (`NS.MakeLoading`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), the fold and its mode marker (`NS.MakeFold`, `NS.FoldMarker`) and the fade seam every window and lane shows and hides through (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.FadeEnded`, `NS.FadeAlpha`; `general.fade*` registered with the fader, LibKa0s#98) and inline icon markup cropped 0.08 (`NS.IconText`), from LibKa0s-Widgets |
 | `core/ToastSetup.lua` | `NS.NewToast`, the alert-toast shell from LibKa0s-Toast, and its degraded stub |
 | `core/CalloutSetup.lua` | `NS.NewCallout`, the center-screen call-out from LibKa0s-Callout, its degraded stub and the shipped voice packs |
 | `core/ChartsSetup.lua` | `NS.Charts` (LibKa0s-Charts) and `NS.ChartsHost()`, the Results window's look for the Insights charts |
@@ -136,8 +136,8 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `modules/Results_TimelineMarks.lua` | The timeline's cast marks on the same `NS.ResultsTimeline`: By ability's icons or ticks (`results.timelineMarks`), the caster colors and every cast icon's art and edge |
 | `modules/Results_Gear.lua` | The gear view window |
 | `modules/Results_Compare.lua` | The compare window |
-| `modules/Results_InsightsData.lua` | The Insights tab's pure half: its filters, the faceted options with counts, the one stats pass, the weekday by hour counts among it (`stats.heat`, CT-169) (Race mode plan D2) |
-| `modules/Results_Insights.lua` | The Insights tab: its filter bar, the stat cards and the chart sections over every saved fight, the heatmap When You Fight among them (LibKa0s-Charts' `renderHeatmap`, CT-169), races as a filter (Race mode plan D2) |
+| `modules/Results_InsightsData.lua` | The Insights tab's pure half: its filters, the faceted options with counts, the one stats pass, the weekday by hour counts among it (`stats.heat`, CT-169), and `Stepped`, the same passes a few milliseconds a call (CT-25) (Race mode plan D2) |
+| `modules/Results_Insights.lua` | The Insights tab: its filter bar, the stat cards and the chart sections over every saved fight, the heatmap When You Fight among them (LibKa0s-Charts' `renderHeatmap`, CT-169), races as a filter (Race mode plan D2); a long history's figures worked out in steps behind the loading sign (CT-25) |
 | `modules/Results.lua` | The Results window's shell, its Fights and Insights tabs, the row menu and its public toggles; its fold to the title band (`Results.SetFolded`, `results.window.folded`, MIN-CT) |
 | `modules/MockRotations.lua` | The sample rotation per client, data only |
 | `modules/MockFights.lua` | The sample history and the sample fight, each record carrying a sample Combat Sequence built by the pure, seeded `SequenceOf(plan)` from the plan's casts and made-up buffs and debuffs (R4-CT-01) |

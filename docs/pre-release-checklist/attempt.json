@@ -2255,7 +2255,7 @@
       "blocks_release": true,
       "answer": "yes, before the release",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "CT-24",

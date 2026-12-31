@@ -52,6 +52,7 @@ builds' checks blank. New results go on the checks.
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (the settings review of 2026-12-30: Now line width and Glow thickness, SM-CT-N28 and N29; every page's words and gray-outs, SM-CT-S25 to SM-CT-S29) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (test and sim mode re-look 2026-12-31, `docs/test-sim/2026-12-31/`: the sample history's 90 days, SM-CT-M27; `/ct test merged`, SM-CT-M28; a glowed icon as test mode opens, SM-CT-M29; the Retail sample bosses and places, SM-CT-M30; amended SM-CT-M23, its pass withdrawn) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (what the debug log says, `docs/debug-coverage/2026-12-31/`: SM-CT-DL1 to SM-CT-DL12) | |
+| (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (CT-25: a long history's Insights figures worked out in steps behind the loading sign, SM-CT-PL12) | |
 
 ## How to run it
 
@@ -760,6 +761,7 @@ is the useful case.
 | SM-CT-PL9 | Both | With `/ct debug` on, open each window once: Results, Timeline, Compare, Gear, the Combat Sequence window, and on Retail the Race window (F10) | One `[TIMING]` line each (*Results window*, *Timeline window*, *Compare window*, *Gear window*, *Combat Sequence window*, *Race window*), the first marked *(first)*; record the figures | owner reported pass (2026-12-25) |
 | SM-CT-PL10 | Both | A profile near 1000 stored fights (History → Maximum stored fights at 1000): the Results window's filter, Group by, sort, select and the Insights tab's filter (F10) | Fights tab changes stay smooth; record the *Insights filter* `[TIMING]` figure (an open item: 27 to 57 ms offline at 1000 fights) | owner reported pass (2026-12-25) |
 | SM-CT-PL11 | Both | Log in (and `/reload`) on a character with a few hundred stored fights, then enter and leave combat | No hitch at login or as combat ends; `/ct debug` shows no long-frame line naming the addon's work | owner reported pass (2026-12-25) |
+| SM-CT-PL12 | Both | With a few hundred stored fights (more is better) and `/ct debug` on: `/ct results insights`, change the date filter, then two more filters quickly one after the other; pick a board tab, then *Overall*; change a filter and switch to Fights and back at once; on a training dummy, change a filter in combat (CT-25) | No hitch on any click. The filter shows its new value at once; the old figures stay, dimmed, under *Loading...* for a moment, then the new ones appear once, for the last filter picked. A board tab does the same, *Overall* is at once. Coming back to the tab shows the filter just changed. In combat the figures still arrive. `[TIMING]` lines *Insights filter* and *Insights figures* stay under 16 ms or near it. With fewer than 100 fights there is no loading sign. No Lua error | |
 
 ## 12. Icon crop and the LibKa0s v1.138.0 re-vendor
 
