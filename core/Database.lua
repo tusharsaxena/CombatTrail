@@ -347,9 +347,6 @@ function NS.OnProfileChanged(event, _db, key)
     -- The first-run skin picker goes down first, unmarked (core/SkinSetup.lua), so a preview it had
     -- pending is put back before the new profile's skin is applied below.
     if NS.HideSkinPicker then NS.HideSkinPicker() end
-    -- Text typed for the old profile and never saved is forgotten (LibKa0s Options minor 44,
-    -- O.DropSaveDrafts): it must not come back on the new one. No row here is a text box today.
-    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     -- FIRST, before anything redraws: the new profile's skin (core/SkinSetup.lua). Skin:SetChoice
     -- repaints every recorded frame of this owner and fires OnLooksChanged whether or not a window
     -- was ever built, so the skin cannot depend on one.

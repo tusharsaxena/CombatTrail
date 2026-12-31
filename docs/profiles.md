@@ -40,8 +40,7 @@ current profile's settings (an open owner decision, recorded in the plan).
 
 The Profiles page is AceDBOptions' own table (settings/Profiles.lua). A switch, copy or reset replaces
 the whole profile, so `NS.OnProfileChanged` (core/Database.lua) runs one sequence for all three: the
-first-run skin picker is closed, any unsaved text in a settings box is forgotten (LibKa0s's
-`O.DropSaveDrafts`; no row is a text box today), the new profile's skin is applied first so every frame repaints once,
+first-run skin picker is closed, the new profile's skin is applied first so every frame repaints once,
 the `disabled` hold is re-decided from the new `general.enabled`, `NS.Master.Changed` re-syncs the
 regen edges to the new `general.visibility` and re-applies its Master scale and opacity, the skin picker shows again on a
 profile that has not seen it, and `SETTINGS_CHANGED("profile", key)` tells every module to redraw
