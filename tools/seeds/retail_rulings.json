@@ -1,7 +1,7 @@
 {
   "buffs:101115": {
-    "reason": "needs owner review: a damage shield and a proc, not the Midsummer stat buff (29338, 29846, 46352)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a Midsummer buff that raises critical strike, by its own tooltip; the game data says: it raises critical strike and burns attackers",
+    "ruling": "accept"
   },
   "buffs:1225929": {
     "reason": "catalog: event: Lunar Festival; an aura that changes the player's stats, damage or healing, from outside the player's kit (auras 133); obtainability on today's realm is not in the DB2; an id that never shows up costs nothing",
@@ -100,7 +100,7 @@
     "ruling": "accept"
   },
   "buffs:405815": {
-    "reason": "needs owner review: a dummy aura only (no stat), a later id whose source the data does not show",
+    "reason": "owner, 2026-12-31: nothing in the data shows it changes a stat; the game data says: a dummy aura whose text is \"Freshly-penned words spell out the future\"",
     "ruling": "reject"
   },
   "buffs:423942": {
@@ -116,15 +116,15 @@
     "ruling": "reject"
   },
   "buffs:59641": {
-    "reason": "needs owner review: not the head turn-in's buff; its +500 points of damage read as a quest or scenario aura",
+    "reason": "owner, 2026-12-31: it looks like a quest or scenario aura, not the head turn-in, and the data shows no source; the game data says: +500% damage done, 25% of health restored at intervals, +30% maximum health",
     "ruling": "reject"
   },
   "buffs:61212": {
-    "reason": "needs owner review: an area-aura variant with +15 damage percent and +100 health, not the head turn-in's buff",
+    "reason": "owner, 2026-12-31: it looks like a quest or scenario aura, not the head turn-in, and the data shows no source; the game data says: an area aura: +15% damage done, 25% of health restored at intervals, +100% maximum health",
     "ruling": "reject"
   },
   "buffs:64670": {
-    "reason": "needs owner review: an area-aura variant with +500 points of damage, not the head turn-in's buff",
+    "reason": "owner, 2026-12-31: it looks like a quest or scenario aura, not the head turn-in, and the data shows no source; the game data says: an area aura: +500% damage done, 25% of health restored at intervals, +100% maximum health",
     "ruling": "reject"
   },
   "buffs:8733": {
@@ -272,12 +272,12 @@
     "ruling": "reject"
   },
   "wellfed:1214555": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 234618 applies): auras 80, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises the primary stat; the game data says: \"Drink on Pick-Up\": raises the primary stat by 4%",
+    "ruling": "accept"
   },
   "wellfed:1214575": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 234620 applies): auras 80, 405, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises all stats; the game data says: \"Drink on Pick-Up\": raises all stats by 4%",
+    "ruling": "accept"
   },
   "wellfed:1216159": {
     "reason": "Well Fed rule 2 (food: item 235230 triggers): no combat stat, damage or healing (auras 129: run speed)",
@@ -572,8 +572,8 @@
     "ruling": "accept"
   },
   "wellfed:1239149": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 245573 applies): a combat rating (189) named Satiated, from an item the data cannot place",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises Versatility; the game data says: \"You eat the fish, increasing your Versatility\"",
+    "ruling": "accept"
   },
   "wellfed:124151": {
     "reason": "a buff food's aura (Well Fed, auras 189): food counts through it, never through its Eat aura (#13)",
@@ -628,12 +628,12 @@
     "ruling": "accept"
   },
   "wellfed:1248409": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 249028 applies): auras 80, 405, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises all stats; the game data says: \"Drink on Pick-Up\": raises all stats by 4%",
+    "ruling": "accept"
   },
   "wellfed:1248415": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 249030 applies): auras 80, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises the primary stat; the game data says: \"Drink on Pick-Up\": raises the primary stat by 4%",
+    "ruling": "accept"
   },
   "wellfed:125070": {
     "reason": "a buff food's aura (Well Fed, auras 189): food counts through it, never through its Eat aura (#13)",
@@ -680,12 +680,12 @@
     "ruling": "reject"
   },
   "wellfed:1263074": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 263974 applies): a periodic heal (8) from an item the data cannot place",
+    "reason": "owner, 2026-12-31: a plain heal over time changes no stat; the game data says: it restores health over a few seconds",
     "ruling": "reject"
   },
   "wellfed:1271918": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 264391 applies): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it adds healing in a fight, as Dragonbreath Chili adds damage; the game data says: in combat, spells and abilities have a chance to heal the lowest nearby ally",
+    "ruling": "accept"
   },
   "wellfed:127770": {
     "reason": "Well Fed rule 2 (food: item 88382 applies, item 103645 applies, item 103646 applies, item 103647 applies): the buff the food gives under another name, an aura that changes the player's combat ratings (auras 189)",
@@ -708,11 +708,11 @@
     "ruling": "reject"
   },
   "wellfed:128307": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 88530 applies): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes no stat; the game data says: \"Able to jump extra high!\", only inside Stormstout Brewery",
     "ruling": "reject"
   },
   "wellfed:128308": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 88529 applies): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes no stat; the game data says: a chance to \"throw a minor party\", only inside Stormstout Brewery",
     "ruling": "reject"
   },
   "wellfed:128312": {
@@ -932,7 +932,7 @@
     "ruling": "accept"
   },
   "wellfed:142271": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 98111 triggers): auras 87, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes damage taken only, which is not among the changes the rule accepts; the game data says: 10% less damage taken, only in the Northern Barrens",
     "ruling": "reject"
   },
   "wellfed:142280": {
@@ -976,20 +976,20 @@
     "ruling": "accept"
   },
   "wellfed:147055": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 103641 applies): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it adds damage in a fight; the game data says: attacks have a chance to deal extra damage to Timeless Isle creatures",
+    "ruling": "accept"
   },
   "wellfed:147226": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 103642 applies): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises a stat; the game data says: attacks have a chance to raise a useful stat, on the Timeless Isle",
+    "ruling": "accept"
   },
   "wellfed:147312": {
     "reason": "a buff food's aura (Well Fed, auras 4): food counts through it, never through its Eat aura (#13)",
     "ruling": "accept"
   },
   "wellfed:147476": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 103643 applies): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it adds healing in a fight; the game data says: attacks have a chance to heal you, against Timeless Isle creatures",
+    "ruling": "accept"
   },
   "wellfed:148247": {
     "reason": "Well Fed rule 2 (food: item 104196 triggers): no combat stat, damage or healing (auras 20, 21, 61, 304: a drunk effect, restores health, restores mana, scale)",
@@ -1000,7 +1000,7 @@
     "ruling": "reject"
   },
   "wellfed:154295": {
-    "reason": "needs owner review: named like Well Fed (auras 20) but the data does not show a buff food casts it",
+    "reason": "owner, 2026-12-31: it is a heal over time, and no food in the data gives it; the game data says: it heals a share of maximum health every few seconds",
     "ruling": "reject"
   },
   "wellfed:15852": {
@@ -1076,7 +1076,7 @@
     "ruling": "accept"
   },
   "wellfed:161495": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 111842 applies): auras 87, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes damage taken only, which is not among the changes the rule accepts; the game data says: a heal and 40% less damage taken, only in Ashran",
     "ruling": "reject"
   },
   "wellfed:165802": {
@@ -1156,7 +1156,7 @@
     "ruling": "accept"
   },
   "wellfed:175797": {
-    "reason": "needs owner review: named like Well Fed (auras 79) but the data does not show a buff food casts it",
+    "reason": "owner, 2026-12-31: it reads as a buff for a creature, and no food in the data gives it; the game data says: +100% damage done, \"It's got what hippos crave!\"",
     "ruling": "reject"
   },
   "wellfed:176049": {
@@ -1244,7 +1244,7 @@
     "ruling": "accept"
   },
   "wellfed:192475": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 128875 applies): auras 133, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it is a penalty, not buff food; the game data says: \"Don't! It's rotten!\": health lowered by 5%",
     "ruling": "reject"
   },
   "wellfed:196001": {
@@ -1572,7 +1572,7 @@
     "ruling": "accept"
   },
   "wellfed:270372": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 160092 applies): auras 80, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it is a penalty, not buff food; the game data says: Stamina lowered by 5%",
     "ruling": "reject"
   },
   "wellfed:272817": {
@@ -1596,11 +1596,11 @@
     "ruling": "reject"
   },
   "wellfed:276214": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 162117 applies): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a buff food, and the Versatility it grants (274375) is already on the list; the game data says: attacks have a chance to grant Versatility",
+    "ruling": "accept"
   },
   "wellfed:279882": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 163707 applies): auras 33, 312, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes run speed only; the game data says: \"Running SO FAST\"",
     "ruling": "reject"
   },
   "wellfed:280271": {
@@ -1680,8 +1680,8 @@
     "ruling": "accept"
   },
   "wellfed:295402": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 169280 applies): auras 43, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it adds damage in a fight; the game data says: attackers take Nature damage",
+    "ruling": "accept"
   },
   "wellfed:296178": {
     "reason": "a buff food's aura (Well Fed, auras 61, 79, 133): food counts through it, never through its Eat aura (#13)",
@@ -1904,7 +1904,7 @@
     "ruling": "accept"
   },
   "wellfed:33774": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 28112 triggers): a mana-regeneration aura (85) triggered while eating, not shown to outlast the meal",
+    "reason": "owner, 2026-12-31: it is not shown to outlast the meal; the game data says: it restores mana each second",
     "ruling": "reject"
   },
   "wellfed:340111": {
@@ -2016,7 +2016,7 @@
     "ruling": "reject"
   },
   "wellfed:383212": {
-    "reason": "needs owner review: named like Well Fed (auras 58, 82, 226) but the data does not show a buff food casts it",
+    "reason": "owner, 2026-12-31: it changes no combat stat; the game data says: faster swimming and water breathing",
     "ruling": "reject"
   },
   "wellfed:386723": {
@@ -2024,60 +2024,60 @@
     "ruling": "accept"
   },
   "wellfed:391589": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200888 applies): auras 80, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: Stamina +20%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391590": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200887 applies): auras 80, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: primary stat +10%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391596": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200885 applies): auras 129, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes run speed only; the game data says: movement speed +30%, only in the open Dragon Isles",
     "ruling": "reject"
   },
   "wellfed:391603": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200759 applies): auras 87, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes damage taken only, which is not among the changes the rule accepts; the game data says: 30% less Frost damage taken, only in the open Dragon Isles",
     "ruling": "reject"
   },
   "wellfed:391615": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200890 applies): auras 379, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: mana regeneration +30%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391619": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200892 applies): auras 105, 409, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes no combat stat; the game data says: slower falling, only in the open Dragon Isles",
     "ruling": "reject"
   },
   "wellfed:391620": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200893 applies): auras 80, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: all stats +5%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391624": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200894 applies): auras 163, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: critical damage +30%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391626": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200896 applies): auras 466, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: armor +30%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391628": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200898 applies): auras 82, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes no combat stat; the game data says: water breathing, only in the open Dragon Isles",
     "ruling": "reject"
   },
   "wellfed:391641": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200899 applies): auras 193, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: haste +10%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391643": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200900 applies): auras 318, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: mastery +20%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391657": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200902 applies): auras 166, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: attack power +10%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:391664": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200903 applies): auras 9, 495, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises a combat stat; the game data says: attack speed +30%, only in the open Dragon Isles",
+    "ruling": "accept"
   },
   "wellfed:392439": {
     "reason": "Well Fed rule 2 (food: item 200862 triggers): no combat stat, damage or healing (auras 56, 293: an override, transform)",
@@ -2092,28 +2092,28 @@
     "ruling": "reject"
   },
   "wellfed:392749": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 200966 applies): auras 61, 133, 147, 485, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises maximum health; the game data says: maximum health +20%, larger size, no knock back",
+    "ruling": "accept"
   },
   "wellfed:393372": {
-    "reason": "needs owner review: named like Well Fed (auras 189) but the data does not show a buff food casts it",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a Well Fed that raises a stat; the game data says: it raises your lowest secondary stat; \"the benefit of your recent meal\"",
+    "ruling": "accept"
   },
   "wellfed:393455": {
     "reason": "Well Fed rule 2 (food: item 201327 applies): no combat stat, damage or healing (auras 12, 260: a screen effect, stun)",
     "ruling": "reject"
   },
   "wellfed:394174": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 201090 applies): auras 133, 166, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises two stats; the game data says: attack power and health +10%",
+    "ruling": "accept"
   },
   "wellfed:394185": {
     "reason": "Well Fed rule 2 (food: item 201089 triggers): no combat stat, damage or healing (auras 23, 105, 409: feather fall, periodic trigger, slow fall)",
     "ruling": "reject"
   },
   "wellfed:394196": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 201089 triggers): auras 80, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it is a food that raises all stats; the game data says: all stats +5%",
+    "ruling": "accept"
   },
   "wellfed:396092": {
     "reason": "a buff food's aura (Well Fed, auras 29): food counts through it, never through its Eat aura (#13)",
@@ -2152,11 +2152,11 @@
     "ruling": "reject"
   },
   "wellfed:405420": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 206139 applies): auras 79, 89, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises damage, and its sister Prismatic Infusion (405449) is already on the list; the game data says: damage done +30%, at the cost of Fire damage to yourself",
+    "ruling": "accept"
   },
   "wellfed:405444": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 206143 applies): auras 31, 133, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes run speed and lowers health; the game data says: movement speed +30%, maximum health -10%",
     "ruling": "reject"
   },
   "wellfed:405449": {
@@ -2164,12 +2164,12 @@
     "ruling": "accept"
   },
   "wellfed:405452": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 206144 applies): auras 33, 61, 87, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes damage taken only, which is not among the changes the rule accepts; the game data says: 30% less magic damage taken, 20% slower",
     "ruling": "reject"
   },
   "wellfed:405454": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 206142 applies): auras 33, 101, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises armor, a stat; the game data says: armor +300%, with a change to movement speed",
+    "ruling": "accept"
   },
   "wellfed:406941": {
     "reason": "a buff food's aura (Well Fed, auras 4): food counts through it, never through its Eat aura (#13)",
@@ -2184,7 +2184,7 @@
     "ruling": "reject"
   },
   "wellfed:410276": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 205684 triggers): an aura named Agonizing Pain from an item named Not Edible",
+    "reason": "owner, 2026-12-31: it is a penalty, not buff food; the game data says: all secondary stats lowered",
     "ruling": "reject"
   },
   "wellfed:417336": {
@@ -2232,8 +2232,8 @@
     "ruling": "accept"
   },
   "wellfed:43730": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 33866 applies): auras 23, 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it adds damage in a fight, as Dragonbreath Chili does; the game data says: lightning now and then zaps nearby enemies",
+    "ruling": "accept"
   },
   "wellfed:43764": {
     "reason": "a buff food's aura (Well Fed, auras 189): food counts through it, never through its Eat aura (#13)",
@@ -2280,15 +2280,15 @@
     "ruling": "accept"
   },
   "wellfed:450905": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 224044 applies): auras 87, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes damage taken only, which is not among the changes the rule accepts; the game data says: 15% less damage taken",
     "ruling": "reject"
   },
   "wellfed:450906": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 224045 applies): auras 270, 455, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it lands on enemies, not on you; the game data says: it roots enemies",
     "ruling": "reject"
   },
   "wellfed:450907": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 224046 applies): auras 33, 405, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it lands on enemies, not on you; the game data says: it slows and damages enemies",
     "ruling": "reject"
   },
   "wellfed:450909": {
@@ -2348,12 +2348,12 @@
     "ruling": "reject"
   },
   "wellfed:455290": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 212491 triggers): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises critical strike; the game data says: a kill in the shadows grants critical strike chance, near the keyflames",
+    "ruling": "accept"
   },
   "wellfed:455325": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 215448 triggers): auras 42, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it adds damage in a fight; the game data says: attacks on you have a chance to deal Nature damage to enemies, near the keyflames",
+    "ruling": "accept"
   },
   "wellfed:455369": {
     "reason": "a buff food's aura (Well Fed, auras 189): food counts through it, never through its Eat aura (#13)",
@@ -2528,7 +2528,7 @@
     "ruling": "accept"
   },
   "wellfed:462148": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 222745 triggers): auras 104, 189, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
+    "reason": "owner, 2026-12-31: it changes no combat stat and ends when you are hit; the game data says: run speed and walking on water, which any damage ends",
     "ruling": "reject"
   },
   "wellfed:462180": {
@@ -2660,8 +2660,8 @@
     "ruling": "accept"
   },
   "wellfed:466400": {
-    "reason": "needs owner review: named like Well Fed (auras 171, 405) but the data does not show a buff food casts it",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: it raises haste, and the contract names this buff; the game data says: movement speed +15% and haste +5%, \"Inspired by the Kaja'Cola\"",
+    "ruling": "accept"
   },
   "wellfed:46682": {
     "reason": "a buff food's aura (Well Fed, auras 99): food counts through it, never through its Eat aura (#13)",

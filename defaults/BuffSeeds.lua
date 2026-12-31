@@ -39,7 +39,8 @@ local _, NS = ...
 -- rolled by hand. The rulings are tools/seeds/<flavor>_rulings.json, and tools/seeds/test_seeds.py's
 -- gate holds each client's shipped ids to them. The names in the comments are enUS, for review only;
 -- a Well Fed row carries no name.
--- Derived 2026-12-30 from Retail 12.1.7.71586 (docs/seed-research/2026-12-30-retail/) and 2026-11-25 from WoW
+-- Derived 2026-12-30 from Retail 12.1.7.71586 (docs/seed-research/2026-12-30-retail/, with the owner's
+-- 59 rulings of 2026-12-31) and 2026-11-25 from WoW
 -- Forever 1.60.1.71091 (docs/seed-research/2026-11-25-forever-buffs/). The Retail buffs are the legacy
 -- world, faire and festival buffs only: no current-expansion fight buff is in the catalog yet, so most
 -- are seen in game only during a Midsummer or Lunar Festival, or not at all.
@@ -72,6 +73,7 @@ NS.BuffSeeds = {
             29534,    -- Traces of Silithyst
             29846,    -- Fire Festival Fury
             46352,    -- Fire Festival Fury
+            101115,   -- Fire Festival Fury
             153272,   -- Blessing of Blackfathom
             220351,   -- Songflower Serenade
             1225929,  -- Lunar Fortune
@@ -108,6 +110,7 @@ NS.BuffSeeds = {
             35272,
             42293,
             43722,
+            43730,
             43764,
             45245,
             45619,
@@ -259,7 +262,10 @@ NS.BuffSeeds = {
             146807,
             146808,
             146809,
+            147055,
+            147226,
             147312,
+            147476,
             159372,
             160600,
             160722,
@@ -364,6 +370,7 @@ NS.BuffSeeds = {
             267951,
             272817,
             274375,
+            276214,
             285719,
             285720,
             285721,
@@ -381,6 +388,7 @@ NS.BuffSeeds = {
             294439,
             294472,
             294473,
+            295402,
             296178,
             296455,
             297034,
@@ -448,9 +456,25 @@ NS.BuffSeeds = {
             382246,
             382247,
             386723,
+            391589,
+            391590,
+            391615,
+            391620,
+            391624,
+            391626,
+            391641,
+            391643,
+            391657,
+            391664,
+            392749,
+            393372,
+            394174,
+            394196,
             396092,
             398458,
+            405420,
             405449,
+            405454,
             406941,
             417336,
             422840,
@@ -473,6 +497,8 @@ NS.BuffSeeds = {
             454179,
             454180,
             454188,
+            455290,
+            455325,
             455369,
             456406,
             456410,
@@ -540,10 +566,13 @@ NS.BuffSeeds = {
             462209,
             462210,
             465481,
+            466400,
             473173,
             473181,
             473183,
             473184,
+            1214555,
+            1214575,
             1219182,
             1219183,
             1219184,
@@ -615,7 +644,11 @@ NS.BuffSeeds = {
             1233731,
             1233732,
             1233733,
+            1239149,
+            1248409,
+            1248415,
             1254815,
+            1271918,
             1283372,
             1284616,
             1284617,

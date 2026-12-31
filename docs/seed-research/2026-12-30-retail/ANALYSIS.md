@@ -52,3 +52,24 @@ None.
 - `BUFF_CATALOG` against the current expansion's world, zone and event buffs. No current Retail fight
   buff is in it, and the owner is still to name the ones to track.
 - The dummy catalog stays measured. The tool reads no `Creature` table (`## Notes` in the contract).
+
+## The owner's answers, 2026-12-31
+
+The owner answered all 59 *needs owner review* rows on 2026-12-31. `seeds.py rule` recorded each one,
+with the owner as its source, and `report` and `apply` ran again from this bundle without a new
+derive. Nothing above this heading was rewritten: it describes the run of 2026-12-30.
+
+| List | Accepted | Rejected | Shipped before | Shipped now |
+| --- | --- | --- | --- | --- |
+| `buffs` | 1 | 4 | 25 | 26 |
+| `wellfed` | 31 | 23 | 562 | 593 |
+
+- **Accepted.** Fire Festival Fury 101115, and 31 food auras whose own tooltip says they raise a
+  stat, damage or healing. Ten of them are the dishes that work only in the open Dragon Isles.
+- **Rejected.** The three quest-like Warchief's Blessings, Sayge's Dark Fortune 405815, and the food
+  auras that change only damage taken, only run speed or no combat stat, that are a penalty, that
+  land on enemies, or that no food is shown to give.
+
+Every answer matched this bundle's recommendation. The candidates' *needs owner review* marks are
+gone, so the first point under *What a later run should re-check* is closed. Smoke rows SM-CT-R48 to
+SM-CT-R50 cover the additions.

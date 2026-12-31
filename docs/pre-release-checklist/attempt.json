@@ -607,7 +607,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:buffs:61212",
@@ -623,7 +623,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:buffs:64670",
@@ -639,7 +639,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:buffs:101115",
@@ -655,7 +655,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:buffs:405815",
@@ -671,7 +671,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:33774",
@@ -687,7 +687,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:43730",
@@ -703,7 +703,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:128307",
@@ -719,7 +719,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:128308",
@@ -735,7 +735,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:142271",
@@ -751,7 +751,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:147055",
@@ -767,7 +767,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:147226",
@@ -783,7 +783,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:147476",
@@ -799,7 +799,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:154295",
@@ -815,7 +815,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:161495",
@@ -831,7 +831,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:175797",
@@ -847,7 +847,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:192475",
@@ -863,7 +863,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:270372",
@@ -879,7 +879,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:276214",
@@ -895,7 +895,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:279882",
@@ -911,7 +911,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:295402",
@@ -927,7 +927,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:383212",
@@ -943,7 +943,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391589",
@@ -959,7 +959,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391590",
@@ -975,7 +975,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391596",
@@ -991,7 +991,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391603",
@@ -1007,7 +1007,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391615",
@@ -1023,7 +1023,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391619",
@@ -1039,7 +1039,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391620",
@@ -1055,7 +1055,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391624",
@@ -1071,7 +1071,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391626",
@@ -1087,7 +1087,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391628",
@@ -1103,7 +1103,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391641",
@@ -1119,7 +1119,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391643",
@@ -1135,7 +1135,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391657",
@@ -1151,7 +1151,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:391664",
@@ -1167,7 +1167,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:392749",
@@ -1183,7 +1183,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:393372",
@@ -1199,7 +1199,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:394174",
@@ -1215,7 +1215,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:394196",
@@ -1231,7 +1231,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:405420",
@@ -1247,7 +1247,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:405444",
@@ -1263,7 +1263,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:405452",
@@ -1279,7 +1279,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:405454",
@@ -1295,7 +1295,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:410276",
@@ -1311,7 +1311,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:450905",
@@ -1327,7 +1327,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:450906",
@@ -1343,7 +1343,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:450907",
@@ -1359,7 +1359,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:455290",
@@ -1375,7 +1375,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:455325",
@@ -1391,7 +1391,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:462148",
@@ -1407,7 +1407,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:466400",
@@ -1423,7 +1423,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:1214555",
@@ -1439,7 +1439,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:1214575",
@@ -1455,7 +1455,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:1239149",
@@ -1471,7 +1471,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:1248409",
@@ -1487,7 +1487,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:1248415",
@@ -1503,7 +1503,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:1263074",
@@ -1519,7 +1519,7 @@
       "blocks_release": false,
       "answer": "no",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:retail:wellfed:1271918",
@@ -1535,7 +1535,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     }
   ],
   "version": null,
