@@ -224,7 +224,6 @@ cli = SlashLib:New({
     -- The dispatcher's own refusals land in the console as one `Cmd` line each (debug-logging-§4).
     debug        = function(tag, message) NS.Debug(tag, "%s", message) end,
 })
-Sl.__dispatcher = cli
 
 --- A verb that writes one composed Master row (`enable`/`disable` the `general.enabled` row,
 --- `lock`/`unlock` the `general.locked` row): through the seam, echoed by the CLI so the stored value is what the player reads
