@@ -1170,7 +1170,6 @@ function Results.Resume()
     Results.Refresh()
 end
 
---- What the window is doing, for the diagnostics report.
 -- The list's sort and the filters that differ from the shipped view, in one line (DC-17). A chosen
 -- character is said, never named.
 local function viewLine()

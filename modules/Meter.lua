@@ -333,8 +333,6 @@ local function readPlayer(acc, session, source, guid)
     return { total = total or 0, meterRate = meterRate, spells = readSpells(acc, source) }
 end
 
--- The pet's own source: { total, meterRate, spells }, or nil when it dealt nothing or its read raised
--- (the player's part stands; only a sealed pet read seals the whole read).
 -- The pet's own source, by its creature number (the Pet GUID's sixth part) and never its name (DC-10):
 -- which pet's source was read is what issue #14 turns on. The GUID is taken apart only while logging is on.
 local function logPetSource(petGUID, part)
@@ -344,6 +342,8 @@ local function logPetSource(petGUID, part)
     debug("pet part: own source, creature %s, %s damage, %d spells", creature, part.total, #part.spells)
 end
 
+-- The pet's own source: { total, meterRate, spells }, or nil when it dealt nothing or its read raised
+-- (the player's part stands; only a sealed pet read seals the whole read).
 local function readPetSource(acc, id, petGUID)
     if petGUID == nil then return nil end
     local ok, src = sourceByID(id, petGUID)
