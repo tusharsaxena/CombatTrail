@@ -1549,8 +1549,8 @@
       "recommendation": "Reject: nothing in the data shows it changes a stat; you refused its Retail twin 405815 for the same reason",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1565,8 +1565,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1581,8 +1581,8 @@
       "recommendation": "Reject: it changes run speed only",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1597,8 +1597,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1613,8 +1613,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1629,8 +1629,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1645,8 +1645,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1661,8 +1661,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1677,8 +1677,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1693,8 +1693,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1709,8 +1709,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1725,8 +1725,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1741,8 +1741,8 @@
       "recommendation": "Reject: the data shows no source, so it may be an item or class effect rather than a world buff",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "reject",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1757,8 +1757,8 @@
       "recommendation": "Accept: its own tooltip calls it a world effect, and it raises stats",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended: accept",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1773,8 +1773,8 @@
       "recommendation": "Accept: a food gives it and it raises damage done",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended: accept",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1789,8 +1789,8 @@
       "recommendation": "Yes. No line changes its wording.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1805,8 +1805,8 @@
       "recommendation": "Yes. A report of lost settings cannot be explained today.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1821,8 +1821,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1837,8 +1837,8 @@
       "recommendation": "Yes. Missing fights are a likely report, and this is the usual cause.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1853,8 +1853,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1869,8 +1869,8 @@
       "recommendation": "Yes. A lane that does not show is the likeliest report for this addon.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1885,8 +1885,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1901,8 +1901,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1917,8 +1917,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1933,8 +1933,8 @@
       "recommendation": "Yes. It gives issue #14 its evidence.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1949,8 +1949,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1965,8 +1965,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1981,8 +1981,8 @@
       "recommendation": "Yes. Retail only.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1997,8 +1997,8 @@
       "recommendation": "Yes. An ignored spell is a common reason for a cast that does not show.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2013,8 +2013,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2029,8 +2029,8 @@
       "recommendation": "Yes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2045,8 +2045,8 @@
       "recommendation": "Yes. About three lines more in a report of 57.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2061,8 +2061,8 @@
       "recommendation": "Yes. At up to 20 reads a second it fills the log in a minute.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2077,8 +2077,8 @@
       "recommendation": "Yes. Small.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2093,8 +2093,8 @@
       "recommendation": "leave: they are rare states, a real race shows them, and the reason is written down as the standard asks",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2109,8 +2109,8 @@
       "recommendation": "leave: only the sample's gear view shows them, and no client table can confirm a better figure",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "leave",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2125,8 +2125,8 @@
       "recommendation": "Yes. Comment only, no change in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2141,8 +2141,8 @@
       "recommendation": "Yes. The file uses its local `Bus`; no change in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2157,8 +2157,8 @@
       "recommendation": "Yes. It says test seam, but no test uses it; the runner reads the local `STEPS`.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2173,8 +2173,8 @@
       "recommendation": "Yes. `Countdown.RACE_WORDS` stays; no change in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2189,8 +2189,8 @@
       "recommendation": "Yes. The local `Tips` stays; no change in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2205,8 +2205,8 @@
       "recommendation": "Yes. No filter code reads the list; no change in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2221,8 +2221,8 @@
       "recommendation": "Yes. The popup uses the local `acceptWhisper`, which stays; no change in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2237,8 +2237,8 @@
       "recommendation": "Yes. The slash command uses the local `cli`; no change in game.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
