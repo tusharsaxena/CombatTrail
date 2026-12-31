@@ -1,0 +1,30 @@
+# Combat Trail: debug coverage, plan (2026-12-31)
+
+Status: awaiting rulings
+
+19 rows wait for the owner. They are saved for the pre-release check in `docs/pre-release-checklist/attempt.json`,
+under the same ids. Nothing in the addon's code has changed.
+
+## The ledger
+
+| Row | Id | Ruling | Test | Smoke row | Commit |
+|---|---|---|---|---|---|
+| DC-1 | `DEBUG:unsafe:modules/Fight.lua:begin` | | | | |
+| DC-2 | `DEBUG:missing:core/Database.lua:RunMigrations` | | | | |
+| DC-3 | `DEBUG:missing:core/Database.lua:InitDB:OnProfileDeleted` | | | | |
+| DC-4 | `DEBUG:missing:modules/Retention.lua:Sync` | | | | |
+| DC-5 | `DEBUG:missing:modules/Recorder.lua:Delete` | | | | |
+| DC-6 | `DEBUG:missing:modules/LaneVisibility.lua:Decide` | | | | |
+| DC-7 | `DEBUG:missing:modules/Hud.lua:goLive` | | | | |
+| DC-8 | `DEBUG:missing:modules/Filters.lua:Passes` | | | | |
+| DC-9 | `DEBUG:missing:modules/Fight.lua:OnCombatEnd` | | | | |
+| DC-10 | `DEBUG:missing:modules/Meter.lua:ReadFinal` | | | | |
+| DC-11 | `DEBUG:missing:modules/Recorder.lua:enemiesOf` | | | | |
+| DC-12 | `DEBUG:missing:modules/BestToast.lua:offer` | | | | |
+| DC-13 | `DEBUG:missing:modules/Race.lua:Finalize` | | | | |
+| DC-14 | `DEBUG:missing:modules/LaneIgnore.lua:Add` | | | | |
+| DC-15 | `DEBUG:missing:modules/Preview.lua:Start` | | | | |
+| DC-16 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | | | | |
+| DC-17 | `DEBUG:missing:diagnostics:windows` | | | | |
+| DC-18 | `DEBUG:noise:modules/Meter.lua:Call` | | | | |
+| DC-19 | `DEBUG:noise:modules/LaneRender.lua:Sync` | | | | |
