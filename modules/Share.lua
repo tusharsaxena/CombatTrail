@@ -253,7 +253,6 @@ local function acceptWhisper(dialog, record)
     if name == "" then return false end
     return Share.Send(record, "WHISPER", name)
 end
-Share.AcceptWhisper = acceptWhisper
 
 -- The whisper's recipient: a name typed into the popup, the targeted player's offered first.
 -- Who a whisper goes to, as the client addresses them: on Retail "Name-Realm" when the target is from
