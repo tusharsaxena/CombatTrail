@@ -152,7 +152,7 @@
     "ruling": "accept"
   },
   "buffs:353694": {
-    "reason": "needs owner review: a dummy aura only, a later id whose source the data does not show",
+    "reason": "owner, 2026-12-31: nothing in the data shows it changes a stat; the owner refused its Retail twin 405815 for the same reason; the game data says: no tooltip and a dummy effect only",
     "ruling": "reject"
   },
   "buffs:355363": {
@@ -196,19 +196,19 @@
     "ruling": "accept"
   },
   "buffs:452454": {
-    "reason": "needs owner review: a stat aura (auras 42) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: \"Healed by successful blocks.\"",
     "ruling": "reject"
   },
   "buffs:452456": {
-    "reason": "needs owner review: a stat aura (auras 31) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: it changes run speed only; the game data says: movement speed +15%",
     "ruling": "reject"
   },
   "buffs:452460": {
-    "reason": "needs owner review: a stat aura (auras 42) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: \"Successful blocks cause an explosion of fire damage.\"",
     "ruling": "reject"
   },
   "buffs:452464": {
-    "reason": "needs owner review: a stat aura (auras 51) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: block chance +3%",
     "ruling": "reject"
   },
   "buffs:460939": {
@@ -220,35 +220,35 @@
     "ruling": "accept"
   },
   "buffs:467410": {
-    "reason": "needs owner review: a stat aura (auras 13) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: up to +50 Arcane spell damage",
     "ruling": "reject"
   },
   "buffs:467411": {
-    "reason": "needs owner review: a stat aura (auras 13) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: up to +50 Shadow spell damage",
     "ruling": "reject"
   },
   "buffs:467412": {
-    "reason": "needs owner review: a stat aura (auras 13) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: up to +50 Frost spell damage",
     "ruling": "reject"
   },
   "buffs:467413": {
-    "reason": "needs owner review: a stat aura (auras 13) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: up to +50 Nature spell damage",
     "ruling": "reject"
   },
   "buffs:467414": {
-    "reason": "needs owner review: a stat aura (auras 13) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: up to +50 Fire spell damage",
     "ruling": "reject"
   },
   "buffs:469208": {
-    "reason": "needs owner review: a stat aura (auras 52, 57) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: critical effect chance +1%",
     "ruling": "reject"
   },
   "buffs:469209": {
-    "reason": "needs owner review: a stat aura (auras 13) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: up to +16 spell damage",
     "ruling": "reject"
   },
   "buffs:469210": {
-    "reason": "needs owner review: a stat aura (auras 135) named like a world buff, but the data does not show its source",
+    "reason": "owner, 2026-12-31: the data shows no source, so it may be an item or class effect rather than a world buff; the game data says: up to +31 healing done",
     "ruling": "reject"
   },
   "buffs:473399": {
@@ -256,8 +256,8 @@
     "ruling": "accept"
   },
   "buffs:473403": {
-    "reason": "needs owner review: a stat aura (auras 57, 99, 124, 137) named like a world buff, but the data does not show its source",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: its own tooltip calls it a world effect, and it raises stats; the game data says: nearby party or raid members gain +200 attack power, +15% Stamina and +3% spell critical strike; \"Exclusive with similar world effects\"",
+    "ruling": "accept"
   },
   "buffs:473441": {
     "reason": "catalog: world: a Warchief's Blessing twin (Season of Discovery); an aura that changes the player's stats, damage or healing, from outside the player's kit (auras 34, 85, 319); obtainability on today's realm is not in the DB2; an id that never shows up costs nothing",
@@ -700,8 +700,8 @@
     "ruling": "accept"
   },
   "wellfed:1254546": {
-    "reason": "needs owner review: Well Fed rule 2 (food: item 252683 triggers): auras 79, 226, which the DB2 alone cannot read as a stat buff (a proc, a signed percentage or an unknown aura type)",
-    "ruling": "reject"
+    "reason": "owner, 2026-12-31: a food gives it and it raises damage done; the game data says: Shadow damage done +8%, \"from cleansing yourself of the fel-touched ash\"",
+    "ruling": "accept"
   },
   "wellfed:1283082": {
     "reason": "a buff food's aura (Well Fed, auras 4): food counts through it, never through its Eat aura (#13)",

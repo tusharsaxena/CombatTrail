@@ -41,7 +41,8 @@ local _, NS = ...
 -- a Well Fed row carries no name.
 -- Derived 2026-12-30 from Retail 12.1.7.71586 (docs/seed-research/2026-12-30-retail/, with the owner's
 -- 59 rulings of 2026-12-31) and 2026-12-31 from WoW
--- Forever 1.60.1.71619 (docs/seed-research/2026-12-31-forever/). The Retail buffs are the legacy
+-- Forever 1.60.1.71619 (docs/seed-research/2026-12-31-forever/, with the owner's 15 rulings of the
+-- same day). The Retail buffs are the legacy
 -- world, faire and festival buffs only: no current-expansion fight buff is in the catalog yet, so most
 -- are seen in game only during a Midsummer or Lunar Festival, or not at all.
 --
@@ -712,6 +713,7 @@ NS.BuffSeeds = {
             460939,   -- Might of Stormwind
             460940,   -- Might of Stormwind
             473399,   -- Songflower Lullaby
+            473403,   -- Blessing of Neptulon
             473441,   -- Might of Blackrock
             473450,   -- Dark Fortune of Damage
             473476,   -- Dreams of Zandalar
@@ -770,6 +772,7 @@ NS.BuffSeeds = {
             1249907,
             1249926,
             1249927,
+            1254546,
             1283082,
             1294007,
             1302064,

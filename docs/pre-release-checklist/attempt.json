@@ -1551,7 +1551,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:452454",
@@ -1567,7 +1567,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:452456",
@@ -1583,7 +1583,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:452460",
@@ -1599,7 +1599,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:452464",
@@ -1615,7 +1615,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:467410",
@@ -1631,7 +1631,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:467411",
@@ -1647,7 +1647,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:467412",
@@ -1663,7 +1663,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:467413",
@@ -1679,7 +1679,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:467414",
@@ -1695,7 +1695,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:469208",
@@ -1711,7 +1711,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:469209",
@@ -1727,7 +1727,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:469210",
@@ -1743,7 +1743,7 @@
       "blocks_release": false,
       "answer": "reject",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:buffs:473403",
@@ -1759,7 +1759,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: accept",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SEED:forever:wellfed:1254546",
@@ -1775,7 +1775,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: accept",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:modules/Fight.lua:begin",

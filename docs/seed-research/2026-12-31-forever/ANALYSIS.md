@@ -70,3 +70,22 @@ None.
 - The *needs owner review* rows, once the owner has answered them.
 - Whether a new ForeverDB tag adds dummy spawns.
 - New world buffs on a new `wowf` build. Add their names to `BUFF_CATALOG`.
+
+## The owner's answers, 2026-12-31
+
+The owner answered all 15 *needs owner review* rows on 2026-12-31. `seeds.py rule` recorded each one,
+with the owner as its source, and `report` and `apply` ran again from this bundle without a new
+derive. Nothing above this heading was rewritten: it describes the first pass.
+
+| List | Accepted | Rejected | Shipped before | Shipped now |
+| --- | --- | --- | --- | --- |
+| `buffs` | 1 | 13 | 55 | 56 |
+| `wellfed` | 1 | 0 | 40 | 41 |
+
+- **Accepted.** *Blessing of Neptulon* 473403, whose own tooltip calls it a world effect and which
+  raises stats, and *Cleansed* 1254546, which a food gives and which raises Shadow damage done.
+- **Rejected.** Sayge's Dark Fortune 353694 (nothing shows it changes a stat), Boon of Air 452456 (run
+  speed only), and the 11 other Boons and Brood Boons, for which the data shows no source.
+
+Every answer matched this bundle's recommendation, so the first point under *What a later run should
+re-check* is closed. Smoke rows SM-CT-R51 and SM-CT-R52 cover the two additions.
