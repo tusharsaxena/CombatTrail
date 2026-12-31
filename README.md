@@ -114,8 +114,8 @@ The Combat Sequence sits under the HUD's spell rows; the HUD's list button or `/
 closes it. It lists the fight newest first: your casts and your pet's, buffs you gain and lose, debuffs
 on you and your target, and your death, but no damage. It clears at each pull. Its eye shows filter
 chips, and scrolling back pauses it until you press **Resume**. `/ct sequence detach` (or its chevron
-button) moves it into its own window and `/ct sequence dock` puts it back. A saved fight keeps 400 of
-its lines by default, up to 1000.
+button) moves it into its own window and `/ct sequence dock` puts it back. Your 100 newest saved fights keep
+their sequence, up to 400 lines each; the Combat Sequence page changes both limits.
 
 ### The Results window
 
@@ -182,10 +182,10 @@ Everything else is on the addon's page under Settings → AddOns, which `/ct con
   seconds, and a boss the meter split in two is joined back into one fight.
 - During the fight the HUD copies the meter's numbers straight into its bars and text, so it always
   shows what the meter shows.
-- A couple of seconds after you leave combat and your damage stops, Combat Trail reads the fight's
+- A few seconds after you leave combat and your damage stops, Combat Trail reads the fight's
   totals from the meter. Your DPS is your damage plus your pet's, divided by the length of the fight.
 - The fight is saved if it passes the recording filters. Your best on a boss or target is the saved
-  fight with the highest DPS for that character and spec, worked out from your saved fights each time.
+  fight with the highest DPS for that character, spec and difficulty, worked out from your saved fights each time.
 - A race is the same fight with a clock on it: only the damage done between your first hit and the
   buzzer counts, and the best is kept per character, spec, kind of dummy and race length.
 
@@ -203,7 +203,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/ct con
 | Why does the Combat Sequence show no buffs or debuffs during a fight on WoW Forever? | WoW Forever hides buffs and debuffs from addons during combat, so those rows only show the changes read as combat ends. Your casts and your pet's still show throughout. |
 | What happened to DPS Race? | It's Race mode now, on Retail, inside Combat Trail. Races are saved in the same history as your other fights. |
 | Why did my race end early when combat dropped for a moment? | A race ends the first time you leave combat before the buzzer, even when Feign Death or Vanish keeps the fight itself going. That race is incomplete, and an incomplete race never counts as a best. |
-| Why is my race flagged? | A cast started after the buzzer's grace, your damage started again after a pause, you reloaded after the buzzer, or you died. The Flags section of its detail says which. A spell on the late-cast ignore list never flags a race. |
+| Why is my race flagged? | Usually because a cast started after the buzzer's grace, your damage started again after a pause, you reloaded after the buzzer, or you died. It's also flagged when the damage meter was still on a session from before you armed the race. The Flags section of its detail says which. A spell on the late-cast ignore list never flags a race. |
 | Why does my race score more than it did in DPS Race? | Combat Trail adds your pet's damage to your own, in a race as in any fight. |
 | Are my fights shared with anyone? | No. They stay in your own saved settings unless you share one to chat yourself. |
 
@@ -246,7 +246,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 ## Credits
 
-The window controls, the debug console, the skin picker and the Results window's buttons draw icons from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT), and the status marks, the trophy and the pet's paw come from [Phosphor](https://github.com/phosphor-icons/core) by Phosphor Icons (MIT). Only the icons this addon draws are included, each set with its license file beside it.
+The window controls, the debug console, the skin picker and the buttons in the Results window and the Timeline draw icons from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT), and the status marks, the trophy and the pet's paw come from [Phosphor](https://github.com/phosphor-icons/core) by Phosphor Icons (MIT). Only the icons this addon draws are included, each set with its license file beside it.
 
 The spoken countdown voices are eight packs, synthesized by machine; no person recorded them. Seven come from [Piper](https://github.com/OHF-Voice/piper1-gpl) and its [piper-voices](https://huggingface.co/rhasspy/piper-voices) models (MIT), and one from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Each pack ships with its credits and license files beside it.
 
