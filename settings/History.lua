@@ -84,33 +84,42 @@ local function row(path, t)
     return t
 end
 
--- The content kinds, in modules/Identity.lua's order, each with its label and its clients.
+-- The content kinds, in modules/Identity.lua's order, each with its label, its tooltip and its clients.
 local CONTENT = {
-    { "raid", L["Raids"] },
-    { "dungeon", L["Dungeons"] },
-    { "mplus", L["Mythic+ dungeons"], RETAIL },
-    { "delve", L["Delves"], RETAIL },
-    { "bg", L["Battlegrounds"] },
-    { "arena", L["Arenas"], RETAIL },
-    { "world", L["Open world"] },
-    { "dummy", L["Training dummies"] },
-    { "scenario", L["Scenarios"] },
+    { "raid", L["Raids"],
+      L["Store the fights you have in raids. Off, they still show on the DPS HUD. Default: on."] },
+    { "dungeon", L["Dungeons"],
+      L["Store the fights you have in dungeons. Off, they still show on the DPS HUD. Default: on."] },
+    { "mplus", L["Mythic+ dungeons"],
+      L["Store the fights you have in Mythic+ dungeons. Off, they still show on the DPS HUD. Default: on."], RETAIL },
+    { "delve", L["Delves"],
+      L["Store the fights you have in delves. Off, they still show on the DPS HUD. Default: on."], RETAIL },
+    { "bg", L["Battlegrounds"],
+      L["Store the fights you have in battlegrounds. Off, they still show on the DPS HUD. Default: on."] },
+    { "arena", L["Arenas"],
+      L["Store the fights you have in arenas. Off, they still show on the DPS HUD. Default: on."], RETAIL },
+    { "world", L["Open world"],
+      L["Store the fights you have in the open world. Off, they still show on the DPS HUD. Default: on."] },
+    { "dummy", L["Training dummies"],
+      L["Store the fights you have on training dummies. Off, they still show on the DPS HUD. Default: on."] },
+    { "scenario", L["Scenarios"],
+      L["Store the fights you have in scenarios. Off, they still show on the DPS HUD. Default: on."] },
 }
 
 -- Recording filters
 at(TAB.recording, L["Which fights"])
 row("history.minLength", { type = "number", label = L["Minimum fight length (seconds)"], min = 0, max = 300, step = 5,
     validate = whole(0, 300), startsLine = true,
-    tooltip = L["A fight shorter than this is shown on the DPS HUD but not stored. The default is %d seconds."]
+    tooltip = L["A shorter fight shows on the DPS HUD but is not stored. Default: %d seconds."]
         :format(D.history.minLength) })
 row("history.bossesOnly", { type = "bool", label = L["Bosses only"],
-    tooltip = L["Store only boss encounters. Trash, the open world and training dummies are still shown on the DPS HUD."] })
+    tooltip = L["Store boss encounters only. Everything else still shows on the DPS HUD. Default: off."] })
 
 at(TAB.recording, L["Content to store"])
 for i, c in ipairs(CONTENT) do
     if D.history.content[c[1]] ~= nil then
-        row("history.content." .. c[1], { type = "bool", label = c[2], clients = c[3], startsLine = i % 2 == 1,
-            tooltip = L["Store the fights you have here. Off, they are still shown on the DPS HUD."] })
+        row("history.content." .. c[1], { type = "bool", label = c[2], clients = c[4], startsLine = i % 2 == 1,
+            tooltip = c[3] })
     end
 end
 
@@ -118,29 +127,29 @@ end
 at(TAB.retention, nil)
 row("history.days", { type = "number", label = L["Keep history for (days, 0 = forever)"], min = 0, max = 365, step = 1,
     validate = whole(0, 365), startsLine = true,
-    tooltip = L["Stored fights older than this many days are removed, at login and once a day while you play. 0 keeps every fight."] })
+    tooltip = L["Stored fights older than this many days are removed, at login and once a day. 0 keeps every fight. Default: 90 days."] })
 row("history.keepBests", { type = "bool", label = L["Never purge a fight that holds a best"],
     tooltip = NS.Compat.ForClient(RETAIL)
-        and L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and spec on one encounter or target at one difficulty."]
-        or L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty."] })
+        and L["Keep a fight of any age while it is your best: your top DPS for one character and spec on one target at one difficulty. Default: on."]
+        or L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty. Default: on."] })
 row("history.maxFights", { type = "number", label = L["Maximum stored fights (0 = no limit)"], min = 0, max = 1000, step = 50,
     validate = whole(0, 1000), startsLine = true,
-    tooltip = L["The most fights kept; past it the oldest go first. While Never purge a fight that holds a best is on, a fight that holds a best always stays and is not counted here. 0 keeps any number."] })
+    tooltip = L["The most fights kept; past it, the oldest go first. A fight kept by Never purge a fight that holds a best is not counted. Default: 500."] })
 
 -- Results window
 at(TAB.results, L["Size"])
 row("results.scale", { type = "number", label = L["Window scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
     validate = within(0.5, 2), startsLine = true,
-    tooltip = L["The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."] })
+    tooltip = L["Scales the Results window, and the ability timeline, gear view and compare that open over it. Default: 100%. Multiplied by Master scale on the General page > Master controls."] })
 row("results.rowHeight", { type = "number", label = L["Row height (px)"],
     min = NS.ResultsTable.ROW_H_MIN, max = NS.ResultsTable.ROW_H_MAX, step = 1,
     validate = whole(NS.ResultsTable.ROW_H_MIN, NS.ResultsTable.ROW_H_MAX),
-    tooltip = L["The height of each row in the Results window's list of fights, in pixels."] })
+    tooltip = L["Height of each row in the list of fights, in pixels. Default: 18 px."] })
 at(TAB.results, L["Behavior"])
 row("results.closeInCombat", { type = "bool", label = L["Close when combat starts"], startsLine = true,
-    tooltip = L["Close the Results window, and the timeline, gear view and compare over it, when you enter combat. Open it again mid-fight and it stays open until the next pull."] })
+    tooltip = L["Close the Results window, and what is open over it, when you enter combat. Opened again mid-fight, it stays until the next pull. Default: on."] })
 row("results.shareTalents", { type = "bool", label = L["Include talents link when sharing"], startsLine = true,
-    tooltip = L["Add the fight's talents to the shared line as a link others can click to see the talent tree. When the line and the link would be too long for one chat message, the link follows as a second one."] })
+    tooltip = L["Add a link to the fight's talents to the line you share. If both do not fit in one chat message, the link follows as a second one. Default: on."] })
 -- The ability timeline (v0.2 Task D1, modules/Results_TimelineMarks.lua): how By ability draws each
 -- cast, its ability's icon or a thin tick, in its caster's color either way. The timeline's two words
 -- on the By ability heading line write the same row.
@@ -148,7 +157,7 @@ at(TAB.results, L["Ability timeline"])
 row("results.timelineMarks", { type = "string", label = L["Casts in By ability"], startsLine = true,
     values = { { value = "icon", text = L["Ability icons"] }, { value = "tick", text = L["Tick lines"] } },
     validate = function(v) return NS.ResultsTimeline.MARK_MODES[v] == true end,
-    tooltip = L["How the ability timeline's By ability lanes show each cast: the ability's icon (hover it for the spell and its time) or a thin tick line. Either way a pet's cast is green and yours blue. The timeline's Icons and Ticks words switch it too."] })
+    tooltip = L["How the ability timeline's By ability view draws each cast. The timeline's Icons and Ticks words do the same. Default: Ability icons."] })
 
 -- Usage: the "never show" list (modules/Usage.lua, spec §7). One plain string of item IDs written
 -- WHOLE through the seam (a value, architecture-§5), so the CLI's get, set and reset and the page's
@@ -191,25 +200,26 @@ out[#out + 1] = {
 at(TAB.toast, nil)
 if NS.Compat.ForClient(RETAIL) then
     row("toast.races", { type = "bool", label = L["Toast a race's new best"], clients = RETAIL, startsLine = true,
-        tooltip = L["When a race sets a new best on its board (character, spec, dummy kind and length), a toast near the top of the screen says by how much. A board's first race has nothing to beat and shows none."] })
+        tooltip = L["Show a toast near the top of the screen when a race sets a new best. The first race on a dummy and length shows none. Default: on."] })
 end
 row("toast.fights", { type = "bool", label = L["Toast a fight's new best"], startsLine = true,
     tooltip = NS.Compat.ForClient(RETAIL)
-        and L["When a stored fight sets a new best on its board (character and spec on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none."]
-        or L["When a stored fight sets a new best on its board (character and talent tree on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none."] })
+        and L["Show a toast near the top of the screen when a stored fight sets a new best. The first fight on a target shows none. Default: off."]
+        or L["When a stored fight sets a new best on its board (character and talent tree on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none. Default: off."] })
 row("toast.sound", { type = "bool", label = L["Play a sound"], startsLine = true,
-    tooltip = L["Play an alert sound as the toast appears."] })
--- Which sound: Play a sound stays the switch, so this row is live with it off. Free of `validate`: a
+    tooltip = L["Play a sound as the toast appears. Default: on."] })
+-- Which sound: gray while Play a sound is off (options-ui-§32). Free of `validate`: a
 -- key a media pack dropped still reads, and plays Default (BestToast.SoundFile).
-row("toast.soundKey", { type = "string", label = L["Toast sound"], dialogControl = "Ka0sMedia_Sound",
+row("toast.soundKey", { type = "string", label = L["Sound"], dialogControl = "Ka0sMedia_Sound",
+    disabledIf = function() return NS.GetSetting("toast.sound") == false end,
     values = function() return NS.BestToast.SoundValues() end,
-    tooltip = L["The sound the toast plays. Default is the game's alert; every other entry comes from LibSharedMedia. Play a sound turns it on and off."] })
+    tooltip = L["Which sound the toast plays. Default is the game's alert. Default: Default. Needs Play a sound."] })
 row("toast.duration", { type = "number", label = L["Toast duration (seconds)"], min = 3, max = 30, step = 1,
     validate = whole(3, 30), startsLine = true,
-    tooltip = L["How long the toast stays before it closes by itself. It waits while the pointer is over it, and closes at once on its X or a right-click. 3 to 30."] })
-row("toast.scale", { type = "number", label = L["Toast scale"], min = 0.5, max = 2, step = 0.05,
+    tooltip = L["How long the toast stays, in seconds. It waits while the mouse is over it, and its X or a right-click closes it. Default: 10 seconds."] })
+row("toast.scale", { type = "number", label = L["Toast scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
     validate = within(0.5, 2), onChange = function() NS.BestToast.Refresh() end,
-    tooltip = L["The toast's size. It grows and shrinks about the place you dragged it to. 0.5 to 2.0."] })
+    tooltip = L["Scales the toast. Default: 100%."] })
 
 for i, r in ipairs(out) do r.order = i end
 NS.RegisterSchemaRows(out)

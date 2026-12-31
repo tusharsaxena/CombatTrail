@@ -19,7 +19,7 @@ local _, NS = ...
 -- BOTH LANES: the General tab opens on the lanes' own lock, `general.lanesLocked` (Lock the lanes,
 -- under *Both lanes*). It is one row for both lanes, so it carries no `lane` stamp: every lane's view
 -- draws it (NS.SchemaForPage keeps an unstamped row, LanesPage.ShownRows keeps it while the Pet lane is
--- linked) and the page's Defaults resets it, while Copy from and Reset lane, which walk one lane's
+-- linked) and the page's Defaults resets it, while Copy settings from and Reset lane, which walk one lane's
 -- stamped rows (LanesPage.Rows), leave it alone. Its path stays under `general.` (settings rework
 -- 2026-12-09 moved it here from Master controls), and `/ct lanes lock|unlock` writes the same row.
 --
@@ -88,7 +88,7 @@ local SPACINGS, SPACING_OK = choices(
 local LABEL_SIDES, LABEL_SIDE_OK = choices(
     "LEFT", L["Left"], "RIGHT", L["Right"], "TOP", L["Top"], "BOTTOM", L["Bottom"])
 local SHOWS, SHOW_OK = choices(
-    "always", L["Always"], "combat", L["In combat only"], "combatOrTarget", L["In combat or with a target"],
+    "always", L["Always"], "combat", L["Only in combat"], "combatOrTarget", L["In combat or with a target"],
     "never", L["Never"])
 
 -- frame-layering-§1: a player-chosen strata offers BACKGROUND to HIGH. Match host joins them while
@@ -113,8 +113,12 @@ end
 -- The Where rows, in the Visibility tab's order. Delves and arenas are Retail-only: on WoW Forever
 -- their keys are absent from the defaults (defaults/Profile.lua), so their rows are never built.
 local WHERE = {
-    { "world", L["Open world"] }, { "dungeon", L["Dungeons"] }, { "raid", L["Raids"] },
-    { "delve", L["Delves"], { "retail" } }, { "bg", L["Battlegrounds"] }, { "arena", L["Arenas"], { "retail" } },
+    { "world", L["Open world"], L["Show the lane in the open world. Off, it hides there whatever Show the lane says. Default: on."] },
+    { "dungeon", L["Dungeons"], L["Show the lane in dungeons. Off, it hides there whatever Show the lane says. Default: on."] },
+    { "raid", L["Raids"], L["Show the lane in raids. Off, it hides there whatever Show the lane says. Default: on."] },
+    { "delve", L["Delves"], L["Show the lane in delves. Off, it hides there whatever Show the lane says. Default: on."], { "retail" } },
+    { "bg", L["Battlegrounds"], L["Show the lane in battlegrounds. Off, it hides there whatever Show the lane says. Default: on."] },
+    { "arena", L["Arenas"], L["Show the lane in arenas. Off, it hides there whatever Show the lane says. Default: on."], { "retail" } },
 }
 
 -- ── the rows of one lane ───────────────────────────────────────────────────────────────────────
@@ -134,6 +138,21 @@ local function off(path)
     return function() return NS.GetSetting(path) == false end
 end
 
+-- Background texture: read only with the background on and the skin's texture off.
+local function noBgTexture(P)
+    return function()
+        return NS.GetSetting(P .. "background") == false or NS.GetSetting(P .. "bgTextureFromSkin") == true
+    end
+end
+
+-- Hide after combat: read only where combat's end hides the lane (modules/LaneVisibility.lua).
+local function noHideAfter(P)
+    return function()
+        local show = NS.GetSetting(P .. "visibility.show")
+        return show ~= "combat" and show ~= "combatOrTarget"
+    end
+end
+
 -- One lane's rows, built tab by tab into `out` (declaration order is the drawn order).
 local function laneRows(lane)
     local D = NS.defaults.profile.lanes[lane]
@@ -148,6 +167,8 @@ local function laneRows(lane)
         out[#out + 1] = t
         return t
     end
+    -- The words of this lane, where the two lanes' defaults differ.
+    local function mine(player, pet) return lane == "pet" and pet or player end
     -- A composed block: the library's words, this lane's keys.
     local function block(rows)
         for _, r in ipairs(rows) do
@@ -166,17 +187,14 @@ local function laneRows(lane)
         return { path = P .. key, type = "bool", startsLine = true, own = true, label = label,
                  tooltip = tooltip, default = D[key] }
     end
-    local function colorSkin(key)
-        return skinRow(key .. "FromSkin", L["Use the skin's color"],
-            L["Draw this in the skin's own color. The swatch is not read while this is on, and Use class color comes first."])
-    end
-    -- `followsSkin`: the swatch's `<key>FromSkin` row is this addon's own (`extra`), in its words;
+    local function colorSkin(key, tooltip) return skinRow(key .. "FromSkin", L["Use the skin's color"], tooltip) end
+    -- `skinTip`: the swatch's `<key>FromSkin` row is this addon's own (`extra`), in these words;
     -- otherwise the composer's own companion follows the pair (compose minor 20, LibKa0s v1.108.0:
     -- the tick and now line colors, SD-SK-CT.6).
-    local function colorPair(key, companion, label, followsSkin)
+    local function colorPair(key, companion, label, skinTip)
         return block(H.ColorPair(spec({ key = key, companionKey = companion, label = label,
             defaults = { [key] = D[key], [companion] = D[companion], [key .. "FromSkin"] = D[key .. "FromSkin"] },
-            extra = followsSkin and { colorSkin(key) } or nil })))
+            extra = skinTip and { colorSkin(key, skinTip) } or nil })))
     end
     -- A border style row picks a statusbar texture: the edges are strips (modules/LaneRender.lua).
     -- Its tooltip comes in through the composer's `tooltips` (options-ui-§16, anti-pattern #106).
@@ -203,41 +221,45 @@ local function laneRows(lane)
     -- General
     at(TAB.general, L["Lane"])
     row("enabled", { type = "bool", label = L["Enable this lane"],
-        tooltip = L["Show this lane and listen for its casts. Off, it draws nothing and listens for nothing."] })
+        tooltip = L["Turn this lane on. While it is off, it draws nothing and listens for no casts. Default: on."] })
     if lane == "pet" then
         row("link", { type = "bool", label = L["Link to Player lane"],
-            tooltip = L["The Pet lane mirrors the Player lane's size, icons, background and border, ticks, label look and visibility. Where it sits, its label text, its switch and its ignored spells stay its own. Untick to give the Pet lane its own look."] })
+            tooltip = L["The Pet lane takes the Player lane's size, icons, background, border, ticks, label look and visibility. Where it sits, its label text, its switch and its ignored spells stay its own. Default: off."] })
     end
 
     -- Size and position
     at(TAB.size, L["Size"])
-    row("direction", { type = "string", label = L["Direction"], values = DIRECTIONS, validate = DIRECTION_OK,
-        tooltip = L["Which edge the newest cast appears at, and which way the casts move away from it."] })
-    row("scale", { type = "number", label = L["Scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
-        tooltip = L["The size of the whole lane, its icons, ticks and label included. Multiplied by Master scale on the General page > Master controls."] })
+    row("direction", { type = "string", label = L["Growth direction"], values = DIRECTIONS, validate = DIRECTION_OK,
+        tooltip = L["Which edge new casts appear at, and which way they move from it. Default: Newest at the right, moving left."] })
+    row("scale", { type = "number", label = L["Lane scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
+        tooltip = L["Scales the whole lane: its icons, ticks and label. Default: 100%. Multiplied by Master scale on the General page > Master controls."] })
     row("width", { type = "number", label = L["Lane length (px)"], min = 100, max = 1200, step = 10, startsLine = true,
-        tooltip = L["How long the lane is, in pixels, from the now edge to the far end."] })
+        tooltip = L["Length of the lane, in pixels, from the now edge to the far end. Default: 480 px."] })
     row("seconds", { type = "number", label = L["Seconds shown"], min = 3, max = 30, step = 1,
-        tooltip = L["How many seconds a cast takes to cross the lane."] })
+        tooltip = L["How many seconds a cast takes to cross the lane. Default: 12 seconds."] })
     row("iconSize", { type = "number", label = L["Icon size (px)"], min = 12, max = 64, step = 1, startsLine = true,
-        tooltip = L["The size of each cast's icon, in pixels. The lane is this tall, or this wide when it runs up or down."] })
+        tooltip = mine(L["Size of each cast's icon, in pixels. The lane is this thick. Default: 28 px."],
+            L["Size of each cast's icon, in pixels. The lane is this thick. Default: 24 px."]) })
     row("spacing", { type = "number", label = L["Icon spacing (px)"], min = 0, max = 20, step = 1,
-        tooltip = L["The smallest gap between two icons, in pixels. A fast burst of casts pushes older icons along to keep it."] })
+        tooltip = L["Smallest gap between two icons, in pixels. A fast burst of casts pushes older icons along to keep it. Default: 0 px."] })
 
     at(TAB.size, L["Position"])
     local mode = P .. "anchor.mode"
     row("anchor.mode", { type = "string", label = L["Anchor"], values = MODES, validate = MODE_OK,
-        tooltip = L["Free: the lane sits where you put it. Docked: it follows the other lane. Unit frame: it follows your unit frame (the pet's for the Pet lane), from ElvUI, Shadowed Unit Frames, Cell, PitBull, UnhaltedUnitFrames or the game's own."] })
+        tooltip = mine(L["What the lane follows. Free: nothing, it stays where you put it. Docked to the other lane: that lane. Unit frame: your frame, or your pet's for the Pet lane, from ElvUI, Shadowed Unit Frames, Cell, PitBull, UnhaltedUnitFrames or the game. Default: Free."],
+            L["What the lane follows. Free: nothing, it stays where you put it. Docked to the other lane: that lane. Unit frame: your frame, or your pet's for the Pet lane, from ElvUI, Shadowed Unit Frames, Cell, PitBull, UnhaltedUnitFrames or the game. Default: Docked to the other lane."]) })
     row("anchor.frameName", { type = "string", label = L["Frame by name"],
         shownWhen = { path = mode, equals = "unit" },
-        tooltip = L["The name of any frame to sit on instead of the one found for you. Empty finds it for you."] })
-    row("anchor.point", { type = "string", label = L["Point"], values = POINTS, validate = POINT_OK, startsLine = true,
-        tooltip = L["The point of the lane that is placed."] })
+        tooltip = L["The name of any frame to follow instead of the one found for you. Empty finds it for you. Default: empty. Needs Anchor: Unit frame."] })
+    row("anchor.point", { type = "string", label = L["Anchor point"], values = POINTS, validate = POINT_OK, startsLine = true,
+        tooltip = mine(L["The point of the lane pinned to what it follows, or to the screen when it is Free. Default: Center."],
+            L["The point of the lane pinned to what it follows, or to the screen when it is Free. Default: Top."]) })
     row("anchor.relPoint", { type = "string", label = L["Relative point"], values = POINTS, validate = POINT_OK,
-        tooltip = L["The point it is placed at: on the screen, on the other lane or on the unit frame."] })
-    row("anchor.gap", { type = "number", label = L["Gap (px)"], min = 0, max = 50, step = 1, startsLine = true,
+        tooltip = mine(L["The point the lane is pinned to: on the screen, the other lane or the unit frame. Default: Center."],
+            L["The point the lane is pinned to: on the screen, the other lane or the unit frame. Default: Bottom."]) })
+    row("anchor.gap", { type = "number", label = L["Spacing (px)"], min = 0, max = 50, step = 1, startsLine = true,
         shownWhen = { path = mode, equals = { "dock", "unit" } },
-        tooltip = L["The space between the lane and what it follows, in pixels."] })
+        tooltip = L["Gap between the lane and what it follows, in pixels. Default: 4 px. Needs Anchor other than Free."] })
     block(H.PositionBlock(spec({ keys = { x = "anchor.x", y = "anchor.y" }, subgroup = L["Position"],
         defaults = { x = D.anchor.x, y = D.anchor.y },
         tooltips = { x = L["Horizontal offset of the lane's own place, in pixels. A docked lane, or one on its unit frame, uses it when what it follows is missing."],
@@ -247,26 +269,26 @@ local function laneRows(lane)
     row("strata", { type = "string", label = L["Frame strata"], values = strataValues(lane),
         validate = function(v) return STRATA_OK[v] == true end, startsLine = true,
         -- frame-layering-§1: a row-specific sentence MAY precede the library's tiers, never follow them.
-        tooltip = L["Match host draws the lane on its unit frame's strata, and is offered while the lane is on one."] .. " " .. H.StrataTooltip(STRATA) })
+        tooltip = L["Match host draws the lane on its unit frame's strata, and is offered while the lane is on one."] .. " "
+            .. H.StrataTooltip(STRATA) .. " " .. L["Default: Low."] })
     row("levelOffset", { type = "number", label = L["Frame level"], min = 0, max = 50, step = 1,
-        tooltip = L["Added to the lane's level on its strata. Raise it to draw this lane over a frame on the same strata."]
-            .. " " .. L["Two lanes at the same level that overlap mix their icons. Give one a higher level to draw it whole over the other."] })
+        tooltip = L["Raises the lane above other frames on the same strata. Two lanes that overlap at the same level mix their icons, so give one a higher level. Default: 0."] })
 
     -- Icons
     at(TAB.icons, L["Display"])
     -- min: the library's crop (8%), the floor every game icon draws at (skinning-§11, R11).
     row("zoom", { type = "number", label = L["Icon zoom"], min = NS.ICON_CROP, max = 0.4, step = 0.01, isPercent = true,
-        tooltip = L["How much of each icon's edge is cropped away."] })
+        tooltip = L["How much of each icon's edge is cropped away. Default: 8%."] })
     row("fade", { type = "number", label = L["Fade portion"], min = 0, max = 1, step = 0.05, isPercent = true,
-        tooltip = L["How much of the lane, at its far end, icons fade out over. 0 never fades."] })
+        tooltip = L["How much of the lane, at its far end, icons fade out over. 0% never fades. Default: 20%."] })
     row("markInterrupted", { type = "bool", label = L["Mark interrupted casts"], startsLine = true,
-        tooltip = L["Draw a red X on a cast that was interrupted or canceled after it started."] })
+        tooltip = L["Draw a red X on a cast that was interrupted or canceled after it started. Default: on."] })
     row("stack", { type = "bool", label = L["Stack repeated casts"],
-        tooltip = L["Fold a cast of the same spell as the newest icon into it, with a count, instead of a new icon."] })
+        tooltip = L["Fold a repeat of the newest spell into its icon, with a count, instead of adding an icon. Default: off."] })
     row("tooltip", { type = "bool", label = L["Show spell tooltip"], startsLine = true,
-        tooltip = L["Show the spell's tooltip while the mouse is over its icon. Off, the icons let the mouse through."] })
+        tooltip = L["Show the spell's tooltip while the mouse is over its icon. Off, the icons let the mouse through. Default: on."] })
     row("showName", { type = "bool", label = L["Show spell name"],
-        tooltip = L["Write each spell's name under its icon."] })
+        tooltip = L["Write each spell's name under its icon. Default: off."] })
 
     at(TAB.icons, L["Border"])
     local iconBorder = block(H.BorderGroup(spec({ show = true, fromSkin = "icon",
@@ -274,33 +296,38 @@ local function laneRows(lane)
                  borderColor = "borderColor", useClassColorBorder = "borderClassColor" },
         defaults = { borderShow = D.border, borderStyle = D.borderTexture, borderSize = D.borderSize,
                      borderColor = D.borderColor, useClassColorBorder = D.borderClassColor },
-        tooltips = { borderStyle = L["The texture each icon's border is drawn with. Empty draws it flat."] },
-        extra = { colorSkin("borderColor") } })))
+        tooltips = { borderStyle = L["The texture each icon's border is drawn with. Flat is a plain line."] },
+        extra = { colorSkin("borderColor",
+            L["Draw the border in the skin's own color. Border color is not read while this is on, and Use class color comes first. Default: on."]) } })))
     statusbarStyle(iconBorder)
 
     at(TAB.icons, L["Glow"])
     row("glowLongCD", { type = "bool", label = L["Glow long cooldowns"], startsLine = true,
-        tooltip = L["Ring the icon of a spell with a long cooldown, read from the spell's base cooldown."] })
-    row("glowMinCD", { type = "number", label = L["Long cooldown (seconds)"], min = 5, max = 300, step = 1,
-        tooltip = L["The shortest base cooldown, in seconds, that glows."] })
+        tooltip = L["Ring the icon of a spell with a long cooldown, by its base cooldown. Default: on."] })
+    row("glowMinCD", { type = "number", label = L["Long cooldown threshold (seconds)"], min = 5, max = 300, step = 1,
+        disabledIf = off(P .. "glowLongCD"),
+        tooltip = L["A spell glows when its base cooldown reaches this. Default: 29 seconds. Needs Glow long cooldowns."] })
     row("glowSize", { type = "number", label = L["Glow thickness (px)"], min = 1, max = 6, step = 1, startsLine = true,
         disabledIf = off(P .. "glowLongCD"),
         tooltip = L["Thickness of the glow around an icon, in pixels. Default: 2 px. Needs Glow long cooldowns."] })
-    colorPair("glowColor", "glowClassColor", L["Glow color"], true)
+    colorPair("glowColor", "glowClassColor", L["Glow color"],
+        L["Draw the glow in the skin's own color. Glow color is not read while this is on, and Use class color comes first. Default: on."])
 
     -- Background and border
     at(TAB.bg, L["Background"])
     row("background", { type = "bool", label = L["Show background"], startsLine = true,
-        tooltip = L["Fill the lane behind its icons."] })
+        tooltip = L["Fill the lane behind its icons. Default: on."] })
     row("bgTexture", { type = "string", label = L["Background texture"], dialogControl = "Ka0sMedia_Statusbar",
         values = flatTextures(),
-        disabledIf = function() return NS.GetSetting(P .. "bgTextureFromSkin") == true end,
-        tooltip = L["The texture the background is drawn with, tinted by its color. Empty fills it flat. Not read while Use the skin's texture is on."] })
+        disabledIf = noBgTexture(P),
+        tooltip = L["The texture the background is drawn with, tinted by its color. Flat is a plain fill. Default: Flat. Needs Show background on and Use the skin's texture off."] })
     row("bgTextureFromSkin", { type = "bool", label = L["Use the skin's texture"],
-        tooltip = L["Draw the background in the skin's bar texture. Background texture is not read while this is on."] })
-    colorPair("bgColor", "bgClassColor", L["Background color"], true)
+        disabledIf = off(P .. "background"),
+        tooltip = L["Draw the background in the skin's bar texture. Default: off. Needs Show background."] })
+    colorPair("bgColor", "bgClassColor", L["Background color"],
+        L["Draw the background in the skin's own color. Background color is not read while this is on, and Use class color comes first. Default: on."])
     row("padding", { type = "number", label = L["Padding (px)"], min = 0, max = 20, step = 1, startsLine = true,
-        tooltip = L["Space between the lane's edge and its icons, in pixels."] })
+        tooltip = L["Gap between the lane's edge and its icons, in pixels. Default: 0 px."] })
 
     at(TAB.bg, L["Border"])
     local laneBorder = block(H.BorderGroup(spec({ show = true, fromSkin = "bar",
@@ -308,23 +335,26 @@ local function laneRows(lane)
                  borderColor = "laneBorderColor", useClassColorBorder = "laneBorderClassColor" },
         defaults = { borderShow = D.laneBorder, borderStyle = D.laneBorderTexture, borderSize = D.laneBorderSize,
                      borderColor = D.laneBorderColor, useClassColorBorder = D.laneBorderClassColor },
-        tooltips = { borderStyle = L["The texture the lane's border is drawn with. Empty draws it flat."] },
-        extra = { colorSkin("laneBorderColor") } })))
+        tooltips = { borderStyle = L["The texture the lane's border is drawn with. Flat is a plain line."] },
+        extra = { colorSkin("laneBorderColor",
+            L["Draw the border in the skin's own color. Border color is not read while this is on, and Use class color comes first. Default: on."]) } })))
     statusbarStyle(laneBorder)
 
     -- Ticks and labels
     at(TAB.ticks, L["Ticks"])
     row("ticks", { type = "bool", label = L["Show GCD ticks"], startsLine = true,
-        tooltip = L["Draw a thin line across the lane at each global cooldown back from now."] })
+        tooltip = L["Draw a thin line across the lane for each global cooldown gone by. Default: on."] })
     row("tickSpacing", { type = "string", label = L["Tick spacing"], values = SPACINGS, validate = SPACING_OK,
-        tooltip = L["How far apart the ticks are. With haste, they follow your global cooldown, read out of combat."] })
+        disabledIf = off(P .. "ticks"),
+        tooltip = L["How far apart the ticks are. Your global cooldown, with haste, is read out of combat. Default: Every 1.5 seconds. Needs Show GCD ticks."] })
     row("tickWidth", { type = "number", label = L["Tick width (px)"], min = 1, max = 6, step = 1, startsLine = true,
-        tooltip = L["How thick each tick is, in pixels."] })
+        disabledIf = off(P .. "ticks"),
+        tooltip = L["Width of each tick, in pixels. Default: 1 px. Needs Show GCD ticks."] })
     colorPair("tickColor", "tickClassColor", L["Tick color"])
 
     at(TAB.ticks, L["Now line"])
     row("now", { type = "bool", label = L["Show now line"], startsLine = true,
-        tooltip = L["Draw a line at the edge where each cast appears."] })
+        tooltip = L["Draw a line at the edge where each cast appears. Default: on."] })
     row("nowWidth", { type = "number", label = L["Now line width (px)"], min = 1, max = 6, step = 1,
         disabledIf = off(P .. "now"),
         tooltip = L["Width of the now line, in pixels. Default: 2 px. Needs Show now line."] })
@@ -332,12 +362,14 @@ local function laneRows(lane)
 
     at(TAB.ticks, L["Label"])
     row("label", { type = "bool", label = L["Show label"], startsLine = true,
-        tooltip = L["Name the lane beside it."] })
+        tooltip = L["Write the lane's name beside it. Default: on."] })
     row("labelPosition", { type = "string", label = L["Label position"], values = LABEL_SIDES, validate = LABEL_SIDE_OK,
-        tooltip = L["Which side of the lane the label sits on."] })
+        disabledIf = off(P .. "label"),
+        tooltip = L["Which side of the lane the label sits on. Default: Left. Needs Show label."] })
     row("labelText", { type = "string", label = L["Label text"], startsLine = true,
-        tooltip = lane == "pet" and L["The label's words. Empty shows your pet's name, or Pet with no pet out."]
-            or L["The label's words. Empty shows You."] })
+        disabledIf = off(P .. "label"),
+        tooltip = mine(L["The label's words. Empty shows You. Default: You. Needs Show label."],
+            L["The label's words. Empty shows your pet's name, or Pet with no pet out. Default: empty. Needs Show label."]) })
 
     at(TAB.ticks, L["Label font"])
     block(H.FontGroup(spec({ fromSkin = true, flagsFromSkin = true,
@@ -348,43 +380,43 @@ local function laneRows(lane)
         tooltips = { font = L["The face the label is drawn in. Empty uses the skin's font."] },
         extra = {
             skinRow("labelColorFromSkin", L["Use the skin's color"],
-                L["Draw the label in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first."]),
+                L["Draw the label in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Default: on."]),
             skinRow("labelShadowFromSkin", L["Use the skin's shadow"],
-                L["Draw the label with the skin's shadow. Font shadow is not read while this is on."]),
+                L["Draw the label with the skin's shadow. Font shadow is not read while this is on. Default: on."]),
         } })))
 
     -- Visibility
     at(TAB.vis, L["When"])
     row("visibility.show", { type = "string", label = L["Show the lane"], values = SHOWS, validate = SHOW_OK,
-        tooltip = L["When the lane shows. In combat or with a target also shows it while you have something targeted."] })
+        tooltip = L["When the lane shows. In combat or with a target also shows it while you have something targeted. Default: Always."] })
     row("visibility.hideAfter", { type = "number", label = L["Hide after combat (seconds)"], min = 0, max = 60, step = 1,
-        tooltip = L["How long the lane stays after combat ends, in seconds, when it shows in combat only."] })
+        disabledIf = noHideAfter(P),
+        tooltip = L["How long the lane stays after combat ends, in seconds. Default: 5 seconds. Needs Show the lane: Only in combat, or In combat or with a target."] })
     row("visibility.alphaCombat", { type = "number", label = L["Opacity in combat"], min = 0, max = 1, step = 0.05,
-        isPercent = true, startsLine = true, tooltip = L["How opaque the whole lane is while you are in combat. Multiplied by Master opacity on the General page > Master controls."] })
+        isPercent = true, startsLine = true, tooltip = L["Opacity of the whole lane while you are in combat. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] })
     row("visibility.alphaOOC", { type = "number", label = L["Opacity out of combat"], min = 0, max = 1, step = 0.05,
-        isPercent = true, tooltip = L["How opaque the whole lane is out of combat. Multiplied by Master opacity on the General page > Master controls."] })
+        isPercent = true, tooltip = L["Opacity of the whole lane out of combat. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] })
 
     at(TAB.vis, L["Where"])
     for _, w in ipairs(WHERE) do
         if D.visibility.where[w[1]] ~= nil then
-            row("visibility.where." .. w[1], { type = "bool", label = w[2], clients = w[3],
-                tooltip = L["Show the lane here. Off, it hides here whatever the rules above say."] })
+            row("visibility.where." .. w[1], { type = "bool", label = w[2], clients = w[4], tooltip = w[3] })
         end
     end
 
     at(TAB.vis, L["Hide when"])
-    row("visibility.hideMounted", { type = "bool", label = L["Mounted"], startsLine = true,
-        tooltip = L["Hide the lane while you are mounted."] })
+    row("visibility.hideMounted", { type = "bool", label = L["Hide while mounted"], startsLine = true,
+        tooltip = L["Hide the lane while you are on a mount. Default: on."] })
     -- Vehicles and pet battles are Retail-only: built only where the defaults hold their keys.
     local retailHides = D.visibility.hidePetBattle ~= nil
     if retailHides then
-        row("visibility.hideVehicle", { type = "bool", label = L["In a vehicle"], clients = { "retail" },
-            tooltip = L["Hide the lane while you are in a vehicle."] })
-        row("visibility.hidePetBattle", { type = "bool", label = L["In a pet battle"], startsLine = true,
-            clients = { "retail" }, tooltip = L["Hide the lane during a pet battle."] })
+        row("visibility.hideVehicle", { type = "bool", label = L["Hide in a vehicle"], clients = { "retail" },
+            tooltip = L["Hide the lane while you are in a vehicle. Default: on."] })
+        row("visibility.hidePetBattle", { type = "bool", label = L["Hide in a pet battle"], startsLine = true,
+            clients = { "retail" }, tooltip = L["Hide the lane during a pet battle. Default: on."] })
     end
-    row("visibility.hideResting", { type = "bool", label = L["Resting"],
-        tooltip = L["Hide the lane while you rest in a city or an inn."] })
+    row("visibility.hideResting", { type = "bool", label = L["Hide while resting"],
+        tooltip = L["Hide the lane while you rest in a city or an inn. Default: off."] })
 
     -- One running order, so a composed block (which numbers its own rows) sorts where it is declared.
     for i, r in ipairs(out) do
@@ -399,7 +431,7 @@ NS.RegisterSchemaRows({ {
     path = "general.lanesLocked", page = PAGE, group = TAB.general, subgroup = L["Both lanes"],
     type = "bool", order = 0, startsLine = true, label = L["Lock the lanes"],
     default = NS.defaults.profile.general.lanesLocked,
-    tooltip = L["Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."],
+    tooltip = L["Keep Edit Mode from showing both lanes' move boxes. Untick it to show them now; /ct lanes lock and /ct lanes unlock do the same. Default: off."],
     onChange = function(v) NS.ApplyLanesLocked(v) end,
 } })
 
@@ -466,7 +498,7 @@ function LanesPage.Select(lane)
     return true
 end
 
--- What Copy from leaves alone: where the lane sits, its own words, its switch, the link. The ignore
+-- What Copy settings from leaves alone: where the lane sits, its own words, its switch, the link. The ignore
 -- list is no row, so it stays the lane's own too.
 local COPY_SKIP = { enabled = true, labelText = true, link = true }
 
@@ -578,8 +610,8 @@ local GENERAL_TAB = {
             H.TextRow(ctx, L["Linked to the Player lane. Only where this lane sits and its label text are set here; untick Link to Player lane to give it its own look."], { gapBelow = true })
         end
         H.InlineButtonPair(ctx,
-            { text = L["Copy from %s"]:format(LANE_NAME[OTHER[lane]]),
-              tooltip = L["Give this lane every setting of the other lane, except where it sits, its label text, its switch and its ignore list."],
+            { text = L["Copy settings from %s"]:format(LANE_NAME[OTHER[lane]]),
+              tooltip = L["Give this lane every setting of the other lane, except where it sits, its label text, its switch and its ignore list. A linked Pet lane is unlinked."],
               onClick = function() LanesPage.CopyFrom(OTHER[lane], lane) end },
             { text = L["Reset lane…"],
               tooltip = L["Put every setting of this lane back to its default, its ignore list included. Asks first."],

@@ -181,7 +181,7 @@ test("hud static: the HUD's own size echoed back is no drag, so Rows shown resiz
     assertEqual(f.__h, Hud.HeightFor(5, 10), "the window grown to ten sequence rows")
     assertEqual(NS.HudLog.__ui().table.nRows, 10)
     H.setHud(inst, "bars", 7)
-    assertEqual(f.__h, Hud.HeightFor(7, 10), "Spell bars resizes it too")
+    assertEqual(f.__h, Hud.HeightFor(7, 10), "Spell rows shown resizes it too")
 end)
 
 test("hud static: a rows setting wins over a size the grip dragged earlier; the grip still sizes it after", function()

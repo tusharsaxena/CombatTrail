@@ -14,7 +14,7 @@ page on the current profile. Every row is a schema row (`settings/*.lua` through
 | DPS HUD | When the HUD opens (its show mode, whether each fight opens it, the pull, instances) and fades, what it paces against, which parts it shows, how often its clock redraws, and the look of each part |
 | Combat Sequence | The order of your casts and your pet's, the buffs gained and lost on you, the debuffs on you and your target, and your death, with no amounts (CombatTrail #11; the Combat Log until CSEQ-2, page key `sequence`, panel `CombatTrailSequencePanel`): on or off, open now, docked in the DPS HUD or in its own window; the drawer's filter chips and rows; the window's rows, lock, scale and opacity; the sort, the display throttle, the text size, the row height, the time, the columns and the row washes; what the live views show; what each fight saves; the Results window's Combat Sequence section and its chips |
 | History | What a fight must pass to be stored, how long it is kept, the Results window's scale and rows, the items Usage never lists, the training dummies (both clients) and the new-best toast (a fight's on both clients, a race's on Retail) |
-| Race mode | Retail only: the Race mode switch, the length a race arms at and auto-arm on a training dummy, auto-show (the Race window and the DPS HUD with it) near one, the countdown and the buzzer, the center call-out's look and voice (its one Callout tab: a preview, then Look and Sound), the scoring rules and the late-cast ignore list, and the Race window's clock (how often it redraws is the DPS HUD page's *HUD refresh rate*), where it stands and how tall it is (its size is the grip's) |
+| Race mode | Retail only: the Race mode switch, the length a race arms at and auto-arm on a training dummy, auto-show (the Race window and the DPS HUD with it) near one, the countdown and the buzzer, the center call-out's look and voice (its one Callout tab: a preview, then Look and Sound), the scoring rules and the late-cast ignore list, and the Race window's clock (how often it redraws is the DPS HUD page's *HUD refresh interval*), where it stands and how tall it is (its size is the grip's) |
 | Profiles | AceDB's own profile controls |
 
 The tree below is page, then tab in strip order, then row, as the schema produces it. Rows a client
@@ -152,7 +152,7 @@ it, reset it, and preview it.
 
 *Lock the lanes* (`general.lanesLocked`, under *Both lanes*) is one row for both lanes: it carries no
 `lane` stamp, so it draws whichever lane the band picks, and stays while the Pet lane is linked, while
-*Copy from* and *Reset lane…* leave it alone. On, Edit Mode does not show the lanes' move boxes;
+*Copy settings from* and *Reset lane…* leave it alone. On, Edit Mode does not show the lanes' move boxes;
 unticked, the boxes show at once, as `/ct lanes unlock` does, and `/ct lanes lock|unlock` set the box.
 It is the one lane lock: the session *Unlock the lanes* box went in the settings rework of 2026-12-09.
 The page's Defaults resets it.
@@ -161,7 +161,7 @@ The page's Defaults resets it.
 While on, the Pet lane draws with the Player lane's look and visibility, keeping its switch, where it
 sits (anchor, strata, level), its label text and its ignore list (`LaneRender.LINK_OWN`). Its tabs
 then show only those rows, a tab left with none drops off the strip, and a note under the row says
-why. Copy from Player lane unlinks it.
+why. *Copy settings from Player lane* unlinks it.
 
 | Row | Key |
 |---|---|
@@ -173,17 +173,17 @@ why. Copy from Player lane unlinks it.
 
 | Row | Key |
 |---|---|
-| Direction | `lanes.<k>.direction` |
-| Scale | `lanes.<k>.scale` |
+| Growth direction | `lanes.<k>.direction` |
+| Lane scale | `lanes.<k>.scale` |
 | Lane length (px) | `lanes.<k>.width` |
 | Seconds shown | `lanes.<k>.seconds` |
 | Icon size (px) | `lanes.<k>.iconSize` |
 | Icon spacing (px) | `lanes.<k>.spacing` |
 | Anchor | `lanes.<k>.anchor.mode` |
-| Frame by name | `lanes.<k>.anchor.frameName` |
-| Point | `lanes.<k>.anchor.point` |
+| Frame by name (shown with Anchor: Unit frame) | `lanes.<k>.anchor.frameName` |
+| Anchor point | `lanes.<k>.anchor.point` |
 | Relative point | `lanes.<k>.anchor.relPoint` |
-| Gap (px) | `lanes.<k>.anchor.gap` |
+| Spacing (px) (hidden with Anchor: Free) | `lanes.<k>.anchor.gap` |
 | X offset | `lanes.<k>.anchor.x` |
 | Y offset | `lanes.<k>.anchor.y` |
 | Frame strata | `lanes.<k>.strata` |
@@ -211,7 +211,7 @@ and *Glow*.
 | Use the skin's border | `lanes.<k>.borderTextureFromSkin` |
 | Use the skin's color | `lanes.<k>.borderColorFromSkin` |
 | Glow long cooldowns | `lanes.<k>.glowLongCD` |
-| Long cooldown (seconds) | `lanes.<k>.glowMinCD` |
+| Long cooldown threshold (seconds) (gray while *Glow long cooldowns* is off) | `lanes.<k>.glowMinCD` |
 | Glow thickness (px) (1 to 6, default 2; gray while *Glow long cooldowns* is off) | `lanes.<k>.glowSize` |
 | Glow color | `lanes.<k>.glowColor` |
 | Use class color | `lanes.<k>.glowClassColor` |
@@ -222,8 +222,8 @@ and *Glow*.
 | Row | Key |
 |---|---|
 | Show background | `lanes.<k>.background` |
-| Background texture | `lanes.<k>.bgTexture` |
-| Use the skin's texture (on by default: the skin's bar texture) | `lanes.<k>.bgTextureFromSkin` |
+| Background texture (gray while *Show background* is off, or the skin's texture is on) | `lanes.<k>.bgTexture` |
+| Use the skin's texture (off by default; on, the skin's bar texture; gray while *Show background* is off) | `lanes.<k>.bgTextureFromSkin` |
 | Background color | `lanes.<k>.bgColor` |
 | Use class color | `lanes.<k>.bgClassColor` |
 | Use the skin's color | `lanes.<k>.bgColorFromSkin` |
@@ -241,19 +241,19 @@ and *Glow*.
 | Row | Key |
 |---|---|
 | Show GCD ticks | `lanes.<k>.ticks` |
-| Tick spacing | `lanes.<k>.tickSpacing` |
-| Tick width (px) | `lanes.<k>.tickWidth` |
+| Tick spacing (gray while *Show GCD ticks* is off) | `lanes.<k>.tickSpacing` |
+| Tick width (px) (gray while *Show GCD ticks* is off) | `lanes.<k>.tickWidth` |
 | Tick color | `lanes.<k>.tickColor` |
 | Use class color | `lanes.<k>.tickClassColor` |
-| Use the skin's color (on by default: the skin's chart grid) | `lanes.<k>.tickColorFromSkin` |
+| Use the skin's color (off by default; on, the skin's chart grid) | `lanes.<k>.tickColorFromSkin` |
 | Show now line | `lanes.<k>.now` |
 | Now line width (px) (1 to 6, default 2; gray while *Show now line* is off) | `lanes.<k>.nowWidth` |
 | Now line color | `lanes.<k>.nowColor` |
 | Use class color | `lanes.<k>.nowClassColor` |
-| Use the skin's color (on by default: the skin's chart marker) | `lanes.<k>.nowColorFromSkin` |
+| Use the skin's color (off by default; on, the skin's chart marker) | `lanes.<k>.nowColorFromSkin` |
 | Show label | `lanes.<k>.label` |
-| Label position | `lanes.<k>.labelPosition` |
-| Label text | `lanes.<k>.labelText` |
+| Label position (gray while *Show label* is off) | `lanes.<k>.labelPosition` |
+| Label text (gray while *Show label* is off) | `lanes.<k>.labelText` |
 | Font | `lanes.<k>.labelFont` |
 | Font size | `lanes.<k>.labelSize` |
 | Font color | `lanes.<k>.labelColor` |
@@ -269,7 +269,7 @@ and *Glow*.
 | Row | Key |
 |---|---|
 | Show the lane | `lanes.<k>.visibility.show` |
-| Hide after combat (seconds) | `lanes.<k>.visibility.hideAfter` |
+| Hide after combat (seconds) (gray while *Show the lane* is Always or Never) | `lanes.<k>.visibility.hideAfter` |
 | Opacity in combat | `lanes.<k>.visibility.alphaCombat` |
 | Opacity out of combat | `lanes.<k>.visibility.alphaOOC` |
 | Open world | `lanes.<k>.visibility.where.world` |
@@ -278,10 +278,10 @@ and *Glow*.
 | Delves | `lanes.<k>.visibility.where.delve` |
 | Battlegrounds | `lanes.<k>.visibility.where.bg` |
 | Arenas | `lanes.<k>.visibility.where.arena` |
-| Mounted | `lanes.<k>.visibility.hideMounted` |
-| In a vehicle | `lanes.<k>.visibility.hideVehicle` |
-| In a pet battle | `lanes.<k>.visibility.hidePetBattle` |
-| Resting | `lanes.<k>.visibility.hideResting` |
+| Hide while mounted | `lanes.<k>.visibility.hideMounted` |
+| Hide in a vehicle | `lanes.<k>.visibility.hideVehicle` |
+| Hide in a pet battle | `lanes.<k>.visibility.hidePetBattle` |
+| Hide while resting | `lanes.<k>.visibility.hideResting` |
 
 ### Ignored spells
 
@@ -292,7 +292,7 @@ shift-clicked link, remove one, or reset the list to the client's seed. `/ct ign
 
 Tabs: *Behavior*, *Layout*, *Clock and figures*, *Damage chart*, *Spell rows*, *Window*
 (settings/Hud.lua, `NS.HUD_TAB_ORDER`). Behavior ends with a *Refresh* group whose one row, *HUD refresh
-rate* (`hud.refreshRate`: 4, 5, 10 or 20 a second, default 10, on both clients), sets how often every
+interval* (`hud.refreshRate`: 4, 5, 10 or 20 a second, default 10, on both clients), sets how often every
 live part of both windows redraws, in a fight or a race: one beat reads the meter once and redraws the
 clock, Damage and DPS, the pace bar, the damage chart and the spell rows, and in a race the Race
 window's clock, Best by now and checkpoints from that same read. The footer says the rate ("live · 10
@@ -310,22 +310,22 @@ gives its content, so the Combat Sequence sets no width floor of its own (item 3
 its gap went with the column, CSEQ-1).
 
 Layout's size rows: the window has one static height (owner feedback item 12), the sum of the parts the
-layout shows, Spell bars rows, and the docked Combat Sequence's rows while it is open; nothing a fight does moves
+layout shows, Spell rows shown rows, and the docked Combat Sequence's rows while it is open; nothing a fight does moves
 it. The Window size row (Fixed or Auto-grow, `hud.sizeMode`) and Grow (`hud.grow`) are retired with
-schema step 6. Spell bars runs 3 to 15, default 5 (at least 3 since R4-CT-07). The HUD's bottom-right
+schema step 6. Spell rows shown runs 3 to 15, default 5 (at least 3 since R4-CT-07). The HUD's bottom-right
 grip sets the width and the rows: while the Combat Sequence is docked open it shares the height a row
-at a time between Spell bars and the Combat Sequence's *Rows shown* (`Hud.SplitFor`: shrinking takes
+at a time between Spell rows shown and the Combat Sequence's *Rows shown* (`Hud.SplitFor`: shrinking takes
 from the larger side, the sequence on a tie, as 5/5, 5/4, 4/4, 4/3, 3/3; growing adds to the smaller,
 the spells on a tie, to 15 spell rows, then the sequence grows to 20), its least 3 and 3, and its
 release writes both; with Spell breakdown off, only the Combat Sequence's rows; with the Combat
-Sequence closed or detached, Spell bars alone. A height the client hands back up to half a pixel short
+Sequence closed or detached, Spell rows shown alone. A height the client hands back up to half a pixel short
 of a pair still holds it (`HudSplit.SLACK`, owner feedback round 5, R5-CT-01: the client snaps a frame's
-size to its pixels, and the default 5/5 had been read as 5/4). Spell bars and *Rows shown* resize the
+size to its pixels, and the default 5/5 had been read as 5/4). Spell rows shown and *Rows shown* resize the
 window the moment they change, over whatever the grip set before, and the grip sizes it again from
 there (R5-CT-02: the client's echo of the HUD's own size had been taken for a drag, its rows held until
 the next release). Spells past the rows
 scroll with the mouse wheel. The Spell rows tab's old "Spell rows shown" row (`hud.spells.rows`) is
-retired into Spell bars.
+retired into Spell rows shown.
 
 ### Behavior
 
@@ -334,22 +334,22 @@ of the HUD's auto-open decision (modules/Hud.lua `autoAllowed`): *Show the HUD*,
 combat* (`general.hudInCombat`, moved here from General > Master controls in the settings rework of
 2026-12-09, path unchanged, so this page's Defaults resets it), then *Open when a fight starts* and
 *Only in instances*. *Show DPS HUD in combat* is read only under *On each fight's first hit*, and its
-tooltip says so ("Needs Show the HUD: On each fight's first hit."); a race's fight opens the HUD either
+tooltip says so ("Needs Show the HUD: On each fight's first hit.") and it is gray otherwise; a race's fight opens the HUD either
 way.
 
 | Row | Key |
 |---|---|
 | Show the HUD | `hud.show` |
-| Show DPS HUD in combat (on by default; off, *On each fight's first hit* opens nothing but a race's fight) | `general.hudInCombat` |
-| Open when a fight starts (at the pull, even after a close in the last fight; it follows Show the HUD and Only in instances, so Only when you open it never opens it; on by default, owner 2026-11-26, SM-CT-LG22) | `hud.openOnPull` |
-| Only in instances (when Show the HUD is On each fight's first hit; Always ignores it) | `hud.instancesOnly` |
-| Fade after the fight (seconds, 0 = never) | `hud.fadeAfter` |
+| Show DPS HUD in combat (gray unless *Show the HUD* is On each fight's first hit; on by default; off, *On each fight's first hit* opens nothing but a race's fight) | `general.hudInCombat` |
+| Open when a fight starts (gray on Only when you open it; at the pull, even after a close in the last fight; it follows Show the HUD and Only in instances, so Only when you open it never opens it; on by default, owner 2026-11-26, SM-CT-LG22) | `hud.openOnPull` |
+| Only in instances (gray unless *Show the HUD* is On each fight's first hit) | `hud.instancesOnly` |
+| Fade after a fight (seconds, 0 = never) (gray on Always) | `hud.fadeAfter` |
 | Stay open while the mouse is over it | `hud.holdOnMouse` |
 | Pace compares against | `hud.paceAgainst` |
-| Pace bar range | `hud.paceRange` |
+| Pace bar range (times the pace) (gray while *Pace compares against* is Nothing) | `hud.paceRange` |
 | Show fight-over card | `hud.overCard` |
-| Show why a fight was not saved | `hud.showSkipReason` |
-| HUD refresh rate | `hud.refreshRate` |
+| Show why a fight was not saved (gray while *Show fight-over card* is off) | `hud.showSkipReason` |
+| HUD refresh interval | `hud.refreshRate` |
 
 ### Layout
 
@@ -361,7 +361,7 @@ way.
 | Show pace bar | `hud.layout.pace` |
 | Show damage chart | `hud.layout.chart` |
 | Show spell rows | `hud.layout.spells` |
-| Spell bars | `hud.bars` |
+| Spell rows shown (gray while *Show spell rows* is off) | `hud.bars` |
 | HUD width (px) | `hud.width` |
 | HUD scale | `hud.scale` |
 
@@ -413,7 +413,7 @@ way.
 | Use the skin's color (on by default: the skin's pace-line color) | `hud.chart.bestColorFromSkin` |
 | Show zero line | `hud.chart.zeroLine` |
 | Show cooldown icons | `hud.chart.cooldowns` |
-| Shortest cooldown (seconds) | `hud.chart.cooldownMin` |
+| Long cooldown threshold (seconds) (gray while *Show cooldown icons* is off) | `hud.chart.cooldownMin` |
 
 ### Spell rows
 
@@ -422,7 +422,7 @@ the icon and the name, the name in the pet color), in the drawer, the detached w
 
 Subsections: *Height and icons* (Row height, Show spell icons, Show pet paw: the one-row *Size* and
 the *Icons* pair merged in the settings rework of 2026-12-09), *Player bars*, *Pet bars*, *Bar border*
-and *Row font*. Row height's tooltip points at *Spell bars*, on DPS HUD > Layout > Size, for how many
+and *Row font*. Row height's tooltip points at *Spell rows shown*, on DPS HUD > Layout > Size, for how many
 rows show.
 
 | Row | Key |
@@ -472,7 +472,7 @@ have no texture row and always draw the skin's (AF-CT-TEX).
 | Border color | `hud.window.border` |
 | Use class color | `hud.window.useClassColorBorder` |
 | Use the skin's color | `hud.window.borderFromSkin` |
-| Point | `hud.position.point` |
+| Anchor point | `hud.position.point` |
 | Relative point | `hud.position.relPoint` |
 | X offset | `hud.position.x` |
 | Y offset | `hud.position.y` |
@@ -492,7 +492,7 @@ HUD's one height changes with its rows and chips, owner feedback item 12), the d
 Results fight detail's Combat Sequence section. Its own controls write the same rows: the HUD's
 Combat Sequence control (the list mark) and `/ct sequence` or its alias `/ct log` (*Show the Combat
 Sequence*), the drawer's eye (*Show the filter chips*), its detach mark and the window's dock mark
-(*Where the Combat Sequence lives*), and a click on the Time header (*Sort
+(*Combat Sequence location*), and a click on the Time header (*Sort
 order*). The drawer has no fold (item 14) and the window no attach or pin (item 11): their rows and
 keys went with schema steps 5 and 6. The detached window's place and size are
 its drag's and its grip's (`sequence.window.position`, `width`, `height`), with no row, so the page's
@@ -505,8 +505,8 @@ Defaults leaves them where they are. The window's gear opens this page.
 | Row | Key |
 |---|---|
 | Enable the Combat Sequence | `sequence.enabled` |
-| Show the Combat Sequence | `sequence.drawer.shown` |
-| Where the Combat Sequence lives (Docked in the DPS HUD, In its own window) | `sequence.home` |
+| Show the Combat Sequence (gray while the switch above is off) | `sequence.drawer.shown` |
+| Combat Sequence location (Docked in the DPS HUD, In its own window; gray while the switch above is off) | `sequence.home` |
 
 ### Docked drawer
 
@@ -523,7 +523,7 @@ Subsections: *Rows* (the filter chips, Fill the window with rows, Rows shown) an
 opacity*. *Rows shown* is drawn disabled while *Fill the window with rows* is on (`disabledIf`). The
 window is standalone (owner feedback item 11): it has no attach, side, HUD-height or pin rows (schema
 step 6). *Window scale* and *Window opacity* are multiplied by Master scale and Master opacity, and
-their tooltips end by saying so; *Lock the window*'s names *Lock frame*, on the General page > Master
+their tooltips end by saying so; *Lock this window*'s names *Lock frame*, on the General page > Master
 controls, which locks it too.
 
 | Row | Key |
@@ -531,33 +531,33 @@ controls, which locks it too.
 | Show the filter chips | `sequence.window.chips` |
 | Fill the window with rows | `sequence.window.fill` |
 | Rows shown (3 to 40) | `sequence.window.rows` |
-| Lock the window | `sequence.window.locked` |
+| Lock this window | `sequence.window.locked` |
 | Window scale | `sequence.window.scale` |
 | Window opacity | `sequence.window.alpha` |
 | Minimized | `sequence.window.folded` (skipRender: the window's minimize mark is its control, MIN-CT) |
 
 ### Order and display
 
-Subsections: *Order* (the sort and the throttle), *Size*, *Columns* (Time and the two column switches)
-and *Color-blind safety* (Row washes, moved in from the retired *Colors* tab; the one-row subsection
-stays because its heading says why the row exists). *N (ms)* is drawn disabled while *Show new rows* is Instant. The throttle delays only what the drawer and
-the window show; every event is still captured and saved. *Text size* runs 8 to 16 points (10, the body
+Subsections: *Order* (the sort and the throttle), *Size*, *Columns* (Time format and the two column switches)
+and *Color-blind safety* (Tint rows, moved in from the retired *Colors* tab; the one-row subsection
+stays because its heading says why the row exists). *New row interval (ms)* is drawn disabled while *Show new rows* is Instant. The throttle delays only what the drawer and
+the window show; every event is still captured and saved. *Font size* runs 8 to 16 points (10, the body
 text's own) and widens the fixed columns and the icon with it; *Row height (px)* runs 12 to 28 (14), and
 the drawer, the window and the Results Combat Sequence section all take their heights from it.
 
 | Row | Key |
 |---|---|
 | Sort order (Newest first, Oldest first) | `sequence.view.sort` |
-| Show new rows (Instant, At most one row every N ms, In batches every N ms) | `sequence.view.throttle` |
-| N (ms) | `sequence.view.throttleMs` |
-| Text size | `sequence.view.fontSize` |
+| Show new rows (Instant, One row at a time, In batches) | `sequence.view.throttle` |
+| New row interval (ms) | `sequence.view.throttleMs` |
+| Font size | `sequence.view.fontSize` |
 | Row height (px) | `sequence.view.rowHeight` |
-| Time (From the pull, Clock time) | `sequence.view.timeFormat` |
+| Time format (From the pull, Clock time) | `sequence.view.timeFormat` |
 | Show the Info column | `sequence.view.columns.info` |
 | Show the Spell column | `sequence.view.columns.spell` |
-| Row washes | `sequence.view.washes` |
+| Tint rows | `sequence.view.washes` |
 
-*Row washes* turns the row washes off; every event still differs by its tag. *School colors* went with
+*Tint rows*, unticked, turns the row washes off; every event still differs by its tag. *School colors* went with
 the schools (CSEQ-1, schema step 8). The who colors (*Your color*, *Hostile target color*, *Friendly
 target color* and their switches) drew nothing once the Source and Target columns went (owner feedback
 item 3), and the owner removed them (2026-11-26, SM-CT-LG27): schema step 12 drops the stored
@@ -578,30 +578,32 @@ schema step 8).
 |---|---|
 | Your casts | `sequence.show.casts` |
 | Your pet's casts | `sequence.show.petCasts` |
-| Buffs gained / lost on you | `sequence.show.playerBuffs` |
+| Buffs on you | `sequence.show.playerBuffs` |
 | Debuffs on you | `sequence.show.playerDebuffs` |
 | Your debuffs on your target | `sequence.show.targetDebuffs` |
-| Deaths | `sequence.show.deaths` |
-| Show auto attacks | `sequence.show.autoAttacks` |
+| Your death | `sequence.show.deaths` |
+| Auto attacks | `sequence.show.autoAttacks` |
 
 ### Storage
 
 *Save a sequence with each fight* leads the tab unheaded; *Limits* holds the two bounds and *Saved* the
-categories. Each fight freezes these at its start, so a change takes hold from the next fight. *Fights that keep
-their sequence* is the store's own bound instead (modules/Retention.lua): each purge run (login, daily,
+categories. *Save a sequence with each fight* is gray while the Combat Sequence is off, and what it
+saves (*Maximum lines per fight* and the six categories) while either switch is off; *Maximum saved
+sequences* stays live, since it also bounds what is already saved. Each fight freezes these at its start, so a change takes hold from the next fight. *Maximum saved
+sequences* is the store's own bound instead (modules/Retention.lua): each purge run (login, daily,
 `/ct purge`) strips the saved sequence from every stored fight but the newest that many carrying one.
 
 | Row | Key |
 |---|---|
 | Save a sequence with each fight | `sequence.store.enabled` |
-| Lines kept per fight (100 to 1000) | `sequence.store.lines` |
-| Fights that keep their sequence (0 = all; 0 to 500) | `sequence.store.fights` |
+| Maximum lines per fight (100 to 1000) | `sequence.store.lines` |
+| Maximum saved sequences (0 = no limit) (0 to 500) | `sequence.store.fights` |
 | Your casts | `sequence.store.categories.casts` |
 | Your pet's casts | `sequence.store.categories.petCasts` |
-| Buffs gained / lost on you | `sequence.store.categories.playerBuffs` |
+| Buffs on you | `sequence.store.categories.playerBuffs` |
 | Debuffs on you | `sequence.store.categories.playerDebuffs` |
 | Your debuffs on your target | `sequence.store.categories.targetDebuffs` |
-| Deaths | `sequence.store.categories.deaths` |
+| Your death | `sequence.store.categories.deaths` |
 
 ### Results window
 
@@ -609,7 +611,7 @@ Two subgroups: *Combat Sequence section* and *Chips each fight opens on*.
 
 | Row | Key |
 |---|---|
-| Jump to the Timeline on clicking a cast | `sequence.results.jumpToCast` |
+| Open the Timeline on clicking a cast | `sequence.results.jumpToCast` |
 | Casts | `sequence.results.chips.casts` |
 | Pet | `sequence.results.chips.pet` |
 | Buffs | `sequence.results.chips.buffs` |
@@ -702,9 +704,9 @@ new best and not a fight's: *Toast a fight's new best* starts off.
 | Toast a race's new best (Retail only) | `toast.races` |
 | Toast a fight's new best | `toast.fights` |
 | Play a sound | `toast.sound` |
-| Toast sound | `toast.soundKey` |
+| Sound (gray while *Play a sound* is off) | `toast.soundKey` |
 | Toast duration (seconds) | `toast.duration` |
-| Toast scale | `toast.scale` |
+| Toast scale (shown in percent; stored as a number, 1 = 100%) | `toast.scale` |
 
 ## Race mode
 
@@ -726,17 +728,17 @@ for the race; the call-out's own look and voice are its own tab (below).
 
 | Row | Key |
 |---|---|
-| Race mode | `race.enabled` |
+| Enable Race mode | `race.enabled` |
 | Default race length | `race.defaultLength` |
 | Arm on a training dummy | `race.autoArm` |
-| Show the Race window near a training dummy | `race.autoShow` |
-| Show the DPS HUD near a training dummy | `race.autoShowHud` |
+| Show the Race window near a dummy | `race.autoShow` |
+| Show the DPS HUD near a dummy | `race.autoShowHud` |
 
-*Race mode* leads the tab unheaded (options-ui-§7); then *Starting a race* (the default length, and
-*Arm on a training dummy*, since arming starts a race) and *Near a training dummy*. *Show the Race window near a training
+*Enable Race mode* leads the tab unheaded (options-ui-§7); then *Starting a race* (the default length, and
+*Arm on a training dummy*, since arming starts a race) and *Near a training dummy*. *Show the Race window near a
 dummy* (on) opens the Race window while a dummy is the target or has its nameplate up, outside
 instances; a Race window the player opens during that dummy session closes with it too, and one the
-player closes stays closed until the next session. *Show the DPS HUD near a training dummy* (on) does
+player closes stays closed until the next session. *Show the DPS HUD near a dummy* (on) does
 the same: the Race window never shows without the DPS HUD (race window redesign plan W29), so either
 row on opens both near a dummy, the DPS HUD as an auto open that fades after a fight by its own rules
 and takes the Race window with it, both opening again at the dummy session's next ask. Both close with
@@ -753,9 +755,9 @@ profile switch, copy or reset that lands on Race mode off (the page's `SETTINGS_
 | Row | Key |
 |---|---|
 | Center-screen countdown | `race.centerCountdown` |
-| Center countdown from (seconds) | `race.finalCountdown` |
-| STOP at the buzzer | `race.buzzer` |
-| Sticky-combat hint after (seconds) | `race.hintDelay` |
+| Center countdown from (seconds) (gray while the row above is off) | `race.finalCountdown` |
+| Say STOP at the end | `race.buzzer` |
+| Combat hint delay (seconds) | `race.hintDelay` |
 
 Under the headings *Countdown* and *At the buzzer*. *Center countdown from* takes 3 to 20 seconds
 (`Countdown.MIN` and `MAX`; 20 is the call-out's longest countdown); numbers above the call-out's
@@ -853,15 +855,15 @@ X takes one off; 8690 says it stands for every hearthstone), then *Reset list* (
 *Clock* holds the race clock; *Place* holds where the window stands. *Race clock* offers *Elapsed and
 time left*, *Time left* and *Elapsed*; *Time left* (one large countdown, green to amber to red over the
 race) is a new profile's, and a profile that saved the pair keeps it. How often the race clocks and the
-rest redraw is the DPS HUD page's *HUD refresh rate*. The window's clock help tip says where the row
+rest redraw is the DPS HUD page's *HUD refresh interval*. The window's clock help tip says where the row
 is: "Race clock, on Race mode > Race window > Clock, picks what shows here."
 
 | Row | Key |
 |---|---|
 | Race clock | `race.clock` |
 | Attach to the DPS HUD | `raceWindow.attached` |
-| Side of the DPS HUD | `raceWindow.side` |
-| Match the DPS HUD's height | `raceWindow.matchHud` |
+| Side of the DPS HUD (gray while *Attach to the DPS HUD* is off) | `raceWindow.side` |
+| Match the DPS HUD's height (gray while *Attach to the DPS HUD* is off) | `raceWindow.matchHud` |
 
 Attached (on), the Race window stands flush against the DPS HUD on the side picked (right by default),
 its top or left edge level with the HUD's, and moves with it; off, it stands where its title bar was

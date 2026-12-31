@@ -95,8 +95,10 @@ L["It leaves the lanes alone: Lock the lanes, on Lanes > General > Both lanes, l
 L["Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."] =
     "Move the lanes, the DPS HUD, the Results window and the new-best toast back to where they started."
 L["Show DPS HUD in combat"] = "Show DPS HUD in combat"
-L["Let the DPS HUD open itself on each fight. Off, it opens only when you show it, or for a race. Needs Show the HUD: On each fight's first hit."] =
-    "Let the DPS HUD open itself on each fight. Off, it opens only when you show it, or for a race. Needs Show the HUD: On each fight's first hit."
+L["Let the DPS HUD open by itself on each fight. Off, it opens only when you show it, or for a race. Default: on. Needs Show the HUD: On each fight's first hit."] =
+    "Let the DPS HUD open by itself on each fight. Off, it opens only when you show it, or for a race. Default: on. Needs Show the HUD: On each fight's first hit."
+L["Let the DPS HUD open by itself on each fight. Off, it opens only when you show it. Default: on. Needs Show the HUD: On each fight's first hit."] =
+    "Let the DPS HUD open by itself on each fight. Off, it opens only when you show it. Default: on. Needs Show the HUD: On each fight's first hit."
 L["Debug logging"] = "Debug logging"
 L["Write this session's developer log to the debug console. A reload turns it off."] =
     "Write this session's developer log to the debug console. A reload turns it off."
@@ -150,8 +152,8 @@ L["Unlock the DPS HUD and the windows to move them"] = "Unlock the DPS HUD and t
 L["Lock or unlock the lanes alone: /ct lanes lock|unlock|toggle"] = "Lock or unlock the lanes alone: /ct lanes lock|unlock|toggle"
 L["Usage: /ct lanes lock|unlock|toggle"] = "Usage: /ct lanes lock|unlock|toggle"
 L["Lock the lanes"] = "Lock the lanes"
-L["Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."] =
-    "Keep Edit Mode from showing the move boxes of both lanes. Untick to show them now, as /ct lanes unlock does; /ct lanes lock and /ct lanes unlock set this box."
+L["Keep Edit Mode from showing both lanes' move boxes. Untick it to show them now; /ct lanes lock and /ct lanes unlock do the same. Default: off."] =
+    "Keep Edit Mode from showing both lanes' move boxes. Untick it to show them now; /ct lanes lock and /ct lanes unlock do the same. Default: off."
 L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test notree holds a fight read with no talent tree"] =
     "Test mode: sample data in the lanes, the HUD and the Results window; /ct test notree holds a fight read with no talent tree"
 L["Sim mode: a made-up fight played in real time"] = "Sim mode: a made-up fight played in real time"
@@ -167,230 +169,6 @@ L["%s commands (reduced: the LibKa0s library is missing)"] =
     "%s commands (reduced: the LibKa0s library is missing)"
 L["%s = %s"] = "%s = %s"
 
--- The Lanes page (settings/Lanes.lua): its tabs, rows, acts and the `lane` verb
-L["Size and position"] = "Size and position"
-L["Icons"] = "Icons"
-L["Display"] = "Display"
-L["Background and border"] = "Background and border"
-L["Ticks and labels"] = "Ticks and labels"
-L["Visibility"] = "Visibility"
-L["Ignored spells"] = "Ignored spells"
-L["Newest at the right, moving left"] = "Newest at the right, moving left"
-L["Newest at the left, moving right"] = "Newest at the left, moving right"
-L["Newest at the bottom, moving up"] = "Newest at the bottom, moving up"
-L["Newest at the top, moving down"] = "Newest at the top, moving down"
-L["Free"] = "Free"
-L["Docked to the other lane"] = "Docked to the other lane"
-L["Unit frame"] = "Unit frame"
-L["Top left"] = "Top left"
-L["Top"] = "Top"
-L["Top right"] = "Top right"
-L["Left"] = "Left"
-L["Center"] = "Center"
-L["Right"] = "Right"
-L["Bottom left"] = "Bottom left"
-L["Bottom"] = "Bottom"
-L["Bottom right"] = "Bottom right"
-L["Every 1.5 seconds"] = "Every 1.5 seconds"
-L["Your global cooldown, with haste"] = "Your global cooldown, with haste"
-L["Every second"] = "Every second"
-L["Always"] = "Always"
-L["In combat only"] = "In combat only"
-L["In combat or with a target"] = "In combat or with a target"
-L["Never"] = "Never"
-L["Background"] = "Background"
-L["Low"] = "Low"
-L["Medium"] = "Medium"
-L["High"] = "High"
-L["Match host"] = "Match host"
-L["Open world"] = "Open world"
-L["Dungeons"] = "Dungeons"
-L["Raids"] = "Raids"
-L["Delves"] = "Delves"
-L["Battlegrounds"] = "Battlegrounds"
-L["Arenas"] = "Arenas"
-L["Lane"] = "Lane"
-L["Enable this lane"] = "Enable this lane"
-L["Show this lane and listen for its casts. Off, it draws nothing and listens for nothing."] =
-    "Show this lane and listen for its casts. Off, it draws nothing and listens for nothing."
-L["Size"] = "Size"
-L["Direction"] = "Direction"
-L["Which edge the newest cast appears at, and which way the casts move away from it."] =
-    "Which edge the newest cast appears at, and which way the casts move away from it."
-L["Scale"] = "Scale"
-L["The size of the whole lane, its icons, ticks and label included. Multiplied by Master scale on the General page > Master controls."] =
-    "The size of the whole lane, its icons, ticks and label included. Multiplied by Master scale on the General page > Master controls."
-L["Lane length (px)"] = "Lane length (px)"
-L["How long the lane is, in pixels, from the now edge to the far end."] =
-    "How long the lane is, in pixels, from the now edge to the far end."
-L["Seconds shown"] = "Seconds shown"
-L["How many seconds a cast takes to cross the lane."] = "How many seconds a cast takes to cross the lane."
-L["Icon size (px)"] = "Icon size (px)"
-L["The size of each cast's icon, in pixels. The lane is this tall, or this wide when it runs up or down."] =
-    "The size of each cast's icon, in pixels. The lane is this tall, or this wide when it runs up or down."
-L["Icon spacing (px)"] = "Icon spacing (px)"
-L["The smallest gap between two icons, in pixels. A fast burst of casts pushes older icons along to keep it."] =
-    "The smallest gap between two icons, in pixels. A fast burst of casts pushes older icons along to keep it."
-L["Position"] = "Position"
-L["Anchor"] = "Anchor"
-L["Free: the lane sits where you put it. Docked: it follows the other lane. Unit frame: it follows your unit frame (the pet's for the Pet lane), from ElvUI, Shadowed Unit Frames, Cell, PitBull, UnhaltedUnitFrames or the game's own."] =
-    "Free: the lane sits where you put it. Docked: it follows the other lane. Unit frame: it follows your unit frame (the pet's for the Pet lane), from ElvUI, Shadowed Unit Frames, Cell, PitBull, UnhaltedUnitFrames or the game's own."
-L["Frame by name"] = "Frame by name"
-L["The name of any frame to sit on instead of the one found for you. Empty finds it for you."] =
-    "The name of any frame to sit on instead of the one found for you. Empty finds it for you."
-L["Point"] = "Point"
-L["The point of the lane that is placed."] = "The point of the lane that is placed."
-L["Relative point"] = "Relative point"
-L["The point it is placed at: on the screen, on the other lane or on the unit frame."] =
-    "The point it is placed at: on the screen, on the other lane or on the unit frame."
-L["Gap (px)"] = "Gap (px)"
-L["The space between the lane and what it follows, in pixels."] =
-    "The space between the lane and what it follows, in pixels."
-L["Horizontal offset of the lane's own place, in pixels. A docked lane, or one on its unit frame, uses it when what it follows is missing."] =
-    "Horizontal offset of the lane's own place, in pixels. A docked lane, or one on its unit frame, uses it when what it follows is missing."
-L["Vertical offset of the lane's own place, in pixels. A docked lane, or one on its unit frame, uses it when what it follows is missing."] =
-    "Vertical offset of the lane's own place, in pixels. A docked lane, or one on its unit frame, uses it when what it follows is missing."
-L["Layer"] = "Layer"
-L["Frame strata"] = "Frame strata"
-L["Match host draws the lane on its unit frame's strata, and is offered while the lane is on one."] =
-    "Match host draws the lane on its unit frame's strata, and is offered while the lane is on one."
-L["Frame level"] = "Frame level"
-L["Added to the lane's level on its strata. Raise it to draw this lane over a frame on the same strata."] =
-    "Added to the lane's level on its strata. Raise it to draw this lane over a frame on the same strata."
-L["Two lanes at the same level that overlap mix their icons. Give one a higher level to draw it whole over the other."] =
-    "Two lanes at the same level that overlap mix their icons. Give one a higher level to draw it whole over the other."
-L["Flat"] = "Flat"
-L["Icon zoom"] = "Icon zoom"
-L["How much of each icon's edge is cropped away."] = "How much of each icon's edge is cropped away."
-L["Fade portion"] = "Fade portion"
-L["How much of the lane, at its far end, icons fade out over. 0 never fades."] =
-    "How much of the lane, at its far end, icons fade out over. 0 never fades."
-L["Mark interrupted casts"] = "Mark interrupted casts"
-L["Draw a red X on a cast that was interrupted or canceled after it started."] =
-    "Draw a red X on a cast that was interrupted or canceled after it started."
-L["Stack repeated casts"] = "Stack repeated casts"
-L["Fold a cast of the same spell as the newest icon into it, with a count, instead of a new icon."] =
-    "Fold a cast of the same spell as the newest icon into it, with a count, instead of a new icon."
-L["Show spell tooltip"] = "Show spell tooltip"
-L["Show the spell's tooltip while the mouse is over its icon. Off, the icons let the mouse through."] =
-    "Show the spell's tooltip while the mouse is over its icon. Off, the icons let the mouse through."
-L["Show spell name"] = "Show spell name"
-L["Write each spell's name under its icon."] = "Write each spell's name under its icon."
-L["Border"] = "Border"
-L["The texture each icon's border is drawn with. Empty draws it flat."] =
-    "The texture each icon's border is drawn with. Empty draws it flat."
-L["Glow"] = "Glow"
-L["Glow long cooldowns"] = "Glow long cooldowns"
-L["Ring the icon of a spell with a long cooldown, read from the spell's base cooldown."] =
-    "Ring the icon of a spell with a long cooldown, read from the spell's base cooldown."
-L["Long cooldown (seconds)"] = "Long cooldown (seconds)"
-L["Glow thickness (px)"] = "Glow thickness (px)"
-L["Thickness of the glow around an icon, in pixels. Default: 2 px. Needs Glow long cooldowns."] =
-    "Thickness of the glow around an icon, in pixels. Default: 2 px. Needs Glow long cooldowns."
-L["The shortest base cooldown, in seconds, that glows."] =
-    "The shortest base cooldown, in seconds, that glows."
-L["Glow color"] = "Glow color"
-L["Show background"] = "Show background"
-L["Fill the lane behind its icons."] = "Fill the lane behind its icons."
-L["Background texture"] = "Background texture"
-L["The texture the background is drawn with, tinted by its color. Empty fills it flat. Not read while Use the skin's texture is on."] =
-    "The texture the background is drawn with, tinted by its color. Empty fills it flat. Not read while Use the skin's texture is on."
-L["Use the skin's texture"] = "Use the skin's texture"
-L["Draw the background in the skin's bar texture. Background texture is not read while this is on."] =
-    "Draw the background in the skin's bar texture. Background texture is not read while this is on."
-L["Background color"] = "Background color"
-L["Padding (px)"] = "Padding (px)"
-L["Space between the lane's edge and its icons, in pixels."] =
-    "Space between the lane's edge and its icons, in pixels."
-L["The texture the lane's border is drawn with. Empty draws it flat."] =
-    "The texture the lane's border is drawn with. Empty draws it flat."
-L["Ticks"] = "Ticks"
-L["Show GCD ticks"] = "Show GCD ticks"
-L["Draw a thin line across the lane at each global cooldown back from now."] =
-    "Draw a thin line across the lane at each global cooldown back from now."
-L["Tick spacing"] = "Tick spacing"
-L["How far apart the ticks are. With haste, they follow your global cooldown, read out of combat."] =
-    "How far apart the ticks are. With haste, they follow your global cooldown, read out of combat."
-L["Tick width (px)"] = "Tick width (px)"
-L["How thick each tick is, in pixels."] = "How thick each tick is, in pixels."
-L["Tick color"] = "Tick color"
-L["Now line"] = "Now line"
-L["Show now line"] = "Show now line"
-L["Now line width (px)"] = "Now line width (px)"
-L["Width of the now line, in pixels. Default: 2 px. Needs Show now line."] =
-    "Width of the now line, in pixels. Default: 2 px. Needs Show now line."
-L["Draw a line at the edge where each cast appears."] = "Draw a line at the edge where each cast appears."
-L["Now line color"] = "Now line color"
-L["Label"] = "Label"
-L["Show label"] = "Show label"
-L["Name the lane beside it."] = "Name the lane beside it."
-L["Label position"] = "Label position"
-L["Which side of the lane the label sits on."] = "Which side of the lane the label sits on."
-L["Label text"] = "Label text"
-L["The label's words. Empty shows your pet's name, or Pet with no pet out."] =
-    "The label's words. Empty shows your pet's name, or Pet with no pet out."
-L["The label's words. Empty shows You."] = "The label's words. Empty shows You."
-L["Label font"] = "Label font"
-L["The face the label is drawn in. Empty uses the skin's font."] =
-    "The face the label is drawn in. Empty uses the skin's font."
-L["When"] = "When"
-L["Show the lane"] = "Show the lane"
-L["When the lane shows. In combat or with a target also shows it while you have something targeted."] =
-    "When the lane shows. In combat or with a target also shows it while you have something targeted."
-L["Hide after combat (seconds)"] = "Hide after combat (seconds)"
-L["How long the lane stays after combat ends, in seconds, when it shows in combat only."] =
-    "How long the lane stays after combat ends, in seconds, when it shows in combat only."
-L["Opacity in combat"] = "Opacity in combat"
-L["How opaque the whole lane is while you are in combat. Multiplied by Master opacity on the General page > Master controls."] =
-    "How opaque the whole lane is while you are in combat. Multiplied by Master opacity on the General page > Master controls."
-L["Opacity out of combat"] = "Opacity out of combat"
-L["How opaque the whole lane is out of combat. Multiplied by Master opacity on the General page > Master controls."] =
-    "How opaque the whole lane is out of combat. Multiplied by Master opacity on the General page > Master controls."
-L["Where"] = "Where"
-L["Show the lane here. Off, it hides here whatever the rules above say."] =
-    "Show the lane here. Off, it hides here whatever the rules above say."
-L["Hide when"] = "Hide when"
-L["Mounted"] = "Mounted"
-L["Hide the lane while you are mounted."] = "Hide the lane while you are mounted."
-L["In a vehicle"] = "In a vehicle"
-L["Hide the lane while you are in a vehicle."] = "Hide the lane while you are in a vehicle."
-L["In a pet battle"] = "In a pet battle"
-L["Hide the lane during a pet battle."] = "Hide the lane during a pet battle."
-L["Resting"] = "Resting"
-L["Hide the lane while you rest in a city or an inn."] = "Hide the lane while you rest in a city or an inn."
-L["The %s now looks like the %s."] = "The %s now looks like the %s."
-L["The %s is back to its defaults."] = "The %s is back to its defaults."
-L["Reset the %s to its defaults? Every setting on its tabs goes back, and so does its ignore list. The other lane is not affected."] =
-    "Reset the %s to its defaults? Every setting on its tabs goes back, and so does its ignore list. The other lane is not affected."
-L["The %s is switched off. Enable it to see the preview."] =
-    "The %s is switched off. Enable it to see the preview."
-L["The %s is hidden by its Visibility tab right now. Untick Lock the lanes to see it."] =
-    "The %s is hidden by its Visibility tab right now. Untick Lock the lanes to see it."
-L["Usage: /ct lane player|pet on|off"] = "Usage: /ct lane player|pet on|off"
-L["The %s is on."] = "The %s is on."
-L["The %s is off."] = "The %s is off."
-L["Both lanes"] = "Both lanes"
-L["Copy from %s"] = "Copy from %s"
-L["Give this lane every setting of the other lane, except where it sits, its label text, its switch and its ignore list."] =
-    "Give this lane every setting of the other lane, except where it sits, its label text, its switch and its ignore list."
-L["Reset lane…"] = "Reset lane…"
-L["Put every setting of this lane back to its default, its ignore list included. Asks first."] =
-    "Put every setting of this lane back to its default, its ignore list included. Asks first."
-L["Preview lane"] = "Preview lane"
-L["Fill this lane with a few made-up casts, so you can see its look while you change it."] =
-    "Fill this lane with a few made-up casts, so you can see its look while you change it."
-L["The spells this lane never shows."] = "The spells this lane never shows."
-L["Add a spell"] = "Add a spell"
-L["Type a spell's ID or name, or shift-click its link, to stop this lane showing it."] =
-    "Type a spell's ID or name, or shift-click its link, to stop this lane showing it."
-L["This lane ignores no spells."] = "This lane ignores no spells."
-L["Reset to starting spells"] = "Reset to starting spells"
-L["Put this lane's list back to the spells it ignores out of the box."] =
-    "Put this lane's list back to the spells it ignores out of the box."
-L["Restore every setting of both lanes on this profile to its addon default, their ignore lists and Lock the lanes included."] =
-    "Restore every setting of both lanes on this profile to its addon default, their ignore lists and Lock the lanes included."
-L["The lane every tab below edits."] = "The lane every tab below edits."
-
 -- The DPS HUD page (settings/Hud.lua): its tabs, rows and the skin companions' words
 L["Behavior"] = "Behavior"
 L["Layout"] = "Layout"
@@ -399,7 +177,8 @@ L["Damage chart"] = "Damage chart"
 L["Spell rows"] = "Spell rows"
 L["Bar border"] = "Bar border"
 L["Draw a border round each spell row's bar, on the HUD and in the fight detail."] = "Draw a border round each spell row's bar, on the HUD and in the fight detail."
-L["Draw the border in the skin's bar border color. The border color swatch is not read while this is on, and Use class color comes first."] = "Draw the border in the skin's bar border color. The border color swatch is not read while this is on, and Use class color comes first."
+L["Draw the border in the skin's bar border color. Border color is not read while this is on, and Use class color comes first. Default: off."] =
+    "Draw the border in the skin's bar border color. Border color is not read while this is on, and Use class color comes first. Default: off."
 L["Window"] = "Window"
 L["On each fight's first hit"] = "On each fight's first hit"
 L["Only when you open it"] = "Only when you open it"
@@ -407,86 +186,96 @@ L["Your best on this boss or target"] = "Your best on this boss or target"
 L["Your last fight there"] = "Your last fight there"
 L["Nothing"] = "Nothing"
 L["Use the skin's color"] = "Use the skin's color"
-L["Draw this text in the skin's HUD text color. The Font color swatch is not read while this is on, and Use class color comes first."] =
-    "Draw this text in the skin's HUD text color. The Font color swatch is not read while this is on, and Use class color comes first."
+L["Draw the clock in the skin's HUD text color. Font color is not read while this is on, and Use class color comes first. Default: on."] =
+    "Draw the clock in the skin's HUD text color. Font color is not read while this is on, and Use class color comes first. Default: on."
+L["Draw the rows' text in the skin's HUD text color. Font color is not read while this is on, and Use class color comes first. Default: on."] =
+    "Draw the rows' text in the skin's HUD text color. Font color is not read while this is on, and Use class color comes first. Default: on."
+L["Draw the figures in the skin's HUD text color. Font color is not read while this is on, and Use class color comes first. Default: on."] =
+    "Draw the figures in the skin's HUD text color. Font color is not read while this is on, and Use class color comes first. Default: on."
 L["Use the skin's shadow"] = "Use the skin's shadow"
 -- The Lanes page's skin companions (settings/Lanes.lua)
-L["Draw this in the skin's own color. The swatch is not read while this is on, and Use class color comes first."] =
-    "Draw this in the skin's own color. The swatch is not read while this is on, and Use class color comes first."
-L["Draw the label in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first."] =
-    "Draw the label in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first."
-L["Draw the label with the skin's shadow. Font shadow is not read while this is on."] =
-    "Draw the label with the skin's shadow. Font shadow is not read while this is on."
-L["Draw this text with the skin's shadow. Font shadow is not read while this is on."] =
-    "Draw this text with the skin's shadow. Font shadow is not read while this is on."
+L["Draw the border in the skin's own color. Border color is not read while this is on, and Use class color comes first. Default: on."] =
+    "Draw the border in the skin's own color. Border color is not read while this is on, and Use class color comes first. Default: on."
+L["Draw the label in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Default: on."] =
+    "Draw the label in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Default: on."
+L["Draw the label with the skin's shadow. Font shadow is not read while this is on. Default: on."] =
+    "Draw the label with the skin's shadow. Font shadow is not read while this is on. Default: on."
+L["Draw the clock with the skin's shadow. Font shadow is not read while this is on. Default: on."] =
+    "Draw the clock with the skin's shadow. Font shadow is not read while this is on. Default: on."
+L["Draw the rows' text with the skin's shadow. Font shadow is not read while this is on. Default: on."] =
+    "Draw the rows' text with the skin's shadow. Font shadow is not read while this is on. Default: on."
+L["Draw the figures with the skin's shadow. Font shadow is not read while this is on. Default: on."] =
+    "Draw the figures with the skin's shadow. Font shadow is not read while this is on. Default: on."
 L["When it shows"] = "When it shows"
 L["Show the HUD"] = "Show the HUD"
-L["On each fight's first hit: it opens when your damage starts, or at the pull while Open when a fight starts is on (as it is by default), and fades after the fight. Always: it stays up. Only when you open it: from /ct hud, the launcher or its key binding."] =
-    "On each fight's first hit: it opens when your damage starts, or at the pull while Open when a fight starts is on (as it is by default), and fades after the fight. Always: it stays up. Only when you open it: from /ct hud, the launcher or its key binding."
+L["When the DPS HUD opens. On each fight's first hit: as your damage starts, and it fades after the fight. Always: it stays up. Only when you open it: from /ct hud, the minimap button or its key binding. Default: On each fight's first hit."] =
+    "When the DPS HUD opens. On each fight's first hit: as your damage starts, and it fades after the fight. Always: it stays up. Only when you open it: from /ct hud, the minimap button or its key binding. Default: On each fight's first hit."
 L["Open when a fight starts"] = "Open when a fight starts"
-L["Open the DPS HUD as each fight starts, even if you closed it during the last one, rather than at your first hit. It follows Show the HUD and Only in instances: Only when you open it never opens it."] =
-    "Open the DPS HUD as each fight starts, even if you closed it during the last one, rather than at your first hit. It follows Show the HUD and Only in instances: Only when you open it never opens it."
+L["Open the DPS HUD as the fight starts instead of at your first hit, even if you closed it during the last one. Default: on. Needs Show the HUD other than Only when you open it."] =
+    "Open the DPS HUD as the fight starts instead of at your first hit, even if you closed it during the last one. Default: on. Needs Show the HUD other than Only when you open it."
 L["Only in instances"] = "Only in instances"
-L["When Show the HUD is On each fight's first hit, open it only inside a dungeon, raid or other instance. Always keeps it up everywhere."] =
-    "When Show the HUD is On each fight's first hit, open it only inside a dungeon, raid or other instance. Always keeps it up everywhere."
-L["Fade after the fight (seconds, 0 = never)"] = "Fade after the fight (seconds, 0 = never)"
-L["How long the fight-over card stays after the fight ends before the HUD closes. 0 keeps it up until you close it."] =
-    "How long the fight-over card stays after the fight ends before the HUD closes. 0 keeps it up until you close it."
+L["Open the DPS HUD by itself only inside a dungeon, raid or other instance. Default: off. Needs Show the HUD: On each fight's first hit."] =
+    "Open the DPS HUD by itself only inside a dungeon, raid or other instance. Default: off. Needs Show the HUD: On each fight's first hit."
+L["Fade after a fight (seconds, 0 = never)"] = "Fade after a fight (seconds, 0 = never)"
+L["How long the DPS HUD stays up after a fight ends, in seconds. 0 keeps it up until you close it. Default: 8 seconds. Needs Show the HUD other than Always."] =
+    "How long the DPS HUD stays up after a fight ends, in seconds. 0 keeps it up until you close it. Default: 8 seconds. Needs Show the HUD other than Always."
 L["Stay open while the mouse is over it"] = "Stay open while the mouse is over it"
-L["Hold the HUD open while the pointer is over it, and fade it a moment after the pointer leaves."] =
-    "Hold the HUD open while the pointer is over it, and fade it a moment after the pointer leaves."
+L["Keep the DPS HUD open while the mouse is over it. Default: on."] =
+    "Keep the DPS HUD open while the mouse is over it. Default: on."
 L["Pace"] = "Pace"
 L["Pace compares against"] = "Pace compares against"
-L["The stored fight the pace bar measures you against: your best on the same boss or target, the last fight you had there, or none, which hides the pace bar."] =
-    "The stored fight the pace bar measures you against: your best on the same boss or target, the last fight you had there, or none, which hides the pace bar."
-L["Pace bar range"] = "Pace bar range"
-L["How far either side of the pace the bar reaches: 1.5 runs from half the pace's damage so far to half again. The tick in the middle is the pace."] =
-    "How far either side of the pace the bar reaches: 1.5 runs from half the pace's damage so far to half again. The tick in the middle is the pace."
+L["Which stored fight the pace bar measures you against. Nothing hides the pace bar. Default: Your best on this boss or target."] =
+    "Which stored fight the pace bar measures you against. Nothing hides the pace bar. Default: Your best on this boss or target."
+L["Pace bar range (times the pace)"] = "Pace bar range (times the pace)"
+L["How far the pace bar reaches. 1.5 runs from half the pace's damage so far to one and a half times it; the tick in the middle is the pace. Default: 1.5. Needs Pace compares against other than Nothing."] =
+    "How far the pace bar reaches. 1.5 runs from half the pace's damage so far to one and a half times it; the tick in the middle is the pace. Default: 1.5. Needs Pace compares against other than Nothing."
 L["Fight-over card"] = "Fight-over card"
 L["Show fight-over card"] = "Show fight-over card"
-L["Show the final damage, DPS and spell percentages once the fight ends. Off, a HUD that opened by itself closes when the fight ends."] =
-    "Show the final damage, DPS and spell percentages once the fight ends. Off, a HUD that opened by itself closes when the fight ends."
+L["Show your final damage, DPS and spell shares when the fight ends. Off, a HUD that opened by itself closes instead. Default: on."] =
+    "Show your final damage, DPS and spell shares when the fight ends. Off, a HUD that opened by itself closes instead. Default: on."
 L["Show why a fight was not saved"] = "Show why a fight was not saved"
-L["Say on the card why a fight was not stored, such as too short or filtered out. Needs Show fight-over card."] =
-    "Say on the card why a fight was not stored, such as too short or filtered out. Needs Show fight-over card."
+L["Say on the card why a fight was not saved, such as too short or filtered out. Default: on. Needs Show fight-over card."] =
+    "Say on the card why a fight was not saved, such as too short or filtered out. Default: on. Needs Show fight-over card."
 L["Parts"] = "Parts"
 L["Show clock"] = "Show clock"
-L["Show the fight's clock, counting up from the first hit."] =
-    "Show the fight's clock, counting up from the first hit."
+L["Show the fight's clock, counting up from the first hit. Default: on."] =
+    "Show the fight's clock, counting up from the first hit. Default: on."
 L["Show target line"] = "Show target line"
-L["Show the encounter or target, the instance and the difficulty under the clock."] =
-    "Show the encounter or target, the instance and the difficulty under the clock."
+L["Show the encounter or target, the instance and the difficulty under the clock. Default: on."] =
+    "Show the encounter or target, the instance and the difficulty under the clock. Default: on."
 L["Show damage and DPS boxes"] = "Show damage and DPS boxes"
-L["Show the Damage and DPS boxes, with your pet's figure beside them."] =
-    "Show the Damage and DPS boxes, with your pet's figure beside them."
+L["Show the Damage and DPS boxes, with your pet's figure beside them. Default: on."] =
+    "Show the Damage and DPS boxes, with your pet's figure beside them. Default: on."
 L["Show pace bar"] = "Show pace bar"
-L["Show the bar that measures your damage so far against the pace. Hidden while there is nothing to pace against."] =
-    "Show the bar that measures your damage so far against the pace. Hidden while there is nothing to pace against."
+L["Show the bar that measures your damage so far against the pace. It is hidden while there is nothing to pace against. Default: on."] =
+    "Show the bar that measures your damage so far against the pace. It is hidden while there is nothing to pace against. Default: on."
 L["Show damage chart"] = "Show damage chart"
-L["Show your damage over the fight as columns, with the pace as a line and your long cooldowns as icons."] =
-    "Show your damage over the fight as columns, with the pace as a line and your long cooldowns as icons."
+L["Show your damage over the fight as columns, with the pace as a line and your long cooldowns as icons. Default: on."] =
+    "Show your damage over the fight as columns, with the pace as a line and your long cooldowns as icons. Default: on."
 L["Show spell rows"] = "Show spell rows"
-L["Show your spells and your pet's, one row each, in the order the damage meter gives them."] =
-    "Show your spells and your pet's, one row each, in the order the damage meter gives them."
-L["Spell bars"] = "Spell bars"
-L["How many spell rows the HUD shows, at least 3. More spells than this scroll with the mouse wheel. The HUD keeps one height, so a fight never moves it; dragging its bottom-right corner sets the width, and the height sets these rows, shared a row at a time with the Combat Sequence's while it is docked open."] =
-    "How many spell rows the HUD shows, at least 3. More spells than this scroll with the mouse wheel. The HUD keeps one height, so a fight never moves it; dragging its bottom-right corner sets the width, and the height sets these rows, shared a row at a time with the Combat Sequence's while it is docked open."
+L["Show your spells and your pet's, one row each, in the order the damage meter gives them. Default: on."] =
+    "Show your spells and your pet's, one row each, in the order the damage meter gives them. Default: on."
+L["Spell rows shown"] = "Spell rows shown"
+L["How many spell rows the DPS HUD shows; more scroll with the mouse wheel. Dragging the HUD's bottom-right corner sets it too. Default: 5. Needs Show spell rows."] =
+    "How many spell rows the DPS HUD shows; more scroll with the mouse wheel. Dragging the HUD's bottom-right corner sets it too. Default: 5. Needs Show spell rows."
 L["HUD width (px)"] = "HUD width (px)"
-L["How wide the HUD is, in pixels. Dragging its bottom-right corner sets it too."] =
-    "How wide the HUD is, in pixels. Dragging its bottom-right corner sets it too."
+L["Width of the DPS HUD, in pixels. Dragging its bottom-right corner sets it too. Default: 260 px."] =
+    "Width of the DPS HUD, in pixels. Dragging its bottom-right corner sets it too. Default: 260 px."
 L["HUD scale"] = "HUD scale"
-L["The size of the whole HUD, its text included. Multiplied by Master scale on the General page > Master controls."] =
-    "The size of the whole HUD, its text included. Multiplied by Master scale on the General page > Master controls."
+L["Scales the whole DPS HUD, its text included, and the Race window with it. Default: 100%. Multiplied by Master scale on the General page > Master controls."] =
+    "Scales the whole DPS HUD, its text included, and the Race window with it. Default: 100%. Multiplied by Master scale on the General page > Master controls."
+L["Scales the whole DPS HUD, its text included. Default: 100%. Multiplied by Master scale on the General page > Master controls."] =
+    "Scales the whole DPS HUD, its text included. Default: 100%. Multiplied by Master scale on the General page > Master controls."
 L["Refresh"] = "Refresh"
-L["HUD refresh rate"] = "HUD refresh rate"
+L["HUD refresh interval"] = "HUD refresh interval"
 L["%d a second"] = "%d a second"
-L["How many times a second everything live on the DPS HUD redraws during a fight: the clock, Damage and DPS, the pace bar, the damage chart and the spell rows. Faster reads the damage meter more often."] =
-    "How many times a second everything live on the DPS HUD redraws during a fight: the clock, Damage and DPS, the pace bar, the damage chart and the spell rows. Faster reads the damage meter more often."
+L["How many times a second everything live on the DPS HUD redraws during a fight: the clock, Damage and DPS, the pace bar, the damage chart and the spell rows. Faster reads the damage meter more often. Default: 10 a second."] =
+    "How many times a second everything live on the DPS HUD redraws during a fight: the clock, Damage and DPS, the pace bar, the damage chart and the spell rows. Faster reads the damage meter more often. Default: 10 a second."
 L["Clock font"] = "Clock font"
 L["The face the clock is drawn in. A face with even-width digits keeps the clock from jumping as it counts."] =
     "The face the clock is drawn in. A face with even-width digits keeps the clock from jumping as it counts."
-L["The clock's size. It draws about half again as tall as this, as DPS Race's clock does: 26 draws it 40 points high."] =
-    "The clock's size. It draws about half again as tall as this, as DPS Race's clock does: 26 draws it 40 points high."
+L["Height of the clock, in points. The clock is drawn about one and a half times this size."] =
+    "Height of the clock, in points. The clock is drawn about one and a half times this size."
 L["Figures font"] = "Figures font"
 L["The face the Damage and DPS figures are drawn in."] = "The face the Damage and DPS figures are drawn in."
 L["Final DPS color"] = "Final DPS color"
@@ -495,18 +284,19 @@ L["The color of the DPS figure on the fight-over card."] =
 L["Box background"] = "Box background"
 L["The fill behind the Damage and DPS boxes."] = "The fill behind the Damage and DPS boxes."
 L["Use the skin's background"] = "Use the skin's background"
-L["Fill the boxes in the skin's own color. The background swatch is not read while this is on."] =
-    "Fill the boxes in the skin's own color. The background swatch is not read while this is on."
+L["Fill the boxes in the skin's own color. Background color is not read while this is on. Default: on."] =
+    "Fill the boxes in the skin's own color. Background color is not read while this is on. Default: on."
 L["Box border"] = "Box border"
 L["Border color"] = "Border color"
 L["The edge around the Damage and DPS boxes."] = "The edge around the Damage and DPS boxes."
-L["Draw the boxes' edge in the skin's own color. The border swatch is not read while this is on."] =
-    "Draw the boxes' edge in the skin's own color. The border swatch is not read while this is on."
+L["Draw the boxes' edge in the skin's own color. Border color is not read while this is on. Default: on."] =
+    "Draw the boxes' edge in the skin's own color. Border color is not read while this is on. Default: on."
 L["Chart height (px)"] = "Chart height (px)"
-L["The height of the chart's plot, in pixels."] = "The height of the chart's plot, in pixels."
+L["Height of the damage chart, in pixels, without its time labels. Default: 80 px."] =
+    "Height of the damage chart, in pixels, without its time labels. Default: 80 px."
 L["Maximum columns"] = "Maximum columns"
-L["The most columns the chart draws. A long fight folds more seconds into each column."] =
-    "The most columns the chart draws. A long fight folds more seconds into each column."
+L["The most columns the chart draws. A long fight folds more seconds into each column. Default: 48."] =
+    "The most columns the chart draws. A long fight folds more seconds into each column. Default: 48."
 L["Columns"] = "Columns"
 L["The color of the columns in the seconds after you use a long cooldown."] =
     "The color of the columns in the seconds after you use a long cooldown."
@@ -514,22 +304,23 @@ L["Lines"] = "Lines"
 L["Pace line color"] = "Pace line color"
 L["The color of the line that marks the pace."] = "The color of the line that marks the pace."
 L["Show zero line"] = "Show zero line"
-L["Draw a thin line along the chart's bottom edge."] = "Draw a thin line along the chart's bottom edge."
+L["Draw a thin line along the chart's bottom edge. Default: on."] =
+    "Draw a thin line along the chart's bottom edge. Default: on."
 L["Cooldowns"] = "Cooldowns"
 L["Show cooldown icons"] = "Show cooldown icons"
-L["Mark each cast of a spell with a long cooldown with its icon along the top of the chart."] =
-    "Mark each cast of a spell with a long cooldown with its icon along the top of the chart."
-L["Shortest cooldown (seconds)"] = "Shortest cooldown (seconds)"
-L["The shortest base cooldown, in seconds, that earns an icon. Needs Show cooldown icons."] =
-    "The shortest base cooldown, in seconds, that earns an icon. Needs Show cooldown icons."
+L["Mark each cast of a long-cooldown spell with its icon along the top of the chart. Default: on."] =
+    "Mark each cast of a long-cooldown spell with its icon along the top of the chart. Default: on."
+L["A cast gets an icon when the spell's base cooldown reaches this. Default: 29 seconds. Needs Show cooldown icons."] =
+    "A cast gets an icon when the spell's base cooldown reaches this. Default: 29 seconds. Needs Show cooldown icons."
 L["Row height (px)"] = "Row height (px)"
 L["Height and icons"] = "Height and icons"
-L["The height of each spell row, in pixels. Spell bars, on DPS HUD > Layout > Size, sets how many rows show."] =
-    "The height of each spell row, in pixels. Spell bars, on DPS HUD > Layout > Size, sets how many rows show."
+L["Height of each spell row, in pixels. Spell rows shown, on the Layout tab, sets how many there are. Default: 18 px."] =
+    "Height of each spell row, in pixels. Spell rows shown, on the Layout tab, sets how many there are. Default: 18 px."
 L["Show spell icons"] = "Show spell icons"
-L["Draw each spell's icon at the start of its row."] = "Draw each spell's icon at the start of its row."
+L["Draw each spell's icon at the start of its row. Default: on."] =
+    "Draw each spell's icon at the start of its row. Default: on."
 L["Show pet paw"] = "Show pet paw"
-L["Mark your pet's spells with a paw."] = "Mark your pet's spells with a paw."
+L["Mark your pet's spells with a paw. Default: on."] = "Mark your pet's spells with a paw. Default: on."
 L["Player bars"] = "Player bars"
 L["The texture your spell rows' bars and the pace bar's fills are drawn with."] =
     "The texture your spell rows' bars and the pace bar's fills are drawn with."
@@ -541,27 +332,34 @@ L["Row font"] = "Row font"
 L["The face the spell names and amounts are drawn in."] = "The face the spell names and amounts are drawn in."
 L["Title bar and footer"] = "Title bar and footer"
 L["Show title"] = "Show title"
-L["Write Combat Trail in the title bar."] = "Write Combat Trail in the title bar."
+L["Write Combat Trail in the title bars of the DPS HUD, the Race window and the Combat Sequence window. Default: on."] =
+    "Write Combat Trail in the title bars of the DPS HUD, the Race window and the Combat Sequence window. Default: on."
+L["Write Combat Trail in the title bars of the DPS HUD and the Combat Sequence window. Default: on."] =
+    "Write Combat Trail in the title bars of the DPS HUD and the Combat Sequence window. Default: on."
 L["Show footer"] = "Show footer"
 -- The minimize mark's state rows (hud.window.folded, raceWindow.folded, sequence.window.folded).
 L["Minimized"] = "Minimized"
-L["Show the line along the bottom that says what the HUD is doing."] =
-    "Show the line along the bottom that says what the HUD is doing."
+L["Show the line along the bottom of the DPS HUD, the Race window and the Combat Sequence window that says what each is doing. Default: on."] =
+    "Show the line along the bottom of the DPS HUD, the Race window and the Combat Sequence window that says what each is doing. Default: on."
+L["Show the line along the bottom of the DPS HUD and the Combat Sequence window that says what each is doing. Default: on."] =
+    "Show the line along the bottom of the DPS HUD and the Combat Sequence window that says what each is doing. Default: on."
 L["The fill behind the whole HUD."] = "The fill behind the whole HUD."
-L["Fill the HUD in the skin's own color. The background swatch is not read while this is on."] =
-    "Fill the HUD in the skin's own color. The background swatch is not read while this is on."
+L["Fill the DPS HUD in the skin's own color. Background color is not read while this is on. Default: on."] =
+    "Fill the DPS HUD in the skin's own color. Background color is not read while this is on. Default: on."
 L["The edge around the whole HUD."] = "The edge around the whole HUD."
-L["Draw the HUD's edge in the skin's own color. The border swatch is not read while this is on."] =
-    "Draw the HUD's edge in the skin's own color. The border swatch is not read while this is on."
-L["The point of the HUD that is placed."] = "The point of the HUD that is placed."
-L["The point of the screen it is placed at."] = "The point of the screen it is placed at."
+L["Draw the DPS HUD's edge in the skin's own color. Border color is not read while this is on. Default: on."] =
+    "Draw the DPS HUD's edge in the skin's own color. Border color is not read while this is on. Default: on."
+L["The point of the DPS HUD pinned to the screen. Default: Top right."] =
+    "The point of the DPS HUD pinned to the screen. Default: Top right."
+L["The point of the screen the DPS HUD is pinned to. Default: Top right."] =
+    "The point of the screen the DPS HUD is pinned to. Default: Top right."
 L["Horizontal offset of the HUD from its point, in pixels. Dragging the title bar sets it too."] =
     "Horizontal offset of the HUD from its point, in pixels. Dragging the title bar sets it too."
 L["Vertical offset of the HUD from its point, in pixels. Dragging the title bar sets it too."] =
     "Vertical offset of the HUD from its point, in pixels. Dragging the title bar sets it too."
 L["HUD opacity"] = "HUD opacity"
-L["How opaque the whole HUD is. Multiplied by Master opacity on the General page > Master controls."] =
-    "How opaque the whole HUD is. Multiplied by Master opacity on the General page > Master controls."
+L["Opacity of the whole DPS HUD. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] =
+    "Opacity of the whole DPS HUD. Default: 100%. Multiplied by Master opacity on the General page > Master controls."
 
 -- The lanes' ignore lists (modules/LaneIgnore.lua) and the `ignore` verb
 L["Usage: /ct ignore add|remove <spell> [player|pet], /ct ignore list [player|pet] or /ct ignore reset [player|pet]"] =
@@ -973,8 +771,8 @@ L["Show each cast in By ability as a thin line"] = "Show each cast in By ability
 L["Casts in By ability"] = "Casts in By ability"
 L["Ability icons"] = "Ability icons"
 L["Tick lines"] = "Tick lines"
-L["How the ability timeline's By ability lanes show each cast: the ability's icon (hover it for the spell and its time) or a thin tick line. Either way a pet's cast is green and yours blue. The timeline's Icons and Ticks words switch it too."] =
-    "How the ability timeline's By ability lanes show each cast: the ability's icon (hover it for the spell and its time) or a thin tick line. Either way a pet's cast is green and yours blue. The timeline's Icons and Ticks words switch it too."
+L["How the ability timeline's By ability view draws each cast. The timeline's Icons and Ticks words do the same. Default: Ability icons."] =
+    "How the ability timeline's By ability view draws each cast. The timeline's Icons and Ticks words do the same. Default: Ability icons."
 L["No casts recorded"] = "No casts recorded"
 L["%sx"] = "%sx"
 L["Select a fight in the Results window to see its timeline."] =
@@ -1047,9 +845,11 @@ L["Ranged"] = "Ranged"
 L["Tabard"] = "Tabard"
 L["Ammo"] = "Ammo"
 L["Same color as Damage"] = "Same color as Damage"
-L["Draw your DPS, live and after the fight, in the same color as your Damage. The swatch is not read while this is on."] = "Draw your DPS, live and after the fight, in the same color as your Damage. The swatch is not read while this is on."
+L["Draw the DPS on the fight-over card in the same color as your Damage. Final DPS color is not read while this is on. Default: on."] =
+    "Draw the DPS on the fight-over card in the same color as your Damage. Final DPS color is not read while this is on. Default: on."
 L["Link to Player lane"] = "Link to Player lane"
-L["The Pet lane mirrors the Player lane's size, icons, background and border, ticks, label look and visibility. Where it sits, its label text, its switch and its ignored spells stay its own. Untick to give the Pet lane its own look."] = "The Pet lane mirrors the Player lane's size, icons, background and border, ticks, label look and visibility. Where it sits, its label text, its switch and its ignored spells stay its own. Untick to give the Pet lane its own look."
+L["The Pet lane takes the Player lane's size, icons, background, border, ticks, label look and visibility. Where it sits, its label text, its switch and its ignored spells stay its own. Default: off."] =
+    "The Pet lane takes the Player lane's size, icons, background, border, ticks, label look and visibility. Where it sits, its label text, its switch and its ignored spells stay its own. Default: off."
 L["Linked to the Player lane. Only where this lane sits and its label text are set here; untick Link to Player lane to give it its own look."] = "Linked to the Player lane. Only where this lane sits and its label text are set here; untick Link to Player lane to give it its own look."
 L["Spirit"] = "Spirit"
 L["Attack Power"] = "Attack Power"
@@ -1090,35 +890,51 @@ L["Training dummies"] = "Training dummies"
 L["Scenarios"] = "Scenarios"
 L["Which fights"] = "Which fights"
 L["Minimum fight length (seconds)"] = "Minimum fight length (seconds)"
-L["A fight shorter than this is shown on the DPS HUD but not stored. The default is %d seconds."] =
-    "A fight shorter than this is shown on the DPS HUD but not stored. The default is %d seconds."
-L["Store only boss encounters. Trash, the open world and training dummies are still shown on the DPS HUD."] =
-    "Store only boss encounters. Trash, the open world and training dummies are still shown on the DPS HUD."
+L["A shorter fight shows on the DPS HUD but is not stored. Default: %d seconds."] =
+    "A shorter fight shows on the DPS HUD but is not stored. Default: %d seconds."
+L["Store boss encounters only. Everything else still shows on the DPS HUD. Default: off."] =
+    "Store boss encounters only. Everything else still shows on the DPS HUD. Default: off."
 L["Content to store"] = "Content to store"
-L["Store the fights you have here. Off, they are still shown on the DPS HUD."] =
-    "Store the fights you have here. Off, they are still shown on the DPS HUD."
+L["Store the fights you have in raids. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in raids. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have in scenarios. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in scenarios. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have on training dummies. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have on training dummies. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have in the open world. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in the open world. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have in arenas. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in arenas. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have in battlegrounds. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in battlegrounds. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have in delves. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in delves. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have in Mythic+ dungeons. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in Mythic+ dungeons. Off, they still show on the DPS HUD. Default: on."
+L["Store the fights you have in dungeons. Off, they still show on the DPS HUD. Default: on."] =
+    "Store the fights you have in dungeons. Off, they still show on the DPS HUD. Default: on."
 L["Keep history for (days, 0 = forever)"] = "Keep history for (days, 0 = forever)"
-L["Stored fights older than this many days are removed, at login and once a day while you play. 0 keeps every fight."] =
-    "Stored fights older than this many days are removed, at login and once a day while you play. 0 keeps every fight."
+L["Stored fights older than this many days are removed, at login and once a day. 0 keeps every fight. Default: 90 days."] =
+    "Stored fights older than this many days are removed, at login and once a day. 0 keeps every fight. Default: 90 days."
 L["Never purge a fight that holds a best"] = "Never purge a fight that holds a best"
-L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and spec on one encounter or target at one difficulty."] =
-    "Keep a fight however old it is while it is your best on its board: your top DPS for one character and spec on one encounter or target at one difficulty."
-L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty."] =
-    "Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty."
+L["Keep a fight of any age while it is your best: your top DPS for one character and spec on one target at one difficulty. Default: on."] =
+    "Keep a fight of any age while it is your best: your top DPS for one character and spec on one target at one difficulty. Default: on."
+L["Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty. Default: on."] =
+    "Keep a fight however old it is while it is your best on its board: your top DPS for one character and talent tree on one encounter or target at one difficulty. Default: on."
 L["Maximum stored fights (0 = no limit)"] = "Maximum stored fights (0 = no limit)"
-L["The most fights kept; past it the oldest go first. While Never purge a fight that holds a best is on, a fight that holds a best always stays and is not counted here. 0 keeps any number."] =
-    "The most fights kept; past it the oldest go first. While Never purge a fight that holds a best is on, a fight that holds a best always stays and is not counted here. 0 keeps any number."
+L["The most fights kept; past it, the oldest go first. A fight kept by Never purge a fight that holds a best is not counted. Default: 500."] =
+    "The most fights kept; past it, the oldest go first. A fight kept by Never purge a fight that holds a best is not counted. Default: 500."
 L["Window scale"] = "Window scale"
-L["The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."] =
-    "The size of the Results window, its text included, and of the ability timeline, the gear view and the compare that open over it. Multiplied by Master scale on the General page > Master controls."
-L["The height of each row in the Results window's list of fights, in pixels."] =
-    "The height of each row in the Results window's list of fights, in pixels."
+L["Scales the Results window, and the ability timeline, gear view and compare that open over it. Default: 100%. Multiplied by Master scale on the General page > Master controls."] =
+    "Scales the Results window, and the ability timeline, gear view and compare that open over it. Default: 100%. Multiplied by Master scale on the General page > Master controls."
+L["Height of each row in the list of fights, in pixels. Default: 18 px."] =
+    "Height of each row in the list of fights, in pixels. Default: 18 px."
 L["Close when combat starts"] = "Close when combat starts"
-L["Close the Results window, and the timeline, gear view and compare over it, when you enter combat. Open it again mid-fight and it stays open until the next pull."] =
-    "Close the Results window, and the timeline, gear view and compare over it, when you enter combat. Open it again mid-fight and it stays open until the next pull."
+L["Close the Results window, and what is open over it, when you enter combat. Opened again mid-fight, it stays until the next pull. Default: on."] =
+    "Close the Results window, and what is open over it, when you enter combat. Opened again mid-fight, it stays until the next pull. Default: on."
 L["Include talents link when sharing"] = "Include talents link when sharing"
-L["Add the fight's talents to the shared line as a link others can click to see the talent tree. When the line and the link would be too long for one chat message, the link follows as a second one."] =
-    "Add the fight's talents to the shared line as a link others can click to see the talent tree. When the line and the link would be too long for one chat message, the link follows as a second one."
+L["Add a link to the fight's talents to the line you share. If both do not fit in one chat message, the link follows as a second one. Default: on."] =
+    "Add a link to the fight's talents to the line you share. If both do not fit in one chat message, the link follows as a second one. Default: on."
 L["%d bytes"] = "%d bytes"
 L["%.1f KB"] = "%.1f KB"
 L["%.1f MB"] = "%.1f MB"
@@ -1267,21 +1083,20 @@ L["Your training dummies: /ct dummy show|add|remove|capture|defaults"] =
 -- incomplete word a shared race line carries (modules/Share.lua), on both clients
 L["New-best toast"] = "New-best toast"
 L["Toast a fight's new best"] = "Toast a fight's new best"
-L["When a stored fight sets a new best on its board (character and spec on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none."] =
-    "When a stored fight sets a new best on its board (character and spec on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none."
-L["When a stored fight sets a new best on its board (character and talent tree on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none."] =
-    "When a stored fight sets a new best on its board (character and talent tree on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none."
+L["Show a toast near the top of the screen when a stored fight sets a new best. The first fight on a target shows none. Default: off."] =
+    "Show a toast near the top of the screen when a stored fight sets a new best. The first fight on a target shows none. Default: off."
+L["When a stored fight sets a new best on its board (character and talent tree on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none. Default: off."] =
+    "When a stored fight sets a new best on its board (character and talent tree on one boss or target at one difficulty), a toast near the top of the screen says by how much. A board's first fight has nothing to beat and shows none. Default: off."
 L["Play a sound"] = "Play a sound"
-L["Play an alert sound as the toast appears."] = "Play an alert sound as the toast appears."
-L["Toast sound"] = "Toast sound"
-L["The sound the toast plays. Default is the game's alert; every other entry comes from LibSharedMedia. Play a sound turns it on and off."] =
-    "The sound the toast plays. Default is the game's alert; every other entry comes from LibSharedMedia. Play a sound turns it on and off."
+L["Play a sound as the toast appears. Default: on."] = "Play a sound as the toast appears. Default: on."
+L["Sound"] = "Sound"
+L["Which sound the toast plays. Default is the game's alert. Default: Default. Needs Play a sound."] =
+    "Which sound the toast plays. Default is the game's alert. Default: Default. Needs Play a sound."
 L["Toast duration (seconds)"] = "Toast duration (seconds)"
-L["How long the toast stays before it closes by itself. It waits while the pointer is over it, and closes at once on its X or a right-click. 3 to 30."] =
-    "How long the toast stays before it closes by itself. It waits while the pointer is over it, and closes at once on its X or a right-click. 3 to 30."
+L["How long the toast stays, in seconds. It waits while the mouse is over it, and its X or a right-click closes it. Default: 10 seconds."] =
+    "How long the toast stays, in seconds. It waits while the mouse is over it, and its X or a right-click closes it. Default: 10 seconds."
 L["Toast scale"] = "Toast scale"
-L["The toast's size. It grows and shrinks about the place you dragged it to. 0.5 to 2.0."] =
-    "The toast's size. It grows and shrinks about the place you dragged it to. 0.5 to 2.0."
+L["Scales the toast. Default: 100%."] = "Scales the toast. Default: 100%."
 L["Test toast"] = "Test toast"
 L["Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position, on the General page > Master controls, puts it back."] =
     "Show a sample new-best toast with the duration, sound and scale above. Drag it to place it while it shows; Reset position, on the General page > Master controls, puts it back."
@@ -1301,6 +1116,7 @@ L["DEBUFF-"] = "DEBUFF-"
 L["DIES"] = "DIES"
 L["Interrupted"] = "Interrupted"
 L["Time"] = "Time"
+L["Time format"] = "Time format"
 L["Event"] = "Event"
 L["Info"] = "Info"
 L["Combat Sequence"] = "Combat Sequence"
@@ -1352,105 +1168,115 @@ L["In its own window"] = "In its own window"
 L["Newest first"] = "Newest first"
 L["Oldest first"] = "Oldest first"
 L["Instant"] = "Instant"
-L["At most one row every N ms"] = "At most one row every N ms"
-L["In batches every N ms"] = "In batches every N ms"
+L["One row at a time"] = "One row at a time"
+L["In batches"] = "In batches"
 L["From the pull"] = "From the pull"
 L["Clock time"] = "Clock time"
 L["Enable the Combat Sequence"] = "Enable the Combat Sequence"
-L["Record your casts, your pet's casts, the buffs you gain and lose, the debuffs on you and your target, and your death during each fight, in order, and show them in the DPS HUD's Combat Sequence section or its own window. Off, nothing is recorded and the HUD's Combat Sequence control is hidden."] =
-    "Record your casts, your pet's casts, the buffs you gain and lose, the debuffs on you and your target, and your death during each fight, in order, and show them in the DPS HUD's Combat Sequence section or its own window. Off, nothing is recorded and the HUD's Combat Sequence control is hidden."
+L["Turn the Combat Sequence on. While it is off, no sequence is recorded or saved, and its control on the DPS HUD is hidden. Default: on."] =
+    "Turn the Combat Sequence on. While it is off, no sequence is recorded or saved, and its control on the DPS HUD is hidden. Default: on."
 L["Show the Combat Sequence"] = "Show the Combat Sequence"
-L["Open the Combat Sequence now, docked in the DPS HUD or in its own window. The HUD's Combat Sequence control and /ct sequence toggle it too."] =
-    "Open the Combat Sequence now, docked in the DPS HUD or in its own window. The HUD's Combat Sequence control and /ct sequence toggle it too."
+L["Open the Combat Sequence, docked in the DPS HUD or in its own window. Its control on the HUD and /ct sequence do the same. Default: on. Needs Enable the Combat Sequence."] =
+    "Open the Combat Sequence, docked in the DPS HUD or in its own window. Its control on the HUD and /ct sequence do the same. Default: on. Needs Enable the Combat Sequence."
 L["Where it shows"] = "Where it shows"
-L["Where the Combat Sequence lives"] = "Where the Combat Sequence lives"
-L["Docked: a drawer under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider companion window with an Info column. The drawer's detach mark and the window's dock mark switch it too."] =
-    "Docked: a drawer under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider companion window with an Info column. The drawer's detach mark and the window's dock mark switch it too."
+L["Combat Sequence location"] = "Combat Sequence location"
+L["Docked: under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider window with an Info column. The detach and dock marks do the same. Default: Docked in the DPS HUD. Needs Enable the Combat Sequence."] =
+    "Docked: under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider window with an Info column. The detach and dock marks do the same. Default: Docked in the DPS HUD. Needs Enable the Combat Sequence."
 L["Show the filter chips"] = "Show the filter chips"
-L["Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the drawer's heading shows and hides them too."] =
-    "Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the drawer's heading shows and hides them too."
-L["Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the window's title bar shows and hides them too."] =
-    "Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the window's title bar shows and hides them too."
+L["Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the heading does the same. Default: off."] =
+    "Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the heading does the same. Default: off."
+L["Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the title bar does the same. Default: off."] =
+    "Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the title bar does the same. Default: off."
 L["Rows shown"] = "Rows shown"
-L["How many events the drawer shows at a time; older ones scroll with the mouse wheel. The DPS HUD keeps one height with the drawer in it, and dragging its corner sets these rows too."] =
-    "How many events the drawer shows at a time; older ones scroll with the mouse wheel. The DPS HUD keeps one height with the drawer in it, and dragging its corner sets these rows too."
+L["How many events the drawer shows; older ones scroll with the mouse wheel. Dragging the DPS HUD's corner sets it too. Default: 5."] =
+    "How many events the drawer shows; older ones scroll with the mouse wheel. Dragging the DPS HUD's corner sets it too. Default: 5."
 L["Rows"] = "Rows"
 L["Fill the window with rows"] = "Fill the window with rows"
-L["Show as many events as the window's height holds. Off, the window shows Rows shown and is as tall as they need."] =
-    "Show as many events as the window's height holds. Off, the window shows Rows shown and is as tall as they need."
-L["How many events the window shows at a time. Needs Fill the window with rows off."] =
-    "How many events the window shows at a time. Needs Fill the window with rows off."
+L["Show as many events as the window's height holds. Off, the window is as tall as Rows shown needs. Default: on."] =
+    "Show as many events as the window's height holds. Off, the window is as tall as Rows shown needs. Default: on."
+L["How many events the window shows. Default: 12. Needs Fill the window with rows off."] =
+    "How many events the window shows. Default: 12. Needs Fill the window with rows off."
 L["Place"] = "Place"
-L["Lock the window"] = "Lock the window"
-L["Stop the window from being dragged or resized. Lock frame, on the General page > Master controls, locks it too."] =
-    "Stop the window from being dragged or resized. Lock frame, on the General page > Master controls, locks it too."
+L["Lock this window"] = "Lock this window"
+L["Stop this window being dragged or resized. Lock frame on the General page > Master controls locks it too. Default: off."] =
+    "Stop this window being dragged or resized. Lock frame on the General page > Master controls locks it too. Default: off."
 L["Lock, scale and opacity"] = "Lock, scale and opacity"
-L["The size of the window, its text included. Multiplied by Master scale on the General page > Master controls."] =
-    "The size of the window, its text included. Multiplied by Master scale on the General page > Master controls."
+L["Scales the Combat Sequence window, its text included. Default: 100%. Multiplied by Master scale on the General page > Master controls."] =
+    "Scales the Combat Sequence window, its text included. Default: 100%. Multiplied by Master scale on the General page > Master controls."
 L["Window opacity"] = "Window opacity"
-L["How opaque the window is, its background and its text together. Multiplied by Master opacity on the General page > Master controls."] =
-    "How opaque the window is, its background and its text together. Multiplied by Master opacity on the General page > Master controls."
+L["Opacity of the Combat Sequence window, its text included. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] =
+    "Opacity of the Combat Sequence window, its text included. Default: 100%. Multiplied by Master opacity on the General page > Master controls."
 L["Order"] = "Order"
 L["Sort order"] = "Sort order"
-L["Newest first puts the newest event at the top; oldest first puts it at the bottom. A click on the Time header flips it. Either way the sequence keeps the newest event in view until you scroll away."] =
-    "Newest first puts the newest event at the top; oldest first puts it at the bottom. A click on the Time header flips it. Either way the sequence keeps the newest event in view until you scroll away."
+L["Whether the newest event is at the top or the bottom. Clicking the Time header does the same. Default: Newest first."] =
+    "Whether the newest event is at the top or the bottom. Clicking the Time header does the same. Default: Newest first."
 L["Show new rows"] = "Show new rows"
-L["How fast new events appear in the drawer and the window. Instant shows each at the next repaint; at most one row every N ms lets them in one at a time; in batches shows every waiting event together, every N ms. This only slows the display: every event is still recorded and saved."] =
-    "How fast new events appear in the drawer and the window. Instant shows each at the next repaint; at most one row every N ms lets them in one at a time; in batches shows every waiting event together, every N ms. This only slows the display: every event is still recorded and saved."
-L["N (ms)"] = "N (ms)"
-L["The milliseconds between new rows, or between batches. Needs Show new rows other than Instant."] =
-    "The milliseconds between new rows, or between batches. Needs Show new rows other than Instant."
-L["Text size"] = "Text size"
-L["The size of the events' text, in points. Larger text widens the columns."] =
-    "The size of the events' text, in points. Larger text widens the columns."
-L["The height of each event's row, in pixels. Taller rows make the drawer and the window taller."] =
-    "The height of each event's row, in pixels. Taller rows make the drawer and the window taller."
-L["From the pull: seconds since the fight started. Clock time: the time of day."] =
-    "From the pull: seconds since the fight started. Clock time: the time of day."
+L["How new events appear in the drawer and the window. Instant: at once. One row at a time, or In batches: after each New row interval. Every event is still recorded and saved. Default: Instant."] =
+    "How new events appear in the drawer and the window. Instant: at once. One row at a time, or In batches: after each New row interval. Every event is still recorded and saved. Default: Instant."
+L["New row interval (ms)"] = "New row interval (ms)"
+L["How often a new row, or a batch of rows, appears. Default: 250 ms. Needs Show new rows other than Instant."] =
+    "How often a new row, or a batch of rows, appears. Default: 250 ms. Needs Show new rows other than Instant."
+L["Font size"] = "Font size"
+L["Height of the events' text, in points. Larger text widens the columns. Default: 10."] =
+    "Height of the events' text, in points. Larger text widens the columns. Default: 10."
+L["Height of each event's row, in pixels. Default: 14 px."] = "Height of each event's row, in pixels. Default: 14 px."
+L["What the Time column shows. From the pull: seconds since the fight started. Clock time: the time of day. Default: From the pull."] =
+    "What the Time column shows. From the pull: seconds since the fight started. Clock time: the time of day. Default: From the pull."
 L["Show the Info column"] = "Show the Info column"
-L["Show Interrupted, for a cast that was cut short, in its own column, where there is room: the detached window and the Results fight detail."] =
-    "Show Interrupted, for a cast that was cut short, in its own column, where there is room: the detached window and the Results fight detail."
+L["Show the Info column, which says when a cast was interrupted. It draws in the detached window and in a fight's detail, where there is room. Default: on."] =
+    "Show the Info column, which says when a cast was interrupted. It draws in the detached window and in a fight's detail, where there is room. Default: on."
 L["Show the Spell column"] = "Show the Spell column"
-L["Show the spell and its icon. Time and Event always show."] =
-    "Show the spell and its icon. Time and Event always show."
+L["Show the Spell column, with each spell's icon and name. Default: on."] =
+    "Show the Spell column, with each spell's icon and name. Default: on."
 L["Your casts"] = "Your casts"
-L["Show the spells you cast."] = "Show the spells you cast."
+L["Show the spells you cast. Default: on."] = "Show the spells you cast. Default: on."
 L["Your pet's casts"] = "Your pet's casts"
-L["Show the spells your pet casts."] = "Show the spells your pet casts."
-L["Buffs gained / lost on you"] = "Buffs gained / lost on you"
+L["Show the spells your pet casts. Default: on."] = "Show the spells your pet casts. Default: on."
+L["Buffs on you"] = "Buffs on you"
 L["Show the buffs you gain, and when each one ends."] = "Show the buffs you gain, and when each one ends."
 L["Debuffs on you"] = "Debuffs on you"
 L["Show the debuffs put on you, and when each one ends."] = "Show the debuffs put on you, and when each one ends."
 L["Your debuffs on your target"] = "Your debuffs on your target"
 L["Show the debuffs you put on your target, and when each one ends."] =
     "Show the debuffs you put on your target, and when each one ends."
-L["Deaths"] = "Deaths"
-L["Show your death."] = "Show your death."
-L["Show auto attacks"] = "Show auto attacks"
-L["Show Auto Shot and Shoot among your casts. Off, they are hidden. A fight's saved sequence never keeps them."] =
-    "Show Auto Shot and Shoot among your casts. Off, they are hidden. A fight's saved sequence never keeps them."
+L["Your death"] = "Your death"
+L["Show your death. Default: on."] = "Show your death. Default: on."
+L["Auto attacks"] = "Auto attacks"
+L["Show Auto Shot and Shoot among your casts. A saved sequence never keeps them. Default: off."] =
+    "Show Auto Shot and Shoot among your casts. A saved sequence never keeps them. Default: off."
 L["Color-blind safety"] = "Color-blind safety"
-L["Row washes"] = "Row washes"
-L["Tint the rows of debuffs going on and of long-cooldown casts. Off, every row has the plain stripe."] =
-    "Tint the rows of debuffs going on and of long-cooldown casts. Off, every row has the plain stripe."
+L["Tint rows"] = "Tint rows"
+L["Tint the rows of new debuffs and of long-cooldown casts. Off, every row has the plain stripe. Default: on."] =
+    "Tint the rows of new debuffs and of long-cooldown casts. Off, every row has the plain stripe. Default: on."
 L["Save a sequence with each fight"] = "Save a sequence with each fight"
-L["Keep each stored fight's Combat Sequence, for the Combat Sequence section of its Results detail. Takes hold from the next fight."] =
-    "Keep each stored fight's Combat Sequence, for the Combat Sequence section of its Results detail. Takes hold from the next fight."
+L["Save each stored fight's Combat Sequence, for its section in the fight's detail. Applies from the next fight. Default: on. Needs Enable the Combat Sequence."] =
+    "Save each stored fight's Combat Sequence, for its section in the fight's detail. Applies from the next fight. Default: on. Needs Enable the Combat Sequence."
 L["Limits"] = "Limits"
-L["Lines kept per fight"] = "Lines kept per fight"
-L["The most lines a fight's saved sequence keeps, the newest. More lines make the saved history larger."] =
-    "The most lines a fight's saved sequence keeps, the newest. More lines make the saved history larger."
-L["Fights that keep their sequence (0 = all)"] = "Fights that keep their sequence (0 = all)"
-L["Only the newest stored fights keep their saved sequence; an older fight stays in the history without it. 0 keeps every fight's sequence. Applied when the history is next tidied: at login, once a day, or with /ct purge."] =
-    "Only the newest stored fights keep their saved sequence; an older fight stays in the history without it. 0 keeps every fight's sequence. Applied when the history is next tidied: at login, once a day, or with /ct purge."
-L["Save these lines with each fight. Separate from What to show, which only filters the live views."] =
-    "Save these lines with each fight. Separate from What to show, which only filters the live views."
+L["Maximum lines per fight"] = "Maximum lines per fight"
+L["The most lines a saved sequence keeps, the newest first. More lines make the saved history larger. Default: 400. Needs Save a sequence with each fight."] =
+    "The most lines a saved sequence keeps, the newest first. More lines make the saved history larger. Default: 400. Needs Save a sequence with each fight."
+L["Maximum saved sequences (0 = no limit)"] = "Maximum saved sequences (0 = no limit)"
+L["The most fights that keep their sequence, the newest first. Older fights stay in the history without it. Applied at login, once a day and on /ct purge. Default: 100."] =
+    "The most fights that keep their sequence, the newest first. Older fights stay in the history without it. Applied at login, once a day and on /ct purge. Default: 100."
+L["Save your casts with each fight. What to show filters the live views only."] =
+    "Save your casts with each fight. What to show filters the live views only."
+L["Default: on. Needs Save a sequence with each fight."] = "Default: on. Needs Save a sequence with each fight."
+L["Save your death with each fight. What to show filters the live views only."] =
+    "Save your death with each fight. What to show filters the live views only."
+L["Save your debuffs on your target with each fight. What to show filters the live views only."] =
+    "Save your debuffs on your target with each fight. What to show filters the live views only."
+L["Save the debuffs on you with each fight. What to show filters the live views only."] =
+    "Save the debuffs on you with each fight. What to show filters the live views only."
+L["Save the buffs you gain and lose with each fight. What to show filters the live views only."] =
+    "Save the buffs you gain and lose with each fight. What to show filters the live views only."
+L["Save your pet's casts with each fight. What to show filters the live views only."] =
+    "Save your pet's casts with each fight. What to show filters the live views only."
 L["Combat Sequence section"] = "Combat Sequence section"
-L["Jump to the Timeline on clicking a cast"] = "Jump to the Timeline on clicking a cast"
-L["A click on a CAST row in a fight's Combat Sequence section opens the ability timeline at that cast."] =
-    "A click on a CAST row in a fight's Combat Sequence section opens the ability timeline at that cast."
+L["Open the Timeline on clicking a cast"] = "Open the Timeline on clicking a cast"
+L["Clicking a cast in a fight's Combat Sequence section opens the ability timeline at that cast. Default: on."] =
+    "Clicking a cast in a fight's Combat Sequence section opens the ability timeline at that cast. Default: on."
 L["Chips each fight opens on"] = "Chips each fight opens on"
-L["Turn this chip on when a fight's Combat Sequence section opens. A click on the chip still turns it on or off for the fight shown."] =
-    "Turn this chip on when a fight's Combat Sequence section opens. A click on the chip still turns it on or off for the fight shown."
+L["Turn the %s chip on when a fight's Combat Sequence section opens. You can still click the chip."] =
+    "Turn the %s chip on when a fight's Combat Sequence section opens. You can still click the chip."
 L["Restore every Combat Sequence setting on this profile to its addon default."] =
     "Restore every Combat Sequence setting on this profile to its addon default."

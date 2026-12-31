@@ -230,6 +230,8 @@ local SUITES = {
     "test_usage_buffs",
     "test_history_page",
     "test_flush_notes",
+    -- How the settings pages read (settings review 2026-12-30).
+    "test_settings_words",
     "test_preview",
     "test_sim",
     "test_race_preview",

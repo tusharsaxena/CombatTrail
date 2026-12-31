@@ -363,7 +363,7 @@ Total.
 - lanes link: off by default; on, the Pet lane reads the Player lane's look but keeps its own place
 - lanes link: a linked Pet lane follows the Player lane's Visibility
 - lanes link: the Pet lane's tabs show only the rows it keeps while linked, with a note
-- lanes link: Copy from Player lane gives the Pet lane its own copy and unlinks it
+- lanes link: Copy settings from Player lane gives the Pet lane its own copy and unlinks it
 
 ### test_probe.lua (35)
 
@@ -1529,7 +1529,7 @@ Total.
 - log table: the categories and the auto attacks decide what shows; no amount test
 - log table: the chips are four, in order, with their categories and tips
 - log table: on WoW Forever the Buffs and Debuffs chips say what the client hides; Retail's say nothing
-- log page: on WoW Forever the aura settings' tooltips end with the note; Retail's do not
+- log page: on WoW Forever the aura settings' tooltips hold the note before the default; Retail's do not
 - log table: smoke row R5-CT-SM5 quotes the WoW Forever aura note as shipped
 - log table feed: instant reveals every line, newest first; a scroll pauses and Resume follows
 - log table feed: the view's count moves on with the ring and always equals a full walk
@@ -2099,6 +2099,46 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
+### test_settings_words.lua (37)
+
+- settings words: Lanes > General: every row says its default and fits its label
+- settings words: Lanes > Size and position: every row says its default and fits its label
+- settings words: Lanes > Icons: every row says its default and fits its label
+- settings words: Lanes > Background and border: every row says its default and fits its label
+- settings words: Lanes > Ticks and labels: every row says its default and fits its label
+- settings words: Lanes > Visibility: every row says its default and fits its label
+- settings words: DPS HUD > Behavior: every row says its default and fits its label
+- settings words: DPS HUD > Layout: every row says its default and fits its label
+- settings words: DPS HUD > Clock and figures: every row says its default and fits its label
+- settings words: DPS HUD > Damage chart: every row says its default and fits its label
+- settings words: DPS HUD > Spell rows: every row says its default and fits its label
+- settings words: DPS HUD > Window: every row says its default and fits its label
+- settings words: Combat Sequence > General: every row says its default and fits its label
+- settings words: Combat Sequence > Docked drawer: every row says its default and fits its label
+- settings words: Combat Sequence > Detached window: every row says its default and fits its label
+- settings words: Combat Sequence > Order and display: every row says its default and fits its label
+- settings words: Combat Sequence > What to show: every row says its default and fits its label
+- settings words: Combat Sequence > Storage: every row says its default and fits its label
+- settings words: Combat Sequence > Results window: every row says its default and fits its label
+- settings words: History > Recording filters: every row says its default and fits its label
+- settings words: History > History: every row says its default and fits its label
+- settings words: History > Results window: every row says its default and fits its label
+- settings words: History > New-best toast: every row says its default and fits its label
+- settings words: Race mode > General: every row says its default and fits its label
+- settings words: Race mode > End of the race: every row says its default and fits its label
+- settings words: Race mode > Scoring rules: every row says its default and fits its label
+- settings words: Race mode > Race window: every row says its default and fits its label
+- settings words: Lanes: a row that needs another is gray without it
+- settings words: DPS HUD: a row that needs another is gray without it
+- settings words: Combat Sequence: a row that needs another is gray without it
+- settings words: History: a row that needs another is gray without it
+- settings words: Race mode: a row that needs another is gray without it
+- settings words: Lanes: the names the review gave
+- settings words: DPS HUD: the names the review gave
+- settings words: Combat Sequence: the names the review gave
+- settings words: History: the names the review gave
+- settings words: Race mode: the names the review gave
+
 ### test_preview.lua (23)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
@@ -2540,6 +2580,7 @@ Total.
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 19 |
 | test_flush_notes.lua | 3 |
+| test_settings_words.lua | 37 |
 | test_preview.lua | 23 |
 | test_sim.lua | 23 |
 | test_race_preview.lua | 10 |
@@ -2563,4 +2604,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2101** |
+| **Total** | **2138** |

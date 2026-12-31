@@ -1,5 +1,5 @@
 -- tests/test_lanes_page.lua — the Lanes settings page (plan Task 1.4, spec §4): the band's lane
--- picker rebinding every control, the seven tabs, Copy from and Reset lane, the Retail-only Where
+-- picker rebinding every control, the seven tabs, Copy settings from and Reset lane, the Retail-only Where
 -- rows, the Layer rows, the ignore list (tab and verb), the `lane` verb, the page's Defaults, the
 -- preview and the class-color companions the lanes now draw.
 
@@ -124,7 +124,7 @@ test("lanes page: the General tab draws Both lanes first, then Lane, then the ac
         return nil
     end
     local order = { "# " .. L["Both lanes"], L["Lock the lanes"], "# " .. L["Lane"], L["Enable this lane"],
-                    L["Link to Player lane"], L["Copy from %s"]:format(L["Player lane"]), L["Reset lane…"],
+                    L["Link to Player lane"], L["Copy settings from %s"]:format(L["Player lane"]), L["Reset lane…"],
                     L["Preview lane"] }
     local last = 0
     for _, text in ipairs(order) do
@@ -249,13 +249,13 @@ test("lanes page: the dock gap and the frame name show only in the modes that us
     local inst, ctx = shownPage()
     local NS = inst.NS
     NS.Helpers.SelectTab("lanes", NS.LANES_TABS.size)
-    assertFalse(widget(inst, ctx, "Gap (px)") ~= nil, "a free lane has no gap")
+    assertFalse(widget(inst, ctx, "Spacing (px)") ~= nil, "a free lane has no gap")
     NS.SetByPath("lanes.player.anchor.mode", "unit")
     NS.Helpers.RefreshPanel(ctx, true)
-    assertTrue(widget(inst, ctx, "Gap (px)") ~= nil)
+    assertTrue(widget(inst, ctx, "Spacing (px)") ~= nil)
     assertTrue(widget(inst, ctx, "Frame by name") ~= nil)
     NS.LanesPage.Select("pet")
-    assertTrue(widget(inst, ctx, "Gap (px)") ~= nil, "the Pet lane docks")
+    assertTrue(widget(inst, ctx, "Spacing (px)") ~= nil, "the Pet lane docks")
     assertFalse(widget(inst, ctx, "Frame by name") ~= nil)
 end)
 
@@ -385,11 +385,12 @@ test("lanes page: the words follow options-ui-§16/§21 and frame-layering-§1",
     -- A composed border style keeps its own tooltip only through `tooltips` (anti-pattern #106).
     local style = NS.FindSchemaRow("lanes.player.borderTexture")
     assertEqual(style.dialogControl, "Ka0sMedia_Statusbar")
-    assertTrue(style.tooltip:find(L["The texture each icon's border is drawn with. Empty draws it flat."], 1, true) == 1)
+    assertTrue(style.tooltip:find(L["The texture each icon's border is drawn with. Flat is a plain line."], 1, true) == 1)
     -- The row's own sentence comes before the library's tiers, never after.
     local strata = NS.FindSchemaRow("lanes.pet.strata")
     local own = L["Match host draws the lane on its unit frame's strata, and is offered while the lane is on one."]
-    assertEqual(strata.tooltip, own .. " " .. NS.Helpers.StrataTooltip({ "BACKGROUND", "LOW", "MEDIUM", "HIGH" }))
+    assertEqual(strata.tooltip, own .. " " .. NS.Helpers.StrataTooltip({ "BACKGROUND", "LOW", "MEDIUM", "HIGH" })
+        .. " " .. L["Default: Low."])
 end)
 
 -- red under: either row without its bounds or its gray-out, or a linked or copied lane left behind
@@ -439,7 +440,7 @@ end)
 test("lanes page: the Frame level tooltip says lanes at one level mix their icons (frame-layering-§3)", function()
     local NS = T.load().NS
     local tip = NS.FindSchemaRow("lanes.pet.levelOffset").tooltip
-    assertTrue(tip:find(NS.L["Two lanes at the same level that overlap mix their icons. Give one a higher level to draw it whole over the other."], 1, true) ~= nil, tip)
+    assertTrue(tip:find("Two lanes that overlap at the same level mix their icons, so give one a higher level.", 1, true) ~= nil, tip)
 end)
 
 -- ── the Pet lane's link (owner, 2026-11-11, after KickCD's Focus-mirrors-Target) ───────────────
@@ -513,7 +514,7 @@ test("lanes link: the Pet lane's tabs show only the rows it keeps while linked, 
     assertEqual(NS.FindSchemaRow("lanes.player.link"), nil)
 end)
 
-test("lanes link: Copy from Player lane gives the Pet lane its own copy and unlinks it", function()
+test("lanes link: Copy settings from Player lane gives the Pet lane its own copy and unlinks it", function()
     local inst = T.load()
     local NS = inst.NS
     NS.SetByPath("lanes.player.iconSize", 44)

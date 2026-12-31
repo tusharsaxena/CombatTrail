@@ -51,7 +51,7 @@ end)
 -- Each tab's subsections in strip order ("-" is a row with no heading: a leading master switch, or a
 -- one-subject tab). No subsection repeats its tab (options-ui-§7), and each subgroup's rows are
 -- contiguous, so no heading draws twice. red under: Where it shows renamed Showing it or split from
--- Where the Combat Sequence lives; Row washes back on a tab of its own; Storage's heading back over
+-- Combat Sequence location; Tint rows back on a tab of its own; Storage's heading back over
 -- Save a sequence with each fight
 test("log page: each tab's subsections, in order", function()
     local NS = T.load().NS
@@ -75,7 +75,7 @@ test("log page: each tab's subsections, in order", function()
     for _, key in ipairs(NS.LOG_TAB_ORDER) do
         assertEqual(table.concat(order[TAB[key]] or {}, ","), want[key], TAB[key])
     end
-    assertEqual(NS.FindSchemaRow("sequence.view.washes").group, TAB.display, "Row washes on Order and display")
+    assertEqual(NS.FindSchemaRow("sequence.view.washes").group, TAB.display, "Tint rows on Order and display")
     assertEqual(NS.FindSchemaRow("sequence.home").subgroup, "Where it shows")
 end)
 
@@ -97,8 +97,8 @@ test("log page: no row for a key the Combat Sequence retired, and the six catego
                            "store.categories.targetBuffs", "results.chips.taken", "results.chips.heals" }) do
         assertNil(NS.FindSchemaRow("sequence." .. key), key .. " has no row")
     end
-    local want = { casts = "Your casts", petCasts = "Your pet's casts", playerBuffs = "Buffs gained / lost on you",
-                   playerDebuffs = "Debuffs on you", targetDebuffs = "Your debuffs on your target", deaths = "Deaths" }
+    local want = { casts = "Your casts", petCasts = "Your pet's casts", playerBuffs = "Buffs on you",
+                   playerDebuffs = "Debuffs on you", targetDebuffs = "Your debuffs on your target", deaths = "Your death" }
     for key, label in pairs(want) do
         assertEqual(NS.FindSchemaRow("sequence.show." .. key).label, label, "What to show: " .. key)
         assertEqual(NS.FindSchemaRow("sequence.store.categories." .. key).label, label, "Saved: " .. key)
@@ -294,7 +294,7 @@ test("log page: the who colors are gone, their rows, their reader and their skin
     assertNil(NS.SKIN_TOKENS["ct.log.hostile"], "no hostile token")
     assertNil(NS.SKIN_TOKENS["ct.log.friendly"], "no friendly token")
     assertTrue(NS.SKIN_TOKENS["ct.log.hit"] ~= nil, "the DIES tag's token stays")
-    assertEqual(NS.FindSchemaRow("sequence.view.washes").type, "bool", "the Colors tab keeps Row washes")
+    assertEqual(NS.FindSchemaRow("sequence.view.washes").type, "bool", "the retired Colors tab's Tint rows stays")
 end)
 
 -- ── the ways in and the reset ───────────────────────────────────────────────────────────────────

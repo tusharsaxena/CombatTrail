@@ -88,7 +88,7 @@ test("hud sizing: the defaults are 5 bars and 260 wide; spells.rows, sizeMode an
     assertEqual(d.spells.rows, nil, "hud.spells.rows retired into hud.bars")
     assertEqual(NS.FindSchemaRow("hud.spells.rows"), nil)
     local bars = NS.FindSchemaRow("hud.bars")
-    assertTrue(bars ~= nil, "the Spell bars row")
+    assertTrue(bars ~= nil, "the Spell rows shown row")
     assertEqual(bars.min, 3, "3 spell rows at the least (R4-CT-07)")
     assertEqual(bars.max, 15)
     assertEqual(NS.Hud.MIN_BARS, 3)

@@ -336,7 +336,7 @@ local function lsm()
     return LibStub and LibStub("LibSharedMedia-3.0", true)
 end
 
---- The Toast sound row's list: Default first, then every LibSharedMedia sound, read as the list is
+--- The Sound row's list (History > New-best toast): Default first, then every LibSharedMedia sound, read as the list is
 --- drawn, since a media pack may register after this file loads.
 --- @return table { { value, text } }
 function BestToast.SoundValues()

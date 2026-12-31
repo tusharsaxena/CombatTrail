@@ -10,7 +10,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
   line (its own file list), then LibSharedMedia, LibDataBroker and LibDBIcon. Panel Master's copies,
   the set that loads on both clients.
 - **The locale** next: `locales/enUS.lua` creates `NS.L`, which several `core/` files read at file
-  scope; its topic files `locales/enUS_Race.lua` and `locales/enUS_Insights.lua` fill it directly after
+  scope; its topic files `locales/enUS_Race.lua`, `locales/enUS_Insights.lua` and `locales/enUS_Lanes.lua` fill it directly after
   (localization-§6).
 - **`core/`** in dependency order: the namespace and media first, then the skin seam (before any
   frame-building file), the compat root (before the secret guards bind), the latch (before the perf
@@ -35,6 +35,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `locales/enUS.lua` | `NS.L`, the canonical locale with the key-is-the-string fallback |
 | `locales/enUS_Race.lua` | Race mode's strings, a topic file filling `NS.L` (ruling X13) |
 | `locales/enUS_Insights.lua` | The Insights tab's strings, a topic file filling `NS.L` (Race mode plan D2) |
+| `locales/enUS_Lanes.lua` | The Lanes page's strings, a topic file filling `NS.L` (settings review 2026-12-30) |
 | `core/Namespace.lua` | The chat tag, folder name, brand, slash words and version fallback |
 | `core/MediaSetup.lua` | `NS.Icon` and `NS.MediaFont` from LibKa0s-Media, and the one LibSharedMedia registration |
 | `core/Constants.lua` | Fixed values: the mono face, the logo path, the frame-layering table, the fight timing, the shared bar palette (`PALETTE`, every bar default's source) |

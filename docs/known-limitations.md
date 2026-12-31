@@ -228,7 +228,7 @@ owner's open decisions are listed in the plan's *Owner decisions*.
 - **The call-out's words cannot be changed or muted.** The stock words (STOP, FAILED, NEW BEST and
   the numbers) and their voice are the addon's: the Callout tab has no text or mute per word, and
   `/ct set callout.texts.*` or `callout.muted.*` is refused (callout plan row C11). *Voice* off
-  silences them all; *Center-screen countdown* and *STOP at the buzzer* turn the race's parts off.
+  silences them all; *Center-screen countdown* and *Say STOP at the end* turn the race's parts off.
 - **Game TTS depends on the voices the client has installed.** The call-out's *Game TTS* voice speaks
   through `C_VoiceChat.SpeakText` with a voice from `C_VoiceChat.GetTtsVoices()`, so a client with
   none installed (or a language pack without English voices) says nothing, and the voice and its rate

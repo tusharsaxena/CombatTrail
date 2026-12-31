@@ -60,7 +60,11 @@ Every other tab keeps its rows, its sections and their order. All stay within op
 - The library's own words are not asked. Sibling reviews of the same day already raised them.
 - General gets no question: its rows are the library's, and the audit's CT-21 covers the Window tab.
 - Folding *Show DPS HUD in combat* into *Show the HUD* stays a side finding, as the 2026-12-09 rework left it.
-- The commits group the word decisions by page, not by tab: each needs the full gate on both clients, and a page's tabs share one file and many strings. The ledger still closes them one by one.
+- The word decisions land in one commit, not one per tab: their pages share the locale file and one suite, and each commit needs the full gate on both clients. The ledger still closes them one by one.
+- *Frame by name* and *Spacing (px)* are hidden, not grayed, when *Anchor* does not use them: they already were, and `03_PROPOSAL.md` was wrong to say they stay live.
+- On WoW Forever the tooltips of *HUD scale*, *Show title*, *Show footer* and *Show DPS HUD in combat* leave out the Race window and the race, which that client does not have (clients-§4).
+- WoW Forever keeps its own sentence in *HUD refresh interval*, *Never purge a fight that holds a best* and *Toast a fight's new best*, with the default added, as the proposal ruled for these tabs.
+- *Maximum saved sequences* stays live while saving is off: it also bounds what is already saved.
 
 ## Ledger
 
@@ -70,30 +74,30 @@ The *Commit* column gives the start of the commit's subject.
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-1, SC-2 | build | `modules/LaneRender.lua`, `settings/Lanes.lua`, `defaults/Profile.lua` | `test_lane_render`, `test_lanes_page` | SM-CT-N28, SM-CT-N29 | done | SET-1 |
 | D-2 | SC-3 to SC-36, and the title bar | fixed | `docs/settings-panel.md` | none, documentation only | none | done | SET-2 |
-| D-3 | SR-1 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
-| D-4 | SR-2 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
-| D-5 | SR-3 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
-| D-6 | SR-4 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
-| D-7 | SR-5 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
-| D-8 | SR-6 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | open | SET-3 |
-| D-9 | SR-7 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | open | SET-4 |
-| D-10 | SR-8 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | open | SET-4 |
-| D-11 | SR-9 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | open | SET-4 |
-| D-12 | SR-10 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | open | SET-4 |
-| D-13 | SR-11 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | open | SET-4 |
-| D-14 | SR-12 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | open | SET-4 |
-| D-15 | SR-13 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | open | SET-5 |
-| D-16 | SR-14 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | open | SET-5 |
-| D-17 | SR-15 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | open | SET-5 |
-| D-18 | SR-16 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | open | SET-5 |
-| D-19 | SR-17 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | open | SET-5 |
-| D-20 | SR-18 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | open | SET-5 |
-| D-21 | SR-19 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | open | SET-5 |
-| D-22 | SR-20 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | open | SET-6 |
-| D-23 | SR-21 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | open | SET-6 |
-| D-24 | SR-22 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | open | SET-6 |
-| D-25 | SR-23 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | open | SET-6 |
-| D-26 | SR-24 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | open | SET-7 |
-| D-27 | SR-25 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | open | SET-7 |
-| D-28 | SR-26 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | open | SET-7 |
-| D-29 | SR-27 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | open | SET-7 |
+| D-3 | SR-1 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | done | SET-3 |
+| D-4 | SR-2 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | done | SET-3 |
+| D-5 | SR-3 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | done | SET-3 |
+| D-6 | SR-4 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | done | SET-3 |
+| D-7 | SR-5 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | done | SET-3 |
+| D-8 | SR-6 | fix | `settings/Lanes.lua`, the locale files | `test_settings_words` | SM-CT-S25 | done | SET-3 |
+| D-9 | SR-7 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | done | SET-3 |
+| D-10 | SR-8 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | done | SET-3 |
+| D-11 | SR-9 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | done | SET-3 |
+| D-12 | SR-10 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | done | SET-3 |
+| D-13 | SR-11 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | done | SET-3 |
+| D-14 | SR-12 | fix | `settings/Hud.lua`, the locale files | `test_settings_words` | SM-CT-S26 | done | SET-3 |
+| D-15 | SR-13 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | done | SET-3 |
+| D-16 | SR-14 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | done | SET-3 |
+| D-17 | SR-15 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | done | SET-3 |
+| D-18 | SR-16 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | done | SET-3 |
+| D-19 | SR-17 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | done | SET-3 |
+| D-20 | SR-18 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | done | SET-3 |
+| D-21 | SR-19 | fix | `settings/Log.lua`, the locale files | `test_settings_words` | SM-CT-S27 | done | SET-3 |
+| D-22 | SR-20 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | done | SET-3 |
+| D-23 | SR-21 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | done | SET-3 |
+| D-24 | SR-22 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | done | SET-3 |
+| D-25 | SR-23 | fix | `settings/History.lua`, the locale files | `test_settings_words` | SM-CT-S28 | done | SET-3 |
+| D-26 | SR-24 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | done | SET-3 |
+| D-27 | SR-25 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | done | SET-3 |
+| D-28 | SR-26 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | done | SET-3 |
+| D-29 | SR-27 | fix | `settings/Race.lua`, the locale files | `test_settings_words` | SM-CT-S29 | done | SET-3 |

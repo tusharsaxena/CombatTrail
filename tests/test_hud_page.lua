@@ -195,7 +195,8 @@ test("hud page: Frame strata offers BACKGROUND to HIGH and never DIALOG (frame-l
     local offered = {}
     for _, v in ipairs(strata.values) do offered[#offered + 1] = v.value end
     assertEqual(table.concat(offered, ","), "BACKGROUND,LOW,MEDIUM,HIGH")
-    assertEqual(strata.tooltip, NS.Helpers.StrataTooltip({ "BACKGROUND", "LOW", "MEDIUM", "HIGH" }))
+    assertEqual(strata.tooltip, NS.Helpers.StrataTooltip({ "BACKGROUND", "LOW", "MEDIUM", "HIGH" })
+        .. " " .. NS.L["Default: Medium."])
     assertFalse(NS.SetByPath("hud.window.strata", "DIALOG"), "DIALOG is not a player strata")
     assertTrue(NS.SetByPath("hud.window.strata", "LOW"))
 end)
@@ -217,7 +218,10 @@ test("hud page: the words follow options-ui-§21: (px), (seconds), never (s)", f
     end
     -- The title bar always shows (owner ruling D3, TB-CT): no row hides it, and Show title names none.
     assertEqual(NS.FindSchemaRow("hud.window.titleBar"), nil, "no Show title bar row")
-    assertEqual(NS.FindSchemaRow("hud.window.title").tooltip, L["Write Combat Trail in the title bar."])
+    -- It writes three windows' titles, two on WoW Forever, whose words never name the Race window.
+    assertEqual(NS.FindSchemaRow("hud.window.title").tooltip, NS.Compat.ForClient({ "retail" })
+        and L["Write Combat Trail in the title bars of the DPS HUD, the Race window and the Combat Sequence window. Default: on."]
+        or L["Write Combat Trail in the title bars of the DPS HUD and the Combat Sequence window. Default: on."])
 end)
 
 test("hud page: no subsection restates its tab (options-ui-§7) and no row names a Retail-only feature (clients-§4)", function()
@@ -226,6 +230,9 @@ test("hud page: no subsection restates its tab (options-ui-§7) and no row names
         local tab, sub = (r.group or ""):lower(), (r.subgroup or ""):lower()
         assertFalse(sub ~= "" and tab:find(sub, 1, true) ~= nil, "'" .. r.subgroup .. "' restates '" .. r.group .. "'")
         local words = ((r.label or "") .. " " .. (type(r.tooltip) == "string" and r.tooltip or "")):lower()
+        if not NS.Compat.ForClient({ "retail" }) then
+            assertFalse(words:find("%f[%a]race%f[%A]") ~= nil, r.path .. " names Race mode on WoW Forever")
+        end
         for _, retailOnly in ipairs({ "delve", "mythic+", "arena", "keystone" }) do
             assertFalse(words:find(retailOnly, 1, true) ~= nil, r.path .. " names " .. retailOnly)
         end

@@ -295,7 +295,7 @@ test("log table: on WoW Forever the Buffs and Debuffs chips say what the client 
     end
 end)
 
-test("log page: on WoW Forever the aura settings' tooltips end with the note; Retail's do not", function()
+test("log page: on WoW Forever the aura settings' tooltips hold the note before the default; Retail's do not", function()
     local _, NS = fresh()
     local forever = NS.Compat.IsForever()
     local paths = { "show.playerBuffs", "show.playerDebuffs", "show.targetDebuffs", "store.categories.playerBuffs",
@@ -305,7 +305,10 @@ test("log page: on WoW Forever the aura settings' tooltips end with the note; Re
         local tip = NS.FindSchemaRow("sequence." .. path).tooltip
         local has = tip:find(AURA_NOTE, 1, true) ~= nil
         assertEqual(has, forever, path)
-        if forever then assertEqual(tip:sub(-#AURA_NOTE), AURA_NOTE, path .. ": the note last") end
+        if forever then   -- the default and what it needs close every tooltip (options-ui-§32)
+            local _, to = tip:find(AURA_NOTE, 1, true)
+            assertEqual(tip:sub(to + 1, to + 10), " Default: ", path .. ": the default right after the note")
+        end
     end
     for _, path in ipairs({ "show.casts", "show.deaths", "store.categories.casts", "results.chips.casts" }) do
         assertNil(NS.FindSchemaRow("sequence." .. path).tooltip:find(AURA_NOTE, 1, true), path)

@@ -195,7 +195,7 @@ scope. The full file-by-file table is [`module-map.md`](module-map.md). By area:
 
 - **Core:** Namespace, MediaSetup, Constants, State, EnvSetup, CoreSetup, SkinSetup, Compat,
   SimSetup, Secrets, Bus, PoolSetup, WidgetsSetup, ToastSetup, CalloutSetup, ChartsSetup, LifecycleSetup, PerfSetup, DebugLogSetup, LauncherSetup, CombatTrail, Database.
-- **Defaults and locale:** IgnoreSeeds, Profile, Dummies, Hearthstones, BuffSeeds; enUS, enUS_Race, enUS_Insights.
+- **Defaults and locale:** IgnoreSeeds, Profile, Dummies, Hearthstones, BuffSeeds; enUS, enUS_Race, enUS_Insights, enUS_Lanes.
 - **Lanes:** LaneCasts, LaneLayout, LaneRender, LaneAnchor, LaneVisibility, LaneIgnore.
 - **Fights:** Meter, ProbeCurve, Probe, Dummies, Identity, Fight, Watchers, CastCodec, Casts, CombatLog, Usage, Stats, Loadouts,
   Filters, RaceRecord, Bests, Recorder, Retention, Slices.

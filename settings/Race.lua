@@ -99,6 +99,9 @@ local function row(path, t)
     return t
 end
 
+-- A dependent row is gray while the switch at `path` is off (options-ui-§32).
+local function off(path) return function() return NS.GetSetting(path) == false end end
+
 local function syncAutoArm() NS.AutoArm.Sync() end
 
 -- The presets a race offers (Race.LENGTHS), as a numeric dropdown: "3:00" for 180.
@@ -130,40 +133,41 @@ local function onSwitch()
     cancelArmedIfOff()
 end
 
-row("race.enabled", { type = "bool", label = L["Race mode"], startsLine = true, onChange = onSwitch,
-    tooltip = L["Time a fight on a training dummy against a set length, and keep your best on each dummy and length. Off, no new race starts: the Race window stays hidden and nothing is shown or armed by itself. Your saved races stay in your history."] })
+row("race.enabled", { type = "bool", label = L["Enable Race mode"], startsLine = true, onChange = onSwitch,
+    tooltip = L["Turn Race mode on. While it is off, no race starts and the Race window stays hidden. Your saved races stay in the history. Default: on."] })
 
 at(TAB.race, L["Starting a race"])
 row("race.defaultLength", { type = "number", label = L["Default race length"], values = LENGTHS,
     validate = oneOf(LENGTHS), onChange = function() NS.Race.ForgetLength() end,
-    tooltip = L["The race length the Race window offers until you pick another. The last length you arm is remembered until you change this."] })
+    tooltip = L["The length the Race window offers first. The last length you arm is remembered until you change this. Default: 1:00."] })
 row("race.autoArm", { type = "bool", label = L["Arm on a training dummy"], startsLine = true, onChange = syncAutoArm,
-    tooltip = L["Arm a race by itself when you target a training dummy out of combat, at the length Arm Race would use; your first hit starts it. Targeting anything else (or nothing) before the pull cancels it. Nothing arms in combat, in instances, over a result, or while a race waits for its result."] })
+    tooltip = L["Arm a race by itself when you target a training dummy out of combat; your first hit starts it. Targeting anything else first cancels it. Default: off."] })
 
 at(TAB.race, L["Near a training dummy"])
-row("race.autoShow", { type = "bool", label = L["Show the Race window near a training dummy"], startsLine = true,
+row("race.autoShow", { type = "bool", label = L["Show the Race window near a dummy"], startsLine = true,
     onChange = syncAutoArm,
-    tooltip = L["Open the Race window by itself, with the DPS HUD beside it, while a training dummy is your target or has its nameplate up, outside instances. It closes a few seconds after the last one is gone, and stays closed once you close it until you next come near one."] })
+    tooltip = L["Open the Race window, with the DPS HUD beside it, while a training dummy is your target or in view. It closes a few seconds after the last one is gone. Default: on."] })
 -- Either row is auto-show (owner, 2026-11-13, race window redesign plan W29 decision D4): the Race
 -- window never shows without the DPS HUD, so each opens both, and neither depends on the other.
-row("race.autoShowHud", { type = "bool", label = L["Show the DPS HUD near a training dummy"], startsLine = true,
+row("race.autoShowHud", { type = "bool", label = L["Show the DPS HUD near a dummy"], startsLine = true,
     onChange = syncAutoArm,
-    tooltip = L["Open the DPS HUD by itself near a training dummy, with the Race window beside it: the Race window never shows without the DPS HUD, so this or Show the Race window near a training dummy opens both. The DPS HUD fades after a fight by its own rules and takes the Race window with it; both come back the next time a dummy is targeted or comes into view. Both close a few seconds after the last dummy is gone, unless a fight is on the DPS HUD or you opened or pinned it yourself. Once you close either, they stay closed until you next come near a dummy."] })
+    tooltip = L["Open the DPS HUD near a training dummy, with the Race window beside it. The two always open together, so either row opens both. Once you close one, they stay closed until you next come near a dummy. Default: on."] })
 
 -- End of the race: the countdown, then the buzzer.
 at(TAB.finish, L["Countdown"])
 row("race.centerCountdown", { type = "bool", label = L["Center-screen countdown"], startsLine = true,
-    tooltip = L["Large numbers in the middle of the screen for the last seconds of the race, one a second down to 1, like a pull timer. Only you see them."] })
+    tooltip = L["Count down the last seconds of a race in large numbers in the middle of your screen. Default: on."] })
 row("race.finalCountdown", { type = "number", label = L["Center countdown from (seconds)"],
     min = NS.Countdown.MIN, max = NS.Countdown.MAX, step = 1, validate = within(NS.Countdown.MIN, NS.Countdown.MAX, 1),
-    tooltip = L["How many seconds before the buzzer the center countdown starts. 3 to 20. Numbers above the call-out's Speak numbers from are shown, not said."] })
+    disabledIf = off("race.centerCountdown"),
+    tooltip = L["How many seconds before the end the center countdown starts. Speak numbers from, on the Callout tab, sets which are spoken. Default: 10 seconds. Needs Center-screen countdown."] })
 
 at(TAB.finish, L["At the buzzer"])
-row("race.buzzer", { type = "bool", label = L["STOP at the buzzer"], startsLine = true,
-    tooltip = L["The call-out in the middle of the screen says STOP, in its voice, the moment the race ends."] })
-row("race.hintDelay", { type = "number", label = L["Sticky-combat hint after (seconds)"], min = 5, max = 60, step = 1,
+row("race.buzzer", { type = "bool", label = L["Say STOP at the end"], startsLine = true,
+    tooltip = L["Show STOP in the middle of the screen, with its voice, when the race ends. Default: on."] })
+row("race.hintDelay", { type = "number", label = L["Combat hint delay (seconds)"], min = 5, max = 60, step = 1,
     validate = within(5, 60, 1),
-    tooltip = L["How long combat may hold after the buzzer before the Race window suggests ways to drop it. 5 to 60 seconds."] })
+    tooltip = L["How long combat may last after a race ends before the Race window suggests ways to leave it. Default: 15 seconds."] })
 
 -- The call-out's tab (THE CALL-OUT'S TAB, above), in the library's own words ("Callout").
 local CALLOUT_TAB = "callout"
@@ -223,10 +227,10 @@ end
 at(TAB.late, L["When a race is flagged"])
 row("race.grace", { type = "number", label = L["Late-cast grace (seconds)"], min = 0, max = 5, step = 0.1,
     validate = within(0, 5, 0.1), startsLine = true,
-    tooltip = L["A cast that starts later than this after the buzzer flags the race. 0 to 5 seconds. Applies to new races. Saved races keep the value they were raced with."] })
+    tooltip = L["A cast that starts later than this after the end flags the race. Applies to new races. Default: 1 second."] })
 row("race.restartGap", { type = "number", label = L["Damage-restart gap (seconds)"], min = 3, max = 15, step = 1,
     validate = within(3, 15, 1),
-    tooltip = L["Your damage going quiet for this long after the buzzer, then landing again, flags the race as damage restarted. 3 to 15 seconds. Applies to new races. Saved races keep the value they were raced with."] })
+    tooltip = L["Damage that stops for this long after the end and then lands again flags the race. Applies to new races. Default: 6 seconds."] })
 
 at(TAB.late, L["Late-cast ignore list"])
 row(NS.LateIgnore.PATH, { type = "string", label = L["Late-cast ignore list"], skipRender = true,
@@ -238,14 +242,16 @@ row(NS.LateIgnore.PATH, { type = "string", label = L["Late-cast ignore list"], s
 at(TAB.window, L["Clock"])
 row("race.clock", { type = "string", label = L["Race clock"], values = CLOCKS, validate = oneOf(CLOCKS),
     startsLine = true,
-    tooltip = L["What the Race window's clock shows while a race runs: the time elapsed and the time left side by side, or one of them alone, drawn larger."] })
+    tooltip = L["What the Race window's clock shows during a race. Default: Time left."] })
 at(TAB.window, L["Place"])
 row("raceWindow.attached", { type = "bool", label = L["Attach to the DPS HUD"], startsLine = true,
-    tooltip = L["Keep the Race window beside the DPS HUD, moving with it. Off, it stands on its own wherever you drag it; Lock frame on the General page holds it in place."] })
+    tooltip = L["Keep the Race window beside the DPS HUD, moving with it. Off, it stays where you drag it. Default: on."] })
 row("raceWindow.side", { type = "string", label = L["Side of the DPS HUD"], values = SIDES, validate = oneOf(SIDES),
-    tooltip = L["Which side of the DPS HUD the attached Race window stands on."] })
+    disabledIf = off("raceWindow.attached"),
+    tooltip = L["Which side of the DPS HUD the Race window stands on. Default: Right. Needs Attach to the DPS HUD."] })
 row("raceWindow.matchHud", { type = "bool", label = L["Match the DPS HUD's height"], startsLine = true,
-    tooltip = L["Attached on the left or right of the DPS HUD, the Race window takes the HUD's height and keeps it as the HUD resizes, never shorter than it needs. Above or below the HUD, or on its own, it keeps its own height."] })
+    disabledIf = off("raceWindow.attached"),
+    tooltip = L["Give the Race window the DPS HUD's height while it stands on the HUD's left or right. Default: on. Needs Attach to the DPS HUD."] })
 -- Its size, written by its grip (owner, 2026-11-13): skipRender, the grip is their control; the
 -- tab's Defaults and the CLI reach them like any row.
 row("raceWindow.width", { type = "number", label = L["Race window width (px)"], min = NS.RaceWindow.WIDTH,
