@@ -177,7 +177,6 @@ local STEPS = {
     -- dropped, so every window shows its bar. Idempotent: a fresh profile stores none.
     { to = 14, perProfile = true, run = function(_, profile) NS.DropTitleBarSwitch(profile) end },
 }
-NS.__migrationSteps = STEPS   -- test seam only
 
 --- Step 5's body: `profile.log`'s retired keys (the Source and Target column toggles, the drawer's
 --- fold and its folded line) dropped. A profile with no `log` table is left alone.
