@@ -53,6 +53,8 @@ local waiting = {}                                    -- onReady callbacks for t
 local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Retention", fmt, ...) end
 end
+-- Writes a purge's own lines: the gated sink, or atLogin while the login's purge runs (DC-4).
+local purgeLog = debug
 
 local function setting(key)
     return NS.GetSetting and NS.GetSetting("history." .. key)
@@ -138,9 +140,10 @@ end
 --- Purge the store to the History settings, measured from `now`.
 --- @param now number|nil  the epoch ages are measured from (time())
 --- @return number removed
+--- @return number stripped  the older fights whose log went
 function Retention.Purge(now)
     local g = NS.db and NS.db.global
-    if type(g) ~= "table" or type(g.fights) ~= "table" then return 0 end
+    if type(g) ~= "table" or type(g.fights) ~= "table" then return 0, 0 end
     now = Secrets.PlainNumber(now) or time()
     local fights = g.fights
     local records = known(fights)
@@ -154,13 +157,13 @@ function Retention.Purge(now)
     g.fightOrder = order
     local removed = aged + cut
     if removed > 0 then
-        debug("purged %d fight(s): %d by age, %d over the cap", removed, aged, cut)
+        purgeLog("purged %d fight(s): %d by age, %d over the cap", removed, aged, cut)
         if NS.Loadouts and NS.Loadouts.Sweep then NS.Loadouts.Sweep(fights) end
         if NS.Bests then NS.Bests.Invalidate() end
     end
-    if stripped > 0 then debug("stripped the log from %d older fight(s)", stripped) end
+    if stripped > 0 then purgeLog("stripped the log from %d older fight(s)", stripped) end
     if removed > 0 or stripped > 0 then NS.SendBus(NS.MSG.FIGHTS_CHANGED) end
-    return removed
+    return removed, stripped
 end
 
 -- ── when it runs ────────────────────────────────────────────────────────────────────────────────
@@ -181,28 +184,55 @@ local function simRunning()
     return NS.Sim ~= nil and type(NS.Sim.Running) == "function" and NS.Sim.Running() == true
 end
 
--- In combat, while a fight is open or settling, or while a sim runs, the purge waits (docs/performance.md).
+-- In combat, while a fight is open or settling, or while a sim runs, the purge waits
+-- (docs/performance.md). Answers what it waits for, or nil.
 local function busy()
-    if InCombatLockdown and InCombatLockdown() then return true end
-    if simRunning() then return true end
-    return NS.Fight ~= nil and NS.Fight.Current() ~= nil
+    if InCombatLockdown and InCombatLockdown() then return "in combat" end
+    if simRunning() then return "a sim runs" end
+    if NS.Fight ~= nil and NS.Fight.Current() ~= nil then return "a fight is open" end
+    return nil
+end
+
+-- THE LINES (DC-4). Logging is off at every login, so what the login's purge removed is held until it
+-- is turned on (DebugAtEnable); `loginRun` says the next purge is still the login's when it had to
+-- wait. A wait is one line, however often it is asked again.
+local HELD = "retention:held"
+local loginRun = false
+
+local function atLogin(fmt, ...)
+    NS.DebugAtEnable("Retention", fmt, ...)
+end
+
+local function hold(why)
+    NS.DebugOnce(HELD, "Retention", "purge held: %s", why)
+    arm(Retention.RETRY)
+end
+
+local function runNow()
+    if loginRun then purgeLog = atLogin end
+    loginRun = false
+    NS.DebugLog.DebugForget(HELD)
+    Retention.Purge(time())
+    purgeLog = debug
+    arm()
 end
 
 --- The daily run: purge, then arm the next one. A run that lands in a fight is asked again shortly.
 function Retention.OnTimer()
     timer = nil
     if NS.IsStoodDown and NS.IsStoodDown() then return end
-    if busy() then return arm(Retention.RETRY) end
-    Retention.Purge(time())
-    arm()
+    local why = busy()
+    if why then return hold(why) end
+    runNow()
 end
 
 --- The login (and stand-up) run, from NS.RegisterGameEvents: purge now and arm the daily timer. In
 --- combat or a fight (a /reload in combat, a mid-pull /ct enable) it waits like the daily run.
 function Retention.Sync()
-    if busy() then return arm(Retention.RETRY) end
-    Retention.Purge(time())
-    arm()
+    loginRun = true
+    local why = busy()
+    if why then return hold(why) end
+    runNow()
 end
 
 --- The stand-down: the timer went with CancelAllTimers; forget its handle.
@@ -221,10 +251,12 @@ end
 --- sim runs (TS-13).
 function Retention.OnVerb()
     if simRunning() then
+        debug("purge refused: a sim runs")
         NS.Print(L["Purge is not available while a sim runs."])
         return 0
     end
-    local removed = Retention.Purge(time())
+    local removed, stripped = Retention.Purge(time())
+    if removed == 0 and stripped == 0 then debug("purge: nothing to remove") end
     if removed == 0 then
         NS.Print(L["No stored fight was old enough to remove."])
     elseif removed == 1 then

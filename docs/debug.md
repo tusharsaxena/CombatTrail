@@ -25,7 +25,8 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
 | `Countdown` | The race's final seconds (Retail): the call-out handed the race's countdown, the buzzer's STOP, and each word a race or a sample says (NEW_BEST, FAILED) |
 | `Callout` | LibKa0s-Callout-1.0's own lines (Retail): a voice file the copy does not carry, text to speech unavailable, a host callback that raised |
 | `Toast` | The new-best toast: a new best queued with its gain, and the toast shell's own lines |
-| `Recorder`, `Retention`, `Loadouts` | A save or skip with its reason, a purge, a loadout interned |
+| `Recorder`, `Loadouts` | A save or skip with its reason, a loadout interned |
+| `Retention` | A purge and what it removed (a login's is held until logging is turned on), a purge that waits and for what (once a wait), and what `/ct purge` found or why it was refused. The daily purge that finds nothing is silent |
 | `Hud`, `Format` | The HUD's open and fade decisions (an open near a training dummy among them); a formatter constructor passed over and why, and which path served a number (written when it changes) |
 | `Results`, `Timeline`, `Compare`, `Gear`, `Share` | The Results window and its modals, a share refused |
 | `Probe` | The probe's arm, samples and disarm |

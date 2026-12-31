@@ -2294,13 +2294,16 @@ Total.
 - diagnostics: the report arms no timer and registers no event
 - diagnostics: a rejected event is listed
 
-### test_debug_coverage.lua (5)
+### test_debug_coverage.lua (8)
 
 - debug coverage: DC-1 no debug call builds its text before the console's gate
 - debug coverage: DC-1 a secret error from the client is logged as <secret>
 - debug coverage: DC-18 a meter or identity call that raises is one line for each different error
 - debug coverage: DC-2 an upgraded store says its versions once logging is on, a current or new one says nothing
 - debug coverage: DC-3 a deleted profile is one line
+- debug coverage: DC-4 the fights a login purges are said once logging is on, once
+- debug coverage: DC-4 a login purge that waits says so once, and its lines are held too
+- debug coverage: DC-4 the purge names a fight, a sim, and what /ct purge found
 
 ### test_skin_surfaces.lua (5)
 
@@ -2601,7 +2604,7 @@ Total.
 | test_real_name.lua | 5 |
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
-| test_debug_coverage.lua | 5 |
+| test_debug_coverage.lua | 8 |
 | test_skin_surfaces.lua | 5 |
 | test_skin_escape.lua | 5 |
 | test_docs.lua | 15 |
@@ -2616,4 +2619,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2146** |
+| **Total** | **2149** |

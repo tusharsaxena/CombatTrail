@@ -172,3 +172,61 @@ test("debug coverage: DC-3 a deleted profile is one line", function()
     one(lines, "[Set] OnProfileDeleted 'Alt'")
     silent(NS, function() heard.OnProfileDeleted("OnProfileDeleted", NS.db, "Alt") end)
 end)
+
+-- ── DC-4: the purge ─────────────────────────────────────────────────────────────────────────────
+
+-- A store of `n` fights, all far older than the cutoff.
+local function oldFights(n)
+    local fights, order = {}, {}
+    for i = 1, n do
+        local id = "old-" .. i
+        fights[id] = { schema = 1, id = id, t = 1000 + i, duration = 60, status = "final", dps = 100,
+                       who = { name = "Mockflame", realm = "Mockrealm", client = "retail", specID = 63 },
+                       identity = { content = "world", targetName = "Boar" } }
+        order[i] = id
+    end
+    return { global = { schemaVersion = T.NS.SCHEMA_VERSION, fights = fights, fightOrder = order },
+             profiles = { Default = {} } }
+end
+
+-- red under: the login's lines through NS.Debug (off at every login)
+test("debug coverage: DC-4 the fights a login purges are said once logging is on, once", function()
+    local NS = boot(oldFights(12))
+    assertEqual(NS.Recorder.Count(), 0, "the login purged them")
+    one(turnedOn(NS), "[Retention] purged 12 fight(s): 12 by age, 0 over the cap")
+    NS.DebugLog:SetEnabled(false)
+    none(turnedOn(NS), "[Retention]")
+    none(turnedOn((boot(nil))), "[Retention]")
+end)
+
+-- red under: the wait in silence, a line a retry, or the held run's purge lost to the gate
+test("debug coverage: DC-4 a login purge that waits says so once, and its lines are held too", function()
+    local inCombat = true
+    local NS = boot(oldFights(3), nil, function(m) m.InCombatLockdown = function() return inCombat end end)
+    assertEqual(NS.Recorder.Count(), 3, "held")
+    local lines = logged(NS, function() for _ = 1, 100 do NS.Retention.OnTimer() end end)
+    one(lines, "[Retention] purge held: in combat")
+    assertEqual(#lines, 1)
+    inCombat = false
+    silent(NS, NS.Retention.OnTimer)
+    one(turnedOn(NS), "[Retention] purged 3 fight(s): 3 by age, 0 over the cap")
+    inCombat = true
+    one(logged(NS, NS.Retention.OnTimer), "[Retention] purge held: in combat")
+end)
+
+-- red under: busy() answering true with no reason
+test("debug coverage: DC-4 the purge names a fight, a sim, and what /ct purge found", function()
+    local S = boar()
+    local NS = S.NS
+    F.enter(S, 200)
+    S.M.InCombatLockdown = function() return false end
+    one(logged(NS, NS.Retention.OnTimer), "[Retention] purge held: a fight is open")
+    F.leave(S, 201)
+    F.run(S, 300)
+    one(logged(NS, NS.Retention.OnVerb), "[Retention] purge: nothing to remove")
+    none(logged(NS, NS.Retention.OnTimer), "[Retention]")
+    NS.Sim.Running = function() return true end
+    one(logged(NS, NS.Retention.OnVerb), "[Retention] purge refused: a sim runs")
+    one(logged(NS, NS.Retention.OnTimer), "[Retention] purge held: a sim runs")
+    silent(NS, function() NS.Retention.OnVerb() NS.Retention.OnTimer() end)
+end)
