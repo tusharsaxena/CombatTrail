@@ -15,7 +15,7 @@ under the same ids. Nothing in the addon's code has changed.
 | DC-4 | `DEBUG:missing:modules/Retention.lua:Sync` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-4 …* | SM-CT-DL3 | |
 | DC-5 | `DEBUG:missing:modules/Recorder.lua:Delete` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-5 …* | SM-CT-DL4 | |
 | DC-6 | `DEBUG:missing:modules/LaneVisibility.lua:Decide` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-6 …* | SM-CT-DL5 | |
-| DC-7 | `DEBUG:missing:modules/Hud.lua:goLive` | | | | |
+| DC-7 | `DEBUG:missing:modules/Hud.lua:goLive` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-7 …* | SM-CT-DL6 | |
 | DC-8 | `DEBUG:missing:modules/Filters.lua:Passes` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-8 …* | SM-CT-DL4 | |
 | DC-9 | `DEBUG:missing:modules/Fight.lua:OnCombatEnd` | | | | |
 | DC-10 | `DEBUG:missing:modules/Meter.lua:ReadFinal` | | | | |
@@ -25,6 +25,6 @@ under the same ids. Nothing in the addon's code has changed.
 | DC-14 | `DEBUG:missing:modules/LaneIgnore.lua:Add` | | | | |
 | DC-15 | `DEBUG:missing:modules/Preview.lua:Start` | | | | |
 | DC-16 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | | | | |
-| DC-17 | `DEBUG:missing:diagnostics:windows` | | | | |
+| DC-17 | `DEBUG:missing:diagnostics:windows` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-17 …* | SM-CT-DL7 | |
 | DC-18 | `DEBUG:noise:modules/Meter.lua:Call` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-18 …* | SM-CT-DL1 | |
 | DC-19 | `DEBUG:noise:modules/LaneRender.lua:Sync` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-19 …* | SM-CT-DL5 | |

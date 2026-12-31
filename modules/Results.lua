@@ -1171,8 +1171,24 @@ function Results.Resume()
 end
 
 --- What the window is doing, for the diagnostics report.
+-- The list's sort and the filters that differ from the shipped view, in one line (DC-17). A chosen
+-- character is said, never named.
+local function viewLine()
+    if not ui then return "none" end
+    local v, stock = ui.list:CaptureView(), NS.ResultsFights.StockView()
+    local out = { ("sort:%s %s"):format(tostring(v.sort), v.desc and "desc" or "asc") }
+    for _, k in ipairs(NS.ResultsFights.VIEW_KEYS) do
+        if k ~= "sort" and k ~= "desc" and v[k] ~= stock[k] then
+            out[#out + 1] = k .. ":" .. (k == "character" and v[k] ~= "all" and "chosen" or tostring(v[k]))
+        end
+    end
+    return table.concat(out, ",")
+end
+
+--- What the Results window is doing, for the diagnostics report.
 function Results.Diagnose()
-    return { shown = Results.IsShown(), tab = tab, selected = selected or "none",
+    return { look = viewLine(), source = NS.ResultsSource.IsMock() and "sample" or "store",
+             shown = Results.IsShown(), tab = tab, selected = selected or "none",
              rows = ui and ui.list:Count() or 0, view = Results.View(), detailOpen = detailOpen }
 end
 

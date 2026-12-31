@@ -336,3 +336,95 @@ test("debug coverage: DC-19 the lanes' sync says which lanes are on, and only wh
         NS.ApplyEnabled(true)
     end), "[Lanes] lanes synced")
 end)
+
+-- ── DC-7, DC-17: the HUD's opens and closes, and the report's state ─────────────────────────────
+
+local RETAIL = not T.NS.Compat.IsForever()
+local at, session = 1000, 100
+-- One more fight on a fresh boar, whatever the HUD did with the last, `mid` run after its first hit.
+local function pull(S, mid)
+    at, session = at + 200, session + 1
+    S.meter.SetSession(session, BOAR)
+    F.enter(S, at)
+    F.run(S, at + 0.25)
+    F.hit(S, at + 1, session)
+    F.run(S, at + 2)
+    if mid then mid() end
+    F.settle(S, at + 40)
+end
+
+-- red under: "fight N live" whether the HUD is up or not
+test("debug coverage: DC-7 a fight that finds the HUD closed says which rule keeps it so", function()
+    local S = boar()
+    local NS = S.NS
+    local function closedBy(path, value, back, want)
+        NS.SetByPath(path, value)
+        local lines = logged(NS, function() pull(S) end)
+        one(lines, "live, HUD closed: " .. want .. " (pace ")
+        NS.SetByPath(path, back)
+        NS.Hud.Hide()
+    end
+    closedBy("hud.show", "toggle", "auto", "opens by hand only")
+    closedBy("general.hudInCombat", false, true, "General's in-combat switch is off")
+    closedBy("hud.instancesOnly", true, false, "opens in instances only")
+    closedBy("general.visibility", "never", "always", "General visibility")
+    local lines = logged(NS, function() pull(S) end)
+    none(lines, "HUD closed")
+    one(lines, " live (pace ")
+end)
+
+-- red under: an open or a close in silence, or one said twice
+test("debug coverage: DC-7 each open and close of the HUD is one line with its cause", function()
+    local S = boar()
+    local NS = S.NS
+    NS.SetByPath("hud.openOnPull", true)
+    local lines = logged(NS, function() pull(S, function() NS.Hud.Hide() NS.Hud.Hide() end) end)
+    one(lines, "[Hud] opened at the pull")
+    one(lines, "[Hud] closed by the player")
+    lines = logged(NS, function() NS.Hud.Show() NS.Hud.Show() end)
+    one(lines, "[Hud] opened by the player")
+    NS.Hud.Hide()
+    NS.SetByPath("hud.openOnPull", false)
+    one(logged(NS, function() pull(S) end), "[Hud] opened at the first hit")
+    NS.Hud.Hide()
+    NS.SetByPath("hud.overCard", false)
+    one(logged(NS, function() pull(S) end), "[Hud] closed with its fight")
+    silent(NS, function() pull(S) NS.Hud.Show() NS.Hud.Hide() end)
+end)
+
+-- The report's lines alone.
+local function report(NS)
+    local from, out = #NS.DebugLog.buffer + 1, {}
+    NS.DebugLog:RunDiagnostics()
+    for i = from, #NS.DebugLog.buffer do out[#out + 1] = NS.DebugLog.buffer[i] end
+    NS.State.debug = false
+    return out
+end
+
+-- red under: the four fields left out of the report
+test("debug coverage: DC-17 the report says the list's view, what opened and closed the HUD, and why the meter is off", function()
+    local S = boar()
+    local NS = S.NS
+    NS.SetByPath("hud.openOnPull", true)
+    one(report(NS), "opened by=nothing yet closed because=no fight has opened it")
+    pull(S)
+    one(report(NS), "opened by=at the pull closed because=not closed")
+    NS.Hud.Hide()
+    NS.Results.Show()
+    local lines = report(NS)
+    one(lines, "closed because=closed on this fight")
+    one(lines, "tab=fights view=sort:")
+    one(lines, " source=store")
+    local list = NS.Results.__ui().list
+    list.filters.days, list.list.sortKey, list.list.sortDesc = 3, "date", false
+    list.filters.character = "Mockflame|Mockrealm|retail"
+    lines = report(NS)
+    one(lines, "view=sort:date asc,character:chosen,days:3 source=store")
+    none(lines, "Mockflame|")
+    S.meter.SetAvailable(false, "The damage meter is off")
+    one(report(NS), "meter=false (The damage meter is off)")
+    S.meter.SetAvailable(true)
+    one(report(NS), "meter=true chart")
+    if RETAIL then one(report(NS), "[Diag] auto-arm events=") else none(report(NS), "auto-arm") end
+    assertTrue(#report(NS) < 100, "far under the report's cap")
+end)

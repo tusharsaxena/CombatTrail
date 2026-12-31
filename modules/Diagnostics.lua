@@ -74,8 +74,11 @@ end
 local function fight(out)
     if down(out) then return end
     local cur = NS.Fight.Current()
+    -- The meter's own words when it is off: "false (<why>)".
+    local meter, why = NS.Meter.IsAvailable()
+    if why ~= nil then meter = ("%s (%s)"):format(tostring(meter), NS.SafeToString(why)) end
     out:add("Diag", "fight state=%s id=%s session=%s meter=%s chart fights=%s", NS.Fight.State(),
-        cur and cur.id, cur and cur.sessionID, (NS.Meter.IsAvailable()), NS.Slices.Held())
+        cur and cur.id, cur and cur.sessionID, meter, NS.Slices.Held())
     out:add("Diag", "probe armed=%s", NS.Probe.IsArmed())
     -- The Combat Sequence's capture (#11, CSEQ-1): whether its events are registered now (only while a
     -- fight is open), the events the client refused this session (UNIT_AURA, PLAYER_DEAD and
@@ -104,12 +107,13 @@ end
 local function windows(out)
     if down(out) then return end
     local hud = NS.Hud.Diagnose()
-    out:add("Diag", "hud state=%s body=%s pinned=%s locked=%s", hud.state, hud.body, hud.pinned, hud.locked)
+    out:add("Diag", "hud state=%s body=%s pinned=%s locked=%s opened by=%s closed because=%s", hud.state, hud.body,
+        hud.pinned, hud.locked, hud.openedBy, hud.closedWhy or "not closed")
     local lw = NS.LogWindow.Diagnose()
     out:add("Diag", "log home=%s window shown=%s ticking=%s", NS.HudLog.Home(), lw.shown, lw.ticking)
     local results = NS.Results.Diagnose()
-    out:add("Diag", "results shown=%s rows=%s selected=%s detail=%s", results.shown, results.rows,
-        results.selected, results.detailOpen)
+    out:add("Diag", "results shown=%s rows=%s selected=%s detail=%s tab=%s view=%s source=%s", results.shown,
+        results.rows, results.selected, results.detailOpen, results.tab, results.look, results.source)
     local tl = NS.ResultsTimeline.Diagnose()
     out:add("Diag", "timeline shown=%s rows=%s zoom=%s", tl.shown, tl.rows, tl.zoom)
     out:add("Diag", "compare shown=%s gear shown=%s", NS.ResultsCompare.IsShown(), NS.ResultsGear.IsShown())
@@ -147,6 +151,9 @@ local function race(out)
     out:add("Diag", "countdown shown=%s scheduled=%s owner=%s", c.shown, c.scheduled, c.owner)
     local sample = NS.RaceSample.Diagnose()
     out:add("Diag", "race sample=%s state=%s live=%s", sample.on, sample.state, sample.live)
+    local auto = NS.AutoArm.Diagnose()
+    out:add("Diag", "auto-arm events=%s plates=%s session=%s armed=%s", auto.events, auto.plates, auto.session,
+        auto.armed)
 end
 
 local function preview(out)

@@ -192,10 +192,15 @@ local closing = false            -- the close control is hiding the frame (Act.c
 local fadeAt, fadeTimer, held    -- the fade's deadline, its timer, held by the pointer
 local beatTimer, beatEvery       -- the HUD's own beat (Hud.SyncBeat) and its interval
 local beatRender = false         -- a beat's redraw runs (the `hudCasts` bracket's one home)
+local openedBy, closedBy = "nothing yet", "no fight has opened it"   -- the last open and close (DC-7)
 
 local function debug(fmt, ...)
     if NS.Debug then NS.Debug("Hud", fmt, ...) end
 end
+local function opened(how) openedBy = how; debug("opened %s", how) end
+local function closed(why) closedBy = why; debug("closed %s", why) end
+-- The addon's own open: said only when the HUD was not already wanted.
+local function open(how) if not wanted then opened(how) end wanted = true end
 
 local function isDown()
     return NS.IsStoodDown ~= nil and NS.IsStoodDown()
@@ -249,19 +254,33 @@ local function closedOn(fight)
     return fight ~= nil and dismissed ~= nil and dismissed == fight.id
 end
 
+local function playerLets(fight)
+    local shut = closedOn(fight)
+    return not shut, shut and "closed on this fight" or nil
+end
+
 --- Whether the HUD may open itself for `fight` now (the show mode, the master row, instancesOnly,
 --- and the player's close on this fight). "always" answers before the master row and instancesOnly,
 --- which govern "auto" only (plan decision D4): only the player's close on this fight holds it. A
 --- race's fight opens it whatever the three say (race plan ruling X7): the Race window draws no live
 --- damage of its own, so the HUD is where a race's damage shows; only the player's close holds it.
+--- A second answer, on false, says which of them holds it.
 local function autoAllowed(fight)
-    if type(fight) == "table" and fight.race ~= nil then return not closedOn(fight) end
+    if type(fight) == "table" and fight.race ~= nil then return playerLets(fight) end
     local mode = setting("hud.show")
-    if mode == "toggle" then return false end
-    if mode == "always" then return not closedOn(fight) end
-    if setting("general.hudInCombat") == false then return false end
-    if setting("hud.instancesOnly") == true and not inInstance() then return false end
-    return not closedOn(fight)
+    if mode == "toggle" then return false, "opens by hand only" end
+    if mode == "always" then return playerLets(fight) end
+    if setting("general.hudInCombat") == false then return false, "General's in-combat switch is off" end
+    if setting("hud.instancesOnly") == true and not inInstance() then return false, "opens in instances only" end
+    return playerLets(fight)
+end
+
+-- Why the HUD is not up, for the log and the report, or nil while it is (DC-7).
+local function closedWhy(fight)
+    if Hud.IsShown() then return nil end
+    if wanted then return "General visibility" end
+    local ok, why = autoAllowed(fight)
+    return ok and closedBy or why
 end
 
 -- The pace lookup (which stored fight the live one is paced against, its target line, its curve)
@@ -851,11 +870,14 @@ local function syncRace(playerClose)
     if W.FollowHud then W.FollowHud() end
 end
 
+-- The player's close, by any of its routes: counted (Hud.Closes) and said.
+local function countClose() if wanted then closes = closes + 1; closed("by the player") end end
+
 -- The frame went away by Escape or the close control: the player closed it. A frame still shown in
 -- its own right was hidden with its parent (the interface hidden, a cinematic), which is not.
 function onHide()
     if hiding or (ui and NS.FadeShown(ui.frame)) then return end
-    if wanted then closes = closes + 1 end
+    countClose()
     wanted, byPlayer, pinned, hovering, dummyShown, raceShown, pullShown = false, false, false, false, false, false, false
     cancelFade()
     if cur then dismissed = cur.id end
@@ -907,6 +929,7 @@ end
 --- other (the player's: the toggle, the verb, the launcher) never fades.
 --- @param reason string|nil
 function Hud.Show(reason)
+    if reason ~= "auto" and not wanted then opened("by the player") end
     wanted = true
     byPlayer = reason ~= "auto"
     if byPlayer then
@@ -922,14 +945,14 @@ end
 function Hud.ShowForRace()
     if wanted or isDown() then return false end
     wanted, byPlayer, raceShown = true, false, true
-    debug("opened for the Race window")
+    opened("for the Race window")
     Hud.Refresh()
     return true
 end
 
 --- Close the window (the player's close): it stays closed for the rest of the fight on screen.
 function Hud.Hide()
-    if wanted then closes = closes + 1 end
+    countClose()
     wanted, byPlayer, pinned, dummyShown, raceShown, pullShown = false, false, false, false, false, false
     cancelFade()
     if cur then dismissed = cur.id end
@@ -1050,14 +1073,14 @@ function Hud.EndSample(release)
         cur, key, view, live = nil, nil, {}, nil
     end
     if release and not (byPlayer or pinned) and setting("hud.show") ~= "always" then
-        if raceHolds() then raceShown = true else wanted = false end
+        if raceHolds() then raceShown = true elseif wanted then wanted = false; closed("with the sample") end
     end
     Hud.Refresh()
 end
 
 --- The login and the stand-up (core/CombatTrail.lua NS.RegisterGameEvents): "always" opens it.
 function Hud.Sync()
-    if setting("hud.show") == "always" then wanted = true end
+    if setting("hud.show") == "always" then open("to stay up always") end
     Hud.Refresh()
 end
 
@@ -1075,7 +1098,7 @@ function Hud.ShowNearDummy()
         return false
     end
     wanted, byPlayer, dummyShown, raceShown = true, false, true, false
-    debug("opened near a training dummy")
+    opened("near a training dummy")
     Hud.Refresh()
     return true
 end
@@ -1089,6 +1112,7 @@ function Hud.HideAwayFromDummy()
     dummyShown = false
     if mine and wanted and not (byPlayer or pinned) and key ~= "live" then
         wanted = false
+        closed("as the training dummy session ended")
         cancelFade()
         Hud.Refresh()
         return true
@@ -1156,12 +1180,14 @@ local function goLive(fight)
     if ui then for _, body in pairs(ui.body) do body.offset = 0 end end
     cancelFade()
     if fight.sample then
-        wanted = true
+        open("for a sample fight")
     elseif not (byPlayer or pinned) then
         -- A HUD a training dummy opened (Hud.ShowNearDummy) stays up through the first hit.
-        wanted = autoAllowed(fight) or (wanted and dummyShown)
+        if autoAllowed(fight) then open("at the first hit") else wanted = wanted and dummyShown end
     end
-    debug("fight %s live (pace %s)", fight.id, view.pace and view.pace.id or "none")
+    local why, pace = closedWhy(fight), view.pace and view.pace.id or "none"
+    if why then debug("fight %s live, HUD closed: %s (pace %s)", fight.id, why, pace)
+    else debug("fight %s live (pace %s)", fight.id, pace) end
     if Hud.IsShown() then readLive() end
     Hud.Refresh()
 end
@@ -1174,6 +1200,7 @@ function Hud.OnFightStarted(fight)
     -- Open when a fight starts (SM-CT-LG22, R4-CT-08): a closed or hidden HUD opens at the pull, an auto
     -- open, where the show mode lets one (autoAllowed: never under "toggle"; the master row, instancesOnly).
     if setting("hud.openOnPull") ~= false and not wanted and autoAllowed(fight) then
+        opened("at the pull")
         Hud.Show("auto")
         pullShown = true
     end
@@ -1280,7 +1307,7 @@ function Hud.OnFightEnded(fight, final, reason)
     view.final = type(final) == "table" and final or nil
     view.lost = reason ~= "final"
     view.endedAt = GetTime()
-    if closesWithFight() then wanted = false end
+    if wanted and closesWithFight() then wanted = false; closed("with its fight") end
     startFade()
     Hud.Refresh()
 end
@@ -1303,7 +1330,7 @@ end
 function Hud.OnRaceStarted(fight)
     if isDown() or type(fight) ~= "table" or fight ~= cur or key ~= "live" then return end
     repace(fight)
-    if not wanted then wanted = autoAllowed(fight) end
+    if not wanted and autoAllowed(fight) then open("for the race") end
     if not Hud.IsShown() then return end
     readLive()
     Hud.Refresh()
@@ -1332,7 +1359,7 @@ function Hud.OnRaceIdle()
         if closesWithFight() then startFade(Hud.LEAVE_DELAY) else startFade() end
     elseif mine and key ~= "live" and not (byPlayer or pinned) then
         wanted = false
-        debug("the race that opened it is idle")
+        closed("as the race that opened it is idle")
         Hud.Refresh()
     end
 end
@@ -1364,8 +1391,8 @@ end
 --- A setting changed (SETTINGS_CHANGED, wired by modules/Hud_Wiring.lua): the window re-decided.
 function Hud.OnSettings(path, value)
     if type(path) ~= "string" then return end
-    if path == "hud.show" and value == "always" then wanted = true end
-    if path == "profile" and setting("hud.show") == "always" and not isDown() then wanted = true end
+    if path == "hud.show" and value == "always" then open("to stay up always") end
+    if path == "profile" and setting("hud.show") == "always" and not isDown() then open("to stay up always") end
     if path == "profile" or path:find("^hud%.") then Hud.Apply() end
     if (path == "race.enabled" or path == "profile") and ui then applyRace() end
     if path == "hud.refreshRate" or path == "profile" then Hud.SyncBeat() end
@@ -1388,7 +1415,7 @@ function fadeCheck()
     end
     fadeAt = nil
     wanted, raceShown, pullShown = false, false, false
-    debug("faded")
+    closed("by its fade")
     Hud.Refresh()
 end
 
@@ -1422,7 +1449,7 @@ end
 --- What the HUD is doing, for the diagnostics report.
 function Hud.Diagnose()
     return { state = Hud.State(), body = ui and ui.current or "none", pinned = pinned, byPlayer = byPlayer,
-             locked = locked, fadeAt = fadeAt, beatEvery = beatEvery }
+             locked = locked, fadeAt = fadeAt, beatEvery = beatEvery, openedBy = openedBy, closedWhy = closedWhy(cur) }
 end
 
 --- The HUD's window, or nil before it is first built.
