@@ -171,7 +171,6 @@ local Tips = {
     share = { L["Share"], L["Pick a chat channel and post this race's result there."] },
     delete = { L["Delete"], L["Remove this race from your history, after a confirmation. A best it holds goes with it."] },
 }
-States.TIPS = Tips
 
 local function act(name, ...)
     local W = NS.RaceWindow
