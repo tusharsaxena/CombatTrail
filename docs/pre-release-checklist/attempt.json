@@ -2272,6 +2272,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SETTINGS:gap:settings/Lanes.lua:text-rows",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Should *Frame by name* and *Label text* on the Lanes page become text boxes you can type in? Today both draw as an empty dropdown (D-1 of docs/settings/2026-12-31-2/03_PROPOSAL.md; options-ui-§36, MUST)",
+      "evidence": "settings/Lanes.lua:251",
+      "before": "On Lanes > Ticks and labels, *Label text* is a dropdown with nothing in it, and so is *Frame by name* on Size and position while Anchor is Unit frame. Nothing can be typed, and opening the tab prints a line meant for the author in chat. Both lanes, both clients, and the released 2.2.0. Only /ct set works.",
+      "after": "Both are the game's own text box: type, then Enter or Okay saves. The chat line is gone. Labels, tooltips, defaults and stored values stay. A test and one smoke row are added.",
+      "recommendation": "Yes: a small fix, and the two settings cannot be used from the panel without it.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
