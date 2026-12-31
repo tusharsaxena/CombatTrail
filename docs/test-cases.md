@@ -345,7 +345,7 @@ Total.
 - lane visibility: a lane set to never or switched off needs no event
 - lane visibility: stand-down drops every registration and the hide-after timer
 
-### test_lanes_page.lua (27)
+### test_lanes_page.lua (29)
 
 - lanes page: all seven tabs exist, General first and Ignored spells last
 - lanes page: every lane setting has a row for each lane
@@ -367,6 +367,8 @@ Total.
 - lanes page: a Use class color companion draws the player's class color
 - lanes page: the words follow options-ui-§16/§21 and frame-layering-§1
 - lanes page: Now line width and Glow thickness run 1 to 6 and gray out with their switch
+- lanes page: Label text and Frame by name are text boxes, and Enter saves what was typed
+- settings pages: every drawn text row names its choices or its control (options-ui-§36)
 - lanes page: every pixel row says (px) (options-ui-§21 Units)
 - lanes page: the three texture pickers offer Flat, so the flat default stays pickable
 - lanes page: the Frame level tooltip says lanes at one level mix their icons (frame-layering-§3)
@@ -2554,7 +2556,7 @@ Total.
 | test_icon_crop.lua | 8 |
 | test_lane_anchor.lua | 34 |
 | test_lane_visibility.lua | 30 |
-| test_lanes_page.lua | 27 |
+| test_lanes_page.lua | 29 |
 | test_probe.lua | 35 |
 | test_meter.lua | 50 |
 | test_format.lua | 25 |
@@ -2654,4 +2656,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2180** |
+| **Total** | **2182** |

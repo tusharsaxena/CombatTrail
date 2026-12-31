@@ -248,7 +248,7 @@ local function laneRows(lane)
     row("anchor.mode", { type = "string", label = L["Anchor"], values = MODES, validate = MODE_OK,
         tooltip = mine(L["What the lane follows. Free: nothing, it stays where you put it. Docked to the other lane: that lane. Unit frame: your frame, or your pet's for the Pet lane, from ElvUI, Shadowed Unit Frames, Cell, PitBull, UnhaltedUnitFrames or the game. Default: Free."],
             L["What the lane follows. Free: nothing, it stays where you put it. Docked to the other lane: that lane. Unit frame: your frame, or your pet's for the Pet lane, from ElvUI, Shadowed Unit Frames, Cell, PitBull, UnhaltedUnitFrames or the game. Default: Docked to the other lane."]) })
-    row("anchor.frameName", { type = "string", label = L["Frame by name"],
+    row("anchor.frameName", { type = "string", label = L["Frame by name"], dialogControl = "EditBox",
         shownWhen = { path = mode, equals = "unit" },
         tooltip = L["The name of any frame to follow instead of the one found for you. Empty finds it for you. Default: empty. Needs Anchor: Unit frame."] })
     row("anchor.point", { type = "string", label = L["Anchor point"], values = POINTS, validate = POINT_OK, startsLine = true,
@@ -366,7 +366,7 @@ local function laneRows(lane)
     row("labelPosition", { type = "string", label = L["Label position"], values = LABEL_SIDES, validate = LABEL_SIDE_OK,
         disabledIf = off(P .. "label"),
         tooltip = L["Which side of the lane the label sits on. Default: Left. Needs Show label."] })
-    row("labelText", { type = "string", label = L["Label text"], startsLine = true,
+    row("labelText", { type = "string", label = L["Label text"], dialogControl = "EditBox", startsLine = true,
         disabledIf = off(P .. "label"),
         tooltip = mine(L["The label's words. Empty shows You. Default: You. Needs Show label."],
             L["The label's words. Empty shows your pet's name, or Pet with no pet out. Default: empty. Needs Show label."]) })

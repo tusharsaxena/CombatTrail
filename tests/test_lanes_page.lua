@@ -416,6 +416,46 @@ test("lanes page: Now line width and Glow thickness run 1 to 6 and gray out with
     end
 end)
 
+-- The lanes' two text rows (settings review 2026-12-31-2, D-1; options-ui-§36). red under: either row
+-- without `dialogControl = "EditBox"`, which draws an empty dropdown and prints a line in chat
+test("lanes page: Label text and Frame by name are text boxes, and Enter saves what was typed", function()
+    local inst, ctx = shownPage()
+    local NS = inst.NS
+    for _, key in ipairs({ "player", "pet" }) do
+        NS.LanesPage.Select(key)
+        NS.SetByPath("lanes." .. key .. ".anchor.mode", "unit")
+        for _, case in ipairs({
+            { "ticks", "Label text", "labelText", "Main" },
+            { "size", "Frame by name", "anchor.frameName", "ElvUF_Player" },
+        }) do
+            NS.Helpers.SelectTab("lanes", NS.LANES_TABS[case[1]])
+            NS.Helpers.RefreshPanel(ctx, true)
+            local path = "lanes." .. key .. "." .. case[3]
+            local box = widget(inst, ctx, case[2])
+            assertTrue(box ~= nil, path .. " is drawn")
+            assertEqual(box.type, "EditBox", path)
+            box:__fire("OnEnterPressed", case[4])
+            assertEqual(NS.GetSetting(path), case[4], path)
+            box:__fire("OnEnterPressed", "")
+            assertEqual(NS.GetSetting(path), "", path .. " can be emptied")
+        end
+    end
+    assertFalse(anyLine(inst.mocks, "empty dropdown"), "no line for the author in chat")
+end)
+
+-- red under: a drawn text row on any page with neither a list of choices nor a control named
+test("settings pages: every drawn text row names its choices or its control (options-ui-§36)", function()
+    local NS = T.load().NS
+    local n = 0
+    for _, row in ipairs(NS.Schema) do
+        if row.type == "string" and not row.skipRender then
+            n = n + 1
+            assertTrue(row.values ~= nil or row.dialogControl ~= nil, tostring(row.path))
+        end
+    end
+    assertTrue(n > 10, "the text rows were read")
+end)
+
 -- ── deferred review items (plan Task 5.2b) ──────────────────────────────────────────────────────
 
 test("lanes page: every pixel row says (px) (options-ui-§21 Units)", function()

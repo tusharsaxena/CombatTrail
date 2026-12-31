@@ -180,7 +180,7 @@ why. *Copy settings from Player lane* unlinks it.
 | Icon size (px) | `lanes.<k>.iconSize` |
 | Icon spacing (px) | `lanes.<k>.spacing` |
 | Anchor | `lanes.<k>.anchor.mode` |
-| Frame by name (shown with Anchor: Unit frame) | `lanes.<k>.anchor.frameName` |
+| Frame by name (a text box, Enter saves; shown with Anchor: Unit frame) | `lanes.<k>.anchor.frameName` |
 | Anchor point | `lanes.<k>.anchor.point` |
 | Relative point | `lanes.<k>.anchor.relPoint` |
 | Spacing (px) (hidden with Anchor: Free) | `lanes.<k>.anchor.gap` |
@@ -253,7 +253,7 @@ and *Glow*.
 | Use the skin's color (off by default; on, the skin's chart marker) | `lanes.<k>.nowColorFromSkin` |
 | Show label | `lanes.<k>.label` |
 | Label position (gray while *Show label* is off) | `lanes.<k>.labelPosition` |
-| Label text (gray while *Show label* is off) | `lanes.<k>.labelText` |
+| Label text (a text box, Enter saves; gray while *Show label* is off) | `lanes.<k>.labelText` |
 | Font | `lanes.<k>.labelFont` |
 | Font size | `lanes.<k>.labelSize` |
 | Font color | `lanes.<k>.labelColor` |
