@@ -13,13 +13,13 @@ under the same ids. Nothing in the addon's code has changed.
 | DC-2 | `DEBUG:missing:core/Database.lua:RunMigrations` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-2 …* | none: it needs saved data from an older version, which the test plays | |
 | DC-3 | `DEBUG:missing:core/Database.lua:InitDB:OnProfileDeleted` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-3 …* | SM-CT-DL2 | |
 | DC-4 | `DEBUG:missing:modules/Retention.lua:Sync` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-4 …* | SM-CT-DL3 | |
-| DC-5 | `DEBUG:missing:modules/Recorder.lua:Delete` | | | | |
+| DC-5 | `DEBUG:missing:modules/Recorder.lua:Delete` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-5 …* | SM-CT-DL4 | |
 | DC-6 | `DEBUG:missing:modules/LaneVisibility.lua:Decide` | | | | |
 | DC-7 | `DEBUG:missing:modules/Hud.lua:goLive` | | | | |
-| DC-8 | `DEBUG:missing:modules/Filters.lua:Passes` | | | | |
+| DC-8 | `DEBUG:missing:modules/Filters.lua:Passes` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-8 …* | SM-CT-DL4 | |
 | DC-9 | `DEBUG:missing:modules/Fight.lua:OnCombatEnd` | | | | |
 | DC-10 | `DEBUG:missing:modules/Meter.lua:ReadFinal` | | | | |
-| DC-11 | `DEBUG:missing:modules/Recorder.lua:enemiesOf` | | | | |
+| DC-11 | `DEBUG:missing:modules/Recorder.lua:enemiesOf` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-11 …* | none: a sealed enemy list cannot be made by hand | |
 | DC-12 | `DEBUG:missing:modules/BestToast.lua:offer` | | | | |
 | DC-13 | `DEBUG:missing:modules/Race.lua:Finalize` | | | | |
 | DC-14 | `DEBUG:missing:modules/LaneIgnore.lua:Add` | | | | |

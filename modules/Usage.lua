@@ -540,6 +540,7 @@ function Usage.SetUsed(record, list)
     if Source and Source.IsMock() then
         Source.Touched()
     else
+        if NS.Debug then NS.Debug("Recorder", "fight %s used items edited: %d ticked", record.id, #out) end
         NS.SendBus(NS.MSG.FIGHTS_CHANGED)
     end
     return true

@@ -230,3 +230,55 @@ test("debug coverage: DC-4 the purge names a fight, a sim, and what /ct purge fo
     one(logged(NS, NS.Retention.OnTimer), "[Retention] purge held: a sim runs")
     silent(NS, function() NS.Retention.OnVerb() NS.Retention.OnTimer() end)
 end)
+
+-- ── DC-5, DC-8, DC-11: a stored fight changed, one not stored, and enemies not read ─────────────
+
+-- red under: any of the three in silence, or the note's words in the line
+test("debug coverage: DC-5 a fight deleted, its note and its used items edited are a line each, never the note's words", function()
+    local S = boar()
+    local NS = S.NS
+    fight(S, 200, 26)
+    local id = NS.Recorder.List()[1].id
+    local lines = logged(NS, function() NS.Recorder.SetNote(id, "h\195\169llo!") end)
+    one(lines, ("[Recorder] fight %s note saved (6 characters)"):format(id))
+    none(lines, "llo!")
+    one(logged(NS, function() NS.Recorder.SetNote(id, "") end), ("[Recorder] fight %s note removed"):format(id))
+    local record = NS.Recorder.Get(id)
+    record.usage = { v = 2, snapshot = {}, used = {} }
+    one(logged(NS, function()
+        assertTrue(NS.Usage.SetUsed(record, { { itemID = 211878 }, { itemID = 211879 } }))
+    end), ("[Recorder] fight %s used items edited: 2 ticked"):format(id))
+    one(logged(NS, function() NS.Recorder.Delete(id) end), ("[Recorder] fight %s deleted"):format(id))
+    none(logged(NS, function() NS.Recorder.Delete(id) end), "[Recorder]")
+    silent(NS, function() NS.Recorder.SetNote(id, "x") NS.Recorder.Delete(id) end)
+end)
+
+-- red under: "not stored: short" and "not stored: filtered", which name no filter
+test("debug coverage: DC-8 a fight the filters stop names the filter and its value", function()
+    local S = boar()
+    local NS = S.NS
+    local min = NS.GetSetting("history.minLength")
+    local short = { damage = 12000, dps = 1000, duration = 12, spells = { { id = 133, dmg = 12000, dps = 1000 } } }
+    one(logged(NS, function() fight(S, 200, 26, short, 12) end), ("not stored: 12.0 s is under %s s"):format(min))
+    NS.SetByPath("history.bossesOnly", true)
+    one(logged(NS, function() fight(S, 400, 27) end), "not stored: bosses only")
+    NS.SetByPath("history.bossesOnly", false)
+    NS.SetByPath("history.content.world", false)
+    one(logged(NS, function() fight(S, 600, 28) end), "not stored: world is switched off")
+    assertEqual(NS.Recorder.Count(), 0)
+    silent(NS, function() fight(S, 800, 29) end)
+end)
+
+-- red under: ReadEnemies' reason dropped
+test("debug coverage: DC-11 enemies that could not be read say why, once a session, and a good read says nothing", function()
+    local S = boar()
+    local NS = S.NS
+    none(logged(NS, function() fight(S, 200, 26) end), "enemies of session")
+    local read = NS.Meter.ReadEnemies
+    NS.Meter.ReadEnemies = function() return {}, "sealed" end
+    one(logged(NS, function() fight(S, 400, 27) end), "[Recorder] enemies of session 27 not read: sealed")
+    NS.Meter.ReadEnemies = function() return {}, "error: boom" end
+    one(logged(NS, function() fight(S, 600, 28) end), "[Recorder] enemies of session 28 not read: error: boom")
+    silent(NS, function() fight(S, 800, 29) end)
+    NS.Meter.ReadEnemies = read
+end)
