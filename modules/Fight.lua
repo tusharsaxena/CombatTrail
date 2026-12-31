@@ -419,6 +419,7 @@ function Fight.OnCombatStart(t)
     end
     cur.closedT = cur.combatEndT
     parked[#parked + 1] = cur
+    debug("fight %s parked: a new pull began", cur.id)
     begin(t)
 end
 
@@ -427,6 +428,7 @@ function Fight.OnCombatEnd(t)
     if isDown() or state ~= STATE.COMBAT then return end
     cur.combatEndT = t
     stopTick()
+    debug("fight %s: combat ended after %.1f s, waiting for the read", cur.id, t - cur.startT)
     setState(STATE.SETTLING)
     scheduleSettle(cur.hurry and 0 or C.GRACE)
 end
@@ -498,7 +500,9 @@ end
 function Fight.OnEncounterEnd(t, _, _, _, _, success)
     if isDown() or encounter == nil then return end
     encounter.endT = t
-    encounter.success = Secrets.PlainNumber(success) == 1
+    local won = Secrets.PlainNumber(success)
+    encounter.success = won == 1
+    debug("encounter %s ended: %s", encounter.id, won == 1 and "killed" or won == 0 and "not killed" or "result not readable")
     encounter = nil
     if state == STATE.IDLE then setState(STATE.IDLE) end
 end

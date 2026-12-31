@@ -806,6 +806,8 @@ History's Farm Session panel, in styling and not in size. Open that panel beside
 | SM-CT-DL5 | Both | `/ct debug on`, the Player lane set to show only in combat; stand still, mount, then pull; then `/ct diagnostics` out of combat (DC-6, DC-19) | One line each time the lane hides or shows, with the rule (`player lane hidden: only in combat`), none while nothing changes; the report's lane line ends its decision with the same words | |
 | SM-CT-DL6 | Both | `/ct debug on`; a pull with the HUD set to open by itself, closed mid-fight; a pull with *Show the HUD* on the toggle setting (DC-7) | `opened at the pull` and `closed by the player`, one each; then `fight … live, HUD closed: opens by hand only (pace …)` | |
 | SM-CT-DL7 | Both | Sort `/ct results` by another column, filter it to a few days, then `/ct diagnostics` (DC-17) | The results line gives the tab, `view=sort:…` with the filters you changed, and `source=store`; the HUD's line says what opened it and why it is closed; on Retail the race part ends with an `auto-arm` line | |
+| SM-CT-DL8 | Both | `/ct debug on`; a dungeon boss killed and one wiped on, with a pet out (DC-9, DC-10) | `encounter <id> ended: killed`, then `not killed`; each fight says `combat ended after … s, waiting for the read` once; on Retail a pet with its own meter entry gives `pet part: own source, creature <number>, …` with your pet's creature number | |
+| SM-CT-DL9 | Retail | `/ct debug on`; arm a race, reset the damage meter; pull the dummy and leave combat without a hit; then race and die (or leave combat) before the buzzer (DC-13) | `the meter was reset while armed`, `… ended with no hit: still armed`, `you died at +…: incomplete` | |
 
 ## In-game verification list
 

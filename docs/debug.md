@@ -18,9 +18,9 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
 | Tag | Written by |
 |---|---|
 | `Lanes` | LaneCasts, LaneRender, LaneAnchor: registration rebuilds, refused events, the stand-down's dropped casts, the guards that keep a cast off a lane, a listener that raised; a lane shown, or hidden and by which rule, and which lanes a sync found on (each written when it changes) |
-| `Casts`, `Identity`, `Fight`, `Meter` | The fight pipeline: a cast list, an identity read, the state machine's edges, a meter or identity call that raised (once for each different error) |
+| `Casts`, `Identity`, `Fight`, `Meter` | The fight pipeline: a cast list, the end of combat and the wait for the read, a fight parked by a new pull, an encounter's result, a pet read from a meter source of its own (by its creature number, never its name), an identity read, the state machine's edges, a meter or identity call that raised (once for each different error) |
 | `CombatLog` | The Combat Sequence's capture: an event the client refused, and each fight's lines kept and dropped as it is saved |
-| `Race` | Race mode (Retail): the engine's arm and its refusals, the clock, the buzzer, an early combat end, a late cast, a restart, a cancel and the read; the race beat on and off (RaceClock); the Race window built, its state changes and a result card's race deleted (RaceWindow); a sim race armed, started and read (SimRace) |
+| `Race` | Race mode (Retail): the engine's arm and its refusals (with the client's own words when it gave any), a meter reset while armed, a pull that ended with no hit, the clock, the buzzer, an early combat end or a death, a late cast, a restart, a cancel and the read; the race beat on and off (RaceClock); the Race window built, its state changes and a result card's race deleted (RaceWindow); a sim race armed, started and read (SimRace) |
 | `AutoArm` | Auto-show and auto-arm (Retail): a dummy session beginning and ending, an auto-arm and its refusal, an auto-arm canceled by a target change |
 | `Countdown` | The race's final seconds (Retail): the call-out handed the race's countdown, the buzzer's STOP, and each word a race or a sample says (NEW_BEST, FAILED) |
 | `Callout` | LibKa0s-Callout-1.0's own lines (Retail): a voice file the copy does not carry, text to speech unavailable, a host callback that raised |

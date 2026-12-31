@@ -375,7 +375,7 @@ function Race.Arm(length)
     if length == nil then length = Race.DefaultLength() end
     local refusal, detail = armRefusal(length)
     if refusal then
-        debug("arm refused: %s", refusal)
+        if detail ~= nil then debug("arm refused: %s (%s)", refusal, detail) else debug("arm refused: %s", refusal) end
         return false, refusal, detail
     end
     cur = { race = newPart(length), timeline = NS.RaceTimeline.New() }
@@ -523,12 +523,13 @@ buzz = function()
     NS.SendBus(NS.MSG.RACE_BUZZER, cur.race)
 end
 
--- Combat dropped (or the player died) before the buzzer: the race will be read as incomplete.
-local function endEarly(t)
+-- Combat dropped (or the player `died`) before the buzzer: the race will be read as incomplete.
+local function endEarly(t, died)
     stopBuzzer()
     cur.race.endedAt = round2(t - cur.startedAt)
     cur.race.status = "stopping"
-    debug("combat ended before the buzzer, at +%.2f: incomplete", cur.race.endedAt)
+    if died then debug("you died at +%.2f: incomplete", cur.race.endedAt)
+    else debug("combat ended before the buzzer, at +%.2f: incomplete", cur.race.endedAt) end
     setState(STATE.STOPPING)
 end
 
@@ -577,7 +578,7 @@ end
 function Race.OnDeath(t)
     if isDown() or not listening() then return end
     cur.race.flags.died = true
-    if state == STATE.RUNNING then endEarly(t) end
+    if state == STATE.RUNNING then endEarly(t, true) end
 end
 
 -- The arm's snapshots owed to a fight the race followed off a split (unshare), slot and all.
@@ -617,6 +618,7 @@ function Race.OnMeterReset()
     if isDown() or state ~= STATE.ARMED then return end
     cur.armSet, cur.baseline = {}, nil
     NS.Fight.ShareSessions(nil)
+    debug("the meter was reset while armed")
 end
 
 -- ── casts after the buzzer ──────────────────────────────────────────────────────────────────────
@@ -789,6 +791,7 @@ function Race.Finalize(fight, final, reason)
     if isDown() or fight ~= cur.fight then return end
     if state == STATE.ARMED then
         fight.race, cur.fight = nil, nil
+        debug("fight %s ended with no hit: still armed", fight.id)
         return
     end
     if not racing() then return end

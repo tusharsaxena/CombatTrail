@@ -428,3 +428,82 @@ test("debug coverage: DC-17 the report says the list's view, what opened and clo
     if RETAIL then one(report(NS), "[Diag] auto-arm events=") else none(report(NS), "auto-arm") end
     assertTrue(#report(NS) < 100, "far under the report's cap")
 end)
+
+-- ── DC-9, DC-10, DC-13: the fight's edges, the pet's source, the race's ends ─────────────────────
+
+-- red under: any of the edges in silence
+test("debug coverage: DC-9 combat's end, an encounter's end and a parked fight are one line each", function()
+    local S = boar()
+    local NS = S.NS
+    local lines = logged(NS, function() fight(S, 200, 26) end)
+    one(lines, ": combat ended after 40.0 s, waiting for the read")
+    none(lines, "parked")
+    lines = logged(NS, function()
+        S.M.__fire("ENCOUNTER_START", 2001, "Boss", 16, 20)
+        S.M.__fire("ENCOUNTER_END", 2001, "Boss", 16, 20, 1)
+        S.M.__fire("ENCOUNTER_START", 2002, "Boss", 16, 20)
+        S.M.__fire("ENCOUNTER_END", 2002, "Boss", 16, 20, 0)
+        S.M.__fire("ENCOUNTER_START", 2003, "Boss", 16, 20)
+        S.M.__fire("ENCOUNTER_END", 2003, "Boss", 16, 20, T.secret(1))
+    end)
+    one(lines, "[Fight] encounter 2001 ended: killed")
+    one(lines, "[Fight] encounter 2002 ended: not killed")
+    one(lines, "[Fight] encounter 2003 ended: result not readable")
+    -- Combat again within the grace: the fight carries on, not parked; past it, parked.
+    local grace = NS.Constants.FIGHT.GRACE
+    S.meter.SetSession(27, BOAR)
+    F.enter(S, 400)
+    F.run(S, 400.25)
+    F.hit(S, 401, 27)
+    F.leave(S, 410)
+    none(logged(NS, function() F.enter(S, 410 + grace / 2) end), "parked")
+    F.leave(S, 420)
+    one(logged(NS, function() F.enter(S, 420 + grace + 1) end), " parked: a new pull began")
+end)
+
+-- red under: a pet with its own source in silence, or its name in the line
+test("debug coverage: DC-10 a pet's own source is named by its creature number", function()
+    local S = boar()
+    local NS = S.NS
+    if not NS.Meter.PET_SEPARATE then return end
+    local pet = "Pet-0-3131-2552-9-165189-02005CD5A1"
+    local own = { damage = 40000, dps = 1000, duration = 40, spells = { { id = 133, dmg = 40000, dps = 1000 } },
+                  pet = { damage = 12345, dps = 300, spells = { { id = 16827, dmg = 12000, dps = 290 }, { id = 6603, dmg = 345, dps = 10 } } } }
+    S.meter.SetPetGUID(pet)
+    S.meter.SetSession(26, own)
+    one(logged(NS, function() NS.Meter.ReadFinal(26, pet) end),
+        "[Meter] pet part: own source, creature 165189, 12345 damage, 2 spells")
+    -- A secret GUID answers the same source; its creature is not read.
+    local sealed = T.secret(pet)
+    S.meter.SetPetGUID(sealed)
+    one(logged(NS, function() NS.Meter.ReadFinal(26, sealed) end), "pet part: own source, creature unknown, ")
+    silent(NS, function() NS.Meter.ReadFinal(26, sealed) end)
+end)
+
+if RETAIL then
+    -- red under: any of the four in silence, or a death read as a combat end
+    test("debug coverage: DC-13 a race's quiet ends say what happened", function()
+        local S = F.fresh()
+        local NS = S.NS
+        S.meter.SetAvailable(false, "Off in this zone")
+        one(logged(NS, function() NS.Race.Arm(60) end), "[Race] arm refused: meter_unavailable (Off in this zone)")
+        S.meter.SetAvailable(true)
+        one(logged(NS, function() NS.Race.Arm(1) end), "[Race] arm refused: bad_length")
+        assertTrue(NS.Race.Arm(60))
+        one(logged(NS, function() S.M.__fire("DAMAGE_METER_RESET") end), "[Race] the meter was reset while armed")
+        local lines = logged(NS, function()
+            F.enter(S, 200)
+            F.settle(S, 210)
+        end)
+        one(lines, " ended with no hit: still armed")
+        assertEqual(NS.Race.State(), "armed")
+        S.meter.SetSession(30, F.SESSION)
+        F.enter(S, 300)
+        F.run(S, 300.25)
+        F.hit(S, 301, 30)
+        assertEqual(NS.Race.State(), "running")
+        lines = logged(NS, function() F.die(S, 313.4) end)
+        one(lines, "[Race] you died at +12.40: incomplete")
+        none(lines, "combat ended before the buzzer")
+    end)
+end

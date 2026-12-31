@@ -335,6 +335,15 @@ end
 
 -- The pet's own source: { total, meterRate, spells }, or nil when it dealt nothing or its read raised
 -- (the player's part stands; only a sealed pet read seals the whole read).
+-- The pet's own source, by its creature number (the Pet GUID's sixth part) and never its name (DC-10):
+-- which pet's source was read is what issue #14 turns on. The GUID is taken apart only while logging is on.
+local function logPetSource(petGUID, part)
+    if not NS.State.debug then return end
+    local guid = Secrets.PlainString(petGUID)
+    local creature = guid and guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-") or "unknown"
+    debug("pet part: own source, creature %s, %s damage, %d spells", creature, part.total, #part.spells)
+end
+
 local function readPetSource(acc, id, petGUID)
     if petGUID == nil then return nil end
     local ok, src = sourceByID(id, petGUID)
@@ -346,6 +355,7 @@ local function readPetSource(acc, id, petGUID)
     local part = { total = plain(acc, src.totalAmount) or 0, meterRate = plain(acc, src.amountPerSecond),
                    spells = readSpells(acc, src) }
     if part.total == 0 and #part.spells == 0 then return nil end
+    if not acc.sealed then logPetSource(petGUID, part) end
     return part
 end
 

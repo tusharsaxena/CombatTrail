@@ -17,11 +17,11 @@ under the same ids. Nothing in the addon's code has changed.
 | DC-6 | `DEBUG:missing:modules/LaneVisibility.lua:Decide` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-6 …* | SM-CT-DL5 | |
 | DC-7 | `DEBUG:missing:modules/Hud.lua:goLive` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-7 …* | SM-CT-DL6 | |
 | DC-8 | `DEBUG:missing:modules/Filters.lua:Passes` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-8 …* | SM-CT-DL4 | |
-| DC-9 | `DEBUG:missing:modules/Fight.lua:OnCombatEnd` | | | | |
-| DC-10 | `DEBUG:missing:modules/Meter.lua:ReadFinal` | | | | |
+| DC-9 | `DEBUG:missing:modules/Fight.lua:OnCombatEnd` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-9 …* | SM-CT-DL8 | |
+| DC-10 | `DEBUG:missing:modules/Meter.lua:ReadFinal` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-10 …* | SM-CT-DL8 | |
 | DC-11 | `DEBUG:missing:modules/Recorder.lua:enemiesOf` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-11 …* | none: a sealed enemy list cannot be made by hand | |
 | DC-12 | `DEBUG:missing:modules/BestToast.lua:offer` | | | | |
-| DC-13 | `DEBUG:missing:modules/Race.lua:Finalize` | | | | |
+| DC-13 | `DEBUG:missing:modules/Race.lua:Finalize` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-13 …* | SM-CT-DL9 | |
 | DC-14 | `DEBUG:missing:modules/LaneIgnore.lua:Add` | | | | |
 | DC-15 | `DEBUG:missing:modules/Preview.lua:Start` | | | | |
 | DC-16 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | | | | |
