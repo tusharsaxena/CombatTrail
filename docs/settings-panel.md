@@ -295,8 +295,8 @@ Tabs: *Behavior*, *Layout*, *Clock and figures*, *Damage chart*, *Spell rows*, *
 interval* (`hud.refreshRate`: 4, 5, 10 or 20 a second, default 10, on both clients), sets how often every
 live part of both windows redraws, in a fight or a race: one beat reads the meter once and redraws the
 clock, Damage and DPS, the pace bar, the damage chart and the spell rows, and in a race the Race
-window's clock, Best by now and checkpoints from that same read. The footer says the rate ("live · 10
-Hz"). Its tooltip names the Race window on Retail only. The Clock and figures tab holds two font blocks, the clock's
+window's clock, Best by now and checkpoints from that same read. The footer says "live", with no
+rate. Its tooltip names the Race window on Retail only. The Clock and figures tab holds two font blocks, the clock's
 (`hud.clock.*`) and the figures' (`hud.figures.*`). The clock's Font size row is the composed one (6 to 32),
 and the clock draws its value scaled to DPS Race's single clock (× 40/26: the default 26 draws 40 points high); its
 tooltip says so. The figures' *Use the skin's color* draws the skin's highlight white, and the boxes' two
@@ -410,7 +410,7 @@ way.
 | Use the skin's texture | `hud.chart.barTextureFromSkin` |
 | Pace line color | `hud.chart.bestColor` |
 | Use class color | `hud.chart.useClassColorBestColor` |
-| Use the skin's color (on by default: the skin's pace-line color) | `hud.chart.bestColorFromSkin` |
+| Use the skin's color (off by default; on, the skin's pace-line color) | `hud.chart.bestColorFromSkin` |
 | Show zero line | `hud.chart.zeroLine` |
 | Show cooldown icons | `hud.chart.cooldowns` |
 | Long cooldown threshold (seconds) (gray while *Show cooldown icons* is off) | `hud.chart.cooldownMin` |
@@ -795,8 +795,8 @@ one's rows on the right. Look is selected first; the pick is session state, neve
 | Look | Font | `callout.font` |
 | Look | Size | `callout.size` |
 | Look | Opacity, Tag line scale (each a percent, a line of their own after Size; from LibKa0s v1.142.0) | `callout.alpha`, `callout.tagScale` |
-| Look | Outline (led by From skin, the default) | `callout.outline` |
-| Look | Use the skin's shadow (on: Shadow and its offsets are not read) | `callout.fontShadowFromSkin` |
+| Look | Outline (led by From skin; Thick outline by default) | `callout.outline` |
+| Look | Use the skin's shadow (off by default; on, Shadow and its offsets are not read) | `callout.fontShadowFromSkin` |
 | Look | Shadow | `callout.shadow` |
 | Look | Shadow X offset, Shadow Y offset (disabled with no shadow) | `callout.shadowX`, `callout.shadowY` |
 | Look | Animation | `callout.anim` |
@@ -809,7 +809,7 @@ one's rows on the right. Look is selected first; the pick is session state, neve
 | Look (Glow) | Intensity (percent), Thickness (px) | `callout.glowIntensity`, `callout.glowThickness` |
 | Look (Glow) | X offset, Y offset | `callout.glowX`, `callout.glowY` |
 | Look (Colors) | one swatch per kind | `callout.colors.<kind>` (`number`, `info`, `go`, `stop`, `warn`, `error`) |
-| Look (Colors) | Use the skin's color, beside Numbers (on: the skin's HUD text color; the swatch stays live) | `callout.numberColorFromSkin` |
+| Look (Colors) | Use the skin's color, beside Numbers (off by default; on, the skin's HUD text color; the swatch stays live) | `callout.numberColorFromSkin` |
 | Sound | Voice (the eight packs, Game TTS, off; Arena announcer (John) first and the default) | `callout.voice` |
 | Sound | Sound channel | `callout.channel` |
 | Sound | Speak numbers from | `callout.speakFrom` |
@@ -821,16 +821,16 @@ color follows AuraMaster's order: *Use class color* wins, then *Use the skin's c
 *Glow color* swatch, else each word's own kind color. A fresh profile has *Glow color* ticked on a
 black swatch, at 100%, 2 px and offset 1, 1, with *Use the skin's color* unticked: Combat Trail's own
 glow defaults over the library's (the owner's settings of 2026-11-20, SD-CT-DEF; the unticked companion
-is a documented deviation, `docs/ARCHITECTURE.md`). The rest of the look follows the skin (LibKa0s
-v1.108.0, the owner's U-1 of 2026-11-20); *Font* reads
-the skin's font, ahead of the call-out's own faces, Oxanium SemiBold, Oxanium Bold, Bebas Neue and Russo
-One, and *Outline* *From skin*. The meaning kinds (info, GO, STOP, warn, error) draw the skin's `sem.*`
-colors until one is picked (U-2). A profile that still stored the old look (Oxanium SemiBold, Thick
-outline) moves once, its glow's *Use the skin's color* left as it was (SD-CT-DEF) (`docs/schema.md`, the step onto the skin's defaults).
+is a documented deviation, `docs/ARCHITECTURE.md`). The rest of the look is the owner's own too, restored on
+2026-11-23 (the same deviation row): *Font* reads Oxanium SemiBold, *Outline* *Thick outline*, *Use the
+skin's shadow* and Numbers' *Use the skin's color* are unticked, and the meaning kinds (info, GO, STOP,
+warn, error) draw Combat Trail's own colors. The *Font* list still leads with the skin's font, and
+*Outline* with *From skin*. A profile that the retired step of 2026-11-20 had moved onto the skin takes
+this look back once (`docs/schema.md`, Migrations, step 4).
 Every Glow row but the toggle and the
 class-color pair is disabled while the glow is off. A profile from before stored *Off*, *Soft* or
 *Strong*; the 2 -> 3 migration turns it into these keys (`docs/schema.md`, Migrations), and as it
-named no color or offset such a profile reads the black swatch at 1, -1.
+named no color or offset such a profile reads the black swatch at 1, 1.
 
 ### Scoring rules
 

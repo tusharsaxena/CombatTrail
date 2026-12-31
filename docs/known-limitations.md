@@ -87,12 +87,12 @@ owner's open decisions are listed in the plan's *Owner decisions*.
   A tree read sealed in combat (any of those) keeps the session's last plain read, primed at login
   and every stand-up and refreshed by every out-of-combat read, so a respec followed by a pull
   before any out-of-combat read could file that fight under the old tree.
-- **The sample history is 32 fights**, because the Retail-only boards are absent.
+- **The sample history is 32 fights**, against Retail's 51 fights and 16 races, because the Retail-only boards are absent.
 - **Spell and item IDs in the sample rotation are partly unverified** in game. On WoW Forever
   (1.60.1 build 70938, 2026-11-14) every spell row drew its name in `/ct test` and `/ct sim` but
   Multi-Shot rank 5 (25294), which that client does not know; the row is now rank 1, 2643, with the
-  same timing and size, so the figures did not move (callout plan row C12). The rest waits for
-  SM-CT-M5.
+  same timing and size, so the figures did not move (callout plan row C12). The owner passed SM-CT-M5, the
+  WoW Forever check of them, on 2026-12-10.
 
 ## Design limits of v2.2.0
 
@@ -219,12 +219,12 @@ owner's open decisions are listed in the plan's *Owner decisions*.
   seven synthesized with Piper, Bella with Kokoro) passed the library's file checks, and the owner
   listened to their sample reels outside the game on 2026-11-14. How each sounds in game, and its
   volume against the game's on the Master channel, waits for SM-CT-RM77 and SM-CT-RM90.
-- **The call-out's settings tab is not yet checked in game.** The Race mode page's one Callout tab
+- **The call-out's settings tab is only partly checked in game.** The Race mode page's one Callout tab
   (LibKa0s-Callout-1.0's section on the host's write route: a Preview block over the Look and Sound
   side tabs, the glow's rows as AuraMaster's) passes the headless suites, which draw it through the
-  mock panel; the side tabs, the Preview block (with no sample line since LibKa0s v1.102.0), the drag,
-  the glow and each look, the owner's new defaults among them, wait for SM-CT-RM81 to SM-CT-RM86,
-  SM-CT-RM91 and SM-CT-RM92.
+  mock panel; the owner passed the side tabs and the Preview block (SM-CT-RM82) and the 20 s countdown
+  (SM-CT-RM86) on 2026-12-10. The drag, the glow and each look, the owner's own defaults among them,
+  wait for SM-CT-RM81, SM-CT-RM83 to SM-CT-RM85, SM-CT-RM91 and SM-CT-RM92.
 - **The call-out's words cannot be changed or muted.** The stock words (STOP, FAILED, NEW BEST and
   the numbers) and their voice are the addon's: the Callout tab has no text or mute per word, and
   `/ct set callout.texts.*` or `callout.muted.*` is refused (callout plan row C11). *Voice* off
