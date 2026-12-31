@@ -2253,8 +2253,8 @@
       "recommendation": "Yes: do it before the release. The other way out is a recorded deviation in docs/ARCHITECTURE.md, which also lifts the block.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, before the release",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2269,8 +2269,8 @@
       "recommendation": "Yes: a small clean-up with no change in game",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2285,8 +2285,8 @@
       "recommendation": "Yes: a small fix, and the two settings cannot be used from the panel without it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -2301,8 +2301,8 @@
       "recommendation": "Yes. If you also say yes to the Lanes fix, this needs no edit.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
