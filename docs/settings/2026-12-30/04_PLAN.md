@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # Settings review 2026-12-30: plan
