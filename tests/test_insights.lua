@@ -732,3 +732,30 @@ test("insights in steps: with no LibKa0s the figures come in the click's frame",
     assertFalse(pane:Counting())
     assertEqual(pane:Count(), 2)
 end)
+
+-- Test mode swaps the window's fights while a pass over the player's own is under way, and its end
+-- owes a pass over them again: neither may land the other's figures (test-sim 2026-12-31-3 TS-1).
+-- red under: View:Refresh keeping a pass that is under way whatever its key says.
+test("insights in steps: test mode over a pass under way lands the samples alone, and its end the player's own", function()
+    local NS, M, ui, pane = tab()
+    stepped(NS)
+    local n = forever() and 7 or 6
+    local function all(sample, what)
+        assertTrue(#pane.filtered > 0, what .. ": figures drawn")
+        for _, r in ipairs(pane.filtered) do assertEqual(r.sample == true, sample, what) end
+    end
+    pane:SetFilter("spec", 267)
+    assertTrue(pane:Counting(), "a pass over the player's fights")
+    NS.ToggleTestMode()
+    assertTrue(NS.ResultsSource.IsMock() and ui.testStrip:IsShown(), "the samples, under the TEST strip")
+    settle(M, pane)
+    all(true, "the samples alone")
+    assertTrue(pane:Count() > n, "every sample fight")
+    assertFalse(loading(pane), "the sign gone")
+    NS.ToggleTestMode()
+    assertTrue(pane:Counting() and loading(pane), "the player's own are worked out again")
+    settle(M, pane)
+    all(false, "the player's own alone")
+    assertEqual(pane.filters.spec, 267, "in the view the player held")
+    assertEqual(pane.cards.count.value:GetText(), "2")
+end)

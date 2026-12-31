@@ -54,6 +54,7 @@ builds' checks blank. New results go on the checks.
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (what the debug log says, `docs/debug-coverage/2026-12-31/`: SM-CT-DL1 to SM-CT-DL12) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (CT-25: a long history's Insights figures worked out in steps behind the loading sign, SM-CT-PL12) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (the settings review of 2026-12-31, `docs/settings/2026-12-31-2/`: the lanes' two text boxes, SM-CT-S30) | |
+| (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (test and sim mode re-look 2026-12-31, third run, `docs/test-sim/2026-12-31-3/`: test mode over a long history's Insights figures, SM-CT-M31) | |
 
 ## How to run it
 
@@ -551,6 +552,7 @@ Renamed on 2026-12-31 (settings review 2026-12-30). A row signed off before then
 | SM-CT-M28 | Both | `/ct test` and read the DPS HUD's figures, chart and spell rows; `/ct test merged` and read them again; `/ct test` (off), `/ct test merged`, `/ct test` (off) (test-sim 2026-12-31 TS-2; CT-CHART) | With `merged` the damage and DPS are the plain ones' two figures added up. Retail shows no Pet figure, WoW Forever a dash. The pet's spells stand among yours. The chart climbs to its last column on a taller scale, and the pace bar still reads a little ahead of the best. The word works from off and in place, and each `/ct test` turns test mode off. No Lua error | |
 | SM-CT-M29 | Both | `/ct test` with *Glow long cooldowns* on and look at the player's lane at once; then Lanes → Icons, move *Glow thickness (px)* to 5 and back (test-sim 2026-12-31 TS-3) | One icon with the glow is on the lane as test mode opens (Retail: Call of the Wild, WoW Forever: Rapid Fire), beside plain ones, and its ring thickens and thins as the slider moves. No Lua error | |
 | SM-CT-M30 | Retail | `/ct test`, then in the Results window read each fight's target and place with the content filter on *All content*; then `/ct test` off and `/ct sim first` (test-sim 2026-12-31 TS-5) | The raid fights are Vorasius and Imperator Averzian in The Voidspire, the dungeon Kystia Manaheart in Murder Row, the key Emberdawn in Windrunner Spire at +12, the delve Twilight Crypts at tier 8, the open world Eversong Woods, and the battleground Warsong Gulch. The sim fights Fallen-King Salhadaar. Every dungeon and raid row draws a place and a boss that go together. No Lua error | |
+| SM-CT-M31 | Both | With more than 100 stored fights (a few hundred is better), `/ct results insights` and pick a filter; `/ct test`; then `/ct test` off. Then change a filter and type `/ct test` at once, and turn it off again (test-sim 2026-12-31-3 TS-1) | Test mode shows the sample's figures alone, under the TEST strip, with every filter back at its first choice. Off, your own fights' figures come in after a moment under *Loading...*, with the filter you had picked. Neither ever settles on the other's figures, and the loading sign never stays. No Lua error | |
 
 ## 9. Training dummies and the recording rules
 

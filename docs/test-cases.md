@@ -1795,7 +1795,7 @@ Total.
 - insights: worked out in steps, the options and every figure equal the one-pass answer
 - insights: a step that raises passes its error on, and leaves a one-frame call whole
 
-### test_insights.lua (34)
+### test_insights.lua (35)
 
 - insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
 - insights tab: the dropdowns list the stored fights with their counts, led by All
@@ -1831,6 +1831,7 @@ Total.
 - insights in steps: the stand-down cancels the pass, and it runs in combat
 - insights in steps: a board tab's own figures are worked out in steps too
 - insights in steps: with no LibKa0s the figures come in the click's frame
+- insights in steps: test mode over a pass under way lands the samples alone, and its end the player's own
 
 ### test_share.lua (17)
 
@@ -2613,7 +2614,7 @@ Total.
 | test_results_sections.lua | 5 |
 | test_results_races.lua | 27 |
 | test_insights_data.lua | 18 |
-| test_insights.lua | 34 |
+| test_insights.lua | 35 |
 | test_share.lua | 17 |
 | test_timeline.lua | 19 |
 | test_timeline_marks.lua | 11 |
@@ -2656,4 +2657,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2182** |
+| **Total** | **2183** |

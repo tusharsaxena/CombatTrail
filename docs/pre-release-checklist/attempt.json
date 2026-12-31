@@ -2095,7 +2095,7 @@
       "blocks_release": false,
       "answer": "leave",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "SIM:2026-12-26:TS-1",
@@ -2111,7 +2111,7 @@
       "blocks_release": false,
       "answer": "leave",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:modules/Style.lua:R4_SIGNOFF.md",
