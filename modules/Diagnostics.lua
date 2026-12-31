@@ -64,9 +64,9 @@ local function lanes(out)
     out:add("Diag", "cast events=%s listeners=%s", casts.registered, casts.listeners)
     for _, key in ipairs(NS.LaneCasts.LANES) do
         local frame = NS.LaneRender.Frame(key)
-        local shown = NS.LaneVisibility.Decide(key)
-        out:add("Diag", "lane %s shown=%s decides=%s icons=%s mode=%s unlocked=%s", key,
-            frame ~= nil and frame:IsShown(), shown, NS.LaneRender.Count(key),
+        local shown, _, why = NS.LaneVisibility.Decide(key)
+        out:add("Diag", "lane %s shown=%s decides=%s why=%s icons=%s mode=%s unlocked=%s", key,
+            frame ~= nil and frame:IsShown(), shown, why or "none", NS.LaneRender.Count(key),
             NS.GetSetting("lanes." .. key .. ".anchor.mode"), NS.LaneAnchor.IsUnlocked())
     end
 end

@@ -17,7 +17,7 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
 
 | Tag | Written by |
 |---|---|
-| `Lanes` | LaneCasts, LaneRender, LaneAnchor: registration rebuilds, refused events, the stand-down's dropped casts, the guards that keep a cast off a lane, a listener that raised |
+| `Lanes` | LaneCasts, LaneRender, LaneAnchor: registration rebuilds, refused events, the stand-down's dropped casts, the guards that keep a cast off a lane, a listener that raised; a lane shown, or hidden and by which rule, and which lanes a sync found on (each written when it changes) |
 | `Casts`, `Identity`, `Fight`, `Meter` | The fight pipeline: a cast list, an identity read, the state machine's edges, a meter or identity call that raised (once for each different error) |
 | `CombatLog` | The Combat Sequence's capture: an event the client refused, and each fight's lines kept and dropped as it is saved |
 | `Race` | Race mode (Retail): the engine's arm and its refusals, the clock, the buzzer, an early combat end, a late cast, a restart, a cancel and the read; the race beat on and off (RaceClock); the Race window built, its state changes and a result card's race deleted (RaceWindow); a sim race armed, started and read (SimRace) |
@@ -48,7 +48,7 @@ identity header (brand, version, client build, locale, the running LibKa0s minor
 | `identity` | The stored and code schema versions and the fight format, the profile, enabled, stood down, the holds |
 | `settings` | Every row that differs from its default |
 | `store` | The stored fights, the loadouts, the gear sets, the estimated size |
-| `lanes` | Each lane on or off, the cast registrations and listeners, and per lane: shown, the visibility decision, the icons showing, the anchor mode, unlocked |
+| `lanes` | Each lane on or off, the cast registrations and listeners, and per lane: shown, the visibility decision and the rule that hides it (`why=`), the icons showing, the anchor mode, unlocked |
 | `fight` | The fight state machine's state, the current fight's id and session, the meter, the fights the chart holds, the probe armed; the Combat Sequence's capture (`combat sequence registered= refused= lines=`, CombatLog.Diagnose) and its aura tally since the last capture began, three `combat sequence aura …` lines: the UNIT_AURA events and their update info, the gains and why each drew no line, the losses and the walks (R5-CT-03) |
 | `race` | Retail only, after `fight`: the race state, Race mode on or off, the race's fight and session, the pending races (`db.global.pendingRaces`), the race boards the bests hold; the Race window (shown, body, attached, side, matched: whether it takes the DPS HUD's height); the race beat (`race beat on=`, RaceClock.Diagnose, whose answer also carries `every`, the beat's interval at `hud.refreshRate`, for the suites; the report prints `on` alone); the countdown (the number the call-out shows, what is scheduled: the lead-in timer and the call-out's countdown, the owner); the sample race (`RaceSample.Diagnose`) |
 | `windows` | The HUD's state, body, pin and lock (Hud.Diagnose; its answer also carries `beatEvery`, the HUD's own beat's interval at `hud.refreshRate` while it runs, which the report does not print); the Results window, the timeline, the compare and the gear view; the new-best toast (shown, waiting, key) |

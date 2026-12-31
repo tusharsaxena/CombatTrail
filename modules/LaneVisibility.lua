@@ -45,9 +45,13 @@ local SHOW_MODES = { always = true, combat = true, combatOrTarget = true, never 
 -- IsInInstance's type -> the `where` key. A scenario outside a delve is the open world.
 local WHERE = { none = "world", party = "dungeon", raid = "raid", pvp = "bg", arena = "arena",
                 scenario = "world" }
--- The hides: the setting, and the context field that triggers it.
-local HIDES = { { "hideMounted", "mounted" }, { "hideVehicle", "inVehicle" },
-                { "hidePetBattle", "petBattle" }, { "hideResting", "resting" } }
+-- The hides: the setting, the context field that triggers it, and why the lane hides.
+local HIDES = { { "hideMounted", "mounted", "mounted" }, { "hideVehicle", "inVehicle", "in a vehicle" },
+                { "hidePetBattle", "petBattle", "in a pet battle" }, { "hideResting", "resting", "resting" } }
+-- Why a lane hides, for the log and the report (DC-6): a `where` key switched off, and the show modes.
+local WHERE_WHY = { world = "not in the open world", dungeon = "not in dungeons", raid = "not in raids",
+                    delve = "not in delves", bg = "not in battlegrounds", arena = "not in arenas" }
+local MODE_WHY = { never = "set to never", combat = "only in combat", combatOrTarget = "only in combat or with a target" }
 -- A beat after the hide-after window closes, so the re-decision lands outside it.
 local HIDE_SLACK = 0.1
 
@@ -110,14 +114,16 @@ end
 --- @param laneKey string
 --- @param ctx table
 --- @return boolean
+--- @return string|nil why  the rule that hides it
 function LaneVisibility.ShouldShow(laneKey, ctx)
     local v = visOf(laneKey)
     if not v then return true end
     ctx = ctx or {}
-    if not modeAllows(v, ctx) then return false end
-    if type(v.where) == "table" and v.where[LaneVisibility.WhereKey(ctx)] == false then return false end
+    if not modeAllows(v, ctx) then return false, MODE_WHY[showMode(v)] end
+    local where = LaneVisibility.WhereKey(ctx)
+    if type(v.where) == "table" and v.where[where] == false then return false, WHERE_WHY[where] end
     for _, h in ipairs(HIDES) do
-        if v[h[1]] == true and ctx[h[2]] then return false end
+        if v[h[1]] == true and ctx[h[2]] then return false, h[3] end
     end
     return true
 end
@@ -158,6 +164,7 @@ end
 --- Whether a lane shows now, and its opacity: what modules/LaneRender.lua applies.
 --- @param laneKey string
 --- @return boolean shown, number alpha
+--- @return string|nil why  the rule that hides it
 function LaneVisibility.Decide(laneKey)
     local anchor = NS.LaneAnchor
     if anchor and anchor.IsUnlocked() then return true, 1 end
@@ -165,11 +172,12 @@ function LaneVisibility.Decide(laneKey)
     local preview = NS.Preview
     if preview and preview.IsActive() then return true, 1 end
     -- General visibility (Master controls, NS.Master) gates every lane.
-    if not NS.Master.Shows() then return false, 1 end
+    if not NS.Master.Shows() then return false, 1, "General visibility" end
     local v = visOf(laneKey)
-    if v and showMode(v) == "never" then return false, 1 end
+    if v and showMode(v) == "never" then return false, 1, MODE_WHY.never end
     local ctx = LaneVisibility.Context()
-    return LaneVisibility.ShouldShow(laneKey, ctx), LaneVisibility.Alpha(laneKey, ctx)
+    local shown, why = LaneVisibility.ShouldShow(laneKey, ctx)
+    return shown, LaneVisibility.Alpha(laneKey, ctx), why
 end
 
 --- Every lane re-decides and its frame follows.

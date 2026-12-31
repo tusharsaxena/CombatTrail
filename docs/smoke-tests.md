@@ -803,6 +803,7 @@ History's Farm Session panel, in styling and not in size. Open that panel beside
 | SM-CT-DL2 | Both | General → Profiles: make a profile, go back to your own, `/ct debug on`, then delete the new one (DC-3) | One line, `[Set] OnProfileDeleted '<its name>'` | |
 | SM-CT-DL3 | Both | Have a fight older than History → History's days (or lower *Maximum stored fights* under the number you have, with *Never purge a fight that holds a best* off), `/reload`, then `/ct debug on`; then `/ct purge` (DC-4) | The login's purge is there, `[Retention] purged N fight(s): …`, after the `[Init]` line, once. `/ct purge` with nothing left says `[Retention] purge: nothing to remove` | |
 | SM-CT-DL4 | Both | `/ct debug on`; a fight shorter than *Minimum length*; then one with its content kind switched off on History; then in `/ct results` write a note on a fight, edit its used items and delete it (DC-5, DC-8) | `not stored: 8.2 s is under 30 s`, then `not stored: world is switched off`. The note's line gives its number of characters and never its words; the edit gives the number ticked; the delete names the fight | |
+| SM-CT-DL5 | Both | `/ct debug on`, the Player lane set to show only in combat; stand still, mount, then pull; then `/ct diagnostics` out of combat (DC-6, DC-19) | One line each time the lane hides or shows, with the rule (`player lane hidden: only in combat`), none while nothing changes; the report's lane line ends its decision with the same words | |
 
 ## In-game verification list
 

@@ -687,6 +687,14 @@ function LaneRender.Apply(laneKey)
     end
 end
 
+-- Each lane's gate key: a lane shown or hidden is a line only when that, or why, changes (DC-6).
+local SHOWN_KEY = { player = "lanes:shown:player", pet = "lanes:shown:pet" }
+local function logShown(laneKey, shown, why)
+    if not NS.DebugChanged then return end
+    if shown then return NS.DebugChanged(SHOWN_KEY[laneKey], "Lanes", "%s lane shown", laneKey) end
+    NS.DebugChanged(SHOWN_KEY[laneKey], "Lanes", "%s lane hidden: %s", laneKey, why)
+end
+
 --- Show or hide a built lane, and set its opacity, as modules/LaneVisibility.lua decides. A lane
 --- that hides lets go of its icons. The lane is a HUD display, so it fades in and out (the fader,
 --- core/WidgetsSetup.lua), its opacity the fader's resting alpha; the icons in it never fade (C8).
@@ -694,7 +702,8 @@ end
 function LaneRender.ApplyVisibility(laneKey)
     local st = lanes[laneKey]
     if not (st and st.cfg) or not enabledNow(laneKey) then return end
-    local shown, alpha = visibleNow(laneKey)
+    local shown, alpha, why = visibleNow(laneKey)
+    logShown(laneKey, shown, why)
     NS.FadeAlpha(st.frame, alpha * NS.Master.Alpha())
     if shown then
         if not NS.FadeShown(st.frame) then NS.FadeShow(st.frame) end
@@ -706,10 +715,15 @@ function LaneRender.ApplyVisibility(laneKey)
     if NS.LaneAnchor then NS.LaneAnchor.ApplyStrip(laneKey) end
 end
 
+-- The sync's gate key: a second sync of one stand-up is no second line (DC-19); a stand-down re-arms it.
+local SYNC_KEY = "lanes:sync"
+
 --- Every lane from the current settings (login, stand-up, a profile change).
 function LaneRender.Sync()
     for _, laneKey in ipairs(LANES) do LaneRender.Apply(laneKey) end
-    if NS.Debug then NS.Debug("Lanes", "lanes synced") end
+    if not NS.DebugChanged then return end
+    NS.DebugChanged(SYNC_KEY, "Lanes", "lanes synced: player %s, pet %s", enabledNow("player") and "on" or "off",
+        enabledNow("pet") and "on" or "off")
 end
 
 -- A repeat of the newest cast folds into its icon (the `stack` setting): the count goes up and the
@@ -772,6 +786,7 @@ function LaneRender.Suspend()
         LaneRender.Clear(st.key)
         NS.FadeHide(st.frame)
     end
+    if NS.DebugLog then NS.DebugLog.DebugForget(SYNC_KEY) end
 end
 
 --- The lifecycle's stand-up: rebuilt from the CURRENT settings.

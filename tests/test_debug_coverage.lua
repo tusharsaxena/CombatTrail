@@ -282,3 +282,57 @@ test("debug coverage: DC-11 enemies that could not be read say why, once a sessi
     silent(NS, function() fight(S, 800, 29) end)
     NS.Meter.ReadEnemies = read
 end)
+
+-- ── DC-6, DC-19: the lanes ──────────────────────────────────────────────────────────────────────
+
+-- red under: Decide answering false with no reason
+test("debug coverage: DC-6 a hidden lane says which rule hid it, on change, and so does the report", function()
+    local S = boar()
+    local NS = S.NS
+    local V, key = NS.LaneVisibility, "lanes.player.visibility."
+    local function decided(want)
+        local lines = logged(NS, function() for _ = 1, 100 do V.Refresh() end end)
+        one(lines, "[Lanes] player lane hidden: " .. want)
+        assertTrue(#lines <= 2, "at most one line a lane for 100 passes")
+    end
+    logged(NS, V.Refresh)
+    none(logged(NS, V.Refresh), "[Lanes]")
+    NS.db.profile.lanes.player.visibility.show = "combat"
+    decided("only in combat")
+    NS.db.profile.lanes.player.visibility.show = "combatOrTarget"
+    S.M.__unitExists.target = false
+    decided("only in combat or with a target")
+    NS.db.profile.lanes.player.visibility.show = "never"
+    decided("set to never")
+    NS.db.profile.lanes.player.visibility.show = "always"
+    S.M.IsMounted = function() return true end
+    decided("mounted")
+    S.M.IsMounted = function() return false end
+    NS.db.profile.lanes.player.visibility.where.world = false
+    decided("not in the open world")
+    local report = table.concat(NS.DebugLog.buffer, "\n")
+    NS.DebugLog:RunDiagnostics()
+    report = table.concat(NS.DebugLog.buffer, "\n"):sub(#report)
+    assertTrue(report:find("lane player shown=false decides=false why=not in the open world", 1, true) ~= nil, report:sub(1, 200))
+    NS.State.debug = false
+    NS.db.profile.lanes.player.visibility.where.world = true
+    logged(NS, V.Refresh)
+    NS.db.profile.general.visibility = "never"
+    one(logged(NS, V.Refresh), "[Lanes] player lane hidden: General visibility")
+    NS.db.profile.general.visibility = "always"
+    one(logged(NS, V.Refresh), "[Lanes] player lane shown")
+    assertTrue(NS.GetSetting(key .. "show") == "always")
+end)
+
+-- red under: NS.Debug("lanes synced") on every sync
+test("debug coverage: DC-19 the lanes' sync says which lanes are on, and only when that changes", function()
+    local NS = boar().NS
+    local lines = logged(NS, function() NS.LaneRender.Sync() NS.LaneRender.Sync() end)
+    one(lines, "[Lanes] lanes synced: player on, pet ")
+    NS.db.profile.lanes.player.enabled = false
+    one(logged(NS, NS.LaneRender.Sync), "[Lanes] lanes synced: player off, pet ")
+    one(logged(NS, function()
+        NS.ApplyEnabled(false)
+        NS.ApplyEnabled(true)
+    end), "[Lanes] lanes synced")
+end)
