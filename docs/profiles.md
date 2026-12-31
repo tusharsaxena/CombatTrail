@@ -46,3 +46,5 @@ regen edges to the new `general.visibility` and re-applies its Master scale and 
 profile that has not seen it, and `SETTINGS_CHANGED("profile", key)` tells every module to redraw
 from the new values (on Retail the race call-out re-applies its look from the new profile, `NS.Callout:Apply` in
 modules/Countdown.lua: the new profile's `callout` table, its defaults filled in by AceDB). One debug line records each act.
+Deleting a profile runs none of this: a deleted profile is never the active one, so `OnProfileDeleted`
+only writes its debug line.

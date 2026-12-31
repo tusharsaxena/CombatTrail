@@ -700,7 +700,8 @@ end
 --- icon hides this with it. The icon is named (`opts.icon`), so the library's zoom crops its art's own
 --- edge inside the 1 px outline: the bare edge frame has no `.icon` for it to find (R3-FIX, image 103).
 --- With `hud` the edge is the HUD's `icon.border` (black under Ka0s Default), never a window icon's
---- `icon.outline` (gray): LibKa0s's `opts.hud` (R4-HUD, the owner's scope answer in R4_SIGNOFF.md).
+--- `icon.outline` (gray): LibKa0s's `opts.hud` (R4-HUD, the owner's scope answer in
+--- Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4/R4_SIGNOFF.md).
 --- @param parent table  a frame
 --- @param tex table  the icon's Texture
 --- @param hud boolean|nil  true for an icon on the DPS HUD; nil: a window's

@@ -134,7 +134,7 @@ A bucket with two homes reads `observedMixed` in the record. Every other bucket 
   call). Earlier: 5,376 at the old default of ten, CSEQ-1 (each row paints one label fewer with Amount
   gone); 6,992 at CLF-2, 5,696 at eight rows. Its ceiling is still 10,240.
 - The settle read, the record build and the purge run out of combat. A purge that falls due in
-  combat or while a fight is open, the daily one or the login and stand-up one (`Retention.Sync`: a
+  combat, while a fight is open or while a sim runs, the daily one or the login and stand-up one (`Retention.Sync`: a
   `/reload` in combat, a mid-pull `/ct enable`), waits (`Retention.RETRY`, 60 s) and is asked again.
 - When the HUD's beat and a slices boundary tick land in one frame they share one `Meter.ReadLive` of
   the session: both bracket their read with `Meter.ShareLive`, whichever runs first asks the client
