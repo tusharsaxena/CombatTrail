@@ -10,8 +10,8 @@ under the same ids. Nothing in the addon's code has changed.
 | Row | Id | Ruling | Test | Smoke row | Commit |
 |---|---|---|---|---|---|
 | DC-1 | `DEBUG:unsafe:modules/Fight.lua:begin` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-1 …* | SM-CT-DL1 | |
-| DC-2 | `DEBUG:missing:core/Database.lua:RunMigrations` | | | | |
-| DC-3 | `DEBUG:missing:core/Database.lua:InitDB:OnProfileDeleted` | | | | |
+| DC-2 | `DEBUG:missing:core/Database.lua:RunMigrations` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-2 …* | none: it needs saved data from an older version, which the test plays | |
+| DC-3 | `DEBUG:missing:core/Database.lua:InitDB:OnProfileDeleted` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-3 …* | SM-CT-DL2 | |
 | DC-4 | `DEBUG:missing:modules/Retention.lua:Sync` | | | | |
 | DC-5 | `DEBUG:missing:modules/Recorder.lua:Delete` | | | | |
 | DC-6 | `DEBUG:missing:modules/LaneVisibility.lua:Decide` | | | | |

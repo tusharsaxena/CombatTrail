@@ -111,3 +111,64 @@ test("debug coverage: DC-18 a meter or identity call that raises is one line for
     lines = logged(NS, function() for _ = 1, 100 do NS.Identity.Who() end end)
     assertEqual(count(lines, "[Identity] client call raised:"), 1, table.concat(lines, "\n"))
 end)
+
+-- ── DC-2, DC-3: the store at login, and a profile deleted ───────────────────────────────────────
+
+local function none(lines, needle)
+    assertEqual(count(lines, needle), 0, "no '" .. needle .. "' in:\n" .. table.concat(lines, "\n"))
+end
+
+-- A login over `seeded` SavedVariables, `before` run between the load and OnInitialize.
+local function boot(seeded, before, mutate)
+    local inst = T.load{ init = false, mutate = mutate }
+    _G.CombatTrailDB = seeded
+    if before then before(inst) end
+    local AceAddon = inst.mocks.LibStub("AceAddon-3.0")
+    AceAddon:InitializeAddon(inst.NS)
+    AceAddon:EnableAddon(inst.NS)
+    return inst.NS, inst.mocks, inst
+end
+
+-- Logging turned on by hand after a login, as a reporter does: the lines it brings.
+local function turnedOn(NS)
+    local from, out = #NS.DebugLog.buffer + 1, {}
+    NS.DebugLog:SetEnabled(true)
+    for i = from, #NS.DebugLog.buffer do out[#out + 1] = NS.DebugLog.buffer[i] end
+    return out
+end
+
+-- red under: no line, or NS.Debug (gated off at the login it describes)
+test("debug coverage: DC-2 an upgraded store says its versions once logging is on, a current or new one says nothing", function()
+    local NS = boot({ global = { schemaVersion = 12 }, profiles = { Default = {} } })
+    local lines = turnedOn(NS)
+    one(lines, ("[Migrate] v12 -> v%d"):format(NS.SCHEMA_VERSION))
+    NS.DebugLog:SetEnabled(false)
+    none(turnedOn(NS), "[Migrate]")
+    none(turnedOn((boot({ global = { schemaVersion = NS.SCHEMA_VERSION }, profiles = { Default = {} } }))), "[Migrate]")
+    none(turnedOn((boot(nil))), "[Migrate]")
+end)
+
+-- red under: no OnProfileDeleted callback. The kit's AceDB never fires it, so the case keeps what the
+-- addon registered and fires it as AceDB-3.0 does (event, db, profile key).
+test("debug coverage: DC-3 a deleted profile is one line", function()
+    local heard = {}
+    local NS = boot(nil, function(inst)
+        local AceDB = inst.mocks.LibStub("AceDB-3.0")
+        local new = AceDB.New
+        AceDB.New = function(...)
+            local db = new(...)
+            local register = db.RegisterCallback
+            db.RegisterCallback = function(target, event, fn)
+                heard[event] = fn
+                return register(target, event, fn)
+            end
+            AceDB.New = new
+            return db
+        end
+    end)
+    assertTrue(type(heard.OnProfileDeleted) == "function", "the addon listens")
+    local lines = logged(NS, function() heard.OnProfileDeleted("OnProfileDeleted", NS.db, "Alt") end)
+    assertEqual(#lines, 1)
+    one(lines, "[Set] OnProfileDeleted 'Alt'")
+    silent(NS, function() heard.OnProfileDeleted("OnProfileDeleted", NS.db, "Alt") end)
+end)

@@ -800,6 +800,7 @@ History's Farm Session panel, in styling and not in size. Open that panel beside
 | ID | Client | Check | Expect | Result |
 |---|---|---|---|---|
 | SM-CT-DL1 | Both | `/ct debug on`, then a dungeon or a few minutes of open-world fights with a pet or a party; then `/ct diagnostics` and **Copy** (DC-1, DC-18) | No Lua error. A value the client keeps secret reads `<secret>`, never `table: 0x…`. A damage-meter or identity call that fails is one line for each different error, not one for each HUD update | |
+| SM-CT-DL2 | Both | General → Profiles: make a profile, go back to your own, `/ct debug on`, then delete the new one (DC-3) | One line, `[Set] OnProfileDeleted '<its name>'` | |
 
 ## In-game verification list
 

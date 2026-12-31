@@ -30,7 +30,8 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
 | `Results`, `Timeline`, `Compare`, `Gear`, `Share` | The Results window and its modals, a share refused |
 | `Probe` | The probe's arm, samples and disarm |
 | `Test` | Test mode and the sim starting and stopping |
-| `Skin`, `Set` | A skin applied, a profile act or a setting written |
+| `Migrate` | The saved data upgraded at a login, `v12 -> v14`; held until logging is turned on, since it is off at every login |
+| `Skin`, `Set` | A skin applied, a profile switched, copied, reset or deleted, or a setting written |
 | `Cmd`, `Perf` | The dispatcher's refusals, the perf harness |
 
 ## The diagnostics report
