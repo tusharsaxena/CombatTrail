@@ -140,6 +140,7 @@ local shared = loadInstance()
 local SUITES = {
     "test_load",
     "test_loadorder",
+    "test_locale",
     "test_vendor_sync",
     "test_settings",
     "test_flow_report",

@@ -45,6 +45,16 @@ Total.
 - load order: every derived path exists on disk
 - load order: no libs/ path leaked into the addon's own list
 
+### test_locale.lua (7)
+
+- locale: the literal reader decodes escapes, joins a concatenation and skips comments
+- locale: every enUS key is defined once, in one file
+- locale: the reader sees every key the loaded enUS table holds
+- locale: every key the code reads has an enUS entry
+- locale: every enUS key is read by the addon's files
+- locale: every enUS value uses characters every shipped face draws
+- locale: each topic file's TOC line says it is load-bearing
+
 ### test_vendor_sync.lua (3)
 
 - libs/LibKa0s is the LibKa0s release CLAUDE.md says this addon bundles
@@ -2521,6 +2531,7 @@ Total.
 |-------|------:|
 | test_load.lua | 26 |
 | test_loadorder.lua | 5 |
+| test_locale.lua | 7 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 19 |
 | test_flow_report.lua | 1 |
@@ -2634,4 +2645,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2164** |
+| **Total** | **2171** |

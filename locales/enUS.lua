@@ -63,8 +63,6 @@ L["DPS HUD"] = "DPS HUD"
 L["History"] = "History"
 L["Profiles"] = "Profiles"
 L["Slash Commands"] = "Slash Commands"
-L["Restore every Lanes setting on this profile to its addon default."] =
-    "Restore every Lanes setting on this profile to its addon default."
 L["Restore every DPS HUD setting on this profile to its addon default."] =
     "Restore every DPS HUD setting on this profile to its addon default."
 
@@ -298,8 +296,6 @@ L["Maximum columns"] = "Maximum columns"
 L["The most columns the chart draws. A long fight folds more seconds into each column. Default: 48."] =
     "The most columns the chart draws. A long fight folds more seconds into each column. Default: 48."
 L["Columns"] = "Columns"
-L["The color of the columns in the seconds after you use a long cooldown."] =
-    "The color of the columns in the seconds after you use a long cooldown."
 L["Lines"] = "Lines"
 L["Pace line color"] = "Pace line color"
 L["The color of the line that marks the pace."] = "The color of the line that marks the pace."
@@ -485,7 +481,6 @@ L["%d-%d of %d"] = "%d-%d of %d"
 L["vs best pace"] = "vs best pace"
 
 -- The Results window (modules/Results.lua, Results_Fights.lua, Results_Table.lua, Results_Tips.lua)
-L["Right-click a fight for options"] = "Right-click a fight for options"
 L["Combat Trail \194\183 Results"] = "Combat Trail \194\183 Results"
 L["Fights are kept for %d days"] = "Fights are kept for %d days"
 L["Fights are kept until you delete them"] = "Fights are kept until you delete them"
@@ -623,10 +618,6 @@ L["Damage over the fight's length. The bar runs from the smallest fight in its g
     "Damage over the fight's length. The bar runs from the smallest fight in its group to the largest (with no grouping, the whole list)."
 L["How far this fight's DPS is from the best fight in its group (with no grouping, the whole list). The best reads 0.0%."] =
     "How far this fight's DPS is from the best fight in its group (with no grouping, the whole list). The best reads 0.0%."
-L["Best: your best fight on its board (this character and spec against this encounter or target), whatever the filters show."] =
-    "Best: your best fight on its board (this character and spec against this encounter or target), whatever the filters show."
-L["Best: your best fight on its board (this character and talent tree against this encounter or target), whatever the filters show."] =
-    "Best: your best fight on its board (this character and talent tree against this encounter or target), whatever the filters show."
 L["What the fight used: on-use gear (trinkets first), then potions, flasks, food and the rest. Hover for when; sorted by how many."] =
     "What the fight used: on-use gear (trinkets first), then potions, flasks, food and the rest. Hover for when; sorted by how many."
 L["The note you kept with the fight. Click to sort."] =
@@ -1037,7 +1028,6 @@ L["Sample note: an open-world pull, every cooldown lined up with the opener, the
 
 -- The training dummies (modules/Dummies.lua, race plan Task A2): the categories, the captures' line
 -- and `/ct dummy`
-L["Single target"] = "Single target"
 L["Cleave"] = "Cleave"
 L["Dungeoneer"] = "Dungeoneer"
 L["Boss-level"] = "Boss-level"

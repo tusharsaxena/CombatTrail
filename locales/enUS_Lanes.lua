@@ -6,7 +6,6 @@ local L = NS.L
 
 -- The Lanes page (settings/Lanes.lua): its tabs, rows, acts and the `lane` verb
 L["Size and position"] = "Size and position"
-L["Icons"] = "Icons"
 L["Display"] = "Display"
 L["Background and border"] = "Background and border"
 L["Ticks and labels"] = "Ticks and labels"
@@ -157,7 +156,6 @@ L["Gap between the lane's edge and its icons, in pixels. Default: 0 px."] =
     "Gap between the lane's edge and its icons, in pixels. Default: 0 px."
 L["The texture the lane's border is drawn with. Flat is a plain line."] =
     "The texture the lane's border is drawn with. Flat is a plain line."
-L["Ticks"] = "Ticks"
 L["Show GCD ticks"] = "Show GCD ticks"
 L["Draw a thin line across the lane for each global cooldown gone by. Default: on."] =
     "Draw a thin line across the lane for each global cooldown gone by. Default: on."

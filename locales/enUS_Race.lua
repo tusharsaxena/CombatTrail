@@ -334,7 +334,6 @@ L["Armed: %s on %s. First hit starts the clock."] = "Armed: %s on %s. First hit 
 L["your target"] = "your target"
 L["new best (+%.1f%%)"] = "new best (+%.1f%%)"
 L["new best"] = "new best"
-L["%+.1f%% vs best"] = "%+.1f%% vs best"
 L["tail +%.1fs"] = "tail +%.1fs"
 L["%s damage · %s DPS in %s on %s"] = "%s damage · %s DPS in %s on %s"
 L["Couldn't read the race's result, so it is not saved as a race."] =

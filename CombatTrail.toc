@@ -38,8 +38,11 @@ locales\enUS.lua
 # LOAD-BEARING: Race mode's topic file (localization-§6) fills NS.L, which it reads at FILE SCOPE from
 # locales\enUS.lua, so it sits directly after it.
 locales\enUS_Race.lua
-# The Insights tab's strings (Race mode plan Task D2): the same topic-file shape, after enUS_Race.lua.
+# LOAD-BEARING: the Insights tab's topic file (Race mode plan Task D2) fills NS.L, which it reads at
+# FILE SCOPE from locales\enUS.lua, so it sits after it.
 locales\enUS_Insights.lua
+# LOAD-BEARING: the Lanes page's topic file fills NS.L, which it reads at FILE SCOPE from
+# locales\enUS.lua, so it sits after it.
 locales\enUS_Lanes.lua
 
 # Core -- dependency-correct order (layout-§1). Every LOAD-BEARING note says what resolves at load;

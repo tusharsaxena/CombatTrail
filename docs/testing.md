@@ -79,6 +79,9 @@ Work is test-first: a failing case that pins the behavior, then the code. The wo
   the same type on the live load and on the library-absent load (`T.load({ libFiles = {} })`). The
   Skin case also holds the hand-copied stub list to the library's `VOCAB`. Charts, Stepper and Tooltip
   have no stub table, so their cases hold each caller's own fallback instead.
+- `tests/test_locale.lua` reads the enUS files the TOC names as one table (localization-§6): it fails on a
+  key written twice, a key the code reads that no file defines, a key nothing reads, a character some
+  shipped face cannot draw, and a topic file's TOC line with no `LOAD-BEARING` note.
 - The test and sim mode cases (`tests/test_preview.lua`, `test_sim.lua`, `test_race_preview.lua`,
   `test_sim_race.lua`, `test_real_name.lua`, and the strip and fold cases in `test_window_chrome.lua`
   and `test_minimize.lua`) feed the samples through the views' own render paths. Each re-look under
@@ -130,9 +133,9 @@ it. The commit gate's `--jobs auto` runs are what catch a new order dependency.
 
 - [`test-cases.md`](test-cases.md) is the generated inventory and the authoritative pass count. The
   README's Tests badge carries its Total, and `tests/test_docs.lua` fails when they differ. It is
-  listed under the Retail profile: 2164 cases as measured on 2026-12-31, plus
+  listed under the Retail profile: 2171 cases as measured on 2026-12-31, plus
   one declared skip. `KA0S_KIT_CLIENT=forever lua
-  tests/run.lua` runs 2153, without the Retail-only cases. In a
+  tests/run.lua` runs 2160, without the Retail-only cases. In a
   checkout with no sibling `../LibKa0s`, the two vendor-sync cases skip at run time, so the run reports
   two fewer passes.
 - [`smoke-tests.md`](smoke-tests.md) is the in-game suite the owner runs; an agent never marks a row
