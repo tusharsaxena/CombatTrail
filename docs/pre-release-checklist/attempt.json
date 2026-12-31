@@ -2288,6 +2288,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:type a frame's name",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "If the empty dropdowns on the Lanes page are not fixed in this release (SETTINGS:gap:settings/Lanes.lua:text-rows), should the README tell players to name a frame from chat instead?",
+      "evidence": "README.md:88",
+      "before": "The README says in two places (The lanes, and the Troubleshooting row about a lane that moved to the middle of the screen) that you can type a frame's name. On the settings page *Frame by name* is an empty dropdown (settings/Lanes.lua:251), so today only /ct set works.",
+      "after": "With the Lanes fix in, nothing changes, because the README is then right. Without it, The lanes reads \"or you can name a frame from chat (`/ct set lanes.player.anchor.frameName ElvUF_Player`)\" and the Troubleshooting row ends \"or name the frame with `/ct set lanes.player.anchor.frameName`.\"",
+      "recommendation": "Yes. If you also say yes to the Lanes fix, this needs no edit.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
