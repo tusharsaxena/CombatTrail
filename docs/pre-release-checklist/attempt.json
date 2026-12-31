@@ -2240,6 +2240,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "CT-25",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the Results window's Insights tab work out its figures in steps after a filter change, so the game no longer stops for a moment with a long history? (plan steps 2.1 to 2.3 of docs/audits/2026-12-31/05_EXECUTION_PLAN.md; performance-§13, MUST, Medium)",
+      "evidence": "modules/Results_Insights.lua:1134",
+      "before": "Changing an Insights filter works out every figure in the frame of the click. With 1000 stored fights the game can stop for about 40 to 90 ms; at the default limit of 500 it is at the edge of the budget.",
+      "after": "The filter shows its new value at once and the tab keeps its last figures under a small loading sign until the new ones are ready a moment later. The figures themselves do not change.",
+      "recommendation": "Yes: do it before the release. The other way out is a recorded deviation in docs/ARCHITECTURE.md, which also lifts the block.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "CT-24",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should a new test check the addon's text files, with the repeated and unused lines it finds removed? (plan step 1.1 of docs/audits/2026-12-31/05_EXECUTION_PLAN.md; localization-§6, MUST, Low; covers CT-24a, CT-24b, CT-24c and CT-24d)",
+      "evidence": "locales/enUS_Lanes.lua:9",
+      "before": "No test reads the locale files. Two texts sit in two files, two are written twice in one file, and five are used by nothing.",
+      "after": "Every text sits in one place and is used by something, and a test keeps it so. No word on screen changes.",
+      "recommendation": "Yes: a small clean-up with no change in game",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
