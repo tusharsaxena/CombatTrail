@@ -39,8 +39,8 @@ local _, NS = ...
 -- rolled by hand. The rulings are tools/seeds/<flavor>_rulings.json, and tools/seeds/test_seeds.py's
 -- gate holds each client's shipped ids to them. The names in the comments are enUS, for review only;
 -- a Well Fed row carries no name.
--- Derived 2026-12-30 from Retail 12.1.7.71586 (docs/seed-research/2026-12-30-retail/) and 2026-12-31
--- from WoW Forever 1.60.1.71619 (docs/seed-research/2026-12-31-forever-fdb375/), with the owner's
+-- Derived 2026-12-30 from Retail 12.1.7.71586 (docs/seed-research/2026-12-30-retail/) and 2027-01-01
+-- from WoW Forever 1.60.1.71619 (docs/seed-research/2027-01-01-forever/), with the owner's
 -- rulings of 2026-12-31 on both (59 Retail, 15 WoW Forever). The Retail buffs are the legacy
 -- world, faire and festival buffs only: no current-expansion fight buff is in the catalog yet, so most
 -- are seen in game only during a Midsummer or Lunar Festival, or not at all.
