@@ -13,7 +13,9 @@ tests (complexity is gated at the tag, not the commit). Write the failing test f
   declares `clients = { "retail" }`. A lane row goes in the Lanes page's row builder, so both lanes
   get it.
 - Read it with `NS.GetSetting(path)`. React to it in the owning module's `SETTINGS_CHANGED` handler.
-- Add the locale strings to `locales/enUS.lua` (US spelling; the prose gate reads them).
+- A free-text row takes `dialogControl = "EditBox"` (*Label text*, `settings/Lanes.lua`); with neither that
+  nor `values` it would draw as an empty dropdown, and `tests/test_lanes_page.lua` fails (options-ui-§36).
+- Add the locale strings (US spelling; the prose gate reads them), as *Add a locale string* below says.
 - If it is a look (a color, a face, a texture), it needs its `FromSkin` companion (skinning-§6) and a
   surface in `tests/skin_surfaces.lua` if it paints a new frame.
 - Update `docs/settings-panel.md` and `docs/schema.md` (`tests/test_docs.lua` checks that every drawn
@@ -60,7 +62,10 @@ tests (complexity is gated at the tag, not the commit). Write the failing test f
 ## Add a locale string
 
 - Add `L["The English text"] = "The English text"` to `locales/enUS.lua`, under the heading of the
-  module that uses it; the key is the string, and a missing key answers itself. Use it as
+  module that uses it, or to the topic file that covers it: `locales/enUS_Race.lua` (Race mode),
+  `enUS_Insights.lua` (the Insights tab) or `enUS_Lanes.lua` (the Lanes page). Define a key once, in one
+  file, and take it out with its last reader: `tests/test_locale.lua` fails on a repeated, missing or
+  unread key. The key is the string, and a missing key answers itself. Use it as
   `L["The English text"]`. Player-facing copy is plain language, US spelling, no em-dash asides.
 
 ## Add a training dummy

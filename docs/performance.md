@@ -362,7 +362,8 @@ keeping what the Results window and its followers worked out until what it was w
 **The heatmap (CT-169, 2026-12-28).** When You Fight adds 168 cells to every Insights layout:
 `insightsFilter` goes from 2,688 to 3,126 API calls and from 1,273,759 to 1,339,404 bytes on Retail, and
 from 2,141 to 2,579 calls on WoW Forever, with no new frame. Its byte and call ceilings moved with it, from
-1,286,400 and 2,729 to 1,366,200 and 3,189 (the Retail figures plus 2%); the 32 ms ceiling did not. The stats pass reads the
+1,286,400 and 2,729 to 1,366,200 and 3,189 (the Retail figures plus 2%); the 32 ms ceiling did not. The stepped pass below
+replaced those figures. The stats pass reads the
 calendar once per quarter hour the history touches, for the day and the hour together.
 
 **The stepped Insights pass (CT-25, 2026-12-31).** An Insights filter change worked its figures out in the
@@ -376,7 +377,9 @@ at 500, against a 16 ms budget. In steps, three runs on each kit profile on a lo
 | Steps, one a frame | 18 to 21 | 39 to 43 |
 | The landing's frame | 9.4 to 15.7 ms | 16.5 to 20.2 ms |
 
-The limits are the budgets times the kit's machine factor (2). The landing at 1000 fights is the layout
+The limits are the budgets times the kit's machine factor (2). The byte and call ceilings fell with it
+(`insightsFilter` from 1,366,200 to 17,900 bytes and from 3,189 to 31 calls); the pass and the landing
+carry their own rows in `BUDGET_CEIL`. The landing at 1000 fights is the layout
 alone, the same work at any filter; the [TIMING] line *Insights figures* gives its real figure.
 
 ### Open items
