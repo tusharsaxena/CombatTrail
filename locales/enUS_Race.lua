@@ -404,8 +404,8 @@ L["Ignore for late casts"] = "Ignore for late casts"
 
 -- Test mode's sample race, the sim's race scenarios and the sample races (modules/Preview.lua,
 -- modules/SimRace.lua, modules/MockRaces.lua; race plan Task E1)
-L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"] =
-    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"
+L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race; /ct test merged counts the pet's damage as yours"] =
+    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race; /ct test merged counts the pet's damage as yours"
 L["Usage: %s test race [idle|armed|running|result]"] = "Usage: %s test race [idle|armed|running|result]"
 L["This is a sample race: turn test mode off to race."] = "This is a sample race: turn test mode off to race."
 L["Race mode is off: turn it on on the Race mode page to race."] =
@@ -447,4 +447,4 @@ L["Move the lanes, the DPS HUD, the Race window, the Results window and the new-
 -- word with no Widgets library)
 L["Test mode: a sample race. Nothing here is saved."] = "Test mode: a sample race. Nothing here is saved."
 L["Sim: a made-up race, not your data. /ct sim ends it."] = "Sim: a made-up race, not your data. /ct sim ends it."
-L["Combat Trail Race \194\183 %s"] = "Combat Trail Race \194\183 %s"
+L["Combat Trail \194\183 Race \194\183 %s"] = "Combat Trail \194\183 Race \194\183 %s"

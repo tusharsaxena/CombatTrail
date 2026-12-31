@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/MockFights.lua — the sample data test mode and the sim draw (spec §7 "Test mode", §8 "Sim
--- mode", plan Task 5.1): a made-up fight history for the Results window (about forty fights across
+-- mode", plan Task 5.1): a made-up fight history for the Results window (about fifty fights across
 -- the content kinds, mockup §5), and the made-up fight the HUD and the lanes play. Ported from DPS
 -- Race @045f479 (modules/MockRuns.lua) without its race: no length board, no late cast, no status
 -- other than a stored fight's "final".
@@ -133,6 +133,10 @@ local CHARS = {
 -- the `wowf` DB2 (Map, DungeonEncounter, 1.60.1.71346) and each creature in ForeverDB (v2026.11.27.57).
 -- The board KEYS are the same on both clients (Preview.BOARD and the sim's scenarios name them), so
 -- on WoW Forever "vorasius" is Lucifron's board, "averzian" Magmadar's and "salhadaar" Ragnaros's.
+-- On Retail "gale" is Emberdawn's: the key keeps its old word.
+-- Each Retail map and encounter ID is checked by name in the `wow` DB2 (Map, DungeonEncounter,
+-- 12.1.7.71586; test-sim 2026-12-31 TS-5, docs/test-sim/2026-12-31/evidence/). The client's tables name
+-- no boss's creature ID, so the Retail bosses carry none, as a real fight whose GUID could not be read.
 
 local CONTENT = FOREVER and {
     raid = { "Molten Core", 409 },
@@ -140,12 +144,14 @@ local CONTENT = FOREVER and {
                salhadaar = { 672, "Ragnaros", 11502 } },
     dungeon = { "Stratholme", 329, 484, "Baron Rivendare", 10440 },
     world = { "Winterspring", "Winterfall Ursa", 7438 },
+    battleground = 489,   -- Warsong Gulch's map on WoW Forever; Retail's is 2106 (489 is "Classic" there)
 } or {
     raid = { "The Voidspire", 2912 },
-    bosses = { vorasius = { 3176, "Vorasius", 240432 }, averzian = { 3177, "Imperator Averzian", 240435 },
-               salhadaar = { 3179, "Fallen-King Salhadaar", 240437 } },
-    dungeon = { "Murder Row", 2813, 3101, "Gutterlord Vex", 241102 },
-    world = { "Eversong Woods", "Gorehide Alpha", 247010 },
+    bosses = { vorasius = { 3177, "Vorasius" }, averzian = { 3176, "Imperator Averzian" },
+               salhadaar = { 3179, "Fallen-King Salhadaar" } },
+    dungeon = { "Murder Row", 2813, 3101, "Kystia Manaheart" },
+    world = { "Eversong Woods", "Ghostclaw Lynx", 250496 },
+    battleground = 2106,
 }
 
 local function raid(encounterID, name, creatureID, diff)
@@ -180,7 +186,8 @@ local function boards()
             encounter = { id = d[3], name = d[4], difficultyID = 1 },
             target = { name = d[4], creatureID = d[5] },
         },
-        bg = { where = { instanceType = "pvp", instanceName = "Warsong Gulch", instanceID = 489, difficultyID = 0,
+        bg = { where = { instanceType = "pvp", instanceName = "Warsong Gulch",
+                         instanceID = CONTENT.battleground, difficultyID = 0,
                          maxPlayers = 10, pvpBracket = "10" },
                target = { name = crowdName("SHAMAN") } },
         world = { where = { instanceType = "none", instanceName = w[1], difficultyID = 0 },
@@ -188,12 +195,12 @@ local function boards()
     }
     if not NS.Compat.ForClient(RETAIL) then return out end
     out.vorasiusM = boss("vorasius", { 16, "Mythic" })
-    out.gale = { where = keystone(), encounter = { id = 3056, name = "Restless Gale", difficultyID = 8 },
-                 target = { name = "Restless Gale", creatureID = 231606 } }
-    out.ravager = { where = keystone(), target = { name = "Spire Ravager", creatureID = 245017 } }
-    out.delve = { where = { instanceType = "scenario", instanceName = "The Sinkhole", instanceID = 2689,
+    out.gale = { where = keystone(), encounter = { id = 3056, name = "Emberdawn", difficultyID = 8 },
+                 target = { name = "Emberdawn" } }
+    out.ravager = { where = keystone(), target = { name = "Spire Ravager" } }
+    out.delve = { where = { instanceType = "scenario", instanceName = "Twilight Crypts", instanceID = 2961,
                             difficultyID = 208, difficultyName = L["Delves"], isDelve = true, delveTier = 8 },
-                  target = { name = "Nerubian Overseer", creatureID = 244001 } }
+                  target = { name = "Twilight Shadowblade", creatureID = 239854 } }
     out.arena = { where = { instanceType = "arena", instanceName = "Nagrand Arena", instanceID = 1505,
                             difficultyID = 0, maxPlayers = 3, pvpBracket = "r3" },
                   target = { name = crowdName("ROGUE") } }
@@ -213,7 +220,11 @@ end
 -- The history: { who, board, ago (hours), len (s), dps (thousands on Retail), chart?, note?,
 -- noMajor? (missed its long cooldowns), noPet?, dry? (no potion) }. A board this client lacks is
 -- left out of its history. The newest open-world fight's note is exactly Recorder.NOTE_MAX characters,
--- so a full note's wrapping is drawn on both clients (test-sim 2026-12-09 TS-17).
+-- so a full note's wrapping is drawn on both clients (test-sim 2026-12-09 TS-17). The last rows reach
+-- back through the 90 days a fight is kept, each a whole number of weeks before a newer one's hour, so
+-- Insights' heatmap has a busy hour and its shades between (test-sim 2026-12-31 TS-1). They are slower
+-- than the newer fights on their boards, so no best moves, and they stay at the end: a row's place is
+-- its fight's id, and the id its plan's seed.
 local HISTORY = {
     { "me", "vorasius", 2, 252, 186.9, chart = true, note = "Sample note: every cooldown in the opener" },
     { "me", "vorasius", 50, 271, 182.9 },
@@ -256,6 +267,17 @@ local HISTORY = {
     { "me", "dummy", 49, 120, 172.9 },
     { "me", "dummy", 145, 60, 169.3 },
     { "alt", "dummy", 26, 90, 160.1 },
+    { "me", "world", 180, 38, 134.2 },
+    { "me", "world", 348, 43, 132.9 },
+    { "me", "world", 516, 36, 131.5 },
+    { "me", "world", 852, 40, 129.8 },
+    { "me", "world", 1356, 44, 127.4 },
+    { "me", "world", 2028, 37, 125.1 },
+    { "me", "bg", 201, 61, 115.8 },
+    { "me", "bg", 369, 70, 113.2 },
+    { "me", "bg", 705, 58, 111.7 },
+    { "alt", "world", 252, 41, 127.3 },
+    { "alt", "world", 1596, 39, 124.6 },
 }
 MockFights.HISTORY = HISTORY
 
@@ -363,6 +385,10 @@ local function playRow(plan, row, r)
     local size = (row.hit or 0) * (1 + either(r, LUCK))
     local every = row.every * (1 + either(r, DRIFT_EVERY))
     local t, first = math.max(0, row.from + either(r, DRIFT_FROM)), true
+    if row.major then
+        plan.majors = (plan.majors or 0) + 1
+        if plan.majors == 2 and plan.lateMajor then t = plan.lateMajor end
+    end
     if not row.passive then plan.cooldowns[row.id] = row.cd or 0 end
     if row.echo then plan.cooldowns[row.echo] = 0 end
     while t < plan.length do
@@ -394,11 +420,13 @@ end
 
 --- The plan of one fight: what was cast and every damage hit, `damage` in all over `length` s.
 --- `cut` { from, to } rules one interrupted cast inside that window (TS-14, ruledCut).
---- @param o table  { id, length, damage, noMajor?, noPet?, dry?, cut? }
+--- `lateMajor` holds the second long cooldown back to that second (test mode's lane, test-sim
+--- 2026-12-31 TS-3): neither deals damage, so nothing else in the plan moves.
+--- @param o table  { id, length, damage, noMajor?, noPet?, dry?, cut?, lateMajor? }
 --- @return table plan  { id, length, casts, cooldowns, hits, uses }
 function MockFights.Plan(o)
     local plan = { id = o.id, length = o.length, casts = {}, cooldowns = {}, hits = {}, uses = {},
-                   cut = type(o.cut) == "table" and { o.cut[1], o.cut[2] } or nil }
+                   cut = type(o.cut) == "table" and { o.cut[1], o.cut[2] } or nil, lateMajor = o.lateMajor }
     local r = seeded(o.id)
     for _, row in ipairs(NS.MOCK_ROTATION) do
         if rowOn(row, o) then playRow(plan, row, r) end
@@ -452,19 +480,35 @@ local function part(spells, isPet, total, secs, name)
     return { total = total, dps = total / secs, maxAmount = max, spells = list }
 end
 
+-- The folded live read: one source, the pet's rows in it under the pet's name (LiveAt's `merged`).
+local function mergedLive(spells, total, secs, petName)
+    local list, max = {}, 0
+    for i, sp in ipairs(spells) do
+        list[i] = { spellID = sp.spellID, total = sp.total, dps = sp.total / secs,
+                    creatureName = petName and (sp.isPet and petName or "") or nil }
+        max = math.max(max, sp.total)
+    end
+    local p = #list > 0 and { total = total, dps = total / secs, maxAmount = max, spells = list, rung = "sample" } or nil
+    return { player = p, pet = nil, petOut = petName ~= nil, petDash = petName ~= nil and NS.Meter.FOLDS_PET }
+end
+
 --- The live read `t` seconds into the fight (combat entry's clock), in Meter.ReadLive's shape (plain,
 --- where a real one is opaque); a source with no hit yet is nil, as the meter has no row for it. Its
 --- DPS is the damage over the HUD's clock, the seconds past the first hit (at least one). With the
 --- plan's pet named (MockFights.Fight), the pet is out: `petOut`, and the pet's rows carry its name.
---- @return table live  { player = {total, dps, rung, maxAmount, spells}|nil, pet = {...}|nil, petOut }
+--- A plan with `merged` set (`/ct test merged`, test-sim 2026-12-31 TS-2) reads as a pet class's fight
+--- does in combat, the pet folded in: every row and the whole damage the player's, no pet part, and on a
+--- folding client (Meter.FOLDS_PET) the Pet row's dash (`petDash`).
+--- @return table live  { player = {total, dps, rung, maxAmount, spells}|nil, pet = {...}|nil, petOut, petDash }
 function MockFights.LiveAt(plan, t)
     t = math.min(t, plan.length)
     local player, pet, spells = MockFights.TotalAt(plan, t)
     local secs = math.max(1, t - MockFights.FIRST_HIT)
     local petName = plan.petName
+    if plan.merged then return mergedLive(spells, player + pet, secs, petName) end
     local p = part(spells, false, player, secs, petName and "" or nil)
     if p then p.rung = "sample" end
-    return { player = p, pet = part(spells, true, pet, secs, petName), petOut = petName ~= nil }
+    return { player = p, pet = part(spells, true, pet, secs, petName), petOut = petName ~= nil, petDash = false }
 end
 
 --- The read after combat, in Meter.ReadFinal's shape, over `duration` seconds.
@@ -510,11 +554,13 @@ function MockFights.Slices(plan)
 end
 
 --- Fill fight `fightID`'s open chart store up to `t` seconds, one read per step (test mode's held
---- HUD draws its chart so far).
+--- HUD draws its chart so far). A `merged` plan's steps hold the pet's damage in the player's total, with
+--- none beside it, as a real fight's do in combat (Slices.PlayerOnly).
 function MockFights.FillSlices(fightID, plan, t)
     local k = 1
     while NS.Slices.Boundary(k) <= t + 1e-6 do
         local player, pet = MockFights.TotalAt(plan, NS.Slices.Boundary(k))
+        if plan.merged then player, pet = player + pet, nil end
         NS.Slices.Record(fightID, NS.Slices.Boundary(k), player, pet)
         k = k + 1
     end
@@ -788,7 +834,8 @@ end
 --- A sample fight against `data` (the sample history) on board `o.board`: its DPS set `o.factor`
 --- against the main hunter's best there (a board with none fights at the main hunter's best DPS of
 --- the history's first row).
---- @param o table  { id, board, length, factor?, cut? (Plan's), noTree? (Character's) }
+--- @param o table  { id, board, length, factor?, cut?, lateMajor? (Plan's), noTree? (Character's),
+---   merged? (LiveAt's) }
 --- @param data table  MockFights.Dataset's
 --- @return table sample  { fight, plan, who, ident, best|nil, dps }
 function MockFights.Sample(o, data)
@@ -799,7 +846,9 @@ function MockFights.Sample(o, data)
     local best = key and NS.Bests.Compute(data and data.fights or {})[key] or nil
     local dps = HISTORY[1][5] * CLIENT.scale
     if best and o.factor then dps = best.dps * o.factor end
-    local plan = MockFights.Plan({ id = o.id, length = o.length, damage = dps * o.length, cut = o.cut })
+    local plan = MockFights.Plan({ id = o.id, length = o.length, damage = dps * o.length, cut = o.cut,
+                                   lateMajor = o.lateMajor })
+    plan.merged = o.merged == true or nil
     local fight = MockFights.Fight({ id = o.id, board = o.board, who = who, plan = plan })
     return { fight = fight, plan = plan, who = who, ident = ident, best = best, dps = dps, board = o.board }
 end

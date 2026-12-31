@@ -2139,7 +2139,7 @@ Total.
 - settings words: History: the names the review gave
 - settings words: Race mode: the names the review gave
 
-### test_preview.lua (23)
+### test_preview.lua (24)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -2152,6 +2152,7 @@ Total.
 - preview: a sample fight is the same each time, and its parts agree
 - preview: the sample history is built once a session, and each ask gets its own copy
 - preview: on WoW Forever, /ct test notree holds a fight read with no talent tree, and the footer names the hunter alone
+- preview: /ct test merged holds a fight with the pet's damage folded in, its chart and pace on the merged scale
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
 - preview: the first-run skin picker closed with no choice leaves the client's default skin
 - preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
@@ -2224,7 +2225,7 @@ Total.
 - sim race: race-newbest plays to its result card under a folded HUD with the Race window attached, and under a folded detached Race window
 - sim race: WoW Forever has no race scenario
 
-### test_showcase.lua (20)
+### test_showcase.lua (23)
 
 - showcase: every sample record adds up: rows to the damage, player plus pet, DPS over its length
 - showcase: every WoW Forever sample spell row is one the client names; Multi-Shot is rank 1
@@ -2246,6 +2247,9 @@ Total.
 - showcase: sim newbest toasts the fight (toast.fights) and says NEW_BEST on Retail; stop clears both
 - showcase: a real toast outlives the samples' cleanup
 - showcase: every Retail sample gear, trinket and potion id is the release season's
+- showcase: every Retail sample board names the map and the encounter its IDs are
+- showcase: the sample history reaches back through the 90 days kept, and its heatmap has a busy hour
+- showcase: test mode's lane shows a long-cooldown cast from the start
 
 ### test_sample_names.lua (2)
 
@@ -2581,11 +2585,11 @@ Total.
 | test_history_page.lua | 19 |
 | test_flush_notes.lua | 3 |
 | test_settings_words.lua | 37 |
-| test_preview.lua | 23 |
+| test_preview.lua | 24 |
 | test_sim.lua | 23 |
 | test_race_preview.lua | 10 |
 | test_sim_race.lua | 17 |
-| test_showcase.lua | 20 |
+| test_showcase.lua | 23 |
 | test_sample_names.lua | 2 |
 | test_real_name.lua | 5 |
 | test_bindings.lua | 14 |
@@ -2604,4 +2608,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2138** |
+| **Total** | **2142** |

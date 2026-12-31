@@ -566,3 +566,80 @@ test("showcase: every Retail sample gear, trinket and potion id is the release s
         assertTrue(got >= SEASON.heroic[1] and got <= SEASON.heroic[2], key .. " on the Heroic track")
     end
 end)
+
+-- test-sim 2026-12-31 TS-5: the Retail boards' maps and encounters are the ones the client's own tables
+-- name (Map and DungeonEncounter, `wow` 12.1.7.71586; docs/test-sim/2026-12-31/evidence/), so a sample
+-- fight's name and its encounter ID are the same boss's. The keys are the boards'.
+-- red under: Vorasius on Imperator Averzian's 3176, "Gutterlord Vex" on 3101, "Restless Gale" on 3056,
+-- the delve on 2689 (Tak-Rethan Abyss), Warsong Gulch on 489 (Classic Warsong Gulch).
+local RETAIL_BOARDS = {
+    vorasius = { "The Voidspire", 2912, 3177, "Vorasius" },
+    vorasiusM = { "The Voidspire", 2912, 3177, "Vorasius" },
+    averzian = { "The Voidspire", 2912, 3176, "Imperator Averzian" },
+    salhadaar = { "The Voidspire", 2912, 3179, "Fallen-King Salhadaar" },
+    dungeon = { "Murder Row", 2813, 3101, "Kystia Manaheart" },
+    gale = { "Windrunner Spire", 2805, 3056, "Emberdawn" },
+    ravager = { "Windrunner Spire", 2805 },
+    delve = { "Twilight Crypts", 2961 },
+    bg = { "Warsong Gulch", 2106 },
+    arena = { "Nagrand Arena", 1505 },
+}
+test("showcase: every Retail sample board names the map and the encounter its IDs are", function()
+    if forever() then return end   -- WoW Forever's boards have their own case above
+    local MF = fresh().NS.MockFights
+    for key, want in pairs(RETAIL_BOARDS) do
+        local b = MF.Board(key)
+        assertEqual(b.where.instanceName, want[1], key .. ": the map's name")
+        assertEqual(b.where.instanceID, want[2], key .. ": the map's ID")
+        assertEqual(b.encounter and b.encounter.id, want[3], key .. ": the encounter's ID")
+        assertEqual(b.encounter and b.encounter.name, want[4], key .. ": the encounter's name")
+        if want[4] then assertEqual(b.target.name, want[4], key .. ": the target is the boss") end
+    end
+end)
+
+-- test-sim 2026-12-31 TS-1: the Insights heatmap (CT-169) shades a cell by its count, and a history of
+-- one busy week drew its lowest two or three shades alone; the store keeps 90 days by default (CT-01),
+-- and no sample was older than a week.
+-- red under: a sample history whose oldest fight is under seven days, or with no hour fought in weekly.
+test("showcase: the sample history reaches back through the 90 days kept, and its heatmap has a busy hour", function()
+    local S = fresh()
+    local data = S.NS.MockFights.Dataset()
+    local now, oldest, months = S.M.time(), 0, { 0, 0, 0 }
+    for _, r in ipairs(data.fights) do
+        local days = (now - r.t) / 86400
+        oldest = math.max(oldest, days)
+        local m = math.min(3, math.floor(days / 30) + 1)
+        months[m] = months[m] + 1
+    end
+    assertTrue(oldest > 60 and oldest < 90, "the oldest is inside the days kept: " .. oldest)
+    for m = 1, 3 do assertTrue(months[m] >= 2, "fights in month " .. m .. ": " .. months[m]) end
+    local heat = S.NS.InsightsData.Compute(data.fights).heat
+    local counts = {}
+    for row = 1, 7 do
+        for col = 0, 23 do counts[heat.cells[row][col]] = true end
+    end
+    local shades = 0
+    for n in pairs(counts) do if n > 0 then shades = shades + 1 end end
+    assertTrue(heat.max >= 6, "a busy hour: " .. heat.max)
+    assertTrue(shades >= 4, "from a single fight up to it, in steps: " .. shades)
+end)
+
+-- test-sim 2026-12-31 TS-3: a cast's glow (its color, its new Glow thickness) needs a long cooldown on
+-- the lane, and test mode's were all cast in the opener, off the lane until its loop came round.
+-- red under: the held plan's second long cooldown at 0.9 s.
+test("showcase: test mode's lane shows a long-cooldown cast from the start", function()
+    local NS = fresh().NS
+    assertTrue(NS.Preview.Start(), "test mode")
+    local cfg = NS.db.profile.lanes.player
+    local held = NS.Preview.STILL_AT + NS.MockFights.FIRST_HIT
+    local plan, seen = NS.Hud.View().fight.plan, 0
+    for _, c in ipairs(plan.casts) do
+        local cd = plan.cooldowns[c.spellID] or 0
+        if c.unit == "player" and not c.interrupted and cd >= cfg.glowMinCD * 1000
+            and c.t > held - cfg.seconds + 1 and c.t < held - 1 then
+            seen = seen + 1
+        end
+    end
+    assertTrue(seen >= 1, "a glowed icon on the lane as test mode opens")
+    NS.Preview.Stop()
+end)

@@ -143,7 +143,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `modules/MockFights.lua` | The sample history and the sample fight, each record carrying a sample Combat Sequence built by the pure, seeded `SequenceOf(plan)` from the plan's casts and made-up buffs and debuffs (R4-CT-01) |
 | `modules/MockRaces.lua` | The sample races beside the sample fights, and the sample race test mode and the sim race (Retail only, Race mode plan E1) |
 | `modules/RaceSample.lua` | The sample race: the stand-in for `NS.Race` the Race window and the countdown read in test mode and the sim (Retail only, Race mode plan E1) |
-| `modules/Preview.lua` | Test mode and the sim's shared shell; `/ct test race` (Retail) and `/ct test notree` (WoW Forever, `Preview.TestNoTree`) |
+| `modules/Preview.lua` | Test mode and the sim's shared shell; `/ct test race` (Retail), `/ct test notree` (WoW Forever, `Preview.TestNoTree`) and `/ct test merged` (`Preview.TestMerged`) |
 | `modules/SimRace.lua` | The sim's eight race scenarios: their script, steps and gate (Retail only, Race mode plan E1) |
 | `modules/Sim.lua` | `/ct sim`: a made-up fight in real time, its scenarios and its step session, whose window docks beside the DPS HUD, or, while the Race window is up, beside whichever of the two reaches further right (`Sim.Redock`) |
 | `modules/Diagnostics.lua` | This addon's sections of `/ct diagnostics` |

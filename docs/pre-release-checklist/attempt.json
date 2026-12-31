@@ -2080,6 +2080,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-09:TS-10",
+      "asked_by": "sim",
+      "apply_in": "sim",
+      "kind": "sim",
+      "question": "Should the sim gain Retail scenarios for a canceled race, a race that runs out of time and a restarted race?",
+      "evidence": "docs/test-sim/2026-12-31/03_FIX_LIST.md:49",
+      "before": "No scenario plays them; docs/slash-dispatch.md lists the reason.",
+      "after": "race-canceled and race-restart scenarios, with cases and a smoke row.",
+      "recommendation": "leave: they are rare states, a real race shows them, and the reason is written down as the standard asks",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SIM:2026-12-26:TS-1",
+      "asked_by": "sim",
+      "apply_in": "sim",
+      "kind": "sim",
+      "question": "Can you give the character-panel stats of a Heroic-geared Beast Mastery hunter, so the Retail sample's stats block matches this season?",
+      "evidence": "docs/test-sim/2026-12-31/03_FIX_LIST.md:52",
+      "before": "The sample hunter's primary stat, ratings and percentages are last season's scale.",
+      "after": "The figures read off a real character at about item level 271.",
+      "recommendation": "leave: only the sample's gear view shows them, and no client table can confirm a better figure",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

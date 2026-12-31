@@ -309,6 +309,11 @@ At the 90-day retention (2026-12-30) the whole 500-fight sample history survives
 it, so `storeBytesCount`, `reportDiag` and `reportDiagCold` now measure all 500 and their ceilings moved: 245,336 bytes;
 403,806 bytes and 1,657 calls; 152,508 bytes and 643 calls. Their times did not leave the budget.
 
+At the longer sample history (2026-12-31, test-sim TS-1: eleven fights reaching back 84 days) four byte
+ceilings and two call ceilings moved, Retail being the larger profile: `testModeStart` 1,019,351 bytes and
+2,227 calls, `testRaceSwitch` 1,518,565 and 2,515, `simStart` 655,886 bytes, `storeBytesCount` 254,631
+bytes. No time budget moved.
+
 **In game.** Every own window's open (Results, Timeline, Compare, Gear, the Combat Sequence and Race
 windows) and the heavy transitions (show fight, select, tab, view arrow, a Fights filter or Group by
 change, a sort, an Insights filter change, a test mode start) run under the library's open timer:

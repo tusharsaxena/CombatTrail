@@ -46,6 +46,11 @@ local _, NS = ...
 -- character's is: the HUD's footer names the sample hunter alone (CT-REV), and since the board key
 -- moves with the spec the pace bar reads as on a first fight. In test mode the word switches in place.
 --
+-- THE PET FOLDED IN (both clients, test-sim 2026-12-31 TS-2). `/ct test merged` holds the same fight as
+-- a pet class reads it in combat: the pet's damage in the player's own figures and spell rows, no Pet
+-- figure (a dash on WoW Forever), the chart and the pace on the merged damage (CT-CHART). Bare `/ct test`
+-- keeps the fuller view, the pet beside the player.
+--
 -- THE ALERTS (callout plan row C6, owner 2026-11-14). Plain `/ct test` stays the HUD's alone. The
 -- race word's result, a new best over the sample history, also shows the call-out's NEW_BEST
 -- (Countdown.SampleSay of Countdown.ResultWord, a real race's rule). Its running body is a still frame
@@ -69,6 +74,7 @@ Preview.TEST_FACTOR = 1.03
 -- How often test mode's lanes move on, and how far back their first fill reaches (s).
 Preview.LANE_TICK = 0.25
 Preview.LANE_BACK = 15
+Preview.LATE_MAJOR = 5   -- how long before the held moment its second long cooldown is cast (s)
 -- Race mode's held sample race (Retail): the state words (idle, test-sim 2026-12-09 TS-9: the Race
 -- window's idle body on the sample's dummy board), the default, and the running body's held
 -- moment (race seconds past the first hit, clear of the final countdown) at 3 percent over the best on
@@ -84,7 +90,7 @@ local resultsOpened   -- the Results window was opened by the preview (closed ag
 local dataset         -- the sample history the Results window reads meanwhile
 local still           -- test mode's held sample: { fight, plan }
 local raceWord        -- the sample race's held state word, while test mode holds one
-local noTree          -- test mode's held fight is read with no talent tree (`/ct test notree`)
+local heldWord        -- test mode's held fight in a state word: "notree" or "merged", nil for the plain one
 local queued          -- the next argument-less Start's options (Preview.Queue)
 local laneTimer, laneAt, laneZero
 
@@ -279,12 +285,15 @@ end
 
 -- The held HUD: the sample fight STILL_AT seconds past its first hit, beating the history's best on
 -- its board (the most a live body draws: the chart, the pace bar and the spell rows).
--- Its plan rules one interrupted cast into the lanes' first fill (MockFights' ruledCut, TS-14).
+-- Its plan rules one interrupted cast into the lanes' first fill (MockFights' ruledCut, TS-14), and
+-- its second long cooldown LATE_MAJOR seconds before the held moment, so a glowed icon is on the
+-- player's lane at once (test-sim 2026-12-31 TS-3).
 local function holdFight()
     local at = Preview.STILL_AT + NS.MockFights.FIRST_HIT
     holdLive(NS.MockFights.Sample({ id = "test", board = Preview.BOARD, length = Preview.TEST_LENGTH,
                                     factor = Preview.TEST_FACTOR, cut = { at - Preview.LANE_BACK, at },
-                                    noTree = noTree }, dataset),
+                                    lateMajor = at - Preview.LATE_MAJOR,
+                                    noTree = heldWord == "notree", merged = heldWord == "merged" }, dataset),
              Preview.STILL_AT)
 end
 
@@ -334,7 +343,7 @@ end
 local function stopTest()
     stopLanes()
     if still then NS.Slices.Forget(still.fight.id) end
-    still, noTree = nil, nil
+    still, heldWord = nil, nil
     if raceWord then
         raceWord = nil
         NS.RaceSample.Clear()
@@ -402,7 +411,7 @@ end
 local function enter(opts)
     if mode == "sim" then return NS.Sim.Enter(opts.scenario) end
     if opts.race and NS.RaceSample then return startRaceTest(opts.race) end
-    noTree = opts.noTree == true or nil
+    heldWord = opts.held
     startTest()
 end
 
@@ -445,7 +454,7 @@ function Preview.Start(opts)
     clearLanes()
     enter(opts)
     repaintPanel()
-    debug("%s on (%s)", mode, tostring(mode == "sim" and NS.Sim.Scenario() or raceWord or noTree and "notree" or "held"))
+    debug("%s on (%s)", mode, tostring(mode == "sim" and NS.Sim.Scenario() or raceWord or heldWord or "held"))
     return true
 end
 
@@ -465,7 +474,7 @@ end
 --- The sample race's held state word while test mode holds one, else nil.
 function Preview.RaceState() return Preview.Mode() == "test" and raceWord or nil end
 
--- Test mode's held views let go in place, before a state word holds another (SetRace, TestNoTree).
+-- Test mode's held views let go in place, before a state word holds another (SetRace, holdWord).
 local function releaseHeld()
     stopTest()
     endAlerts()
@@ -509,24 +518,36 @@ function Preview.TestRace(word)
     return Preview.RaceState() == word
 end
 
+-- Test mode's held fight in state word `word`: through the Test mode row, so the box follows; in test
+-- mode it switches the held fight in place.
+local function holdWord(word)
+    if Preview.Mode() == "test" then
+        releaseHeld()
+        heldWord = word
+        holdFight()
+        debug("test %s", word)
+        return true
+    end
+    Preview.Queue({ mode = "test", held = word })
+    NS.SetByPath("general.testMode", true)
+    queued = nil
+    return heldWord == word
+end
+
 --- `/ct test notree` (WoW Forever; test-sim 2026-12-14 TS-3): test mode's held fight read with no
 --- talent tree, as a low-level character's is (CT-REV), so the HUD's footer names the sample hunter
---- alone. Through the Test mode row so the box follows; in test mode it switches the held fight in
---- place. Absent on Retail, where every character has a spec.
+--- alone. Absent on Retail, where every character has a spec.
 --- @return boolean held
 function Preview.TestNoTree()
     if not NS.Compat.ForClient({ "forever" }) then return false end
-    if Preview.Mode() == "test" then
-        releaseHeld()
-        noTree = true
-        holdFight()
-        debug("test notree")
-        return true
-    end
-    Preview.Queue({ mode = "test", noTree = true })
-    NS.SetByPath("general.testMode", true)
-    queued = nil
-    return noTree == true
+    return holdWord("notree")
+end
+
+--- `/ct test merged` (both clients; test-sim 2026-12-31 TS-2): test mode's held fight with the pet's
+--- damage folded in the player's own, as a pet class reads it in combat.
+--- @return boolean held
+function Preview.TestMerged()
+    return holdWord("merged")
 end
 
 -- Give the windows back: the store to the Results window, each window let go if the preview opened
@@ -574,7 +595,7 @@ function Preview.Diagnose()
     local sim = NS.Sim and NS.Sim.Diagnose() or {}
     local phase = "none"
     if Preview.active then
-        phase = mode == "sim" and sim.phase or (raceWord and "race " .. raceWord) or (noTree and "notree") or "held"
+        phase = mode == "sim" and sim.phase or (raceWord and "race " .. raceWord) or heldWord or "held"
     end
     return { active = Preview.active, mode = Preview.Mode() or "none", phase = phase,
              scenario = Preview.active and mode == "sim" and sim.scenario or "none",

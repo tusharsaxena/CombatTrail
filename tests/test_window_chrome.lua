@@ -405,6 +405,8 @@ test("window chrome: with no library the Race window's title carries the sample 
     assertTrue(NS.RaceSample.On(), "the sample race stands in")
     assertEqual(ui.testStrip, nil, "no strip")
     assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race \194\183 TEST", "the title says it (TS-1)")
+    -- red under: the locale still holding the old "Combat Trail Race" line (test-sim 2026-12-31 TS-4).
+    assertTrue(rawget(NS.L, "Combat Trail \194\183 Race \194\183 %s") ~= nil, "a line of the locale's, not a bare key")
     NS.Preview.Stop()
     assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race", "the title back")
 end)

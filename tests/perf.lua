@@ -274,8 +274,12 @@ local BUDGET_CEIL = {
     -- only (Forever has no issecretvalue), three runs each, deterministic: testModeStart 2,133 ->
     -- 2,175 calls, testRaceSwitch 2,421 -> 2,463 (bytes to 1,462,709 at most), timelineOpen 3,411 ->
     -- 4,811 (one a cast mark), logWindowOpen's larger outcome 216 -> 231.
-    testModeStart             = { bytes = 950100, api = 2219, frames = 0, rows = 39 },
-    testRaceSwitch            = { bytes = 1463800, api = 2513, frames = 40, rows = 59 },
+    -- testModeStart, testRaceSwitch and simStart (below) re-pinned at the longer sample history (test-sim
+    -- 2026-12-31 TS-1): eleven more sample fights are copied and listed at each start. Retail, three runs
+    -- each: 941,414 -> 1,019,351 bytes and 2,176 -> 2,227 calls; 1,444,948 -> 1,518,565 and 2,464 ->
+    -- 2,515; simStart 633,801 -> 655,886, its calls unchanged.
+    testModeStart             = { bytes = 1039800, api = 2272, frames = 0, rows = 39 },
+    testRaceSwitch            = { bytes = 1549000, api = 2566, frames = 40, rows = 59 },
     timelineReopen            = { bytes = 100200, api = 12, frames = 0, rows = 0 },
     resultsSelect             = { bytes = 387800, api = 507, frames = 8, rows = 0 },
     resultsShowFight          = { bytes = 396400, api = 933, frames = 0, rows = 39 },
@@ -330,7 +334,9 @@ local BUDGET_CEIL = {
     -- same code over more fights: settleCount fires the daily purge, and at 7 days it took 306 of the 500
     -- sample fights before these three ran; at 90 days all 500 stay. Retail, the larger profile: 219,514 ->
     -- 245,336 bytes; 357,134 -> 403,806 and 781 -> 1,657 calls; 141,023 -> 152,508 and 337 -> 643.
-    storeBytesCount           = { bytes = 250300, api = 0, frames = 0 },
+    -- storeBytesCount again at the longer sample history (test-sim 2026-12-31 TS-1), which the 500 fights are
+    -- cloned from: a different mix of fights in the largest step, 245,336 -> 254,631 bytes.
+    storeBytesCount           = { bytes = 259800, api = 0, frames = 0 },
     reportDiag                = { bytes = 411900, api = 1691, frames = 18 },
     reportDiagCold            = { bytes = 162000, api = 656, frames = 0 },
     -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
@@ -338,7 +344,7 @@ local BUDGET_CEIL = {
     -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.
     -- RV-CT (LibKa0s v1.148.0): the sim's step window takes the Tool window scale as it opens (274 calls
     -- on Retail, 271 before).
-    simStart                  = { bytes = 641900, api = 280, frames = 38, rows = 20 },
+    simStart                  = { bytes = 669100, api = 280, frames = 38, rows = 20 },
     -- The transitions the first list left out (CT-22), measured 2026-12-31, three runs on each kit
     -- profile, the larger figure plus 2%: a zoom step (its largest, of the steps up to 8x and back), the
     -- other windows' folds, and leaving test mode and a sim. All inside 16 ms.

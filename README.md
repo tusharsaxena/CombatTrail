@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2138%2F2138_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2142%2F2142_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2505/159/combattrail-showcase-webp.webp)
 
@@ -158,9 +158,11 @@ and the scoring rules.
 
 To set things up without fighting, type `/ct test`: the lanes, the HUD and the Results window show
 samples until combat starts. On Retail `/ct test race result` (or `idle`, `armed`, `running`) holds a
-sample race; on WoW Forever `/ct test notree` shows a character with no talent tree yet. `/ct sim` plays
-a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short` or `lost` picks the ending,
-and on Retail `race-newbest`, `race-died` and six more play a race. Nothing from either mode is saved.
+sample race; on WoW Forever `/ct test notree` shows a character with no talent tree yet.
+`/ct test merged` counts the pet's damage as yours, the way the meter does in combat. `/ct sim` plays
+a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short` or `lost` picks the
+ending, and on Retail `race-newbest`, `race-died` and six more play a race. Nothing from either mode
+is saved.
 
 `/ct skin` opens the skin picker, which shows each skin on the lanes and the HUD in test mode;
 **Apply** keeps your pick, and closing the picker puts everything back. Every window and the lanes
