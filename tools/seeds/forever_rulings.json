@@ -431,6 +431,10 @@
     "reason": "EMPTY BY DECISION (defaults/Dummies.lua header): a Forever dummy row comes only from an in-game measurement, never from a database; ForeverDB evidence is information only",
     "ruling": "reject"
   },
+  "dummies:176443": {
+    "reason": "EMPTY BY DECISION (defaults/Dummies.lua header): a Forever dummy row comes only from an in-game measurement, never from a database; ForeverDB evidence is information only (docs/validate-seeds.md: reject is the only ruling a dummy takes)",
+    "ruling": "reject"
+  },
   "dummies:176721": {
     "reason": "EMPTY BY DECISION (defaults/Dummies.lua header): a Forever dummy row comes only from an in-game measurement, never from a database; ForeverDB evidence is information only",
     "ruling": "reject"
@@ -441,6 +445,10 @@
   },
   "dummies:177063": {
     "reason": "EMPTY BY DECISION (defaults/Dummies.lua header): a Forever dummy row comes only from an in-game measurement, never from a database; ForeverDB evidence is information only",
+    "ruling": "reject"
+  },
+  "dummies:177469": {
+    "reason": "EMPTY BY DECISION (defaults/Dummies.lua header): a Forever dummy row comes only from an in-game measurement, never from a database; ForeverDB evidence is information only (docs/validate-seeds.md: reject is the only ruling a dummy takes)",
     "ruling": "reject"
   },
   "dummies:1921": {

@@ -40,8 +40,8 @@ local _, NS = ...
 -- gate holds each client's shipped ids to them. The names in the comments are enUS, for review only;
 -- a Well Fed row carries no name.
 -- Derived 2026-12-30 from Retail 12.1.7.71586 (docs/seed-research/2026-12-30-retail/, with the owner's
--- 59 rulings of 2026-12-31) and 2026-11-25 from WoW
--- Forever 1.60.1.71091 (docs/seed-research/2026-11-25-forever-buffs/). The Retail buffs are the legacy
+-- 59 rulings of 2026-12-31) and 2026-12-31 from WoW
+-- Forever 1.60.1.71619 (docs/seed-research/2026-12-31-forever/). The Retail buffs are the legacy
 -- world, faire and festival buffs only: no current-expansion fight buff is in the catalog yet, so most
 -- are seen in game only during a Midsummer or Lunar Festival, or not at all.
 --
