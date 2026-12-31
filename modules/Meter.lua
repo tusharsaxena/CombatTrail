@@ -89,6 +89,14 @@ function Meter.Api()
     return api
 end
 
+-- A call that raised, once for each call and error (DC-18): a read that raises on every HUD update is one
+-- line, not one a beat. The gate's key is joined only while logging is on.
+local function logRaised(name, err)
+    if not NS.State.debug then return end
+    local key = name .. "\31" .. NS.SafeToString(err)
+    NS.DebugOnce(key, "Meter", "%s raised: %s", name, err)
+end
+
 --- Call C_DamageMeter[name](...) safely.
 --- @return boolean ok
 --- @return any a  the first result; on failure "unavailable" (no API or no such function) or "error"
@@ -99,7 +107,7 @@ function Meter.Call(name, ...)
     if type(fn) ~= "function" then return false, "unavailable" end
     local ok, a, b = pcall(fn, ...)
     if not ok then
-        debug("%s raised: %s", name, errorText(a))
+        logRaised(name, a)
         return false, "error", a
     end
     return true, a, b

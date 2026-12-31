@@ -380,7 +380,7 @@ end
 -- ── the flow ────────────────────────────────────────────────────────────────────────────────────
 
 local function skip(fight, reason)
-    debug("fight %s not stored: %s", tostring(type(fight) == "table" and fight.id), reason)
+    debug("fight %s not stored: %s", type(fight) == "table" and fight.id, reason)
     if type(fight) == "table" and NS.Casts and NS.Casts.Drop then NS.Casts.Drop(fight.id) end
     if type(fight) == "table" and NS.CombatLog then NS.CombatLog.Drop(fight.id) end
     NS.SendBus(NS.MSG.FIGHT_SKIPPED, fight, reason)

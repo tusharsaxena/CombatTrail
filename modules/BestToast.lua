@@ -373,7 +373,12 @@ toast = NS.NewToast({
     draggable   = draggable,
     getPosition = getPosition,
     setPosition = setPosition,
-    debug       = function(tag, fmt, ...) debug("%s " .. fmt, tag, ...) end,
+    -- The shell's own lines under its tag. The line is joined only while logging is on (DC-1).
+    debug       = function(tag, fmt, ...)
+        if not NS.State.debug then return end
+        local line = "%s " .. fmt
+        debug(line, tag, ...)
+    end,
 })
 
 -- ── the triggers ────────────────────────────────────────────────────────────────────────────────
@@ -395,7 +400,7 @@ end
 local function offer(record, kind)
     local earns, pct, prev = BestToast.Earns(record)
     if not earns then return false end
-    debug("new best %s: %+.1f%%", tostring(record.id), pct)
+    debug("new best %s: %+.1f%%", record.id, pct)
     local tag = record.sample and NS.Preview.ModeTag() or nil
     local shown = toast:Show(BestToast.Payload(record, pct, prev, tag), { key = record.id }) == true
     if shown and record.id ~= nil then

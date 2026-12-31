@@ -9,7 +9,7 @@ under the same ids. Nothing in the addon's code has changed.
 
 | Row | Id | Ruling | Test | Smoke row | Commit |
 |---|---|---|---|---|---|
-| DC-1 | `DEBUG:unsafe:modules/Fight.lua:begin` | | | | |
+| DC-1 | `DEBUG:unsafe:modules/Fight.lua:begin` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-1 …* | SM-CT-DL1 | |
 | DC-2 | `DEBUG:missing:core/Database.lua:RunMigrations` | | | | |
 | DC-3 | `DEBUG:missing:core/Database.lua:InitDB:OnProfileDeleted` | | | | |
 | DC-4 | `DEBUG:missing:modules/Retention.lua:Sync` | | | | |
@@ -26,5 +26,5 @@ under the same ids. Nothing in the addon's code has changed.
 | DC-15 | `DEBUG:missing:modules/Preview.lua:Start` | | | | |
 | DC-16 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | | | | |
 | DC-17 | `DEBUG:missing:diagnostics:windows` | | | | |
-| DC-18 | `DEBUG:noise:modules/Meter.lua:Call` | | | | |
+| DC-18 | `DEBUG:noise:modules/Meter.lua:Call` | yes, as recommended (2026-12-31) | `tests/test_debug_coverage.lua`, *DC-18 …* | SM-CT-DL1 | |
 | DC-19 | `DEBUG:noise:modules/LaneRender.lua:Sync` | | | | |

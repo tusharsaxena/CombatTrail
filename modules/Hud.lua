@@ -281,7 +281,7 @@ end
 local function repace(fight)
     local pace = Hud.PaceRecord(fight, view.ident)
     view.pace, view.curve, view.raced = pace, curveOf(pace), fight.race ~= nil
-    debug("fight %s paced again (pace %s)", tostring(fight.id), pace and tostring(pace.id) or "none")
+    debug("fight %s paced again (pace %s)", fight.id, pace and pace.id or "none")
 end
 
 -- The over card's best: is the saved fight its board's best now, and by how much over the one before.
@@ -1161,7 +1161,7 @@ local function goLive(fight)
         -- A HUD a training dummy opened (Hud.ShowNearDummy) stays up through the first hit.
         wanted = autoAllowed(fight) or (wanted and dummyShown)
     end
-    debug("fight %s live (pace %s)", tostring(fight.id), view.pace and tostring(view.pace.id) or "none")
+    debug("fight %s live (pace %s)", fight.id, view.pace and view.pace.id or "none")
     if Hud.IsShown() then readLive() end
     Hud.Refresh()
 end
@@ -1341,7 +1341,7 @@ end
 --- any fight, as at its first open. A live fight stays (an arm wants Fight idle, so none should be).
 function Hud.OnRaceArmed()
     if isDown() or not cur or key == "live" then return end
-    debug("race armed: fight %s let go", tostring(cur.id))
+    debug("race armed: fight %s let go", cur.id)
     cur, key, view, live, dismissed = nil, nil, {}, nil, nil
     if ui then for _, body in pairs(ui.body) do body.offset = 0 end end
     if Hud.IsShown() then Hud.Refresh() end

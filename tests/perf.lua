@@ -737,7 +737,10 @@ for _, v in ipairs(VERBS) do
     B:frame(v[1], function() NS.Slash:OnSlash(v[2]) end, {
         iters = 5, counters = { lines = function() return reportLines end }, ceilings = ceil(v[1]) })
 end
+-- The report turned logging on for the session: off again, as a player has it, or every scenario below also
+-- pays for its debug lines and, now and then, for the log growing under it.
 if NS.DebugLog:IsShown() then NS.DebugLog:Hide() end
+NS.State.debug = false
 
 -- ── test mode and the sim (PL-R-CombatTrail F2: the audit's row 2) ───────────────────────────────
 -- A start puts the sample history in place: built once a session now (MockFights.Dataset copies it),

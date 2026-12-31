@@ -10,14 +10,15 @@ set up in `core/DebugLogSetup.lua`; the library documents the console itself.
   controls carries the console as *Debug console*; the logging flag is a developer knob, drawn on no
   tab (options-ui-§15), and keeps its schema path `general.debug` for `/ct set`.
 - Every line goes through the gated sink `NS.Debug(tag, fmt, ...)`, which costs nothing while the flag
-  is off. The console's **Copy** lifts the whole buffer out.
+  is off: a call hands over its values as they are and never builds text first (`tests/test_debug_coverage.lua`
+  reads every call), and the console writes a secret value as `<secret>`. The console's **Copy** lifts the whole buffer out.
 
 ## Tags
 
 | Tag | Written by |
 |---|---|
 | `Lanes` | LaneCasts, LaneRender, LaneAnchor: registration rebuilds, refused events, the stand-down's dropped casts, the guards that keep a cast off a lane, a listener that raised |
-| `Casts`, `Identity`, `Fight`, `Meter` | The fight pipeline: a cast list, an identity read, the state machine's edges, a meter read that failed |
+| `Casts`, `Identity`, `Fight`, `Meter` | The fight pipeline: a cast list, an identity read, the state machine's edges, a meter or identity call that raised (once for each different error) |
 | `CombatLog` | The Combat Sequence's capture: an event the client refused, and each fight's lines kept and dropped as it is saved |
 | `Race` | Race mode (Retail): the engine's arm and its refusals, the clock, the buzzer, an early combat end, a late cast, a restart, a cancel and the read; the race beat on and off (RaceClock); the Race window built, its state changes and a result card's race deleted (RaceWindow); a sim race armed, started and read (SimRace) |
 | `AutoArm` | Auto-show and auto-arm (Retail): a dummy session beginning and ending, an auto-arm and its refusal, an auto-arm canceled by a target change |

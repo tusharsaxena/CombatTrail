@@ -86,13 +86,17 @@ function Identity.ContentKeys()
     return out
 end
 
-local function debug(fmt, ...)
-    if NS.Debug then NS.Debug("Identity", fmt, ...) end
+-- A client call that raised, once for each error (DC-18), the value handed over as it is: the console
+-- writes a secret one as "<secret>".
+local function logRaised(err)
+    if not NS.State.debug then return end
+    local key = "identity\31" .. NS.SafeToString(err)
+    NS.DebugOnce(key, "Identity", "client call raised: %s", err)
 end
 
 local function passResults(ok, ...)
     if ok then return ... end
-    debug("client call raised: %s", tostring((...)))
+    logRaised((...))
     return nil
 end
 

@@ -238,7 +238,7 @@ function Share.Send(record, channel, target)
     for _, text in ipairs(messages) do
         local ok, err = pcall(send, text, channel, nil, target)
         if not ok then
-            if NS.Debug then NS.Debug("Share", "send to %s failed: %s", channel, tostring(err)) end
+            if NS.Debug then NS.Debug("Share", "send to %s failed: %s", channel, err) end
             NS.Print(L["The fight could not be sent to chat."])
             return false
         end

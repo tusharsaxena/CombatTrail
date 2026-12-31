@@ -90,7 +90,7 @@ function NS.NewCallout(d)
     d.addon = d.addon or addonName
     d.skin = d.skin or addonName
     d.packs = d.packs or NS.CALLOUT_PACKS
-    d.debug = d.debug or function(_, msg) if NS.Debug then NS.Debug("Callout", "%s", tostring(msg)) end end
+    d.debug = d.debug or function(_, msg) if NS.Debug then NS.Debug("Callout", "%s", msg) end end
     d.onClose = d.onClose or function() NS.CalloutClose() end
     d.onSettings = d.onSettings or function() NS.CalloutSettings() end
     return Callout:New(d)

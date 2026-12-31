@@ -195,7 +195,7 @@ local function read(fight)
     if NS.Share then NS.Share.OnRaceResult(record, record.race) end
     if NS.BestToast then NS.BestToast.OnRace(record) end
     if NS.Countdown then NS.Countdown.SampleSay(NS.Countdown.ResultWord(record)) end
-    debug("sim race %s: read, %s", scen.key, tostring(record.race.status))
+    debug("sim race %s: read, %s", scen.key, record.race.status)
 end
 
 -- The script's end: the Results window on the race; the cards stay.

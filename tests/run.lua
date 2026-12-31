@@ -243,6 +243,8 @@ local SUITES = {
     "test_real_name",
     "test_bindings",
     "test_diagnostics",
+    -- What the log says, and that it builds nothing while off (docs/debug-coverage/).
+    "test_debug_coverage",
     "test_skin_surfaces",
     "test_skin_escape",
     "test_docs",

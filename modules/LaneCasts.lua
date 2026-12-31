@@ -198,17 +198,18 @@ local HANDLERS = {
     failed      = onEnded,
 }
 
+-- Each lane's gate key, made once: a line never builds text while logging is off (DC-1).
+local GUARD_KEY = { player = "laneCasts:player", pet = "laneCasts:pet" }
+
 -- The guard that kept a cast off lane `unit`, once per change of guard (the header's THE LOG).
 local function refused(unit, guard)
-    if NS.DebugChanged then NS.DebugChanged("laneCasts:" .. unit, "Lanes", "%s lane: casts not shown (%s)", unit, guard) end
+    if NS.DebugChanged then NS.DebugChanged(GUARD_KEY[unit], "Lanes", "%s lane: casts not shown (%s)", unit, guard) end
 end
 
 local function tell(unit, spellID, t, interrupted)
     for _, l in ipairs(listeners) do
         local ok, err = pcall(l.fn, unit, spellID, t, interrupted)
-        if not ok and NS.Debug then
-            NS.Debug("Lanes", "listener %s raised: %s", l.key, Secrets.IsSealed(err) and "<secret>" or tostring(err))
-        end
+        if not ok and NS.Debug then NS.Debug("Lanes", "listener %s raised: %s", l.key, err) end
     end
 end
 
@@ -279,7 +280,7 @@ function LaneCasts.Sync()
         if NS.SafeRegisterUnitEvent(f, event, NS.rejectedEvents, units[1], units[2]) then
             n = n + 1
         elseif NS.DebugOnce then
-            NS.DebugOnce("laneCasts:refused:" .. event, "Lanes", "cast event %s refused by the client", event)
+            NS.DebugOnce(event, "Lanes", "cast event %s refused by the client", event)
         end
     end
     if NS.Debug then NS.Debug("Lanes", "cast events registered for %s (%s of %s)", key, n, #EVENTS) end

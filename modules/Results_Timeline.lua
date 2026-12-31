@@ -1061,7 +1061,7 @@ local function setZoom(i, at)
     ui.pos = D.Rezoom(ui.pos, D.ZoomAt(ui.zoomI), D.ZoomAt(i), at)
     ui.zoomI = i
     layout()
-    debug("zoom %sx", tostring(D.ZoomAt(i)))
+    debug("zoom %sx", D.ZoomAt(i))
     return true
 end
 

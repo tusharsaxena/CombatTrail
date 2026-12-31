@@ -454,7 +454,7 @@ function Preview.Start(opts)
     clearLanes()
     enter(opts)
     repaintPanel()
-    debug("%s on (%s)", mode, tostring(mode == "sim" and NS.Sim.Scenario() or raceWord or heldWord or "held"))
+    debug("%s on (%s)", mode, mode == "sim" and NS.Sim.Scenario() or raceWord or heldWord or "held")
     return true
 end
 
@@ -573,7 +573,7 @@ function Preview.Stop(reason)
     mode, dataset = nil, nil
     release()
     repaintPanel()
-    debug("%s off (%s)", tostring(was), reason or "switch")
+    debug("%s off (%s)", was, reason or "switch")
     return true
 end
 

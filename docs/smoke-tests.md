@@ -51,6 +51,7 @@ builds' checks blank. New results go on the checks.
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-retention-90` (CT-01: fights are kept for 90 days by default, SM-CT-S23; CT-02: the cap counts only the fights that hold no best, SM-CT-S24) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (the settings review of 2026-12-30: Now line width and Glow thickness, SM-CT-N28 and N29; every page's words and gray-outs, SM-CT-S25 to SM-CT-S29) | |
 | (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (test and sim mode re-look 2026-12-31, `docs/test-sim/2026-12-31/`: the sample history's 90 days, SM-CT-M27; `/ct test merged`, SM-CT-M28; a glowed icon as test mode opens, SM-CT-M29; the Retail sample bosses and places, SM-CT-M30; amended SM-CT-M23, its pass withdrawn) | |
+| (not run yet) | 2.2.0, branch `feat/2026-12-30-pre-release` (what the debug log says, `docs/debug-coverage/2026-12-31/`: SM-CT-DL1 to SM-CT-DL12) | |
 
 ## How to run it
 
@@ -793,6 +794,12 @@ History's Farm Session panel, in styling and not in size. Open that panel beside
 | SM-CT-FB7 | Both | `/ct results insights` with recorded fights or test mode; then `/ct skin` through each skin (LibKa0s v1.145.0) | In every section the bars start a small gap after the longest name and end a small gap before the numbers, all bars of a section start and end level, and a legend stands under its section's bars. No text is over a bar and no name is newly cut with "…" | |
 | SM-CT-FB8 | Both | `/ct debug on`, a 20 s fight on a dummy with a low-level character (a DPS under 1,000), then one that does more than 1,000 DPS; read the Damage and DPS boxes live and on the fight-over card | The live DPS has no decimal tail under 1,000 (*19*, not *19.3076923076…*) and reads like *30.1K* over it, the same shape as on the fight-over card. The console says *rates served by AbbreviateNumbers with the ladder's config* | pass (owner, 2026-12-30) |
 | SM-CT-FB9 | Both | A pet class with a best on the target: fight a dummy for a minute with the pet out, and do less than the best; read the *Damage profile* live and on the fight-over card, then open the fight in `/ct results`. Then the same with no pet, or a class without one | The columns climb to the end of the fight and none is cut off flat at the top. Behind your best, the last column ends under the line, as the pace bar shows red; ahead of it, over the line. The detail's chart climbs to its last column too | pass (owner, 2026-12-30) |
+
+## 14. The debug log (`docs/debug-coverage/2026-12-31/`)
+
+| ID | Client | Check | Expect | Result |
+|---|---|---|---|---|
+| SM-CT-DL1 | Both | `/ct debug on`, then a dungeon or a few minutes of open-world fights with a pet or a party; then `/ct diagnostics` and **Copy** (DC-1, DC-18) | No Lua error. A value the client keeps secret reads `<secret>`, never `table: 0x…`. A damage-meter or identity call that fails is one line for each different error, not one for each HUD update | |
 
 ## In-game verification list
 
