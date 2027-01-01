@@ -767,7 +767,7 @@ back on: "Race mode > End of the race > Countdown".
 ### Callout
 
 The call-out's own settings: LibKa0s-Callout-1.0's settings section as one tab (the library's
-docs/api/Callout, version 4.5, The one tab), drawn by `NS.Callout:SettingsTab({ options = NS.Helpers,
+docs/api/Callout, version 9.1.1.9, The one tab), drawn by `NS.Callout:SettingsTab({ options = NS.Helpers,
 key = "callout", prefix = "callout." })` as one host tab on the host's write route, labeled in the
 library's own word, *Callout*. Its render calls the instance's `BuildSettings(ctx, { options, layout =
 "side", prefix })`, which draws through this addon's Options instance: every control is the panel's
