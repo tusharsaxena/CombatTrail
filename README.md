@@ -167,7 +167,8 @@ is saved.
 `/ct skin` opens the skin picker, which shows each skin on the lanes and the HUD in test mode;
 **Apply** keeps your pick, and closing the picker puts everything back. Every window and the lanes
 fade in and out (0.2 seconds each way to start); General → Window turns the fade off or changes how
-long it takes.
+long it takes. Tool window scale on the same tab resizes the skin picker, the simulator panel and the
+debug windows.
 
 Everything else is on the addon's page under Settings → AddOns, which `/ct config` opens, and
 `/ct help` (or `/combattrail help`) lists every command.
