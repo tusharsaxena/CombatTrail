@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "CombatTrail",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "5998c548a3e03842ac4d42e2e880e08e104a2b4d",
+  "evaluated_head": "35b30e90dbe8ea5e9036635acf1ec37b066f7e7b",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -2391,13 +2391,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "5998c548a3e03842ac4d42e2e880e08e104a2b4d",
+      "head": "3bd663f8e8450266b651fd338b2b2379f7f953b8",
       "commits": [
-        "5998c548a3e03842ac4d42e2e880e08e104a2b4d",
-        "52f6033bec96b7cd97549182d72456a184836d59"
+        "3bd663f8e8450266b651fd338b2b2379f7f953b8"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "35b30e90dbe8ea5e9036635acf1ec37b066f7e7b",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "35b30e90dbe8ea5e9036635acf1ec37b066f7e7b",
+      "commits": []
     }
   ]
 }
