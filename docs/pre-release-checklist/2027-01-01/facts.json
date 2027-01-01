@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CombatTrail",
   "addon": "CombatTrail",
-  "head": "87622d923726da7bdad145ac33f93d2603517bf1",
+  "head": "296fb8fef3c0649a8943a51cfd74ffdbe3177a89",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 86,
+  "commits_since_tag": 90,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 476,
@@ -32,13 +32,13 @@
       {
         "id": "SM-CT-L9",
         "line": 117,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -46,13 +46,13 @@
       {
         "id": "SM-CT-L14",
         "line": 122,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -60,13 +60,13 @@
       {
         "id": "SM-CT-L15",
         "line": 123,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -74,13 +74,13 @@
       {
         "id": "SM-CT-N15",
         "line": 143,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -88,13 +88,13 @@
       {
         "id": "SM-CT-N28",
         "line": 156,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -102,13 +102,13 @@
       {
         "id": "SM-CT-N29",
         "line": 157,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -116,13 +116,13 @@
       {
         "id": "SM-CT-H16",
         "line": 203,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -172,13 +172,13 @@
       {
         "id": "SM-CT-FD15",
         "line": 372,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -186,13 +186,13 @@
       {
         "id": "SM-CT-FD16",
         "line": 373,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -214,13 +214,13 @@
       {
         "id": "SM-CT-R46",
         "line": 438,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -242,13 +242,13 @@
       {
         "id": "SM-CT-R48",
         "line": 440,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -256,13 +256,13 @@
       {
         "id": "SM-CT-R49",
         "line": 441,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -270,13 +270,13 @@
       {
         "id": "SM-CT-R50",
         "line": 442,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -284,13 +284,13 @@
       {
         "id": "SM-CT-R51",
         "line": 443,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -298,13 +298,13 @@
       {
         "id": "SM-CT-R52",
         "line": 444,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -312,13 +312,13 @@
       {
         "id": "SM-CT-T18",
         "line": 467,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -368,13 +368,13 @@
       {
         "id": "SM-CT-S25",
         "line": 514,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -382,13 +382,13 @@
       {
         "id": "SM-CT-S26",
         "line": 515,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -396,13 +396,13 @@
       {
         "id": "SM-CT-S27",
         "line": 516,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -410,13 +410,13 @@
       {
         "id": "SM-CT-S28",
         "line": 517,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -424,13 +424,13 @@
       {
         "id": "SM-CT-S29",
         "line": 518,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -438,13 +438,13 @@
       {
         "id": "SM-CT-S30",
         "line": 519,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -466,13 +466,13 @@
       {
         "id": "SM-CT-M23",
         "line": 547,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -480,13 +480,13 @@
       {
         "id": "SM-CT-M27",
         "line": 551,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -494,13 +494,13 @@
       {
         "id": "SM-CT-M28",
         "line": 552,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -508,13 +508,13 @@
       {
         "id": "SM-CT-M29",
         "line": 553,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -522,13 +522,13 @@
       {
         "id": "SM-CT-M30",
         "line": 554,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -536,13 +536,13 @@
       {
         "id": "SM-CT-M31",
         "line": 555,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -550,13 +550,13 @@
       {
         "id": "SM-CT-RM52",
         "line": 682,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -564,13 +564,13 @@
       {
         "id": "SM-CT-RM71",
         "line": 701,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "id line changed since tag"
@@ -606,13 +606,13 @@
       {
         "id": "SM-CT-PL12",
         "line": 768,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -620,13 +620,13 @@
       {
         "id": "SM-CT-FB1",
         "line": 794,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -634,13 +634,13 @@
       {
         "id": "SM-CT-FB2",
         "line": 795,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -648,13 +648,13 @@
       {
         "id": "SM-CT-FB3",
         "line": 796,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -662,13 +662,13 @@
       {
         "id": "SM-CT-FB4",
         "line": 797,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -676,13 +676,13 @@
       {
         "id": "SM-CT-FB5",
         "line": 798,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -690,13 +690,13 @@
       {
         "id": "SM-CT-FB6",
         "line": 799,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -704,13 +704,13 @@
       {
         "id": "SM-CT-FB7",
         "line": 800,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -746,13 +746,13 @@
       {
         "id": "SM-CT-DL1",
         "line": 808,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -760,13 +760,13 @@
       {
         "id": "SM-CT-DL2",
         "line": 809,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -774,13 +774,13 @@
       {
         "id": "SM-CT-DL3",
         "line": 810,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -788,13 +788,13 @@
       {
         "id": "SM-CT-DL4",
         "line": 811,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -802,13 +802,13 @@
       {
         "id": "SM-CT-DL5",
         "line": 812,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -816,13 +816,13 @@
       {
         "id": "SM-CT-DL6",
         "line": 813,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -830,13 +830,13 @@
       {
         "id": "SM-CT-DL7",
         "line": 814,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -844,13 +844,13 @@
       {
         "id": "SM-CT-DL8",
         "line": 815,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -858,13 +858,13 @@
       {
         "id": "SM-CT-DL9",
         "line": 816,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -872,13 +872,13 @@
       {
         "id": "SM-CT-DL10",
         "line": 817,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -886,13 +886,13 @@
       {
         "id": "SM-CT-DL11",
         "line": 818,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -900,70 +900,19 @@
       {
         "id": "SM-CT-DL12",
         "line": 819,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       }
     ],
-    "blocking": [
-      "SM-CT-L9",
-      "SM-CT-L14",
-      "SM-CT-L15",
-      "SM-CT-N15",
-      "SM-CT-N28",
-      "SM-CT-N29",
-      "SM-CT-H16",
-      "SM-CT-FD15",
-      "SM-CT-FD16",
-      "SM-CT-R46",
-      "SM-CT-R48",
-      "SM-CT-R49",
-      "SM-CT-R50",
-      "SM-CT-R51",
-      "SM-CT-R52",
-      "SM-CT-T18",
-      "SM-CT-S25",
-      "SM-CT-S26",
-      "SM-CT-S27",
-      "SM-CT-S28",
-      "SM-CT-S29",
-      "SM-CT-S30",
-      "SM-CT-M23",
-      "SM-CT-M27",
-      "SM-CT-M28",
-      "SM-CT-M29",
-      "SM-CT-M30",
-      "SM-CT-M31",
-      "SM-CT-RM52",
-      "SM-CT-RM71",
-      "SM-CT-PL12",
-      "SM-CT-FB1",
-      "SM-CT-FB2",
-      "SM-CT-FB3",
-      "SM-CT-FB4",
-      "SM-CT-FB5",
-      "SM-CT-FB6",
-      "SM-CT-FB7",
-      "SM-CT-DL1",
-      "SM-CT-DL2",
-      "SM-CT-DL3",
-      "SM-CT-DL4",
-      "SM-CT-DL5",
-      "SM-CT-DL6",
-      "SM-CT-DL7",
-      "SM-CT-DL8",
-      "SM-CT-DL9",
-      "SM-CT-DL10",
-      "SM-CT-DL11",
-      "SM-CT-DL12"
-    ],
+    "blocking": [],
     "older_open": [
       "SM-CT-P1",
       "SM-CT-P2",
@@ -1363,6 +1312,30 @@
       }
     ],
     "commits": [
+      {
+        "sha": "296fb8fef3",
+        "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "ee0332233a",
+        "subject": "Pre-release: the owner waives the in-game capture for this release, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0536c5e523",
+        "subject": "CT-26: the Lanes text rows were fixed in 35fb6b3, whose title names the settings answer SET-5",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0214e0213a",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "87622d9237",
         "subject": "Record automated tests 20270101-042630 for 2.3.0",
@@ -3001,6 +2974,11 @@
         "id": "CT-25",
         "commit": "5a3831b967",
         "subject": "CT-25: work a long history's Insights figures out in steps"
+      },
+      {
+        "id": "CT-26",
+        "commit": "0536c5e523",
+        "subject": "CT-26: the Lanes text rows were fixed in 35fb6b3, whose title names the settings answer SET-5"
       }
     ],
     "note": "claimed = a commit after the audit starts with the id. That alone never closes a deviation: read its cited lines at HEAD and find the rule met (releasing-§2.B17)"
@@ -3009,7 +2987,14 @@
     "file": "docs/pre-release-checklist/attempt.json",
     "version": null,
     "interface": null,
-    "waivers": [],
+    "waivers": [
+      {
+        "id": "B11",
+        "by": "owner",
+        "date": "2027-01-01",
+        "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+      }
+    ],
     "open_questions": []
   }
 }

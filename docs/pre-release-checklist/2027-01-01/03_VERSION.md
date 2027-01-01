@@ -13,6 +13,10 @@ Base: 2.2.0. Proposed: **2.3.0 (minor)**, the owner confirms it.
 
 | Commit | Subject | Level | Why |
 |---|---|---|---|
+| 296fb8f | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| ee03322 | Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 0536c5e | CT-26: the Lanes text rows were fixed in 35fb6b3, whose title names the settings answer SET-5 | none | touches only paths .pkgmeta ignores |
+| 0214e02 | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 87622d9 | Record automated tests 20270101-042630 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 7b737d1 | Docs: match the stepped Insights pass, the locale test and the text-box rows | none | touches only paths .pkgmeta ignores |
 | 1709a81 | Test/sim re-look 2026-12-31, third run: test mode over a stepped Insights pass | patch | player files changed, nothing new named |

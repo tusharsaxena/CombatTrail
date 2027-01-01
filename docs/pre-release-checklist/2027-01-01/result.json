@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "87622d923726da7bdad145ac33f93d2603517bf1",
+  "evaluated_head": "296fb8fef3c0649a8943a51cfd74ffdbe3177a89",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,11 +17,11 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
-    "B7": "block",
-    "B8": "block",
+    "B7": "pass",
+    "B8": "pass",
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
@@ -30,7 +30,7 @@
     "B14": "owed",
     "B15": "pass",
     "B16": "pass",
-    "B17": "block",
+    "B17": "pass",
     "B18": "pass",
     "W1": "warn",
     "W2": "warn",
@@ -68,9 +68,21 @@
       "id": "CT-25",
       "commit": "5a3831b967",
       "read_at": "modules/Results_Insights.lua:1276"
+    },
+    {
+      "id": "CT-26",
+      "commit": "0536c5e523",
+      "read_at": "settings/Lanes.lua:251"
     }
   ],
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "B11",
+      "by": "owner",
+      "date": "2027-01-01",
+      "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+    }
+  ],
   "questions": [
     {
       "id": "CT-01",
@@ -2377,20 +2389,5 @@
       "applied": true
     }
   ],
-  "steps": [
-    {
-      "id": "version",
-      "status": "done",
-      "head": "7b737d17acdf9b390c042472eb26579ee329738f",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "87622d923726da7bdad145ac33f93d2603517bf1",
-      "commits": [
-        "87622d923726da7bdad145ac33f93d2603517bf1"
-      ]
-    }
-  ]
+  "steps": []
 }
