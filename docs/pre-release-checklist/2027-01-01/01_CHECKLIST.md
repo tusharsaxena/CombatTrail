@@ -1,16 +1,16 @@
 # CombatTrail: checklist, 2027-01-01
 
-Moment `check`, standard v2.154.0, HEAD 296fb8f.
+Moment `check`, standard v2.154.0, HEAD b7b5a95.
 
 Since the first run of the day (87622d9) only `docs/smoke-tests.md` (Result cells) and this record folder changed. Rows that
 read neither keep the evidence read then, and say so.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
-| releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty at 296fb8f; `git rev-list --count HEAD..origin/master` prints 0 after a fetch |
-| releasing-§2.B2 | LibKa0s is the newest tag | pass | `CLAUDE.md:65` names v1.152.0, the newest remote tag; the vendor-sync suite was green in the gate at 87622d9, and no vendored file changed since |
+| releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty at b7b5a95; `git rev-list --count HEAD..origin/master` prints 0 after a fetch |
+| releasing-§2.B2 | LibKa0s is the newest tag | pass | `CLAUDE.md:65` names v1.152.0, the newest remote tag; the vendor-sync suite is green in the gate at b7b5a95 |
 | releasing-§2.B3 | Standard reference current | pass | the TOC line, the README badge and the `CLAUDE.md` section are there; both quirks stamps read 2.154.0, the current version |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at 296fb8f: this run was told to run no suite, and the rule wants the gate at HEAD on every run. Last gate, at 87622d9: Retail 2183 passed, 1 skipped, 0 failed; Forever 2172 passed, 1 skipped, 0 failed; luacheck 0/0; pytest 37 passed. `docs/smoke-tests.md`, which `tests/test_docs.lua` and `tests/test_log_table.lua` read, changed since. The battery half is met: `docs/automated-tests/20270101-042630/` for 2.3.0, all four suites pass, 0 functions above CCN 15, 0 blind, 0 crashed, Forever 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate at b7b5a95, as `CLAUDE.md` writes it: Retail 2183 passed, 1 skipped, 0 failed; Forever 2172 passed, 1 skipped, 0 failed; the same totals for both with `--jobs 4` (`auto` was capped, the machine was shared); luacheck 0 warnings / 0 errors in 240 files; pytest 37 passed. The battery: `docs/automated-tests/20270101-042630/` for 2.3.0, all four suites pass, 0 functions above CCN 15, 0 blind, 0 crashed, Forever 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers | pass | `CombatTrail.toc` has `120107, 16001`, equal to this run's `retail=` and `forever=` (found by command, not confirmed by the owner); the README badges match |
 | releasing-§2.B6 | Quirks catalogs | pass | `docs/midnight-quirks.md` and `docs/forever-quirks.md`, both stamped 2.154.0 |
 | releasing-§2.B7 | Clean load on each client | pass | SM-CT-L13 `docs/smoke-tests.md:121`: "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)", both after the tag (2026-12-26) |
@@ -62,7 +62,7 @@ Judged unchanged: the lanes' own `OnUpdate`, the `UNIT_AURA` handler (`modules/C
 
 ## B13: what was read
 
-- Counts: 2183 and 2172 cases in `docs/testing.md:136-138`, `docs/test-cases.md` and the README badge match the runs at 87622d9.
+- Counts: 2183 and 2172 cases in `docs/testing.md:136-138`, `docs/test-cases.md` and the README badge match the runs at b7b5a95.
 - Slash parity: all 28 rows of `NS.COMMANDS` are in `docs/slash-dispatch.md` and in the README, and neither names another verb.
 - The 17 bus messages are all in `docs/message-bus.md`; every addon file is in `docs/module-map.md` and the TOC; every `docs/` store is in the hub.
 - Every relative link in the docs resolves. Each cited path that is not in this repo names another repo (DPS Race, Ka0sAddonsCommonTasks or a vendored quirks entry). No cited line is past its file's end.

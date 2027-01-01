@@ -2,12 +2,10 @@
 
 ## A command
 
-- B4: the commit gate at HEAD, as `CLAUDE.md` writes it, then this checklist again so that the record holds the result. This run
-  was told to run no suite. The battery for 2.3.0 still holds and needs no new run.
 - W5, not blocking: `/dev-copilot:wow-validate-seeds` for Forever, against ForeverDB v2027.01.01.381.
 - W3, not blocking: `/dev-copilot:wow-screenshot-showcase`.
 
-A commit that changes any file outside the docs makes the battery run again (B4).
+A commit that changes any file outside the docs, the README, `CLAUDE.md` or `DEPENDENCIES.md` makes the battery run again (B4).
 
 ## The owner, a decision
 
@@ -20,7 +18,7 @@ B11 is waived by the owner for this release (2027-01-01). No question is open in
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once this record is ready.
+- B12: `/dev-copilot:bump-version 2.3.0` (`/dev-copilot:wow-release` runs it). This record is ready.
 
 ## After the bump is merged and pushed
 

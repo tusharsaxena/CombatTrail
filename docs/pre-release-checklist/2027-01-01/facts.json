@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CombatTrail",
   "addon": "CombatTrail",
-  "head": "296fb8fef3c0649a8943a51cfd74ffdbe3177a89",
+  "head": "b7b5a95db5e2773a5660dcadfdbb0c61ea9cbd7a",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 90,
+  "commits_since_tag": 91,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 476,
@@ -1312,6 +1312,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "b7b5a95db5",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "296fb8fef3",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

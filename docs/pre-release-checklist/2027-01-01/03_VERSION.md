@@ -13,6 +13,7 @@ Base: 2.2.0. Proposed: **2.3.0 (minor)**, the owner confirms it.
 
 | Commit | Subject | Level | Why |
 |---|---|---|---|
+| b7b5a95 | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 296fb8f | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | ee03322 | Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 0536c5e | CT-26: the Lanes text rows were fixed in 35fb6b3, whose title names the settings answer SET-5 | none | touches only paths .pkgmeta ignores |
