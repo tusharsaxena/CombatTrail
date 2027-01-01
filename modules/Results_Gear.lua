@@ -335,7 +335,7 @@ end
 
 local function buildChrome(f)
     f.title = Style.PlainText(f, FONT.TITLE, "CENTER")
-    f.title:SetText(L["Gear view"])
+    f.title:SetText(L["Combat Trail \194\183 Gear view"])
     -- W.HeaderButtons (NS.MakeHeader; LibKa0s#86): the Close alone. The window is a companion of the
     -- Results window (FB-CTR-02; standalone-windows, *Settings is on every window but a companion*,
     -- v2.119.0): it opens only from a button in the Results detail, shows that fight, keeps no position.

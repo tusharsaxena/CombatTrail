@@ -140,6 +140,7 @@ local shared = loadInstance()
 local SUITES = {
     "test_load",
     "test_loadorder",
+    "test_locale",
     "test_vendor_sync",
     "test_settings",
     "test_flow_report",
@@ -230,6 +231,8 @@ local SUITES = {
     "test_usage_buffs",
     "test_history_page",
     "test_flush_notes",
+    -- How the settings pages read (settings review 2026-12-30).
+    "test_settings_words",
     "test_preview",
     "test_sim",
     "test_race_preview",
@@ -241,6 +244,8 @@ local SUITES = {
     "test_real_name",
     "test_bindings",
     "test_diagnostics",
+    -- What the log says, and that it builds nothing while off (docs/debug-coverage/).
+    "test_debug_coverage",
     "test_skin_surfaces",
     "test_skin_escape",
     "test_docs",

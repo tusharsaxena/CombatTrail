@@ -72,6 +72,7 @@ L["Race mode: /ct race arm [length], cancel, show, hide, toggle or ignore"] =
 
 -- The Race mode page (settings/Race.lua)
 L["Race"] = "Race"
+L["Combat Trail \194\183 Race"] = "Combat Trail \194\183 Race"
 L["End of the race"] = "End of the race"
 L["Late-cast ignore list"] = "Late-cast ignore list"
 L["Race window"] = "Race window"
@@ -79,66 +80,67 @@ L["Elapsed and time left"] = "Elapsed and time left"
 L["Time left"] = "Time left"
 L["Elapsed"] = "Elapsed"
 L["Race mode"] = "Race mode"
-L["Time a fight on a training dummy against a set length, and keep your best on each dummy and length. Off, no new race starts: the Race window stays hidden and nothing is shown or armed by itself. Your saved races stay in your history."] =
-    "Time a fight on a training dummy against a set length, and keep your best on each dummy and length. Off, no new race starts: the Race window stays hidden and nothing is shown or armed by itself. Your saved races stay in your history."
+L["Enable Race mode"] = "Enable Race mode"
+L["Turn Race mode on. While it is off, no race starts and the Race window stays hidden. Your saved races stay in the history. Default: on."] =
+    "Turn Race mode on. While it is off, no race starts and the Race window stays hidden. Your saved races stay in the history. Default: on."
 L["Starting a race"] = "Starting a race"
 L["Default race length"] = "Default race length"
-L["The race length the Race window offers until you pick another. The last length you arm is remembered until you change this."] =
-    "The race length the Race window offers until you pick another. The last length you arm is remembered until you change this."
+L["The length the Race window offers first. The last length you arm is remembered until you change this. Default: 1:00."] =
+    "The length the Race window offers first. The last length you arm is remembered until you change this. Default: 1:00."
 L["Near a training dummy"] = "Near a training dummy"
-L["Show the Race window near a training dummy"] = "Show the Race window near a training dummy"
-L["Open the Race window by itself, with the DPS HUD beside it, while a training dummy is your target or has its nameplate up, outside instances. It closes a few seconds after the last one is gone, and stays closed once you close it until you next come near one."] =
-    "Open the Race window by itself, with the DPS HUD beside it, while a training dummy is your target or has its nameplate up, outside instances. It closes a few seconds after the last one is gone, and stays closed once you close it until you next come near one."
-L["Show the DPS HUD near a training dummy"] = "Show the DPS HUD near a training dummy"
-L["Open the DPS HUD by itself near a training dummy, with the Race window beside it: the Race window never shows without the DPS HUD, so this or Show the Race window near a training dummy opens both. The DPS HUD fades after a fight by its own rules and takes the Race window with it; both come back the next time a dummy is targeted or comes into view. Both close a few seconds after the last dummy is gone, unless a fight is on the DPS HUD or you opened or pinned it yourself. Once you close either, they stay closed until you next come near a dummy."] =
-    "Open the DPS HUD by itself near a training dummy, with the Race window beside it: the Race window never shows without the DPS HUD, so this or Show the Race window near a training dummy opens both. The DPS HUD fades after a fight by its own rules and takes the Race window with it; both come back the next time a dummy is targeted or comes into view. Both close a few seconds after the last dummy is gone, unless a fight is on the DPS HUD or you opened or pinned it yourself. Once you close either, they stay closed until you next come near a dummy."
+L["Show the Race window near a dummy"] = "Show the Race window near a dummy"
+L["Open the Race window, with the DPS HUD beside it, while a training dummy is your target or in view. It closes a few seconds after the last one is gone. Default: on."] =
+    "Open the Race window, with the DPS HUD beside it, while a training dummy is your target or in view. It closes a few seconds after the last one is gone. Default: on."
+L["Show the DPS HUD near a dummy"] = "Show the DPS HUD near a dummy"
+L["Open the DPS HUD near a training dummy, with the Race window beside it. The two always open together, so either row opens both. Once you close one, they stay closed until you next come near a dummy. Default: on."] =
+    "Open the DPS HUD near a training dummy, with the Race window beside it. The two always open together, so either row opens both. Once you close one, they stay closed until you next come near a dummy. Default: on."
 L["Arm on a training dummy"] = "Arm on a training dummy"
-L["Arm a race by itself when you target a training dummy out of combat, at the length Arm Race would use; your first hit starts it. Targeting anything else (or nothing) before the pull cancels it. Nothing arms in combat, in instances, over a result, or while a race waits for its result."] =
-    "Arm a race by itself when you target a training dummy out of combat, at the length Arm Race would use; your first hit starts it. Targeting anything else (or nothing) before the pull cancels it. Nothing arms in combat, in instances, over a result, or while a race waits for its result."
+L["Arm a race by itself when you target a training dummy out of combat; your first hit starts it. Targeting anything else first cancels it. Default: off."] =
+    "Arm a race by itself when you target a training dummy out of combat; your first hit starts it. Targeting anything else first cancels it. Default: off."
 L["Clock"] = "Clock"
 L["Race clock"] = "Race clock"
-L["What the Race window's clock shows while a race runs: the time elapsed and the time left side by side, or one of them alone, drawn larger."] =
-    "What the Race window's clock shows while a race runs: the time elapsed and the time left side by side, or one of them alone, drawn larger."
+L["What the Race window's clock shows during a race. Default: Time left."] =
+    "What the Race window's clock shows during a race. Default: Time left."
 L["Countdown"] = "Countdown"
 L["Center-screen countdown"] = "Center-screen countdown"
 -- The call-out strip's close (core/CalloutSetup.lua, SD-CT-100).
 L["Center-screen countdown off. Turn it back on in Race mode > End of the race > Countdown."] =
     "Center-screen countdown off. Turn it back on in Race mode > End of the race > Countdown."
-L["Large numbers in the middle of the screen for the last seconds of the race, one a second down to 1, like a pull timer. Only you see them."] =
-    "Large numbers in the middle of the screen for the last seconds of the race, one a second down to 1, like a pull timer. Only you see them."
+L["Count down the last seconds of a race in large numbers in the middle of your screen. Default: on."] =
+    "Count down the last seconds of a race in large numbers in the middle of your screen. Default: on."
 L["Center countdown from (seconds)"] = "Center countdown from (seconds)"
-L["How many seconds before the buzzer the center countdown starts. 3 to 20. Numbers above the call-out's Speak numbers from are shown, not said."] =
-    "How many seconds before the buzzer the center countdown starts. 3 to 20. Numbers above the call-out's Speak numbers from are shown, not said."
+L["How many seconds before the end the center countdown starts. Speak numbers from, on the Callout tab, sets which are spoken. Default: 10 seconds. Needs Center-screen countdown."] =
+    "How many seconds before the end the center countdown starts. Speak numbers from, on the Callout tab, sets which are spoken. Default: 10 seconds. Needs Center-screen countdown."
 L["At the buzzer"] = "At the buzzer"
-L["STOP at the buzzer"] = "STOP at the buzzer"
-L["The call-out in the middle of the screen says STOP, in its voice, the moment the race ends."] =
-    "The call-out in the middle of the screen says STOP, in its voice, the moment the race ends."
-L["Sticky-combat hint after (seconds)"] = "Sticky-combat hint after (seconds)"
-L["How long combat may hold after the buzzer before the Race window suggests ways to drop it. 5 to 60 seconds."] =
-    "How long combat may hold after the buzzer before the Race window suggests ways to drop it. 5 to 60 seconds."
+L["Say STOP at the end"] = "Say STOP at the end"
+L["Show STOP in the middle of the screen, with its voice, when the race ends. Default: on."] =
+    "Show STOP in the middle of the screen, with its voice, when the race ends. Default: on."
+L["Combat hint delay (seconds)"] = "Combat hint delay (seconds)"
+L["How long combat may last after a race ends before the Race window suggests ways to leave it. Default: 15 seconds."] =
+    "How long combat may last after a race ends before the Race window suggests ways to leave it. Default: 15 seconds."
 L["Scoring rules"] = "Scoring rules"
 L["When a race is flagged"] = "When a race is flagged"
 L["Late-cast grace (seconds)"] = "Late-cast grace (seconds)"
-L["A cast that starts later than this after the buzzer flags the race. 0 to 5 seconds. Applies to new races. Saved races keep the value they were raced with."] =
-    "A cast that starts later than this after the buzzer flags the race. 0 to 5 seconds. Applies to new races. Saved races keep the value they were raced with."
+L["A cast that starts later than this after the end flags the race. Applies to new races. Default: 1 second."] =
+    "A cast that starts later than this after the end flags the race. Applies to new races. Default: 1 second."
 L["Damage-restart gap (seconds)"] = "Damage-restart gap (seconds)"
-L["Your damage going quiet for this long after the buzzer, then landing again, flags the race as damage restarted. 3 to 15 seconds. Applies to new races. Saved races keep the value they were raced with."] =
-    "Your damage going quiet for this long after the buzzer, then landing again, flags the race as damage restarted. 3 to 15 seconds. Applies to new races. Saved races keep the value they were raced with."
+L["Damage that stops for this long after the end and then lands again flags the race. Applies to new races. Default: 6 seconds."] =
+    "Damage that stops for this long after the end and then lands again flags the race. Applies to new races. Default: 6 seconds."
 L["Spell IDs, comma-separated, whose casts after the grace never flag a race. Applies to every saved race: a race keeps its casts, so taking a spell off the list flags them again. Unlike the grace, nothing is frozen into a race. 8690 stands for every hearthstone."] =
     "Spell IDs, comma-separated, whose casts after the grace never flag a race. Applies to every saved race: a race keeps its casts, so taking a spell off the list flags them again. Unlike the grace, nothing is frozen into a race. 8690 stands for every hearthstone."
 L["Attach to the DPS HUD"] = "Attach to the DPS HUD"
-L["Keep the Race window beside the DPS HUD, moving with it. Off, it stands on its own wherever you drag it; Lock frame on the General page holds it in place."] =
-    "Keep the Race window beside the DPS HUD, moving with it. Off, it stands on its own wherever you drag it; Lock frame on the General page holds it in place."
+L["Keep the Race window beside the DPS HUD, moving with it. Off, it stays where you drag it. Default: on."] =
+    "Keep the Race window beside the DPS HUD, moving with it. Off, it stays where you drag it. Default: on."
 L["Side of the DPS HUD"] = "Side of the DPS HUD"
-L["Which side of the DPS HUD the attached Race window stands on."] =
-    "Which side of the DPS HUD the attached Race window stands on."
+L["Which side of the DPS HUD the Race window stands on. Default: Right. Needs Attach to the DPS HUD."] =
+    "Which side of the DPS HUD the Race window stands on. Default: Right. Needs Attach to the DPS HUD."
 L["Match the DPS HUD's height"] = "Match the DPS HUD's height"
 L["Race window width (px)"] = "Race window width (px)"
-L["How many times a second everything live on the DPS HUD and the Race window redraws, in a fight or a race: the clock, Damage and DPS, the pace bar, the damage chart and the spell rows, and the Race window's clock, Best by now and checkpoints. Faster reads the damage meter more often."] =
-    "How many times a second everything live on the DPS HUD and the Race window redraws, in a fight or a race: the clock, Damage and DPS, the pace bar, the damage chart and the spell rows, and the Race window's clock, Best by now and checkpoints. Faster reads the damage meter more often."
+L["How often the DPS HUD and the Race window redraw during a fight or a race. More often costs more frame time. Default: 10 a second."] =
+    "How often the DPS HUD and the Race window redraw during a fight or a race. More often costs more frame time. Default: 10 a second."
 L["Race window height (px)"] = "Race window height (px)"
-L["Attached on the left or right of the DPS HUD, the Race window takes the HUD's height and keeps it as the HUD resizes, never shorter than it needs. Above or below the HUD, or on its own, it keeps its own height."] =
-    "Attached on the left or right of the DPS HUD, the Race window takes the HUD's height and keeps it as the HUD resizes, never shorter than it needs. Above or below the HUD, or on its own, it keeps its own height."
+L["Give the Race window the DPS HUD's height while it stands on the HUD's left or right. Default: on. Needs Attach to the DPS HUD."] =
+    "Give the Race window the DPS HUD's height while it stands on the HUD's left or right. Default: on. Needs Attach to the DPS HUD."
 L["Race mode is DPS Race, now part of Combat Trail: a race is a fight on a training dummy, timed to a set length and kept in your history."] =
     "Race mode is DPS Race, now part of Combat Trail: a race is a fight on a training dummy, timed to a set length and kept in your history."
 L["(all hearthstones, %d)"] = "(all hearthstones, %d)"
@@ -326,13 +328,12 @@ L["Combat is holding. Walk out of range, or use an ability that drops combat (Fe
 -- STOP here does not change the call-out. Below: the race toast's row
 -- (settings/History.lua) and the race's own chat lines (modules/Share.lua), race plan Task C2
 L["Toast a race's new best"] = "Toast a race's new best"
-L["When a race sets a new best on its board (character, spec, dummy kind and length), a toast near the top of the screen says by how much. A board's first race has nothing to beat and shows none."] =
-    "When a race sets a new best on its board (character, spec, dummy kind and length), a toast near the top of the screen says by how much. A board's first race has nothing to beat and shows none."
+L["Show a toast near the top of the screen when a race sets a new best. The first race on a dummy and length shows none. Default: on."] =
+    "Show a toast near the top of the screen when a race sets a new best. The first race on a dummy and length shows none. Default: on."
 L["Armed: %s on %s. First hit starts the clock."] = "Armed: %s on %s. First hit starts the clock."
 L["your target"] = "your target"
 L["new best (+%.1f%%)"] = "new best (+%.1f%%)"
 L["new best"] = "new best"
-L["%+.1f%% vs best"] = "%+.1f%% vs best"
 L["tail +%.1fs"] = "tail +%.1fs"
 L["%s damage · %s DPS in %s on %s"] = "%s damage · %s DPS in %s on %s"
 L["Couldn't read the race's result, so it is not saved as a race."] =
@@ -402,8 +403,8 @@ L["Ignore for late casts"] = "Ignore for late casts"
 
 -- Test mode's sample race, the sim's race scenarios and the sample races (modules/Preview.lua,
 -- modules/SimRace.lua, modules/MockRaces.lua; race plan Task E1)
-L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"] =
-    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"
+L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race; /ct test merged counts the pet's damage as yours"] =
+    "Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race; /ct test merged counts the pet's damage as yours"
 L["Usage: %s test race [idle|armed|running|result]"] = "Usage: %s test race [idle|armed|running|result]"
 L["This is a sample race: turn test mode off to race."] = "This is a sample race: turn test mode off to race."
 L["Race mode is off: turn it on on the Race mode page to race."] =
@@ -445,4 +446,4 @@ L["Move the lanes, the DPS HUD, the Race window, the Results window and the new-
 -- word with no Widgets library)
 L["Test mode: a sample race. Nothing here is saved."] = "Test mode: a sample race. Nothing here is saved."
 L["Sim: a made-up race, not your data. /ct sim ends it."] = "Sim: a made-up race, not your data. /ct sim ends it."
-L["Race \194\183 %s"] = "Race \194\183 %s"
+L["Combat Trail \194\183 Race \194\183 %s"] = "Combat Trail \194\183 Race \194\183 %s"

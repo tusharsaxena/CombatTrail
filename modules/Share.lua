@@ -193,14 +193,20 @@ end
 
 -- ── sending ─────────────────────────────────────────────────────────────────────────────────────
 
-local function fighting()
-    if type(InCombatLockdown) == "function" and InCombatLockdown() then return true end
-    if type(UnitAffectingCombat) == "function" and UnitAffectingCombat("player") then return true end
-    -- The chat lockdown (encounters, rated PvP): the client refuses to send then too.
-    return NS.Compat.ChatLocked()
+local function log(why)
+    if NS.Debug then NS.Debug("Share", "refused: %s", why) end
 end
 
-local function refuseInCombat()
+-- What holds a send now, in plain English for the log (DC-15), or nil.
+local function fighting()
+    if type(InCombatLockdown) == "function" and InCombatLockdown() then return "in combat" end
+    if type(UnitAffectingCombat) == "function" and UnitAffectingCombat("player") then return "in combat" end
+    -- The chat lockdown (encounters, rated PvP): the client refuses to send then too.
+    return NS.Compat.ChatLocked() and "the client has chat locked" or nil
+end
+
+local function refuseInCombat(why)
+    log(why)
     NS.Print(L["You can share a fight once you are out of combat."])
     return false
 end
@@ -208,6 +214,7 @@ end
 -- A final fight whose line cannot fit one chat message: one line says why, nothing is sent.
 local function refuseTooLong(record)
     if not shareable(record) then return false end
+    log("the line is too long")
     NS.Print(L["This fight's line is too long for one chat message, so it was not shared."])
     return false
 end
@@ -232,13 +239,14 @@ function Share.Send(record, channel, target)
         for _, text in ipairs(messages) do NS.Print(text) end
         return true
     end
-    if fighting() then return refuseInCombat() end
+    local why = fighting()
+    if why then return refuseInCombat(why) end
     local send = NS.Compat.ChatSender()
     if type(send) ~= "function" then return false end
     for _, text in ipairs(messages) do
         local ok, err = pcall(send, text, channel, nil, target)
         if not ok then
-            if NS.Debug then NS.Debug("Share", "send to %s failed: %s", channel, tostring(err)) end
+            if NS.Debug then NS.Debug("Share", "send to %s failed: %s", channel, err) end
             NS.Print(L["The fight could not be sent to chat."])
             return false
         end
@@ -253,7 +261,6 @@ local function acceptWhisper(dialog, record)
     if name == "" then return false end
     return Share.Send(record, "WHISPER", name)
 end
-Share.AcceptWhisper = acceptWhisper
 
 -- The whisper's recipient: a name typed into the popup, the targeted player's offered first.
 -- Who a whisper goes to, as the client addresses them: on Retail "Name-Realm" when the target is from
@@ -293,7 +300,8 @@ Share.WHISPER_POPUP = WHISPER_POPUP
 
 local function pick(record, channel)
     if channel == "WHISPER" then
-        if fighting() then return refuseInCombat() end
+        local why = fighting()
+        if why then return refuseInCombat(why) end
         StaticPopup_Show(WHISPER_POPUP, nil, nil, record)
         return true
     end

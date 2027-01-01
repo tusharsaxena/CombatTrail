@@ -134,7 +134,7 @@ A bucket with two homes reads `observedMixed` in the record. Every other bucket 
   call). Earlier: 5,376 at the old default of ten, CSEQ-1 (each row paints one label fewer with Amount
   gone); 6,992 at CLF-2, 5,696 at eight rows. Its ceiling is still 10,240.
 - The settle read, the record build and the purge run out of combat. A purge that falls due in
-  combat or while a fight is open, the daily one or the login and stand-up one (`Retention.Sync`: a
+  combat, while a fight is open or while a sim runs, the daily one or the login and stand-up one (`Retention.Sync`: a
   `/reload` in combat, a mid-pull `/ct enable`), waits (`Retention.RETRY`, 60 s) and is asked again.
 - When the HUD's beat and a slices boundary tick land in one frame they share one `Meter.ReadLive` of
   the session: both bracket their read with `Meter.ShareLive`, whichever runs first asks the client
@@ -239,7 +239,9 @@ the client; the HUD, its drawer and the capture scenes stay on the base mock the
 |---|---|---|
 | `resultsOpen`, `resultsReopen`, `resultsReopen1000` | open, transition | the Results window's first open, then a re-open with nothing moved |
 | `resultsTabInsights`, `resultsTabBack`, `resultsTabInsights1000` | transition | the switch to the Insights tab and back to Fights |
-| `insightsFilter` | repaint | an Insights filter change (the date range), 500 fights |
+| `insightsFilter`, `insightsFilter1000` | repaint | an Insights filter change (the date range): the click's own frame |
+| `insightsPass`, `insightsPass1000` | step | the largest step of the pass that change starts, every fight passing |
+| `insightsLanding`, `insightsLanding1000` | repaint | the frame the new figures land and are laid out in |
 | `resultsFilter`, `resultsFilter1000` | repaint | a Fights filter change (the date range) |
 | `resultsGroup`, `resultsGroup1000` | repaint | a Group by change |
 | `resultsSort`, `resultsSort1000` | repaint | a sort header click (date and DPS in turn) |
@@ -249,8 +251,11 @@ the client; the HUD, its drawer and the capture scenes stay on the base mock the
 | `historyTabHistory` | transition | the History page's History tab (the store's size, a cold count each time) |
 | `storeBytesCount` | step | the largest step of the stepped count of a cold 500-fight store |
 | `reportDiag`, `reportDiagCold` | frame | `/ct diagnostics`, with the size counted and cold |
+| `timelineZoom` | transition | a zoom step in the Timeline, the largest of the steps up to 8x and back |
 | `testModeStart`, `testRaceSwitch`, `simStart` | transition | a test mode start, a held race's state word (Retail) and a sim start |
+| `testModeStop`, `simStop` | transition | test mode and a sim turned off: the sample let go, the windows they opened hidden |
 | `resultsFold`, `resultsUnfold` | transition | the window folded to its title band and back |
+| `hudFold`, `hudUnfold`, `logWindowFold`, `logWindowUnfold`, `raceWindowFold`, `raceWindowUnfold` | transition | the same for the DPS HUD, the Combat Sequence window and the detached Race window (Retail) |
 | `timelineOpen` | open | the ability timeline's first open on a fight |
 | `compareOpen`, `compareReopen` | open, transition | the compare's first open, then a re-open |
 | `gearOpen`, `gearReopen` | open, transition | the gear view's first open, then a re-open |
@@ -268,8 +273,8 @@ piece's coords). On Retail (WoW Forever has no `issecretvalue`) that moved four 
 same figure in three runs each: `testModeStart` 2,133 to 2,175, `testRaceSwitch` 2,421 to 2,463 (its
 bytes to 1,462,709 at most), `timelineOpen` 3,411 to 4,811 (one a cast mark) and `logWindowOpen`'s
 larger outcome to 231. Their `BUDGET_CEIL` rows moved with it (`tests/perf.lua` says why beside them).
-No wall-clock figure moved; `insightsFilter`'s occasional run over 32 ms is the open item below, and
-shows on the commit before this change as well.
+No wall-clock figure moved; `insightsFilter`'s occasional run over 32 ms showed on the commit before this
+change as well, and ended with the stepped pass (CT-25, below).
 
 ### The 2026-12-19 perf run (PL-R-CombatTrail)
 
@@ -290,7 +295,7 @@ both kit profiles, several runs ("before" is the same check without the fix, or 
 | F5 | the sorted list and each group's measure kept | `resultsFilter`, `resultsSort1000` | 11 to 15 ms; 17.9 ms | 9 to 16.6 ms; 4.6 to 7.5 ms |
 | F6 | the shell's paint key; a saved fight redraws a frame later | `resultsReopen` | 31 to 33 ms (audit) | 2.5 to 7.0 ms |
 | F7 | the Insights stats and layout kept; hidden tabs never redraw | `resultsTabInsights` | 35.9 ms, 2.3 MB | 0.3 to 2.1 ms |
-| | | `insightsFilter` | 34.5 ms | 16.2 to 28.8 ms (see open items) |
+| | | `insightsFilter` | 34.5 ms | 16.2 to 28.8 ms (then CT-25, below) |
 | | | `testModeStart`, `testRaceSwitch` | 119.9 ms; 131.8 ms | 13.4 to 23.1 ms; 19.6 to 27.8 ms |
 | F8 | the Timeline's build kept per pair | `timelineReopen` | 24.2 ms, 2.2 MB | 1.5 to 7.6 ms, 98 to 139 KB |
 | F9 | the compare's boards and the Delta's board index kept | `resultsSelect`, `resultsShowFight`, `resultsViewArrow` | 7.3 to 11.6; 10.1 to 20.8; 10.6 to 13.1 ms | 3.5 to 6.8; 5.8 to 14.7; 4.1 to 10.9 ms |
@@ -306,12 +311,17 @@ At the 90-day retention (2026-12-30) the whole 500-fight sample history survives
 it, so `storeBytesCount`, `reportDiag` and `reportDiagCold` now measure all 500 and their ceilings moved: 245,336 bytes;
 403,806 bytes and 1,657 calls; 152,508 bytes and 643 calls. Their times did not leave the budget.
 
+At the longer sample history (2026-12-31, test-sim TS-1: eleven fights reaching back 84 days) four byte
+ceilings and two call ceilings moved, Retail being the larger profile: `testModeStart` 1,019,351 bytes and
+2,227 calls, `testRaceSwitch` 1,518,565 and 2,515, `simStart` 655,886 bytes, `storeBytesCount` 254,631
+bytes. No time budget moved.
+
 **In game.** Every own window's open (Results, Timeline, Compare, Gear, the Combat Sequence and Race
 windows) and the heavy transitions (show fight, select, tab, view arrow, a Fights filter or Group by
-change, a sort, an Insights filter change, a test mode start) run under the library's open timer:
+change, a sort, an Insights filter change and its figures landing, a test mode start) run under the library's open timer:
 with `/ct debug` on, each writes a `[TIMING]` line with its ms, its heap delta and a mark when it ran
 past its budget, and `/ct diagnostics` lists each label's counts in its `timing` section. These lines
-settle the offline figures; record them in the smoke rows SM-CT-PL1 to SM-CT-PL11.
+settle the offline figures; record them in the smoke rows SM-CT-PL1 to SM-CT-PL12.
 
 ### How the budgets are held
 
@@ -331,7 +341,13 @@ keeping what the Results window and its followers worked out until what it was w
   redrawing (it redraws on its next show), and a fight saved while the window shows redraws one frame
   later (`NS.NextFrame`), out of `PLAYER_REGEN_ENABLED`'s frame.
 - **The Insights tab.** Its stats under `View:statsKey`, its layout under that key, the board tab and
-  the size; the Overall board tab reuses the tab's stats.
+  the size; the Overall board tab reuses the tab's stats. From `Insights.STEP_FROM` (100) fights on, the
+  figures are worked out by LibKa0s-Stepper-1.0 a few milliseconds a frame, in combat too (a player asked
+  for them): `InsightsData.Stepped` runs the same options and stats passes as a coroutine whose loops
+  yield when the step's time is spent, so one pass and many steps answer the same figures. The controls
+  show the pick at once, the last figures stay, dimmed, under the library's loading sign, and the new ones
+  are laid out once, in a frame of their own. A picked board tab's own stats go the same way. A new
+  view, a moved source, the tab hidden and the stand-down cancel the pass (CT-25).
 - **The detail and its followers.** The compare's default other fight reads the best and runner-up
   boards kept per sequence; the Delta box reads a per-sequence board index; the Timeline keeps its build
   per (fight, compare target, pet toggle, sequence) and lays nothing out when nothing it drew moved.
@@ -346,18 +362,28 @@ keeping what the Results window and its followers worked out until what it was w
 **The heatmap (CT-169, 2026-12-28).** When You Fight adds 168 cells to every Insights layout:
 `insightsFilter` goes from 2,688 to 3,126 API calls and from 1,273,759 to 1,339,404 bytes on Retail, and
 from 2,141 to 2,579 calls on WoW Forever, with no new frame. Its byte and call ceilings moved with it, from
-1,286,400 and 2,729 to 1,366,200 and 3,189 (the Retail figures plus 2%); the 32 ms ceiling did not. The stats pass reads the
+1,286,400 and 2,729 to 1,366,200 and 3,189 (the Retail figures plus 2%); the 32 ms ceiling did not. The stepped pass below
+replaced those figures. The stats pass reads the
 calendar once per quarter hour the history touches, for the day and the hour together.
+
+**The stepped Insights pass (CT-25, 2026-12-31).** An Insights filter change worked its figures out in the
+click's frame: 26.6 to 56.7 ms offline at 1000 fights (41 to 84 ms on a loaded machine) and 16.2 to 28.8 ms
+at 500, against a 16 ms budget. In steps, three runs on each kit profile on a loaded machine:
+
+| Part | 500 fights | 1000 fights |
+|---|---|---|
+| The click's frame | 0.8 to 1.7 ms | 2.9 to 9.8 ms |
+| The largest step (5 ms budget) | 3.0 to 3.5 ms | 3.0 to 4.6 ms |
+| Steps, one a frame | 18 to 21 | 39 to 43 |
+| The landing's frame | 9.4 to 15.7 ms | 16.5 to 20.2 ms |
+
+The limits are the budgets times the kit's machine factor (2). The byte and call ceilings fell with it
+(`insightsFilter` from 1,366,200 to 17,900 bytes and from 3,189 to 31 calls); the pass and the landing
+carry their own rows in `BUDGET_CEIL`. The landing at 1000 fights is the layout
+alone, the same work at any filter; the [TIMING] line *Insights figures* gives its real figure.
 
 ### Open items
 
-- **An Insights filter change at 1000 fights** measures 26.6 to 56.7 ms offline (16.2 to 28.8 ms at
-  500), over the 16 ms transition budget at the kit's factor: the stats pass (`InsightsData.Compute`)
-  and the options pass run over every fight that passes, in the click's frame. It is not a check in
-  `tests/perf.lua` (the kit has no expected-OVER mark). The fix is to step the stats pass with
-  LibKa0s-Stepper-1.0 behind a loading state on the tab (the tab keeps its last stats until the pass
-  ends), a UI change for the owner to rule on; until then the [TIMING] line for *Insights filter* reports
-  the real figure.
 - **The Timeline lays out every icon of the zoomed span**, not only the visible part (the audit's
   F8 VIRT half). The first open stays inside its 50 ms open budget offline (20.9 to 46.6 ms, 19.6 MB with
   the mock's frames) and a re-open on the same pair lays nothing out (F8), so it was left; a long fight at

@@ -254,7 +254,7 @@ test("window chrome: the Race window's test strip docks under its title bar for 
     NS.Slash:OnSlash("test race")
     dockedUnder(ui.testStrip, NS.Style.Band(ui.frame), "the Race window's test strip")
     assertTrue(ui.testStrip:IsShown(), "shown for the sample race")
-    assertEqual(ui.frame.title:GetText(), NS.L["Race"], "the strip says it, so the title keeps its name")
+    assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race", "the strip says it, so the title keeps its name")
     -- Measured, the body moves down by the strip's own height (its BodyOffset), and the window's least
     -- height grows by it, so the body keeps its room.
     ui.testStrip:__setGeom(260, 18)
@@ -291,7 +291,7 @@ test("window chrome: a sim race-* scenario docks the Race window's sim strip, ne
     assertFalse(RW.IsShown(), "the window the sim opened is let go")
     RW.Show()
     assertFalse(ui.simStrip:IsShown(), "opened again on the real race: the strip went with the sim")
-    assertEqual(ui.frame.title:GetText(), NS.L["Race"])
+    assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race")
 end)
 
 -- ── the degraded load (no LibKa0s) ──────────────────────────────────────────────────────────────
@@ -387,11 +387,11 @@ test("window chrome: with no library the HUD and Results titles carry the test w
     assertEqual(hud.testStrip, nil, "the HUD: no strip")
     assertEqual(hud.frame.title:GetText(), "Combat Trail \194\183 TEST", "the HUD's title says it (TS-1)")
     assertEqual(res.testStrip, nil, "the Results window: no strip")
-    assertEqual(res.frame.title:GetText(), "Combat Trail \226\128\148 Results \194\183 TEST",
+    assertEqual(res.frame.title:GetText(), "Combat Trail \194\183 Results \194\183 TEST",
         "the Results title says it")
     NS.Preview.Stop()
     assertEqual(hud.frame.title:GetText(), NS.L["Combat Trail"], "the HUD's title back")
-    assertEqual(res.frame.title:GetText(), NS.L["Combat Trail \226\128\148 Results"], "the Results title back")
+    assertEqual(res.frame.title:GetText(), "Combat Trail \194\183 Results", "the Results title back")
 end)
 
 test("window chrome: with no library the Race window's title carries the sample word, no strip", function()
@@ -404,7 +404,9 @@ test("window chrome: with no library the Race window's title carries the sample 
     assertTrue(NS.Preview.Start({ mode = "test", race = "running" }), "the sample race started")
     assertTrue(NS.RaceSample.On(), "the sample race stands in")
     assertEqual(ui.testStrip, nil, "no strip")
-    assertEqual(ui.frame.title:GetText(), "Race \194\183 TEST", "the title says it (TS-1)")
+    assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race \194\183 TEST", "the title says it (TS-1)")
+    -- red under: the locale still holding the old "Combat Trail Race" line (test-sim 2026-12-31 TS-4).
+    assertTrue(rawget(NS.L, "Combat Trail \194\183 Race \194\183 %s") ~= nil, "a line of the locale's, not a bare key")
     NS.Preview.Stop()
-    assertEqual(ui.frame.title:GetText(), NS.L["Race"], "the title back")
+    assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race", "the title back")
 end)

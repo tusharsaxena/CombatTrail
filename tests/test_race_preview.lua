@@ -301,7 +301,7 @@ test("race preview: each held state word draws under a folded Race window, its f
             assertTrue(RW.IsFolded(), what .. " " .. word .. ": still folded")
             assertFalse(ui.content:IsShown(), what .. " " .. word .. ": the body waits")
             assertTrue(ui.fold:MarkerShown() and ui.fold:Marker():GetText() == "TEST", what .. " " .. word .. ": the fold's marker reads TEST")
-            assertEqual(ui.frame.title:GetText(), "Race", what .. " " .. word .. ": the title its own words")
+            assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race", what .. " " .. word .. ": the title its own words")
             assertTrue(fold(false) ~= false, what .. " " .. word .. ": expands")
             assertEqual(current(S), word, what .. ": the " .. word .. " body on expand")
             assertFalse(ui.fold:MarkerShown(), what .. " " .. word .. ": the strip says it, the marker gone")

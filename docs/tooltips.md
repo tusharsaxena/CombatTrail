@@ -32,7 +32,7 @@ cursor, and none is offset from a corner of its control.
   - on the compare: the spell rows, the *Different loadout* chip and the used-item lines;
   - on the gear view: each slot;
   - on the ability timeline: the cast icons, the tick marks, the ability names, the controls on the
-    Casts heading line (`?`, scroll, zoom) and the *Ticks* / *Icons* words (a section heading's
+    Casts heading line (help, scroll, zoom) and the *Ticks* / *Icons* words (a section heading's
     controls are body elements).
 - **Chrome elements** (`Style.PlaceChrome`, the library's `PlaceAttached`) are centered on the
   control, 2 px above it, and below it only when the screen has no room above. Chrome elements are:

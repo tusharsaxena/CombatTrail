@@ -39,10 +39,11 @@ NS.LOG_TABS = {
 }
 local TAB = NS.LOG_TABS
 
--- An aura row's tooltip with WoW Forever's aura note after it (R5-CT-07); Retail's is the text alone.
-local function auraTip(text, key)
+-- An aura row's tooltip: what it changes, WoW Forever's aura note where there is one (R5-CT-07), then
+-- `tail`, its default and what it needs (options-ui-§32).
+local function auraTip(text, key, tail)
     local note = NS.LogTable.AuraNote(key)
-    return note and (text .. " " .. note) or text
+    return text .. " " .. (note and (note .. " ") or "") .. tail
 end
 
 -- ── value lists ────────────────────────────────────────────────────────────────────────────────
@@ -60,7 +61,7 @@ end
 local HOMES, HOME_OK = choices("docked", L["Docked in the DPS HUD"], "detached", L["In its own window"])
 local SORTS, SORT_OK = choices("newest", L["Newest first"], "oldest", L["Oldest first"])
 local THROTTLES, THROTTLE_OK = choices(
-    "instant", L["Instant"], "every", L["At most one row every N ms"], "batch", L["In batches every N ms"])
+    "instant", L["Instant"], "every", L["One row at a time"], "batch", L["In batches"])
 local TIMES, TIME_OK = choices("pull", L["From the pull"], "clock", L["Clock time"])
 
 -- ── the rows ───────────────────────────────────────────────────────────────────────────────────
@@ -87,118 +88,136 @@ end
 
 local function on(path) return NS.GetSetting(path) ~= false end
 
+-- The gray-outs under the two master switches (options-ui-§32). Storage's rows need the sequence
+-- itself too: with it off nothing is recorded, so nothing is saved.
+local function sequenceOff() return not on("sequence.enabled") end
+local function savingOff() return sequenceOff() or not on("sequence.store.enabled") end
+
 -- General: the master switch unheaded (options-ui-§7), then Where it shows
 at(TAB.sequence, nil)
 row("enabled", { type = "bool", label = L["Enable the Combat Sequence"], startsLine = true,
-    tooltip = L["Record your casts, your pet's casts, the buffs you gain and lose, the debuffs on you and your target, and your death during each fight, in order, and show them in the DPS HUD's Combat Sequence section or its own window. Off, nothing is recorded and the HUD's Combat Sequence control is hidden."] })
+    tooltip = L["Turn the Combat Sequence on. While it is off, no sequence is recorded or saved, and its control on the DPS HUD is hidden. Default: on."] })
 at(TAB.sequence, L["Where it shows"])
 row("drawer.shown", { type = "bool", label = L["Show the Combat Sequence"], startsLine = true,
-    tooltip = L["Open the Combat Sequence now, docked in the DPS HUD or in its own window. The HUD's Combat Sequence control and /ct sequence toggle it too."] })
-row("home", { type = "string", label = L["Where the Combat Sequence lives"], values = HOMES, validate = HOME_OK, startsLine = true,
-    tooltip = L["Docked: a drawer under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider companion window with an Info column. The drawer's detach mark and the window's dock mark switch it too."] })
+    disabledIf = sequenceOff,
+    tooltip = L["Open the Combat Sequence, docked in the DPS HUD or in its own window. Its control on the HUD and /ct sequence do the same. Default: on. Needs Enable the Combat Sequence."] })
+row("home", { type = "string", label = L["Combat Sequence location"], values = HOMES, validate = HOME_OK, startsLine = true,
+    disabledIf = sequenceOff,
+    tooltip = L["Docked: under the DPS HUD's spell rows, at the HUD's width. In its own window: a wider window with an Info column. The detach and dock marks do the same. Default: Docked in the DPS HUD. Needs Enable the Combat Sequence."] })
 
 -- Docked drawer: one subject, so no subsection
 at(TAB.drawer, nil)
 row("drawer.chips", { type = "bool", label = L["Show the filter chips"], startsLine = true,
-    tooltip = L["Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the drawer's heading shows and hides them too."] })
+    tooltip = L["Show the Casts, Pet, Buffs and Debuffs chips under the drawer's heading. The eye in the heading does the same. Default: off."] })
 row("drawer.rows", { type = "number", label = L["Rows shown"], min = NS.HudLog.MIN_ROWS, max = NS.HudLog.MAX_ROWS,
     step = 1, startsLine = true,
-    tooltip = L["How many events the drawer shows at a time; older ones scroll with the mouse wheel. The DPS HUD keeps one height with the drawer in it, and dragging its corner sets these rows too."] })
+    tooltip = L["How many events the drawer shows; older ones scroll with the mouse wheel. Dragging the DPS HUD's corner sets it too. Default: 5."] })
 
 -- Detached window
 at(TAB.window, L["Rows"])
 row("window.chips", { type = "bool", label = L["Show the filter chips"], startsLine = true,
-    tooltip = L["Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the window's title bar shows and hides them too."] })
+    tooltip = L["Show the Casts, Pet, Buffs and Debuffs chips under the window's status line. The eye on the title bar does the same. Default: off."] })
 row("window.fill", { type = "bool", label = L["Fill the window with rows"], startsLine = true,
-    tooltip = L["Show as many events as the window's height holds. Off, the window shows Rows shown and is as tall as they need."] })
+    tooltip = L["Show as many events as the window's height holds. Off, the window is as tall as Rows shown needs. Default: on."] })
 row("window.rows", { type = "number", label = L["Rows shown"], min = NS.LogWindow.MIN_ROWS, max = NS.LogWindow.MAX_ROWS,
     step = 1, disabledIf = function() return on("sequence.window.fill") end,
-    tooltip = L["How many events the window shows at a time. Needs Fill the window with rows off."] })
+    tooltip = L["How many events the window shows. Default: 12. Needs Fill the window with rows off."] })
 at(TAB.window, L["Lock, scale and opacity"])
-row("window.locked", { type = "bool", label = L["Lock the window"], startsLine = true,
-    tooltip = L["Stop the window from being dragged or resized. Lock frame, on the General page > Master controls, locks it too."] })
+row("window.locked", { type = "bool", label = L["Lock this window"], startsLine = true,
+    tooltip = L["Stop this window being dragged or resized. Lock frame on the General page > Master controls locks it too. Default: off."] })
 row("window.scale", { type = "number", label = L["Window scale"], min = 0.5, max = 2, step = 0.05, isPercent = true,
     startsLine = true,
-    tooltip = L["The size of the window, its text included. Multiplied by Master scale on the General page > Master controls."] })
+    tooltip = L["Scales the Combat Sequence window, its text included. Default: 100%. Multiplied by Master scale on the General page > Master controls."] })
 row("window.alpha", { type = "number", label = L["Window opacity"], min = 0.1, max = 1, step = 0.05, isPercent = true,
-    tooltip = L["How opaque the window is, its background and its text together. Multiplied by Master opacity on the General page > Master controls."] })
+    tooltip = L["Opacity of the Combat Sequence window, its text included. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] })
 row("window.folded", { type = "bool", label = L["Minimized"], skipRender = true })
 
 -- Order and display
 at(TAB.display, L["Order"])
 row("view.sort", { type = "string", label = L["Sort order"], values = SORTS, validate = SORT_OK, startsLine = true,
-    tooltip = L["Newest first puts the newest event at the top; oldest first puts it at the bottom. A click on the Time header flips it. Either way the sequence keeps the newest event in view until you scroll away."] })
+    tooltip = L["Whether the newest event is at the top or the bottom. Clicking the Time header does the same. Default: Newest first."] })
 row("view.throttle", { type = "string", label = L["Show new rows"], values = THROTTLES, validate = THROTTLE_OK,
     startsLine = true,
-    tooltip = L["How fast new events appear in the drawer and the window. Instant shows each at the next repaint; at most one row every N ms lets them in one at a time; in batches shows every waiting event together, every N ms. This only slows the display: every event is still recorded and saved."] })
-row("view.throttleMs", { type = "number", label = L["N (ms)"], min = 50, max = 1000, step = 10,
+    tooltip = L["How new events appear in the drawer and the window. Instant: at once. One row at a time, or In batches: after each New row interval. Every event is still recorded and saved. Default: Instant."] })
+row("view.throttleMs", { type = "number", label = L["New row interval (ms)"], min = 50, max = 1000, step = 10,
     disabledIf = function() return NS.GetSetting("sequence.view.throttle") == "instant" end,
-    tooltip = L["The milliseconds between new rows, or between batches. Needs Show new rows other than Instant."] })
+    tooltip = L["How often a new row, or a batch of rows, appears. Default: 250 ms. Needs Show new rows other than Instant."] })
 at(TAB.display, L["Size"])
-row("view.fontSize", { type = "number", label = L["Text size"], min = NS.LogTable.FONT_MIN, max = NS.LogTable.FONT_MAX,
+row("view.fontSize", { type = "number", label = L["Font size"], min = NS.LogTable.FONT_MIN, max = NS.LogTable.FONT_MAX,
     step = 1, startsLine = true,
-    tooltip = L["The size of the events' text, in points. Larger text widens the columns."] })
+    tooltip = L["Height of the events' text, in points. Larger text widens the columns. Default: 10."] })
 row("view.rowHeight", { type = "number", label = L["Row height (px)"], min = NS.LogTable.ROW_H_MIN,
     max = NS.LogTable.ROW_H_MAX, step = 1,
-    tooltip = L["The height of each event's row, in pixels. Taller rows make the drawer and the window taller."] })
+    tooltip = L["Height of each event's row, in pixels. Default: 14 px."] })
 at(TAB.display, L["Columns"])
-row("view.timeFormat", { type = "string", label = L["Time"], values = TIMES, validate = TIME_OK, startsLine = true,
-    tooltip = L["From the pull: seconds since the fight started. Clock time: the time of day."] })
+row("view.timeFormat", { type = "string", label = L["Time format"], values = TIMES, validate = TIME_OK, startsLine = true,
+    tooltip = L["What the Time column shows. From the pull: seconds since the fight started. Clock time: the time of day. Default: From the pull."] })
 row("view.columns.info", { type = "bool", label = L["Show the Info column"], startsLine = true,
-    tooltip = L["Show Interrupted, for a cast that was cut short, in its own column, where there is room: the detached window and the Results fight detail."] })
+    tooltip = L["Show the Info column, which says when a cast was interrupted. It draws in the detached window and in a fight's detail, where there is room. Default: on."] })
 row("view.columns.spell", { type = "bool", label = L["Show the Spell column"], startsLine = true,
-    tooltip = L["Show the spell and its icon. Time and Event always show."] })
+    tooltip = L["Show the Spell column, with each spell's icon and name. Default: on."] })
 at(TAB.display, L["Color-blind safety"])
-row("view.washes", { type = "bool", label = L["Row washes"], startsLine = true,
-    tooltip = L["Tint the rows of debuffs going on and of long-cooldown casts. Off, every row has the plain stripe."] })
+row("view.washes", { type = "bool", label = L["Tint rows"], startsLine = true,
+    tooltip = L["Tint the rows of new debuffs and of long-cooldown casts. Off, every row has the plain stripe. Default: on."] })
 
 -- What to show: one subject, so no subsection
 at(TAB.show, nil)
 row("show.casts", { type = "bool", label = L["Your casts"], startsLine = true,
-    tooltip = L["Show the spells you cast."] })
+    tooltip = L["Show the spells you cast. Default: on."] })
 row("show.petCasts", { type = "bool", label = L["Your pet's casts"],
-    tooltip = L["Show the spells your pet casts."] })
-row("show.playerBuffs", { type = "bool", label = L["Buffs gained / lost on you"], startsLine = true,
-    tooltip = auraTip(L["Show the buffs you gain, and when each one ends."], "playerBuffs") })
+    tooltip = L["Show the spells your pet casts. Default: on."] })
+row("show.playerBuffs", { type = "bool", label = L["Buffs on you"], startsLine = true,
+    tooltip = auraTip(L["Show the buffs you gain, and when each one ends."], "playerBuffs", L["Default: on."]) })
 row("show.playerDebuffs", { type = "bool", label = L["Debuffs on you"],
-    tooltip = auraTip(L["Show the debuffs put on you, and when each one ends."], "playerDebuffs") })
+    tooltip = auraTip(L["Show the debuffs put on you, and when each one ends."], "playerDebuffs", L["Default: on."]) })
 row("show.targetDebuffs", { type = "bool", label = L["Your debuffs on your target"], startsLine = true,
-    tooltip = auraTip(L["Show the debuffs you put on your target, and when each one ends."], "targetDebuffs") })
-row("show.deaths", { type = "bool", label = L["Deaths"],
-    tooltip = L["Show your death."] })
-row("show.autoAttacks", { type = "bool", label = L["Show auto attacks"], startsLine = true,
-    tooltip = L["Show Auto Shot and Shoot among your casts. Off, they are hidden. A fight's saved sequence never keeps them."] })
+    tooltip = auraTip(L["Show the debuffs you put on your target, and when each one ends."], "targetDebuffs", L["Default: on."]) })
+row("show.deaths", { type = "bool", label = L["Your death"],
+    tooltip = L["Show your death. Default: on."] })
+row("show.autoAttacks", { type = "bool", label = L["Auto attacks"], startsLine = true,
+    tooltip = L["Show Auto Shot and Shoot among your casts. A saved sequence never keeps them. Default: off."] })
 
 -- Storage: the tab's master switch unheaded (options-ui-§7), then the limits and the categories saved
 at(TAB.store, nil)
 row("store.enabled", { type = "bool", label = L["Save a sequence with each fight"], startsLine = true,
-    tooltip = L["Keep each stored fight's Combat Sequence, for the Combat Sequence section of its Results detail. Takes hold from the next fight."] })
+    disabledIf = sequenceOff,
+    tooltip = L["Save each stored fight's Combat Sequence, for its section in the fight's detail. Applies from the next fight. Default: on. Needs Enable the Combat Sequence."] })
 at(TAB.store, L["Limits"])
-row("store.lines", { type = "number", label = L["Lines kept per fight"], min = LOG.MIN_PER_FIGHT, max = LOG.MAX_LINES,
-    step = 50, startsLine = true,
-    tooltip = L["The most lines a fight's saved sequence keeps, the newest. More lines make the saved history larger."] })
-row("store.fights", { type = "number", label = L["Fights that keep their sequence (0 = all)"], min = 0,
+row("store.lines", { type = "number", label = L["Maximum lines per fight"], min = LOG.MIN_PER_FIGHT, max = LOG.MAX_LINES,
+    step = 50, startsLine = true, disabledIf = savingOff,
+    tooltip = L["The most lines a saved sequence keeps, the newest first. More lines make the saved history larger. Default: 400. Needs Save a sequence with each fight."] })
+row("store.fights", { type = "number", label = L["Maximum saved sequences (0 = no limit)"], min = 0,
     max = LOG.MAX_FIGHTS, step = 10, startsLine = true,
-    tooltip = L["Only the newest stored fights keep their saved sequence; an older fight stays in the history without it. 0 keeps every fight's sequence. Applied when the history is next tidied: at login, once a day, or with /ct purge."] })
+    tooltip = L["The most fights that keep their sequence, the newest first. Older fights stay in the history without it. Applied at login, once a day and on /ct purge. Default: 100."] })
 at(TAB.store, L["Saved"])
 local SAVED = {
-    { "casts", L["Your casts"] }, { "petCasts", L["Your pet's casts"] },
-    { "playerBuffs", L["Buffs gained / lost on you"] }, { "playerDebuffs", L["Debuffs on you"] },
-    { "targetDebuffs", L["Your debuffs on your target"] }, { "deaths", L["Deaths"] },
+    { "casts", L["Your casts"], L["Save your casts with each fight. What to show filters the live views only."] },
+    { "petCasts", L["Your pet's casts"],
+      L["Save your pet's casts with each fight. What to show filters the live views only."] },
+    { "playerBuffs", L["Buffs on you"],
+      L["Save the buffs you gain and lose with each fight. What to show filters the live views only."] },
+    { "playerDebuffs", L["Debuffs on you"],
+      L["Save the debuffs on you with each fight. What to show filters the live views only."] },
+    { "targetDebuffs", L["Your debuffs on your target"],
+      L["Save your debuffs on your target with each fight. What to show filters the live views only."] },
+    { "deaths", L["Your death"], L["Save your death with each fight. What to show filters the live views only."] },
 }
 for i, c in ipairs(SAVED) do
     row("store.categories." .. c[1], { type = "bool", label = c[2], startsLine = i % 2 == 1 or nil,
-        tooltip = auraTip(L["Save these lines with each fight. Separate from What to show, which only filters the live views."], c[1]) })
+        disabledIf = savingOff,
+        tooltip = auraTip(c[3], c[1], L["Default: on. Needs Save a sequence with each fight."]) })
 end
 
 -- Results window
 at(TAB.results, L["Combat Sequence section"])
-row("results.jumpToCast", { type = "bool", label = L["Jump to the Timeline on clicking a cast"], startsLine = true,
-    tooltip = L["A click on a CAST row in a fight's Combat Sequence section opens the ability timeline at that cast."] })
+row("results.jumpToCast", { type = "bool", label = L["Open the Timeline on clicking a cast"], startsLine = true,
+    tooltip = L["Clicking a cast in a fight's Combat Sequence section opens the ability timeline at that cast. Default: on."] })
 at(TAB.results, L["Chips each fight opens on"])
 for i, chip in ipairs(NS.ResultsLog.CHIPS) do
     row("results.chips." .. chip.key, { type = "bool", label = L[chip.label], startsLine = i % 2 == 1 or nil,
-        tooltip = auraTip(L["Turn this chip on when a fight's Combat Sequence section opens. A click on the chip still turns it on or off for the fight shown."], chip.key) })
+        tooltip = auraTip(
+            L["Turn the %s chip on when a fight's Combat Sequence section opens. You can still click the chip."]:format(L[chip.label]),
+            chip.key, L["Default: on."]) })
 end
 
 -- One running order, so a composed block (which numbers its own rows) sorts where it is declared.

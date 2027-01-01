@@ -68,10 +68,11 @@ end
 
 -- Which path served a number, written when it changes (debug-logging-§8: no line per redraw). A
 -- rate keeps its own key: the HUD draws a total and a rate on every redraw, and one shared key
--- logged a line at each alternation (the owner's WoW Forever log, 2026-11-11).
-local function servedBy(path, key)
+-- logged a line at each alternation (the owner's WoW Forever log, 2026-11-11). `path` is one of the
+-- constants its callers hand over; `name` fills its %s, so no text is built while logging is off (DC-1).
+local function servedBy(path, key, name)
     if NS.DebugChanged then
-        NS.DebugChanged(key or "format:path", "Format", "%s served by %s", key and "rates" or "numbers", path)
+        NS.DebugChanged(key or "format:path", "Format", path, key and "rates" or "numbers", name)
     end
 end
 
@@ -92,7 +93,7 @@ end
 local function failedCheck(f, checks)
     for _, check in ipairs(checks) do
         local ok, out = pcall(formatWith, f, check.value)
-        if not ok or out ~= check.text then return check.value, tostring(out) end
+        if not ok or out ~= check.text then return check.value, out end
     end
     return nil
 end
@@ -121,7 +122,7 @@ local function tryCandidate(c, list, checks, how)
     end
     local value, out = failedCheck(f, checks)
     if value then
-        debug("%s%s rendered the check value %s as %s; not used", c.name, how, tostring(value), out)
+        debug("%s%s rendered the check value %s as %s; not used", c.name, how, value, out)
         return nil
     end
     return f
@@ -183,15 +184,15 @@ local function buildConfig()
     if type(make) ~= "function" or type(AbbreviateNumbers) ~= "function" then return false end
     local ok, config = pcall(make, CONFIG_LADDER)
     if not ok or not Secrets.IsPresent(config) then
-        debug("CreateAbbreviateConfig built no config (%s)", ok and "it answered nothing" or ("raised: " .. errText(config)))
+        debug("CreateAbbreviateConfig built no config (%s%s)", ok and "it answered nothing" or "raised: ", ok and "" or config)
         return false
     end
     local options = { config = config }
     for _, check in ipairs(CONFIG_CHECKS) do
         local okDraw, out = pcall(abbreviateWith, check.value, options)
         if not okDraw or out ~= check.text then
-            debug("AbbreviateNumbers with the ladder's config rendered %s as %s; not used", tostring(check.value),
-                okDraw and tostring(out) or ("an error: " .. errText(out)))
+            debug("AbbreviateNumbers with the ladder's config rendered %s as %s%s; not used", check.value,
+                okDraw and "" or "an error: ", out)
             return false
         end
     end
@@ -207,8 +208,8 @@ local function viaConfig(v)
     local ok, out = pcall(abbreviateWith, v, ladderConfig)
     if ok and Secrets.IsPresent(out) then return out end
     if NS.DebugChanged then
-        NS.DebugChanged("format:configfail", "Format", "AbbreviateNumbers with the ladder's config failed on a secret (%s)",
-            ok and "it answered nothing" or ("raised: " .. errText(out)))
+        NS.DebugChanged("format:configfail", "Format", "AbbreviateNumbers with the ladder's config failed on a secret (%s%s)",
+            ok and "it answered nothing" or "raised: ", ok and "" or out)
     end
     if not ok then ladderConfig = false end
     return nil
@@ -237,28 +238,28 @@ local function native(v)
     if f then
         local ok, out = pcall(formatWith, f, v)
         if ok and Secrets.IsPresent(out) then
-            servedBy("the client formatter (" .. tostring(formatterName) .. ")")
+            servedBy("%s served by the client formatter (%s)", nil, formatterName)
             return out
         end
         -- It passed its plain checks but not this secret. Measured on WoW Forever (`/ct probe`,
         -- 2026-11-11): both client formatters raise "Secret values are only allowed during untainted
         -- execution", and an addon's code is never untainted, so it is dropped for the session.
         if NS.DebugChanged then
-            NS.DebugChanged("format:fail", "Format", "%s failed on a secret (%s); AbbreviateNumbers next",
-                tostring(formatterName), ok and "it answered nothing" or ("raised: " .. errText(out)))
+            NS.DebugChanged("format:fail", "Format", "%s failed on a secret (%s%s); AbbreviateNumbers next",
+                formatterName, ok and "it answered nothing" or "raised: ", ok and "" or out)
         end
         if not ok then formatter = false end
     end
     local configured = viaConfig(v)
     if Secrets.IsPresent(configured) then
-        servedBy("AbbreviateNumbers with the ladder's config")
+        servedBy("%s served by AbbreviateNumbers with the ladder's config")
         return configured
     end
     local client = AbbreviateNumbers
     if type(client) == "function" then
         local ok, out = pcall(client, v)
         if ok and Secrets.IsPresent(out) then
-            servedBy("AbbreviateNumbers")
+            servedBy("%s served by AbbreviateNumbers")
             return out
         end
     end
@@ -275,12 +276,12 @@ function Format.Number(v)
     -- PlainNumber tests IsSealed before type(), so a secret never meets a Lua operator here.
     local plain = Secrets.PlainNumber(v)
     if plain then
-        servedBy("Lua (plain)")
+        servedBy("%s served by Lua (plain)")
         return abbreviate(plain)
     end
     local out = native(v)
     if Secrets.IsPresent(out) then return out end
-    servedBy("nothing: the raw value")
+    servedBy("%s served by nothing: the raw value")
     return v
 end
 
@@ -302,13 +303,13 @@ function Format.Rate(v)
     if Secrets.PlainNumber(v) then return Format.Number(v) end
     local configured = viaConfig(v)
     if Secrets.IsPresent(configured) then
-        servedBy("AbbreviateNumbers with the ladder's config", "format:rate")
+        servedBy("%s served by AbbreviateNumbers with the ladder's config", "format:rate")
         return configured
     end
     if NS.Compat.IsRetail() and type(AbbreviateNumbers) == "function" then
         local ok, out = pcall(AbbreviateNumbers, v)
         if ok and Secrets.IsPresent(out) then
-            servedBy("AbbreviateNumbers", "format:rate")
+            servedBy("%s served by AbbreviateNumbers", "format:rate")
             return out
         end
     end
@@ -316,7 +317,7 @@ function Format.Rate(v)
     if floor then
         local ok, got = pcall(floor, v)
         if ok and Secrets.IsPresent(got) then
-            servedBy("FloorToNearestString", "format:rate")
+            servedBy("%s served by FloorToNearestString", "format:rate")
             return got
         end
     end

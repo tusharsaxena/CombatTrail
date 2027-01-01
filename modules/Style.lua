@@ -650,7 +650,6 @@ end
 
 local function paintControl(b, c)
     if b.icon then b.icon:SetVertexColor(c[1], c[2], c[3], 1) end
-    if b.stroke then b.stroke:SetVertexColor(c[1], c[2], c[3], 1) end
     if b.glyph then b.glyph:SetTextColor(c[1], c[2], c[3], 1) end
 end
 
@@ -678,8 +677,7 @@ Style.OnLooks(function() for strip in pairs(strips) do Style.PaintStrip(strip) e
 --- Add `b` to `strip`: hooked (never replacing a script the control already has, such as the close
 --- control's own tint, which this repaints after) so it lights under the pointer.
 --- @param strip table
---- @param b table  a control with an `icon` texture and/or a `glyph` FontString (and a second
----                  texture, `stroke`, tinted with the icon: the timeline's `+`)
+--- @param b table  a control with an `icon` texture and/or a `glyph` FontString
 --- @return table b
 function Style.AddToStrip(strip, b)
     if not b then return nil end
@@ -702,7 +700,8 @@ end
 --- icon hides this with it. The icon is named (`opts.icon`), so the library's zoom crops its art's own
 --- edge inside the 1 px outline: the bare edge frame has no `.icon` for it to find (R3-FIX, image 103).
 --- With `hud` the edge is the HUD's `icon.border` (black under Ka0s Default), never a window icon's
---- `icon.outline` (gray): LibKa0s's `opts.hud` (R4-HUD, the owner's scope answer in R4_SIGNOFF.md).
+--- `icon.outline` (gray): LibKa0s's `opts.hud` (R4-HUD, the owner's scope answer in
+--- Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4/R4_SIGNOFF.md).
 --- @param parent table  a frame
 --- @param tex table  the icon's Texture
 --- @param hud boolean|nil  true for an icon on the DPS HUD; nil: a window's

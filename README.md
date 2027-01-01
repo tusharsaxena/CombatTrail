@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2087%2F2087_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2183%2F2183_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Combat Trail: Your rotation and your DPS, fight by fight](https://media.forgecdn.net/attachments/2505/159/combattrail-showcase-webp.webp)
 
@@ -114,8 +114,8 @@ The Combat Sequence sits under the HUD's spell rows; the HUD's list button or `/
 closes it. It lists the fight newest first: your casts and your pet's, buffs you gain and lose, debuffs
 on you and your target, and your death, but no damage. It clears at each pull. Its eye shows filter
 chips, and scrolling back pauses it until you press **Resume**. `/ct sequence detach` (or its chevron
-button) moves it into its own window and `/ct sequence dock` puts it back. A saved fight keeps 400 of
-its lines by default, up to 1000.
+button) moves it into its own window and `/ct sequence dock` puts it back. Your 100 newest saved fights keep
+their sequence, up to 400 lines each; the Combat Sequence page changes both limits.
 
 ### The Results window
 
@@ -158,14 +158,17 @@ and the scoring rules.
 
 To set things up without fighting, type `/ct test`: the lanes, the HUD and the Results window show
 samples until combat starts. On Retail `/ct test race result` (or `idle`, `armed`, `running`) holds a
-sample race; on WoW Forever `/ct test notree` shows a character with no talent tree yet. `/ct sim` plays
-a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short` or `lost` picks the ending,
-and on Retail `race-newbest`, `race-died` and six more play a race. Nothing from either mode is saved.
+sample race; on WoW Forever `/ct test notree` shows a character with no talent tree yet.
+`/ct test merged` counts the pet's damage as yours, the way the meter does in combat. `/ct sim` plays
+a made-up fight in real time; `/ct sim newbest`, `behind`, `first`, `short` or `lost` picks the
+ending, and on Retail `race-newbest`, `race-died` and six more play a race. Nothing from either mode
+is saved.
 
 `/ct skin` opens the skin picker, which shows each skin on the lanes and the HUD in test mode;
 **Apply** keeps your pick, and closing the picker puts everything back. Every window and the lanes
 fade in and out (0.2 seconds each way to start); General → Window turns the fade off or changes how
-long it takes.
+long it takes. Tool window scale on the same tab resizes the skin picker, the simulator panel and the
+debug windows.
 
 Everything else is on the addon's page under Settings → AddOns, which `/ct config` opens, and
 `/ct help` (or `/combattrail help`) lists every command.
@@ -180,10 +183,10 @@ Everything else is on the addon's page under Settings → AddOns, which `/ct con
   seconds, and a boss the meter split in two is joined back into one fight.
 - During the fight the HUD copies the meter's numbers straight into its bars and text, so it always
   shows what the meter shows.
-- A couple of seconds after you leave combat and your damage stops, Combat Trail reads the fight's
+- A few seconds after you leave combat and your damage stops, Combat Trail reads the fight's
   totals from the meter. Your DPS is your damage plus your pet's, divided by the length of the fight.
 - The fight is saved if it passes the recording filters. Your best on a boss or target is the saved
-  fight with the highest DPS for that character and spec, worked out from your saved fights each time.
+  fight with the highest DPS for that character, spec and difficulty, worked out from your saved fights each time.
 - A race is the same fight with a clock on it: only the damage done between your first hit and the
   buzzer counts, and the best is kept per character, spec, kind of dummy and race length.
 
@@ -201,7 +204,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/ct con
 | Why does the Combat Sequence show no buffs or debuffs during a fight on WoW Forever? | WoW Forever hides buffs and debuffs from addons during combat, so those rows only show the changes read as combat ends. Your casts and your pet's still show throughout. |
 | What happened to DPS Race? | It's Race mode now, on Retail, inside Combat Trail. Races are saved in the same history as your other fights. |
 | Why did my race end early when combat dropped for a moment? | A race ends the first time you leave combat before the buzzer, even when Feign Death or Vanish keeps the fight itself going. That race is incomplete, and an incomplete race never counts as a best. |
-| Why is my race flagged? | A cast started after the buzzer's grace, your damage started again after a pause, you reloaded after the buzzer, or you died. The Flags section of its detail says which. A spell on the late-cast ignore list never flags a race. |
+| Why is my race flagged? | Usually because a cast started after the buzzer's grace, your damage started again after a pause, you reloaded after the buzzer, or you died. It's also flagged when the damage meter was still on a session from before you armed the race. The Flags section of its detail says which. A spell on the late-cast ignore list never flags a race. |
 | Why does my race score more than it did in DPS Race? | Combat Trail adds your pet's damage to your own, in a race as in any fight. |
 | Are my fights shared with anyone? | No. They stay in your own saved settings unless you share one to chat yourself. |
 
@@ -238,13 +241,14 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.3.0 | 2027-01-02 | - Fights are now kept for 90 days by default, up from 7, and a fight that holds a best no longer counts toward the saved fight limit<br>- Added a When You Fight chart to Insights, showing the days and hours you fight, and changing an Insights filter no longer freezes the game for a moment when you have hundreds of saved fights<br>- Added sliders for each cast lane's now line width and glow thickness, and a Tool window scale setting for the debug console, the simulator and the other tool windows<br>- Fixed Label text and Frame by name in the lane settings: both showed an empty dropdown, and you can now type in them<br>- Fixed the live DPS showing a long tail of decimals, and the HUD's damage chart filling up too early for pet classes |
 | 2.2.0 | 2026-12-26 | - The Results window stays quick with a long fight history: the fight list, its filters, Insights, the Timeline and Compare keep their work between redraws, and the History tab counts the saved fights' size a few at a time instead of all at once<br>- Race mode's Callout tab has three new settings: Opacity, Tag line scale and Fade-out duration<br>- Game icons are cropped the same way in every window<br>- The debug console and the perf panel now read "Combat Trail" in their title bars<br>- Test mode's sample fights on Retail wear 12.1.7 gear, with a current trinket and potion |
 | 2.1.0 | 2026-12-17 | - Added a minimize mark to the DPS HUD, the Race window, the Results window and the detached Combat Sequence: it folds the window to its title bar, and a folded window reads TEST or SIM in test mode or a sim<br>- The windows, the DPS HUD and the cast lanes fade in and out. Settings > General gained a Window tab to turn the fade off or set how long it takes<br>- A locked window hides its resize grip, and the title bar can no longer be hidden. The Global font scale setting, which did nothing, is gone<br>- Fixed the DPS HUD footer on WoW Forever for a character with no talent tree read yet: it showed nothing and now shows the name |
 | 2.0.0 | 2026-12-13 | - First release, on Retail and WoW Forever: Player and Pet cast lanes, a live DPS HUD on every fight, and a saved history of your fights with detail, timeline, compare and gear view. On WoW Forever the talent tree with the most points stands in for the spec<br>- DPS Race merged in as Race mode on Retail: the Race window docks beside the DPS HUD, with a spoken countdown and buzzer, race boards, auto-arm near a training dummy, resume after a `/reload`, the new-best toast and an Insights tab over every fight<br>- Added the Combat Sequence (`/ct sequence`): your casts and your pet's, the buffs and debuffs on you and your target, and your death, in order, under the HUD's spell rows or in its own window, and saved with each fight<br>- The Results window gained Used and Note columns, notes on any fight and folding sections in the detail. Compare paints this fight yellow and the other blue and lists the trinkets and consumables each used<br>- Added training dummies on both clients with your own list (`/ct dummy`), and `/ct test` and `/ct sim` to set up the windows out of combat. Fights are saved from 30 s on Retail and 15 s on WoW Forever |
 
 ## Credits
 
-The window controls, the debug console, the skin picker and the Results window's buttons draw icons from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT), and the status marks, the trophy and the pet's paw come from [Phosphor](https://github.com/phosphor-icons/core) by Phosphor Icons (MIT). Only the icons this addon draws are included, each set with its license file beside it.
+The window controls, the debug console, the skin picker and the buttons in the Results window and the Timeline draw icons from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT), and the status marks, the trophy and the pet's paw come from [Phosphor](https://github.com/phosphor-icons/core) by Phosphor Icons (MIT). Only the icons this addon draws are included, each set with its license file beside it.
 
 The spoken countdown voices are eight packs, synthesized by machine; no person recorded them. Seven come from [Piper](https://github.com/OHF-Voice/piper1-gpl) and its [piper-voices](https://huggingface.co/rhasspy/piper-voices) models (MIT), and one from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Each pack ships with its credits and license files beside it.
 

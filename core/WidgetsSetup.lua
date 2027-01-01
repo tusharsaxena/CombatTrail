@@ -52,6 +52,14 @@ function NS.MakeDropdown(parent, width)
     })
 end
 
+--- The library's loading sign over `parent`, hidden (W.LoadingState: Show, Hide), or nil when the
+--- library is absent, where nothing is worked out in steps and there is nothing to wait for.
+--- @param parent table
+--- @return table|nil
+function NS.MakeLoading(parent)
+    return W and W.LoadingState and W.LoadingState(parent, { owner = addonName }) or nil
+end
+
 -- ── the context menus (cause A2) ─────────────────────────────────────────────────────────────────
 -- A row's right-click wears the skin through W.ContextMenu (Widgets minor 21), the shared Ka0s menu
 -- opened at the cursor. A `fill(root)` is written against MenuUtil's own description (CreateTitle,

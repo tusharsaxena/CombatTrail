@@ -10,7 +10,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
   line (its own file list), then LibSharedMedia, LibDataBroker and LibDBIcon. Panel Master's copies,
   the set that loads on both clients.
 - **The locale** next: `locales/enUS.lua` creates `NS.L`, which several `core/` files read at file
-  scope; its topic files `locales/enUS_Race.lua` and `locales/enUS_Insights.lua` fill it directly after
+  scope; its topic files `locales/enUS_Race.lua`, `locales/enUS_Insights.lua` and `locales/enUS_Lanes.lua` fill it directly after
   (localization-§6).
 - **`core/`** in dependency order: the namespace and media first, then the skin seam (before any
   frame-building file), the compat root (before the secret guards bind), the latch (before the perf
@@ -35,6 +35,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `locales/enUS.lua` | `NS.L`, the canonical locale with the key-is-the-string fallback |
 | `locales/enUS_Race.lua` | Race mode's strings, a topic file filling `NS.L` (ruling X13) |
 | `locales/enUS_Insights.lua` | The Insights tab's strings, a topic file filling `NS.L` (Race mode plan D2) |
+| `locales/enUS_Lanes.lua` | The Lanes page's strings, a topic file filling `NS.L` (settings review 2026-12-30) |
 | `core/Namespace.lua` | The chat tag, folder name, brand, slash words and version fallback |
 | `core/MediaSetup.lua` | `NS.Icon` and `NS.MediaFont` from LibKa0s-Media, and the one LibSharedMedia registration |
 | `core/Constants.lua` | Fixed values: the mono face, the logo path, the frame-layering table, the fight timing, the shared bar palette (`PALETTE`, every bar default's source) |
@@ -47,7 +48,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `core/Secrets.lua` | The only file that inspects a value that may be secret |
 | `core/Bus.lua` | Every message name, declared once, and the record of the bus receivers |
 | `core/PoolSetup.lua` | `NS.Pool`, the widget pool the lanes, the HUD and the Results window use |
-| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), the fold and its mode marker (`NS.MakeFold`, `NS.FoldMarker`) and the fade seam every window and lane shows and hides through (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.FadeEnded`, `NS.FadeAlpha`; `general.fade*` registered with the fader, LibKa0s#98) and inline icon markup cropped 0.08 (`NS.IconText`), from LibKa0s-Widgets |
+| `core/WidgetsSetup.lua` | Dropdowns, menus, the docked test and sim strips, the window footer (`NS.MakeFooter`, `NS.FOOTER_HEIGHT`), the loading sign (`NS.MakeLoading`), every window's title-bar marks (`NS.MakeHeader`, `NS.HEADER`), the fold and its mode marker (`NS.MakeFold`, `NS.FoldMarker`) and the fade seam every window and lane shows and hides through (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`, `NS.FadeEnded`, `NS.FadeAlpha`; `general.fade*` registered with the fader, LibKa0s#98) and inline icon markup cropped 0.08 (`NS.IconText`), from LibKa0s-Widgets |
 | `core/ToastSetup.lua` | `NS.NewToast`, the alert-toast shell from LibKa0s-Toast, and its degraded stub |
 | `core/CalloutSetup.lua` | `NS.NewCallout`, the center-screen call-out from LibKa0s-Callout, its degraded stub and the shipped voice packs |
 | `core/ChartsSetup.lua` | `NS.Charts` (LibKa0s-Charts) and `NS.ChartsHost()`, the Results window's look for the Insights charts |
@@ -56,7 +57,7 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `core/DebugLogSetup.lua` | `NS.DebugLog`, the gated `NS.Debug` sink and the diagnostics descriptor; `NS.TimedFn` and `NS.OpenTimer` over the library's open timer, the [TIMING] lines |
 | `core/LauncherSetup.lua` | The minimap button and broker row, and the three binding buttons |
 | `core/CombatTrail.lua` | AceAddon registration, `NS.RegisterGameEvents`, the host handlers every surface shares, and `NS.Master` (Master controls' General visibility, Master scale and Master opacity) |
-| `core/Database.lua` | AceDB setup, the profile callbacks and the migration runner, with steps 5 to 9's bodies (`NS.DropRetiredLogKeys`, `NS.DropRetiredWindowKeys`, `NS.CarryLanesLock`, `NS.DropRetiredSequenceKeys`, `NS.MoveLogToSequence`) |
+| `core/Database.lua` | AceDB setup, the profile callbacks and the migration runner, with steps 4 to 14's bodies (`NS.RestoreOwnLooks`, `NS.DropRetiredLogKeys`, `NS.DropRetiredWindowKeys`, `NS.CarryLanesLock`, `NS.DropRetiredSequenceKeys`, `NS.MoveLogToSequence`, `NS.PinHudWidth`, `NS.MoveOpenOnPull`, `NS.DropWhoColors`, `NS.DropFontScale`, `NS.DropTitleBarSwitch`) |
 | `defaults/IgnoreSeeds.lua` | Each lane's ignored spells out of the box, per client |
 | `defaults/Profile.lua` | The AceDB defaults tree, the only place a default is written |
 | `defaults/Dummies.lua` | The measured training dummies' seed, per client, with each dummy's category |
@@ -135,14 +136,14 @@ Every non-vendored file the addon ships, in TOC load order, with its one job (do
 | `modules/Results_TimelineMarks.lua` | The timeline's cast marks on the same `NS.ResultsTimeline`: By ability's icons or ticks (`results.timelineMarks`), the caster colors and every cast icon's art and edge |
 | `modules/Results_Gear.lua` | The gear view window |
 | `modules/Results_Compare.lua` | The compare window |
-| `modules/Results_InsightsData.lua` | The Insights tab's pure half: its filters, the faceted options with counts, the one stats pass, the weekday by hour counts among it (`stats.heat`, CT-169) (Race mode plan D2) |
-| `modules/Results_Insights.lua` | The Insights tab: its filter bar, the stat cards and the chart sections over every saved fight, the heatmap When You Fight among them (LibKa0s-Charts' `renderHeatmap`, CT-169), races as a filter (Race mode plan D2) |
+| `modules/Results_InsightsData.lua` | The Insights tab's pure half: its filters, the faceted options with counts, the one stats pass, the weekday by hour counts among it (`stats.heat`, CT-169), and `Stepped`, the same passes a few milliseconds a call (CT-25) (Race mode plan D2) |
+| `modules/Results_Insights.lua` | The Insights tab: its filter bar, the stat cards and the chart sections over every saved fight, the heatmap When You Fight among them (LibKa0s-Charts' `renderHeatmap`, CT-169), races as a filter (Race mode plan D2); a long history's figures worked out in steps behind the loading sign (CT-25) |
 | `modules/Results.lua` | The Results window's shell, its Fights and Insights tabs, the row menu and its public toggles; its fold to the title band (`Results.SetFolded`, `results.window.folded`, MIN-CT) |
 | `modules/MockRotations.lua` | The sample rotation per client, data only |
 | `modules/MockFights.lua` | The sample history and the sample fight, each record carrying a sample Combat Sequence built by the pure, seeded `SequenceOf(plan)` from the plan's casts and made-up buffs and debuffs (R4-CT-01) |
 | `modules/MockRaces.lua` | The sample races beside the sample fights, and the sample race test mode and the sim race (Retail only, Race mode plan E1) |
 | `modules/RaceSample.lua` | The sample race: the stand-in for `NS.Race` the Race window and the countdown read in test mode and the sim (Retail only, Race mode plan E1) |
-| `modules/Preview.lua` | Test mode and the sim's shared shell; `/ct test race` (Retail) and `/ct test notree` (WoW Forever, `Preview.TestNoTree`) |
+| `modules/Preview.lua` | Test mode and the sim's shared shell; `/ct test race` (Retail), `/ct test notree` (WoW Forever, `Preview.TestNoTree`) and `/ct test merged` (`Preview.TestMerged`) |
 | `modules/SimRace.lua` | The sim's eight race scenarios: their script, steps and gate (Retail only, Race mode plan E1) |
 | `modules/Sim.lua` | `/ct sim`: a made-up fight in real time, its scenarios and its step session, whose window docks beside the DPS HUD, or, while the Race window is up, beside whichever of the two reaches further right (`Sim.Redock`) |
 | `modules/Diagnostics.lua` | This addon's sections of `/ct diagnostics` |

@@ -173,6 +173,7 @@ function Recorder.Delete(id)
     dropFromOrder(order, id)
     if NS.Loadouts and NS.Loadouts.Sweep then NS.Loadouts.Sweep(fights) end
     invalidate()
+    debug("fight %s deleted", id)
     NS.SendBus(NS.MSG.FIGHTS_CHANGED)
     return true
 end
@@ -198,6 +199,14 @@ function Recorder.ClampNote(text)
     return s:sub(1, cut)
 end
 
+-- A note's line: how long it is, never its words (DC-5). Counted only while logging is on.
+local function logNote(id, note)
+    if not NS.State.debug then return end
+    if note == "" then return debug("fight %s note removed", id) end
+    local _, chars = note:gsub("[^\128-\191]", "")
+    debug("fight %s note saved (%d characters)", id, chars)
+end
+
 --- Store a record's note (Recorder.ClampNote's), and an empty one removes it. Fires FIGHTS_CHANGED.
 --- @return boolean stored
 function Recorder.SetNote(id, text)
@@ -205,6 +214,7 @@ function Recorder.SetNote(id, text)
     if not r then return false end
     local note = Recorder.ClampNote(text)
     r.note = note ~= "" and note or nil
+    logNote(id, note)
     NS.SendBus(NS.MSG.FIGHTS_CHANGED)
     return true
 end
@@ -233,13 +243,20 @@ local function round1(v)
     return math.floor(v * 10 + 0.5) / 10
 end
 
+-- One session's enemies; a read that failed says why (DC-11): the fight may be named "Unknown target".
+local function readEnemies(id)
+    local enemies, err = NS.Meter.ReadEnemies(id)
+    if err ~= nil then debug("enemies of session %s not read: %s", id, err) end
+    return enemies
+end
+
 -- The enemies of every session of the fight, summed by creature (else name), highest first.
 local function enemiesOf(fight)
     local sessions = type(fight.sessions) == "table" and fight.sessions or {}
-    if #sessions <= 1 then return (NS.Meter.ReadEnemies(sessions[1] or fight.sessionID)) end
+    if #sessions <= 1 then return readEnemies(sessions[1] or fight.sessionID) end
     local rows, index = {}, {}
     for _, id in ipairs(sessions) do
-        for _, e in ipairs((NS.Meter.ReadEnemies(id))) do
+        for _, e in ipairs(readEnemies(id)) do
             local key = e.creatureID or e.name
             local row = key ~= nil and index[key] or nil
             if row then
@@ -379,8 +396,17 @@ end
 
 -- ── the flow ────────────────────────────────────────────────────────────────────────────────────
 
-local function skip(fight, reason)
-    debug("fight %s not stored: %s", tostring(type(fight) == "table" and fight.id), reason)
+-- The recording filters' rules, worded for the log (DC-8, modules/Filters.lua's `rule`).
+local RULE_LINES = {
+    length  = "fight %s not stored: %.1f s is under %s s",
+    bosses  = "fight %s not stored: bosses only",
+    content = "fight %s not stored: %s is switched off",
+}
+
+-- `rule` and its values `a` and `b` say which filter it was; `reason` is the HUD's word either way.
+local function skip(fight, reason, rule, a, b)
+    local id = type(fight) == "table" and fight.id
+    if RULE_LINES[rule] then debug(RULE_LINES[rule], id, a, b) else debug("fight %s not stored: %s", id, reason) end
     if type(fight) == "table" and NS.Casts and NS.Casts.Drop then NS.Casts.Drop(fight.id) end
     if type(fight) == "table" and NS.CombatLog then NS.CombatLog.Drop(fight.id) end
     NS.SendBus(NS.MSG.FIGHT_SKIPPED, fight, reason)
@@ -418,8 +444,8 @@ function Recorder.OnFightEnded(fight, final, reason)
     local identity = NS.Identity.Resolve(fight, final, enemies)
     local duration = durationOf(fight, final)
     if not isRace then
-        local ok, why = NS.Filters.Passes(identity, duration)
-        if not ok then return skip(fight, why) end
+        local ok, why, rule, a, b = NS.Filters.Passes(identity, duration)
+        if not ok then return skip(fight, why, rule, a, b) end
     end
     if not hasWho(fight) then return skip(fight, "unknown") end
     local record = Recorder.Build(fight, final, identity, duration, enemies)

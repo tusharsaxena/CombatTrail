@@ -294,7 +294,7 @@ local function canDrag() return not locked and not attached() end
 local function buildHeader(f)
     local Style = NS.Style
     f.title = f:CreateFontString(nil, "OVERLAY", Style.FONT.TITLE)
-    f.title:SetText(L["Race"])
+    f.title:SetText(L["Combat Trail \194\183 Race"])
     -- W.HeaderButtons (NS.MakeHeader; LibKa0s#86): Lock, Attach, then Settings, which opens the Race
     -- mode page (the window's own opener), and the Close in the corner.
     local hb = NS.MakeHeader(f, {
@@ -451,7 +451,7 @@ local function applyWindow()
     local f = ui.frame
     local foot = A.On("hud.window.footer")
     if ui.minimize then ui.minimize:SetShown(ui.withMin == true) end
-    NS.Preview.WriteTitle(f.title, L["Race"], L["Race \194\183 %s"], ui.tagDue, A.On("hud.window.title"))
+    NS.Preview.WriteTitle(f.title, L["Combat Trail \194\183 Race"], L["Combat Trail \194\183 Race \194\183 %s"], ui.tagDue, A.On("hud.window.title"))
     ui.foot:SetShown(foot and not ui.folded)
     ui.content:ClearAllPoints()
     ui.content:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -contentTop())
@@ -1041,7 +1041,7 @@ function RW.SampleChanged()
     if isDown() or not (RS and RS.On()) or RS.State() ~= S().RESULT then return end
     local record = RS.Result()
     if record and NS.ResultsSource.Get(record.id) == nil then
-        debug("the sample result card's race %s was deleted", tostring(record.id))
+        debug("the sample result card's race %s was deleted", record.id)
         backToIdle()
     end
 end
@@ -1183,7 +1183,7 @@ local function onState(_, from, to)
     -- Straight from idle into a live race is a resume: its window comes back as the arm's did.
     if from == St.IDLE and (to == St.RUNNING or to == St.STOPPING) then autoShow() end
     if to == St.IDLE and autoShown and not dummyShown then wanted, autoShown = false, false end
-    debug("race window: %s -> %s", tostring(from), tostring(to))
+    debug("race window: %s -> %s", from, to)
     RW.Refresh()
 end
 
@@ -1200,7 +1200,7 @@ local function onFightsChanged()
     if R.State() == S().RESULT and not sampled() then
         local record = R.Result()
         if record and NS.Recorder.Get(record.id) == nil then
-            debug("the result card's race %s was deleted", tostring(record.id))
+            debug("the result card's race %s was deleted", record.id)
             return backToIdle()
         end
     end

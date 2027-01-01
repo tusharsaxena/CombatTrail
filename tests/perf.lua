@@ -265,17 +265,28 @@ local BUDGET_CEIL = {
     -- bytes and 20 -> 26 calls. Small figures keep their 1 KB headroom.
     resultsTabInsights        = { bytes = 7500, api = 59, frames = 0, rows = 0 },
     resultsTabBack            = { bytes = 180100, api = 245, frames = 0, rows = 20 },
-    -- insightsFilter re-pinned at the heatmap (CT-169, LibKa0s#169): When You Fight adds 168 cells to each
-    -- layout. Retail, three runs each, deterministic: 1,273,759 -> 1,339,404 bytes, 2,688 -> 3,126 calls.
-    insightsFilter            = { bytes = 1366200, api = 3189, frames = 0, rows = 0 },
+    -- insightsFilter fell at the stepped pass (CT-25, 2026-12-31): 1,339,404 bytes and 3,126 calls in the
+    -- click's frame are now that frame (16,782 and 30), the pass in steps and the frame it lands in.
+    -- Measured three runs on each kit profile, Retail the larger: the passes 977,448 bytes and 1,414 calls,
+    -- 1,845,821 and 2,808 at 1000 fights; the landings 355,754 and 1,734, 390,526 and 2,336.
+    insightsFilter            = { bytes = 17900, api = 31, frames = 0, rows = 0 },
+    insightsPass              = { bytes = 997000, api = 1443, frames = 0, rows = 0 },
+    insightsLanding           = { bytes = 362900, api = 1769, frames = 0, rows = 0 },
+    insightsFilter1000        = { bytes = 25600, api = 31, frames = 0, rows = 0 },
+    insightsPass1000          = { bytes = 1882800, api = 2865, frames = 0, rows = 0 },
+    insightsLanding1000       = { bytes = 398400, api = 2383, frames = 0, rows = 0 },
     -- testModeStart, testRaceSwitch, timelineOpen and logWindowOpen re-pinned at the icon crop
     -- (IR-R-CombatTrail, skinning-§11): every icon crop now goes through LibKa0s Core.CropIcon, which
     -- asks issecretvalue of its inset once a crop (five times for a class piece's coords). Retail
     -- only (Forever has no issecretvalue), three runs each, deterministic: testModeStart 2,133 ->
     -- 2,175 calls, testRaceSwitch 2,421 -> 2,463 (bytes to 1,462,709 at most), timelineOpen 3,411 ->
     -- 4,811 (one a cast mark), logWindowOpen's larger outcome 216 -> 231.
-    testModeStart             = { bytes = 950100, api = 2219, frames = 0, rows = 39 },
-    testRaceSwitch            = { bytes = 1463800, api = 2513, frames = 40, rows = 59 },
+    -- testModeStart, testRaceSwitch and simStart (below) re-pinned at the longer sample history (test-sim
+    -- 2026-12-31 TS-1): eleven more sample fights are copied and listed at each start. Retail, three runs
+    -- each: 941,414 -> 1,019,351 bytes and 2,176 -> 2,227 calls; 1,444,948 -> 1,518,565 and 2,464 ->
+    -- 2,515; simStart 633,801 -> 655,886, its calls unchanged.
+    testModeStart             = { bytes = 1039800, api = 2272, frames = 0, rows = 39 },
+    testRaceSwitch            = { bytes = 1549000, api = 2566, frames = 40, rows = 59 },
     timelineReopen            = { bytes = 100200, api = 12, frames = 0, rows = 0 },
     resultsSelect             = { bytes = 387800, api = 507, frames = 8, rows = 0 },
     resultsShowFight          = { bytes = 396400, api = 933, frames = 0, rows = 39 },
@@ -330,7 +341,9 @@ local BUDGET_CEIL = {
     -- same code over more fights: settleCount fires the daily purge, and at 7 days it took 306 of the 500
     -- sample fights before these three ran; at 90 days all 500 stay. Retail, the larger profile: 219,514 ->
     -- 245,336 bytes; 357,134 -> 403,806 and 781 -> 1,657 calls; 141,023 -> 152,508 and 337 -> 643.
-    storeBytesCount           = { bytes = 250300, api = 0, frames = 0 },
+    -- storeBytesCount again at the longer sample history (test-sim 2026-12-31 TS-1), which the 500 fights are
+    -- cloned from: a different mix of fights in the largest step, 245,336 -> 254,631 bytes.
+    storeBytesCount           = { bytes = 259800, api = 0, frames = 0 },
     reportDiag                = { bytes = 411900, api = 1691, frames = 18 },
     reportDiagCold            = { bytes = 162000, api = 656, frames = 0 },
     -- simStart fell at F6 (936,840 bytes and 1,098 calls to 836,259 and 617): the hidden list no longer
@@ -338,7 +351,19 @@ local BUDGET_CEIL = {
     -- and again at F7 (to 629,236 and 265): the source swap applies the sample views quietly.
     -- RV-CT (LibKa0s v1.148.0): the sim's step window takes the Tool window scale as it opens (274 calls
     -- on Retail, 271 before).
-    simStart                  = { bytes = 641900, api = 280, frames = 38, rows = 20 },
+    simStart                  = { bytes = 669100, api = 280, frames = 38, rows = 20 },
+    -- The transitions the first list left out (CT-22), measured 2026-12-31, three runs on each kit
+    -- profile, the larger figure plus 2%: a zoom step (its largest, of the steps up to 8x and back), the
+    -- other windows' folds, and leaving test mode and a sim. All inside 16 ms.
+    timelineZoom              = { bytes = 1232700, api = 1559, frames = 0, rows = 0 },
+    hudFold                   = { bytes = 41000, api = 149, frames = 0, rows = 0 },
+    hudUnfold                 = { bytes = 43100, api = 162, frames = 0, rows = 0 },
+    logWindowFold             = { bytes = 47000, api = 165, frames = 0, rows = 0 },
+    logWindowUnfold           = { bytes = 48000, api = 153, frames = 0, rows = 0 },
+    raceWindowFold            = { bytes = 11100, api = 105, frames = 0, rows = 0 },
+    raceWindowUnfold          = { bytes = 11400, api = 98, frames = 0, rows = 0 },
+    testModeStop              = { bytes = 38200, api = 151, frames = 0, rows = 0 },
+    simStop                   = { bytes = 44900, api = 50, frames = 0, rows = 0 },
 }
 
 -- The kit's paint recorder (tests/_kit/mock_paint.lua) for the windows these checks open: each font
@@ -422,18 +447,56 @@ check(ui.list:Count() > 100, "the sample history is not in the list: the scenari
 B:transition("resultsReopen", function() R.Show() end, {
     iters = 10, setup = function() R.Hide() end, ceilings = ceil("resultsReopen") })
 -- The tab switches (F7: the Insights stats and layout kept; the audit's row 7) and an Insights filter
--- change (row 8). The first switch to Insights builds the tab: setup, untimed.
-R.ShowTab("insights"); R.ShowTab("fights"); R.ShowTab("insights"); R.ShowTab("fights")
+-- change (row 8). The first switch to Insights builds the tab and works its figures out: setup, untimed.
+local function insightsPane() return R.__ui().insights end
+-- Run a stepped Insights pass out (CT-25), untimed.
+local function settleInsights()
+    for _ = 1, 1000 do
+        if not insightsPane():Counting() then return end
+        M.__fireTimers()
+    end
+    check(false, "the Insights pass did not land")
+end
+R.ShowTab("insights"); settleInsights(); R.ShowTab("fights"); R.ShowTab("insights"); R.ShowTab("fights")
 B:transition("resultsTabInsights", function() R.ShowTab("insights") end, {
     iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights") })
 B:transition("resultsTabBack", function() R.ShowTab("fights") end, {
     iters = 10, setup = function() R.ShowTab("insights") end, ceilings = ceil("resultsTabBack") })
 R.ShowTab("insights")
-local ipane, iflip = R.__ui().insights, false
-B:repaint("insightsFilter", function()
-    iflip = not iflip
-    ipane:SetFilter("days", iflip and 30 or 0)
-end, { iters = 10, ceilings = ceil("insightsFilter") })
+-- An Insights filter change in its three parts (CT-25): the click's own frame (the pick on its control,
+-- the loading sign, the pass armed), the pass itself, its step driven a "frame" at a time as the stepper
+-- drives it (the step's clock reads debugprofilestop, pointed at os.clock for this check, so its
+-- budget binds; its step count follows the machine's clock, so it carries no ceiling), and the frame the
+-- figures land and are laid out in.
+local function insightsChecks(tail)
+    local ipane, flip = insightsPane(), false
+    local function change()
+        flip = not flip
+        ipane:SetFilter("days", flip and 30 or 0)
+    end
+    B:repaint("insightsFilter" .. tail, change, {
+        iters = 10, setup = settleInsights, ceilings = ceil("insightsFilter" .. tail) })
+    check(ipane:Counting(), "insightsFilter" .. tail .. " ran its pass in the click's frame")
+    settleInsights()
+    flip = true     -- the wider view: every fight passes
+    local realProfile = M.debugprofilestop
+    M.debugprofilestop = function() return os.clock() * 1000 end
+    B:stepped("insightsPass" .. tail, function(budget) return ipane.job.step(budget) end, {
+        start = change, ceilings = ceil("insightsPass" .. tail) })
+    M.debugprofilestop = realProfile
+    ipane.job.done = true
+    settleInsights()
+    B:repaint("insightsLanding" .. tail, function() M.__fireTimers() end, {
+        iters = 10, ceilings = ceil("insightsLanding" .. tail), setup = function()
+            change()
+            for _ = 1, 1000 do
+                if ipane.job.done then return end
+                M.__fireTimers()
+            end
+        end })
+    check(not ipane:Counting(), "insightsLanding" .. tail .. " did not land")
+end
+insightsChecks("")
 R.ShowTab("fights")
 local flip = false
 B:repaint("resultsSort", function()
@@ -504,12 +567,11 @@ do
     B:transition("resultsShowFight1000", function() R.ShowFight(another()) end, {
         iters = 10, ceilings = ceil("resultsShowFight1000") })
 end
-R.ShowTab("insights"); R.ShowTab("fights")
+R.ShowTab("insights"); settleInsights(); R.ShowTab("fights")
 B:transition("resultsTabInsights1000", function() R.ShowTab("insights") end, {
     iters = 10, setup = function() R.ShowTab("fights") end, ceilings = ceil("resultsTabInsights1000") })
--- NOT HERE: an Insights filter change at 1000 fights measures 26.6 to 56.7 ms (its stats pass over
--- every fight that passes), over the 16 ms transition budget at the kit's factor; the kit has no
--- expected-OVER mark, so it is recorded in docs/performance.md (open items) and joins with its fix.
+R.ShowTab("insights")
+insightsChecks("1000")
 R.ShowTab("fights")
 NS.ResultsSource.Use(bigHistory(BUDGET_FIGHTS))
 
@@ -542,6 +604,16 @@ B:open("timelineOpen", function() NS.ResultsTimeline.Open(pane) end, { ceilings 
 -- A re-open on the same pair (F8: the build kept, nothing laid out; the audit's row 10).
 B:transition("timelineReopen", function() NS.ResultsTimeline.Open(pane) end, {
     iters = 10, setup = function() NS.ResultsTimeline.Hide() end, ceilings = ceil("timelineReopen") })
+-- A zoom step (CT-22): the whole layout again, every step up to 8x and back, so the largest is held.
+do
+    local steps = #NS.ResultsTimelineData.ZOOMS - 1
+    local i = 0
+    B:transition("timelineZoom", function()
+        i = i + 1
+        NS.ResultsTimeline.ZoomBy((i - 1) % (2 * steps) < steps and 1 or -1)
+    end, { iters = 2 * steps, ceilings = ceil("timelineZoom") })
+    check(i > 0 and NS.ResultsTimeline.Zoom() == 1, "the zoom did not come back to 1x")
+end
 NS.ResultsTimeline.Hide()
 B:open("compareOpen", function() NS.ResultsCompare.Open(pane) end, { ceilings = ceil("compareOpen") })
 check(NS.ResultsCompare.IsShown(), "the compare did not open")
@@ -562,6 +634,12 @@ restorePaint()
 -- ── the DPS HUD, the Combat Sequence window and the Race window ──────────────────────────────────
 B:open("hudShow", function() NS.Hud.Show() end, { ceilings = ceil("hudShow") })
 check(NS.Hud.IsShown == nil or NS.Hud.IsShown(), "the HUD did not show")
+-- Each window's fold and unfold (CT-22), as resultsFold above.
+B:transition("hudFold", function() NS.Hud.SetFolded(true) end,
+    { iters = 10, setup = function() NS.Hud.SetFolded(false) end, ceilings = ceil("hudFold") })
+check(NS.Hud.IsFolded(), "the HUD did not fold")
+B:transition("hudUnfold", function() NS.Hud.SetFolded(false) end,
+    { iters = 10, setup = function() NS.Hud.SetFolded(true) end, ceilings = ceil("hudUnfold") })
 
 -- The Combat Sequence window: the drawer open, then detached by its own mark (its first open), a
 -- repaint, and docked back by the window's mark for the scene below.
@@ -571,6 +649,11 @@ B:open("logWindowOpen", function() click(NS.HudLog.__ui().detach) end, { ceiling
 check(NS.LogWindow.Visible(), "the Combat Sequence window did not open")
 B:repaint("logWindowRefresh", function() NS.LogWindow.Refresh() end,
     { iters = 20, ceilings = ceil("logWindowRefresh") })
+B:transition("logWindowFold", function() NS.LogWindow.SetFolded(true) end,
+    { iters = 10, setup = function() NS.LogWindow.SetFolded(false) end, ceilings = ceil("logWindowFold") })
+check(NS.LogWindow.IsFolded(), "the Combat Sequence window did not fold")
+B:transition("logWindowUnfold", function() NS.LogWindow.SetFolded(false) end,
+    { iters = 10, setup = function() NS.LogWindow.SetFolded(true) end, ceilings = ceil("logWindowUnfold") })
 click(NS.LogWindow.__ui().dock)
 NS.HudLog.SetShown(false)
 NS.Hud.Hide()
@@ -580,6 +663,14 @@ if IS_RETAIL then
     check(NS.RaceWindow.Visible(), "the Race window did not open")
     B:repaint("raceWindowRefresh", function() NS.RaceWindow.Refresh() end,
         { iters = 20, ceilings = ceil("raceWindowRefresh") })
+    -- Its own fold needs it detached: attached, it follows the HUD's.
+    NS.RaceWindow.Detach()
+    B:transition("raceWindowFold", function() NS.RaceWindow.SetFolded(true) end,
+        { iters = 10, setup = function() NS.RaceWindow.SetFolded(false) end, ceilings = ceil("raceWindowFold") })
+    check(NS.RaceWindow.IsFolded(), "the Race window did not fold")
+    B:transition("raceWindowUnfold", function() NS.RaceWindow.SetFolded(false) end,
+        { iters = 10, setup = function() NS.RaceWindow.SetFolded(true) end, ceilings = ceil("raceWindowUnfold") })
+    NS.SetByPath("raceWindow.attached", true)
     NS.RaceWindow.Hide()
     NS.Hud.Hide()
 end
@@ -690,7 +781,10 @@ for _, v in ipairs(VERBS) do
     B:frame(v[1], function() NS.Slash:OnSlash(v[2]) end, {
         iters = 5, counters = { lines = function() return reportLines end }, ceilings = ceil(v[1]) })
 end
+-- The report turned logging on for the session: off again, as a player has it, or every scenario below also
+-- pays for its debug lines and, now and then, for the log growing under it.
 if NS.DebugLog:IsShown() then NS.DebugLog:Hide() end
+NS.State.debug = false
 
 -- ── test mode and the sim (PL-R-CombatTrail F2: the audit's row 2) ───────────────────────────────
 -- A start puts the sample history in place: built once a session now (MockFights.Dataset copies it),
@@ -702,6 +796,11 @@ P.Start({ mode = "test" }); P.Stop()
 B:transition("testModeStart", function() P.Start({ mode = "test" }) end, {
     iters = 5, setup = function() P.Stop() end, ceilings = ceil("testModeStart") })
 check(P.active == true, "test mode did not start")
+-- Leaving a mode (CT-22): the sample let go, the windows it opened hidden, the store's view back.
+B:transition("testModeStop", function() P.Stop() end, {
+    iters = 5, setup = function() P.Start({ mode = "test" }) end, ceilings = ceil("testModeStop") })
+check(not P.active, "test mode did not stop")
+P.Start({ mode = "test" })
 if IS_RETAIL then
     local words, wi = { "armed", "running" }, 0
     B:transition("testRaceSwitch", function() wi = wi % #words + 1; P.SetRace(words[wi]) end, {
@@ -712,6 +811,9 @@ P.Stop()
 B:transition("simStart", function() NS.Sim.Start("newbest") end, {
     iters = 5, setup = function() P.Stop() end, ceilings = ceil("simStart") })
 check(NS.Sim.Running(), "the sim did not start")
+B:transition("simStop", function() P.Stop() end, {
+    iters = 5, setup = function() NS.Sim.Start("newbest") end, ceilings = ceil("simStop") })
+check(not NS.Sim.Running(), "the sim did not stop")
 P.Stop()
 NS.Hud.Hide()
 

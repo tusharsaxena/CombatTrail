@@ -257,7 +257,7 @@ local function readAll(fights)
             debug("fight %s still sealed (try %d)", f.id, sealedTries)
             return nil, true
         end
-        if not final then debug("fight %s lost: %s", f.id, tostring(err)) end
+        if not final then debug("fight %s lost: %s", f.id, err) end
         out[i] = final or false
     end
     return out, false
@@ -355,7 +355,7 @@ local function begin(t)
         cur.boundBy = "entry"
     end
     if NS.Meter.NewLiveFight then NS.Meter.NewLiveFight() end
-    debug("fight %s started at %.2f (session %s)", cur.id, t, tostring(cur.sessionID))
+    debug("fight %s started at %.2f (session %s)", cur.id, t, cur.sessionID)
     setState(STATE.COMBAT)
     startTick()
     sendEdge("fightStart", NS.MSG.FIGHT_STARTED)
@@ -419,6 +419,7 @@ function Fight.OnCombatStart(t)
     end
     cur.closedT = cur.combatEndT
     parked[#parked + 1] = cur
+    debug("fight %s parked: a new pull began", cur.id)
     begin(t)
 end
 
@@ -427,6 +428,7 @@ function Fight.OnCombatEnd(t)
     if isDown() or state ~= STATE.COMBAT then return end
     cur.combatEndT = t
     stopTick()
+    debug("fight %s: combat ended after %.1f s, waiting for the read", cur.id, t - cur.startT)
     setState(STATE.SETTLING)
     scheduleSettle(cur.hurry and 0 or C.GRACE)
 end
@@ -483,7 +485,7 @@ function Fight.OnEncounterStart(t, encounterID, name, difficultyID, groupSize)
     encounter = { id = Secrets.PlainNumber(encounterID), name = Secrets.PlainString(name),
                   difficultyID = Secrets.PlainNumber(difficultyID), groupSize = Secrets.PlainNumber(groupSize),
                   startT = t }
-    debug("encounter %s started", tostring(encounter.id))
+    debug("encounter %s started", encounter.id)
     if state == STATE.IDLE then
         if UnitAffectingCombat("player") then return begin(t) end
         return setState(STATE.IDLE)    -- the idle set now hears this encounter's end
@@ -498,7 +500,9 @@ end
 function Fight.OnEncounterEnd(t, _, _, _, _, success)
     if isDown() or encounter == nil then return end
     encounter.endT = t
-    encounter.success = Secrets.PlainNumber(success) == 1
+    local won = Secrets.PlainNumber(success)
+    encounter.success = won == 1
+    debug("encounter %s ended: %s", encounter.id, won == 1 and "killed" or won == 0 and "not killed" or "result not readable")
     encounter = nil
     if state == STATE.IDLE then setState(STATE.IDLE) end
 end
@@ -563,7 +567,7 @@ function Fight.Adopt(spec)
     end
     local now = GetTime()
     cur, parked, sealedTries = adoptedFight(spec, now), {}, 0
-    debug("fight %s resumed on session %s (%s)", cur.id, tostring(cur.sessionID),
+    debug("fight %s resumed on session %s (%s)", cur.id, cur.sessionID,
         spec.inCombat and "in combat" or "read now")
     if spec.inCombat then
         setState(STATE.COMBAT)

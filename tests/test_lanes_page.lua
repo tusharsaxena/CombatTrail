@@ -1,5 +1,5 @@
 -- tests/test_lanes_page.lua — the Lanes settings page (plan Task 1.4, spec §4): the band's lane
--- picker rebinding every control, the seven tabs, Copy from and Reset lane, the Retail-only Where
+-- picker rebinding every control, the seven tabs, Copy settings from and Reset lane, the Retail-only Where
 -- rows, the Layer rows, the ignore list (tab and verb), the `lane` verb, the page's Defaults, the
 -- preview and the class-color companions the lanes now draw.
 
@@ -124,7 +124,7 @@ test("lanes page: the General tab draws Both lanes first, then Lane, then the ac
         return nil
     end
     local order = { "# " .. L["Both lanes"], L["Lock the lanes"], "# " .. L["Lane"], L["Enable this lane"],
-                    L["Link to Player lane"], L["Copy from %s"]:format(L["Player lane"]), L["Reset lane…"],
+                    L["Link to Player lane"], L["Copy settings from %s"]:format(L["Player lane"]), L["Reset lane…"],
                     L["Preview lane"] }
     local last = 0
     for _, text in ipairs(order) do
@@ -249,13 +249,13 @@ test("lanes page: the dock gap and the frame name show only in the modes that us
     local inst, ctx = shownPage()
     local NS = inst.NS
     NS.Helpers.SelectTab("lanes", NS.LANES_TABS.size)
-    assertFalse(widget(inst, ctx, "Gap (px)") ~= nil, "a free lane has no gap")
+    assertFalse(widget(inst, ctx, "Spacing (px)") ~= nil, "a free lane has no gap")
     NS.SetByPath("lanes.player.anchor.mode", "unit")
     NS.Helpers.RefreshPanel(ctx, true)
-    assertTrue(widget(inst, ctx, "Gap (px)") ~= nil)
+    assertTrue(widget(inst, ctx, "Spacing (px)") ~= nil)
     assertTrue(widget(inst, ctx, "Frame by name") ~= nil)
     NS.LanesPage.Select("pet")
-    assertTrue(widget(inst, ctx, "Gap (px)") ~= nil, "the Pet lane docks")
+    assertTrue(widget(inst, ctx, "Spacing (px)") ~= nil, "the Pet lane docks")
     assertFalse(widget(inst, ctx, "Frame by name") ~= nil)
 end)
 
@@ -385,18 +385,83 @@ test("lanes page: the words follow options-ui-§16/§21 and frame-layering-§1",
     -- A composed border style keeps its own tooltip only through `tooltips` (anti-pattern #106).
     local style = NS.FindSchemaRow("lanes.player.borderTexture")
     assertEqual(style.dialogControl, "Ka0sMedia_Statusbar")
-    assertTrue(style.tooltip:find(L["The texture each icon's border is drawn with. Empty draws it flat."], 1, true) == 1)
+    assertTrue(style.tooltip:find(L["The texture each icon's border is drawn with. Flat is a plain line."], 1, true) == 1)
     -- The row's own sentence comes before the library's tiers, never after.
     local strata = NS.FindSchemaRow("lanes.pet.strata")
     local own = L["Match host draws the lane on its unit frame's strata, and is offered while the lane is on one."]
-    assertEqual(strata.tooltip, own .. " " .. NS.Helpers.StrataTooltip({ "BACKGROUND", "LOW", "MEDIUM", "HIGH" }))
+    assertEqual(strata.tooltip, own .. " " .. NS.Helpers.StrataTooltip({ "BACKGROUND", "LOW", "MEDIUM", "HIGH" })
+        .. " " .. L["Default: Low."])
+end)
+
+-- red under: either row without its bounds or its gray-out, or a linked or copied lane left behind
+test("lanes page: Now line width and Glow thickness run 1 to 6 and gray out with their switch", function()
+    local NS = T.load().NS
+    for rel, parent in pairs({ nowWidth = "now", glowSize = "glowLongCD" }) do
+        local path = "lanes.pet." .. rel
+        local row = NS.FindSchemaRow(path)
+        assertEqual(row.min, 1, rel)
+        assertEqual(row.max, 6, rel)
+        assertEqual(row.step, 1, rel)
+        assertFalse(row.disabledIf(row), rel .. " is live while its switch is on")
+        NS.SetByPath("lanes.pet." .. parent, false)
+        assertTrue(row.disabledIf(row), rel .. " is gray while its switch is off")
+        NS.SetByPath("lanes.player." .. rel, 5)
+        NS.SetByPath("lanes.pet.link", true)
+        assertEqual(NS.LaneRender.Config("pet")[rel], 5, rel .. ": a linked Pet lane follows")
+        NS.SetByPath("lanes.pet.link", false)
+        NS.LanesPage.CopyFrom("player", "pet")
+        assertEqual(NS.GetSetting(path), 5, rel .. ": copied")
+        NS.LanesPage.AcceptReset("pet")
+        assertEqual(NS.GetSetting(path), 2, rel .. ": reset")
+    end
+end)
+
+-- The lanes' two text rows (settings review 2026-12-31-2, D-1; options-ui-§36). red under: either row
+-- without `dialogControl = "EditBox"`, which draws an empty dropdown and prints a line in chat
+test("lanes page: Label text and Frame by name are text boxes, and Enter saves what was typed", function()
+    local inst, ctx = shownPage()
+    local NS = inst.NS
+    for _, key in ipairs({ "player", "pet" }) do
+        NS.LanesPage.Select(key)
+        NS.SetByPath("lanes." .. key .. ".anchor.mode", "unit")
+        for _, case in ipairs({
+            { "ticks", "Label text", "labelText", "Main" },
+            { "size", "Frame by name", "anchor.frameName", "ElvUF_Player" },
+        }) do
+            NS.Helpers.SelectTab("lanes", NS.LANES_TABS[case[1]])
+            NS.Helpers.RefreshPanel(ctx, true)
+            local path = "lanes." .. key .. "." .. case[3]
+            local box = widget(inst, ctx, case[2])
+            assertTrue(box ~= nil, path .. " is drawn")
+            assertEqual(box.type, "EditBox", path)
+            box:__fire("OnEnterPressed", case[4])
+            assertEqual(NS.GetSetting(path), case[4], path)
+            box:__fire("OnEnterPressed", "")
+            assertEqual(NS.GetSetting(path), "", path .. " can be emptied")
+        end
+    end
+    assertFalse(anyLine(inst.mocks, "empty dropdown"), "no line for the author in chat")
+end)
+
+-- red under: a drawn text row on any page with neither a list of choices nor a control named
+test("settings pages: every drawn text row names its choices or its control (options-ui-§36)", function()
+    local NS = T.load().NS
+    local n = 0
+    for _, row in ipairs(NS.Schema) do
+        if row.type == "string" and not row.skipRender then
+            n = n + 1
+            assertTrue(row.values ~= nil or row.dialogControl ~= nil, tostring(row.path))
+        end
+    end
+    assertTrue(n > 10, "the text rows were read")
 end)
 
 -- ── deferred review items (plan Task 5.2b) ──────────────────────────────────────────────────────
 
 test("lanes page: every pixel row says (px) (options-ui-§21 Units)", function()
     local NS = T.load().NS
-    for _, key in ipairs({ "width", "iconSize", "spacing", "anchor.gap", "padding", "tickWidth" }) do
+    for _, key in ipairs({ "width", "iconSize", "spacing", "anchor.gap", "padding", "tickWidth",
+                             "nowWidth", "glowSize" }) do
         local row = NS.FindSchemaRow("lanes.player." .. key)
         assertTrue(row.label:sub(-5) == " (px)", key .. ": " .. tostring(row.label))
     end
@@ -415,7 +480,7 @@ end)
 test("lanes page: the Frame level tooltip says lanes at one level mix their icons (frame-layering-§3)", function()
     local NS = T.load().NS
     local tip = NS.FindSchemaRow("lanes.pet.levelOffset").tooltip
-    assertTrue(tip:find(NS.L["Two lanes at the same level that overlap mix their icons. Give one a higher level to draw it whole over the other."], 1, true) ~= nil, tip)
+    assertTrue(tip:find("Two lanes that overlap at the same level mix their icons, so give one a higher level.", 1, true) ~= nil, tip)
 end)
 
 -- ── the Pet lane's link (owner, 2026-11-11, after KickCD's Focus-mirrors-Target) ───────────────
@@ -489,7 +554,7 @@ test("lanes link: the Pet lane's tabs show only the rows it keeps while linked, 
     assertEqual(NS.FindSchemaRow("lanes.player.link"), nil)
 end)
 
-test("lanes link: Copy from Player lane gives the Pet lane its own copy and unlinks it", function()
+test("lanes link: Copy settings from Player lane gives the Pet lane its own copy and unlinks it", function()
     local inst = T.load()
     local NS = inst.NS
     NS.SetByPath("lanes.player.iconSize", 44)

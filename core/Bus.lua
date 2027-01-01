@@ -120,7 +120,6 @@ if not Bus then
         Catalog = function(_, messages) return messages end,
     }
 end
-NS.BusLib = Bus
 
 -- One record per addon, beside its latch: it remembers every receiver it hands out, so the latch can
 -- drop their message registrations at stand-down and replay them at stand-up (slash-commands-§7).

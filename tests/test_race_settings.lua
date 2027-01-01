@@ -214,7 +214,7 @@ test("race mode: the DPS HUD row sits under auto-show, live whatever auto-show s
     assertTrue(at ~= nil, "the row")
     assertEqual(rows[at - 1].path, "race.autoShow", "right under auto-show")
     local row = rows[at]
-    assertEqual(row.label, "Show the DPS HUD near a training dummy")
+    assertEqual(row.label, "Show the DPS HUD near a dummy")
     assertEqual(row.subgroup, "Near a training dummy")
     assertNil(row.disabledIf, "either row is auto-show: neither depends on the other")
 end)

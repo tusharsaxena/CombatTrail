@@ -205,7 +205,6 @@ end
 
 --- The stock keys a race may earn (THE RACE'S WORDS, above).
 Countdown.RACE_WORDS = { NEW_BEST = true, FAILED = true }
-Countdown.SAMPLE_WORDS = Countdown.RACE_WORDS
 
 --- The word a race earns as it leaves running: FAILED when it ended before its buzzer (its plain
 --- `endedAt`; a lost or canceled race earns nothing), else nil.

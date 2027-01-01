@@ -218,7 +218,7 @@ local function buildChrome(f)
     -- The title on the title band by the skin's `title.align`: the skin's Shell paints it, Style.Header
     -- places it and the controls on the band's middle.
     f.title = Style.PlainText(f, Style.FONT.TITLE, "CENTER")
-    f.title:SetText(L["Combat Trail \226\128\148 Results"])
+    f.title:SetText(L["Combat Trail \194\183 Results"])
     -- W.HeaderButtons (NS.MakeHeader; LibKa0s#86): the view toggle, Settings (the launcher's registered
     -- opener; the window sits in the HIGH tier beside the panel, so it stays up), the Close.
     local hb = NS.MakeHeader(f, { close = function() Results.Hide() end, settingsTip = L["Settings"],
@@ -679,8 +679,8 @@ function applySampleMarker()
     end
     -- No library, no strip: the title says it. Folded, the fold's marker does (NS.FoldMarker).
     local bare = mode ~= nil and not (mode == "sim" and ensureStrip(true) or ensureStrip(false))
-    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \226\128\148 Results"],
-        L["Combat Trail \226\128\148 Results \194\183 %s"], bare))
+    ui.frame.title:SetText(NS.Preview.TitleText(L["Combat Trail \194\183 Results"],
+        L["Combat Trail \194\183 Results \194\183 %s"], bare))
     if ui.fold then ui.fold:RefreshMarker() end
 end
 
@@ -1162,6 +1162,7 @@ function Results.Suspend()
     stopTreeWait()
     restylePending = false
     savePending = false
+    if ui and ui.insights then ui.insights:Cancel() end
     hideWindow()
 end
 
@@ -1170,9 +1171,24 @@ function Results.Resume()
     Results.Refresh()
 end
 
---- What the window is doing, for the diagnostics report.
+-- The list's sort and the filters that differ from the shipped view, in one line (DC-17). A chosen
+-- character is said, never named.
+local function viewLine()
+    if not ui then return "none" end
+    local v, stock = ui.list:CaptureView(), NS.ResultsFights.StockView()
+    local out = { ("sort:%s %s"):format(tostring(v.sort), v.desc and "desc" or "asc") }
+    for _, k in ipairs(NS.ResultsFights.VIEW_KEYS) do
+        if k ~= "sort" and k ~= "desc" and v[k] ~= stock[k] then
+            out[#out + 1] = k .. ":" .. (k == "character" and v[k] ~= "all" and "chosen" or tostring(v[k]))
+        end
+    end
+    return table.concat(out, ",")
+end
+
+--- What the Results window is doing, for the diagnostics report.
 function Results.Diagnose()
-    return { shown = Results.IsShown(), tab = tab, selected = selected or "none",
+    return { look = viewLine(), source = NS.ResultsSource.IsMock() and "sample" or "store",
+             shown = Results.IsShown(), tab = tab, selected = selected or "none",
              rows = ui and ui.list:Count() or 0, view = Results.View(), detailOpen = detailOpen }
 end
 

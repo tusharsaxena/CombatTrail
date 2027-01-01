@@ -375,7 +375,7 @@ function Race.Arm(length)
     if length == nil then length = Race.DefaultLength() end
     local refusal, detail = armRefusal(length)
     if refusal then
-        debug("arm refused: %s", refusal)
+        if detail ~= nil then debug("arm refused: %s (%s)", refusal, detail) else debug("arm refused: %s", refusal) end
         return false, refusal, detail
     end
     cur = { race = newPart(length), timeline = NS.RaceTimeline.New() }
@@ -385,7 +385,7 @@ function Race.Arm(length)
     cur.snaps = armSnapshots()
     NS.Fight.ShareSessions(cur.armSet)
     remember(length)
-    debug("armed %ds; newest session before the arm: %s", length, tostring(mark))
+    debug("armed %ds; newest session before the arm: %s", length, mark)
     setState(STATE.ARMED)
     NS.SendBus(NS.MSG.RACE_ARMED, cur.race)
     return true
@@ -427,13 +427,13 @@ local function bindFight(fight)
     cur.fight = nil
     local target = targetOf(fight)
     if not (target and target.isDummy) then
-        debug("fight %s is not on a training dummy: the arm is canceled", tostring(fight.id))
+        debug("fight %s is not on a training dummy: the arm is canceled", fight.id)
         return drop("not_dummy")
     end
     cur.fight = fight
     cur.race.kind = NS.Dummies.CategoryOf(target.creatureID) or "single"
     fight.race = cur.race
-    debug("fight %s on a %s dummy: waiting for the first hit", tostring(fight.id), cur.race.kind)
+    debug("fight %s on a %s dummy: waiting for the first hit", fight.id, cur.race.kind)
 end
 
 -- The arm's snapshots replace the fight's combat-entry reads (ruling X6).
@@ -466,7 +466,7 @@ local function unshare(fight)
     fight.firstHitT = cur.startedAt
     cur.handOverDue = true
     persist()
-    debug("fight %s split off the shared session: the race follows it", tostring(fight.id))
+    debug("fight %s split off the shared session: the race follows it", fight.id)
 end
 
 local function onFightStarted(fight)
@@ -500,7 +500,7 @@ local function begin(fight)
     cur.date = time()
     persist()
     scheduleBuzzer(cur.race.length - (GetTime() - t))
-    debug("clock started at %.2f (fight %s)", t, tostring(fight.id))
+    debug("clock started at %.2f (fight %s)", t, fight.id)
     setState(STATE.RUNNING)
     NS.SendBus(NS.MSG.RACE_STARTED, cur.race, fight)
 end
@@ -523,12 +523,13 @@ buzz = function()
     NS.SendBus(NS.MSG.RACE_BUZZER, cur.race)
 end
 
--- Combat dropped (or the player died) before the buzzer: the race will be read as incomplete.
-local function endEarly(t)
+-- Combat dropped (or the player `died`) before the buzzer: the race will be read as incomplete.
+local function endEarly(t, died)
     stopBuzzer()
     cur.race.endedAt = round2(t - cur.startedAt)
     cur.race.status = "stopping"
-    debug("combat ended before the buzzer, at +%.2f: incomplete", cur.race.endedAt)
+    if died then debug("you died at +%.2f: incomplete", cur.race.endedAt)
+    else debug("combat ended before the buzzer, at +%.2f: incomplete", cur.race.endedAt) end
     setState(STATE.STOPPING)
 end
 
@@ -577,7 +578,7 @@ end
 function Race.OnDeath(t)
     if isDown() or not listening() then return end
     cur.race.flags.died = true
-    if state == STATE.RUNNING then endEarly(t) end
+    if state == STATE.RUNNING then endEarly(t, true) end
 end
 
 -- The arm's snapshots owed to a fight the race followed off a split (unshare), slot and all.
@@ -617,6 +618,7 @@ function Race.OnMeterReset()
     if isDown() or state ~= STATE.ARMED then return end
     cur.armSet, cur.baseline = {}, nil
     NS.Fight.ShareSessions(nil)
+    debug("the meter was reset while armed")
 end
 
 -- ── casts after the buzzer ──────────────────────────────────────────────────────────────────────
@@ -628,7 +630,7 @@ local function judge(spellID, t)
     if not NS.RaceScoring.IsLateCast(offset, race.grace) then return end
     local list = race.flags.lateCasts
     list[#list + 1] = { t = round2(offset), spellID = spellID }
-    debug("late cast %s at +%.2f", tostring(spellID), offset)
+    debug("late cast %s at +%.2f", spellID, offset)
 end
 
 -- Whether an auto-repeat spell is repeating now: what a success with a sealed spell ID is taken as.
@@ -789,6 +791,7 @@ function Race.Finalize(fight, final, reason)
     if isDown() or fight ~= cur.fight then return end
     if state == STATE.ARMED then
         fight.race, cur.fight = nil, nil
+        debug("fight %s ended with no hit: still armed", fight.id)
         return
     end
     if not racing() then return end
@@ -798,7 +801,7 @@ function Race.Finalize(fight, final, reason)
     else
         score(fight, final)
     end
-    debug("fight %s read: race %s", tostring(fight.id), cur.race.status)
+    debug("fight %s read: race %s", fight.id, cur.race.status)
 end
 
 -- The race's fight was saved (its record) or skipped (nil): the result.

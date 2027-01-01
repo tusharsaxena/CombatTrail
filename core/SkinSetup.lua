@@ -458,9 +458,30 @@ local preview = {
     end,
 }
 
+-- THE PICKER'S LINES (DC-16): held by combat (once a hold), shown, queued behind another addon's, closed.
+local HELD = "skin:pickerHeld"
+local function pickerHeld()
+    NS.DebugOnce(HELD, "Skin", "picker held: in combat")
+end
+
+-- What an ask for the picker answered, said and passed on. An open picker answers its frame again.
+local pickerUp = false
+local function pickerAnswer(frame, why)
+    if frame and not pickerUp then
+        pickerUp = true
+        NS.DebugLog.DebugForget(HELD)
+        NS.Debug("Skin", "picker shown")
+    elseif why == "queued" then
+        NS.Debug("Skin", "picker queued: another addon's is open")
+    end
+    return frame, why
+end
+
 --- The player's close: the picker seen, and nothing else (the library's put-back already wears the
 --- stored choice).
 local function pickerClosed()
+    NS.Debug("Skin", "picker closed")
+    pickerUp = false
     if quietClose or not storeReady() then return end
     NS.SetByPath(PICKER_PATH, true)
 end
@@ -521,13 +542,14 @@ function NS.MaybeShowSkinPicker()
         local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
         if not AceEvent then return nil end
         pickerTarget = AceEvent:Embed({})
+        pickerHeld()
         NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", function()
             dropPickerDeferral()
             NS.MaybeShowSkinPicker()
         end, NS.rejectedEvents)
         return nil
     end
-    return O.SkinPicker(NS.SkinPickerSpec())
+    return pickerAnswer(O.SkinPicker(NS.SkinPickerSpec()))
 end
 
 -- ── the one-time skin notice (LibKa0s OptionsSkinPicker minor 9, SG-L3) ────────────────────────
@@ -565,7 +587,20 @@ function NS.MaybeShowSkinNotice()
         isStoodDown = NS.IsStoodDown,
         schedule = function(delay, fn)
             local addon = NS.addon
-            return addon and addon.ScheduleTimer and addon:ScheduleTimer(fn, delay) or nil
+            if not (addon and addon.ScheduleTimer) then return nil end
+            pickerHeld()
+            local ask = fn
+            fn = function()
+                -- The library asks again itself; the notice is recorded once this ask settles it.
+                local g = noticeGlobal()
+                local before = g and g.skinNotice
+                ask()
+                if g and g.skinNotice ~= before then
+                    NS.DebugLog.DebugForget(HELD)
+                    NS.Debug("Skin", "picker hold over: combat ended")
+                end
+            end
+            return addon:ScheduleTimer(fn, delay)
         end,
         cancel = function(handle)
             local addon = NS.addon
@@ -578,7 +613,7 @@ end
 local pickerFirstRun = NS.MaybeShowSkinPicker
 function NS.MaybeShowSkinPicker()
     local frame, why = NS.MaybeShowSkinNotice()
-    if frame or why == "queued" then return frame, why end
+    if frame or why == "queued" then return pickerAnswer(frame, why) end
     return pickerFirstRun()
 end
 
@@ -592,7 +627,7 @@ end
 function NS.RunSkinVerb()
     local O = NS.Helpers
     local win, why
-    if O and type(O.SkinVerb) == "function" then win, why = O.SkinVerb(NS.SkinPickerSpec()) else why = "absent" end
+    if O and type(O.SkinVerb) == "function" then win, why = pickerAnswer(O.SkinVerb(NS.SkinPickerSpec())) else why = "absent" end
     if win == nil and why == "absent" and NS.Print then
         local L = NS.L or {}
         local line = L["%s is unavailable: the LibKa0s library did not load."]
@@ -612,8 +647,8 @@ if not Skin then
     local function noop() end
     local S = { owner = addonName, apiVersion = 3, FROM_SKIN = "@skin" }
     -- Every vocabulary name answers, and a primitive with no host meaning is a no-op that never
-    -- raises. The list is LibKa0s-Skin-1.0's VOCAB, copied by hand. No suite holds it to the live
-    -- facade yet, so a name the library adds is missing here until it is added by hand.
+    -- raises. The list is LibKa0s-Skin-1.0's VOCAB, copied by hand; tests/test_surface_parity.lua
+    -- holds it to the live facade, so a name the library adds turns that suite red until it is here.
     for _, name in ipairs({
         "Shell", "Panel", "Inset", "FadeRegions", "FadeNineSlice", "Button", "WhiteButtonLabel",
         "StateButtonLabel", "EditBox", "Checkbox", "Dropdown", "ScrollBar", "Tab", "SetTabSelection",

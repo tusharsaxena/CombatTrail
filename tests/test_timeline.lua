@@ -415,8 +415,23 @@ end)
 
 -- FRAME LEVELS FROM THE TABLE (frame-layering-§5, anti-patterns #99): no authored file lifts a frame
 -- with a literal offset; every relative level is a named member of Constants.LAYERS.LEVEL.
--- red under: the timeline's controls or clips at `GetFrameLevel() + 10` / `+ 5`
-test("timeline: no authored file adds a literal number to GetFrameLevel()", function()
+-- red under: the timeline's controls or clips at `GetFrameLevel() + 10` / `+ 5`, or a column grip at
+-- `(b:GetFrameLevel() or 0) + 2`
+local BARE_LEVELS = {
+    "GetFrameLevel%(%)%s*[%+%-]%s*%d",                 -- an offset right after the read
+    "SetFrameLevel%(.*[%+%-]%s*%d+%s*%)%s*;?%s*$",     -- the argument ends in a bare offset
+    "SetFrameLevel%(%s*%d+%s*%)",                      -- an absolute level
+}
+
+local function takesBareLevel(code)
+    for _, pattern in ipairs(BARE_LEVELS) do
+        if code:find(pattern) then return true end
+    end
+    return false
+end
+
+test("timeline: no authored file gives SetFrameLevel a bare number", function()
+    assertTrue(takesBareLevel("g:SetFrameLevel((b:GetFrameLevel() or 0) + 2)"), "the scan misses a guarded read")
     local hits = {}
     for _, rel in ipairs(T.loadedAddonFiles) do
         rel = rel:gsub("\\", "/")
@@ -425,8 +440,8 @@ test("timeline: no authored file adds a literal number to GetFrameLevel()", func
             local ln = 0
             for line in f:lines() do
                 ln = ln + 1
-                local code = line:gsub("%-%-.*$", "")
-                if code:find("GetFrameLevel%(%)%s*[%+%-]%s*%d") then hits[#hits + 1] = rel .. ":" .. ln end
+                local code = line:gsub("%-%-.*$", ""):gsub("%s+$", "")
+                if takesBareLevel(code) then hits[#hits + 1] = rel .. ":" .. ln end
             end
             f:close()
         end
@@ -460,4 +475,64 @@ test("timeline: a re-open of the same pair builds and lays out nothing; the pet 
     TL.DetailChanged(pane)
     assertEqual(builds, 3, "a moved change sequence rebuilds")
     D.Build = real
+end)
+
+-- ── the Casts line's marks (CT-23; library-stack-§8, *The catalog is the vocabulary*) ────────────
+-- red under: a control built with no catalog name, its mark drawn from strokes or typed
+test("timeline: every control on the Casts line draws its mark from the shared catalog", function()
+    local want = { help = "help", scrollRight = "chevron-right", scrollLeft = "chevron-left",
+                   zoomReset = "reset", zoomIn = "zoom-in", zoomOut = "zoom-out" }
+    local NS = fresh()
+    save(NS, rec(NS, { id = "this", casts = THIS }))
+    local ui = open(NS, "this")
+    for part, name in pairs(want) do
+        local b = ui[part]
+        assertEqual(b.iconName, name, part .. ": its catalog name")
+        assertTrue(NS.Icon(name) ~= nil, name .. " is not in the catalog")
+        assertEqual(b.icon:GetTexture(), NS.Icon(name), part .. ": the catalog's art")
+        assertTrue(b.icon:IsShown() and not b.glyph:IsShown(), part .. ": the art, not the typed character")
+        assertEqual(b.icon:GetWidth(), NS.ResultsTimeline.CONTROL_ICON, part .. ": one art size on the line")
+    end
+end)
+
+test("timeline: with no library the Casts line falls back to the typed characters", function()
+    local NS = T.load({ libFiles = {}, mutate = function(m) installPaint(m) end }).NS
+    save(NS, rec(NS, { id = "this", casts = THIS }))
+    NS.Results.ShowFight("this")
+    NS.ResultsTimeline.Open(NS.Results.__ui().detail)
+    local ui = NS.ResultsTimeline.__ui()
+    for part, glyph in pairs({ help = "?", zoomIn = "+", zoomOut = "-" }) do
+        assertTrue(ui[part].glyph:IsShown() and not ui[part].icon:IsShown(), part .. ": the character")
+        assertEqual(ui[part].glyph:GetText(), glyph, part)
+    end
+end)
+
+-- ── the window titles (CT-20) ───────────────────────────────────────────────────────────────────
+-- Every window that shows one view reads `<Name> · <View>`, the plain name without the brand
+-- (standalone-windows, *Title text*). The HUD's bare name and the Combat Sequence's are held in
+-- tests/test_minimize.lua and tests/test_log_window.lua, the library windows' in tests/test_load.lua.
+-- red under: any of the five back to its old words ("Race", "Compare", "Gear view", "Ability timeline")
+test("window titles: every view's window reads the addon's name, a middle dot and the view", function()
+    local NS = fresh()
+    save(NS, rec(NS, { id = "this", casts = THIS }), rec(NS, { id = "best", casts = OTHER, dps = 9000 }))
+    NS.Results.ShowFight("this")
+    local pane = NS.Results.__ui().detail
+    assertTrue(NS.ResultsTimeline.Open(pane), "the timeline opened")
+    NS.ResultsCompare.Open(pane)
+    NS.ResultsGear.Open(pane)
+    local titles = {
+        { NS.Results, "Combat Trail \194\183 Results" },
+        { NS.ResultsTimeline, "Combat Trail \194\183 Ability timeline" },
+        { NS.ResultsCompare, "Combat Trail \194\183 Compare" },
+        { NS.ResultsGear, "Combat Trail \194\183 Gear view" },
+    }
+    if not NS.Compat.IsForever() then
+        NS.RaceWindow.Show()
+        titles[#titles + 1] = { NS.RaceWindow, "Combat Trail \194\183 Race" }
+    end
+    for _, t in ipairs(titles) do
+        local ui = t[1].__ui()
+        assertTrue(ui ~= nil, "not built: " .. t[2])
+        assertEqual(ui.frame.title:GetText(), t[2])
+    end
 end)

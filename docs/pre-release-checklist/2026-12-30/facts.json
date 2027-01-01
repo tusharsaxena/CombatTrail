@@ -1,0 +1,1543 @@
+{
+  "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/CombatTrail",
+  "addon": "CombatTrail",
+  "head": "978379a4efe0defa52278dd7c287728656d02a95",
+  "roster": {
+    "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
+    "clients": "retail+forever",
+    "slug": "tusharsaxena/CombatTrail"
+  },
+  "branch": {
+    "current": "feat/2026-12-30-pre-release",
+    "default": "master",
+    "dirty": [],
+    "record": [],
+    "upstream": null,
+    "ahead": null,
+    "behind": null,
+    "note": "ahead/behind are as of the last fetch; the command fetches first"
+  },
+  "tag": {
+    "name": "2.2.0-release",
+    "version": "2.2.0",
+    "commit": "d0127c21d718665aae603c5869ccc973f12adf6b",
+    "date": "2026-12-26",
+    "ancestor_of_head": true
+  },
+  "commits_since_tag": 27,
+  "smoke": {
+    "file": "docs/smoke-tests.md",
+    "checks": 441,
+    "since_tag": [
+      {
+        "id": "SM-CT-FD13",
+        "line": 360,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FD14",
+        "line": 361,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FD15",
+        "line": 362,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-R26",
+        "line": 407,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-10), from the owner's smoke sheet, Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/SMOKE.md`, recorded on the owner's word, on both clients",
+            "state": "cleared",
+            "date": "2026-12-10"
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "SM-CT-R46",
+        "line": 427,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-R47",
+        "line": 428,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-S23",
+        "line": 478,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner, 2026-12-30)",
+            "state": "cleared",
+            "date": "2026-12-30"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-S24",
+        "line": 479,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner, 2026-12-30)",
+            "state": "cleared",
+            "date": "2026-12-30"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-RM52",
+        "line": 637,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "SM-CT-RM71",
+        "line": 656,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "id line changed since tag"
+      },
+      {
+        "id": "SM-CT-FB1",
+        "line": 748,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB2",
+        "line": 749,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB3",
+        "line": 750,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB4",
+        "line": 751,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB5",
+        "line": 752,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB6",
+        "line": 753,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB7",
+        "line": 754,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB8",
+        "line": 755,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner, 2026-12-30)",
+            "state": "cleared",
+            "date": "2026-12-30"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "SM-CT-FB9",
+        "line": 756,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner, 2026-12-30)",
+            "state": "cleared",
+            "date": "2026-12-30"
+          }
+        ],
+        "why": "new since tag"
+      }
+    ],
+    "blocking": [
+      "SM-CT-FD15",
+      "SM-CT-R46",
+      "SM-CT-RM52",
+      "SM-CT-RM71",
+      "SM-CT-FB1",
+      "SM-CT-FB2",
+      "SM-CT-FB3",
+      "SM-CT-FB4",
+      "SM-CT-FB5",
+      "SM-CT-FB6",
+      "SM-CT-FB7"
+    ],
+    "older_open": [
+      "SM-CT-P1",
+      "SM-CT-P2",
+      "SM-CT-P3",
+      "SM-CT-P4",
+      "SM-CT-P5",
+      "SM-CT-P6",
+      "SM-CT-P7",
+      "SM-CT-P8",
+      "SM-CT-P9",
+      "SM-CT-L1",
+      "SM-CT-L2",
+      "SM-CT-L3",
+      "SM-CT-L4",
+      "SM-CT-L5",
+      "SM-CT-L6",
+      "SM-CT-L7",
+      "SM-CT-L8",
+      "SM-CT-L9",
+      "SM-CT-N1",
+      "SM-CT-N2",
+      "SM-CT-N3",
+      "SM-CT-N4",
+      "SM-CT-N5",
+      "SM-CT-N6",
+      "SM-CT-N7",
+      "SM-CT-N8",
+      "SM-CT-N9",
+      "SM-CT-N10",
+      "SM-CT-N11",
+      "SM-CT-N12",
+      "SM-CT-N13",
+      "SM-CT-N14",
+      "SM-CT-N15",
+      "SM-CT-N16",
+      "SM-CT-N17",
+      "SM-CT-N18",
+      "SM-CT-N19",
+      "SM-CT-N20",
+      "SM-CT-N21",
+      "SM-CT-N22",
+      "SM-CT-N23",
+      "SM-CT-N25",
+      "SM-CT-N26",
+      "SM-CT-F1",
+      "SM-CT-F2",
+      "SM-CT-F3",
+      "SM-CT-F4",
+      "SM-CT-F5",
+      "SM-CT-F6",
+      "SM-CT-F7",
+      "SM-CT-F8",
+      "SM-CT-F9",
+      "SM-CT-F10",
+      "SM-CT-F11",
+      "SM-CT-F12",
+      "SM-CT-F13",
+      "SM-CT-F14",
+      "SM-CT-F15",
+      "SM-CT-F16",
+      "SM-CT-F17",
+      "SM-CT-F18",
+      "SM-CT-F19",
+      "SM-CT-F20",
+      "SM-CT-H1",
+      "SM-CT-H2",
+      "SM-CT-H3",
+      "SM-CT-H4",
+      "SM-CT-H5",
+      "SM-CT-H6",
+      "SM-CT-H7",
+      "SM-CT-H9",
+      "SM-CT-H10",
+      "SM-CT-H11",
+      "SM-CT-H12",
+      "SM-CT-H13",
+      "SM-CT-H14",
+      "SM-CT-H15",
+      "SM-CT-H16",
+      "SM-CT-H18",
+      "SM-CT-H19",
+      "SM-CT-H20",
+      "SM-CT-H21",
+      "SM-CT-H22",
+      "SM-CT-H24",
+      "SM-CT-H25",
+      "SM-CT-LG1",
+      "SM-CT-LG2",
+      "SM-CT-LG3",
+      "SM-CT-LG4",
+      "SM-CT-LG5",
+      "SM-CT-LG6",
+      "SM-CT-LG7",
+      "SM-CT-LG8",
+      "SM-CT-LG9",
+      "SM-CT-LG10",
+      "SM-CT-LG11",
+      "SM-CT-LG12",
+      "SM-CT-LG13",
+      "SM-CT-LG15",
+      "SM-CT-LG16",
+      "SM-CT-LG17",
+      "SM-CT-LG18",
+      "SM-CT-LG19",
+      "SM-CT-LG20",
+      "SM-CT-LG21",
+      "SM-CT-LG22",
+      "SM-CT-LG23",
+      "SM-CT-LG24",
+      "SM-CT-LG25",
+      "SM-CT-LG26",
+      "SM-CT-SQ2",
+      "SM-CT-SQ3",
+      "SM-CT-SQ4",
+      "SM-CT-SQ5",
+      "SM-CT-SQ6",
+      "SM-CT-SQ7",
+      "SM-CT-SQ8",
+      "SM-CT-SQ9",
+      "SM-CT-SQ10",
+      "SM-CT-SQ11",
+      "R4-CT-SM1",
+      "R4-CT-SM2",
+      "R4-CT-SM3",
+      "R4-CT-SM4",
+      "R4-CT-SM5",
+      "R4-CT-SM6",
+      "R4-CT-SM7",
+      "R4-REV-SM2",
+      "R4-REV-SM1",
+      "R5-CT-SM1",
+      "R5-CT-SM2",
+      "R5-CT-SM3",
+      "R5-CT-SM5",
+      "R5-CT-SM4",
+      "R6-CT-SM1",
+      "R7-CT-SM1",
+      "R7-CT-SM2",
+      "SM-CT-R1",
+      "SM-CT-R2",
+      "SM-CT-R3",
+      "SM-CT-R4",
+      "SM-CT-R5",
+      "SM-CT-R6",
+      "SM-CT-R7",
+      "SM-CT-R8",
+      "SM-CT-R9",
+      "SM-CT-R10",
+      "SM-CT-R11",
+      "SM-CT-R12",
+      "SM-CT-R13",
+      "SM-CT-R15",
+      "SM-CT-R16",
+      "SM-CT-R14",
+      "SM-CT-R18",
+      "SM-CT-R19",
+      "SM-CT-R22",
+      "SM-CT-R23",
+      "SM-CT-R24",
+      "SM-CT-R25",
+      "SM-CT-R21",
+      "SM-CT-R20",
+      "SM-CT-R28",
+      "SM-CT-R29",
+      "SM-CT-R30",
+      "SM-CT-R32",
+      "SM-CT-R33",
+      "SM-CT-R34",
+      "SM-CT-R35",
+      "SM-CT-R36",
+      "SM-CT-R37",
+      "SM-CT-R38",
+      "SM-CT-R39",
+      "SM-CT-R40",
+      "SM-CT-R41",
+      "SM-CT-R42",
+      "SM-CT-R43",
+      "SM-CT-R44",
+      "SM-CT-R45",
+      "SM-CT-T1",
+      "SM-CT-T2",
+      "SM-CT-T3",
+      "SM-CT-T4",
+      "SM-CT-T5",
+      "SM-CT-T6",
+      "SM-CT-T7",
+      "SM-CT-T8",
+      "SM-CT-T9",
+      "SM-CT-T10",
+      "SM-CT-T11",
+      "SM-CT-T12",
+      "SM-CT-T13",
+      "SM-CT-T14",
+      "SM-CT-T15",
+      "SM-CT-T16",
+      "SM-CT-T17",
+      "SM-CT-S1",
+      "SM-CT-S2",
+      "SM-CT-S3",
+      "SM-CT-S4",
+      "SM-CT-S5",
+      "SM-CT-S6",
+      "SM-CT-S7",
+      "SM-CT-S8",
+      "SM-CT-S10",
+      "SM-CT-S11",
+      "SM-CT-S12",
+      "SM-CT-S14",
+      "SM-CT-S15",
+      "SM-CT-S17",
+      "SM-CT-M2",
+      "SM-CT-M3",
+      "SM-CT-M4",
+      "SM-CT-M7",
+      "SM-CT-M8",
+      "SM-CT-D1",
+      "SM-CT-D2",
+      "SM-CT-D3",
+      "SM-CT-D4",
+      "SM-CT-D5",
+      "SM-CT-D6",
+      "SM-CT-D7",
+      "SM-CT-D8",
+      "SM-CT-D9",
+      "SM-CT-D10",
+      "SM-CT-D11",
+      "SM-CT-D12",
+      "SM-CT-D13",
+      "SM-CT-RM1",
+      "SM-CT-RM2",
+      "SM-CT-RM3",
+      "SM-CT-RM4",
+      "SM-CT-RM5",
+      "SM-CT-RM6",
+      "SM-CT-RM8",
+      "SM-CT-RM9",
+      "SM-CT-RM10",
+      "SM-CT-RM11",
+      "SM-CT-RM12",
+      "SM-CT-RM13",
+      "SM-CT-RM14",
+      "SM-CT-RM15",
+      "SM-CT-RM16",
+      "SM-CT-RM17",
+      "SM-CT-RM18",
+      "SM-CT-RM19",
+      "SM-CT-RM20",
+      "SM-CT-RM21",
+      "SM-CT-RM23",
+      "SM-CT-RM24",
+      "SM-CT-RM25",
+      "SM-CT-RM26",
+      "SM-CT-RM27",
+      "SM-CT-RM28",
+      "SM-CT-RM29",
+      "SM-CT-RM30",
+      "SM-CT-RM31",
+      "SM-CT-RM32",
+      "SM-CT-RM33",
+      "SM-CT-RM34",
+      "SM-CT-RM35",
+      "SM-CT-RM36",
+      "SM-CT-RM37",
+      "SM-CT-RM38",
+      "SM-CT-RM39",
+      "SM-CT-RM40",
+      "SM-CT-RM41",
+      "SM-CT-RM42",
+      "SM-CT-RM43",
+      "SM-CT-RM87",
+      "SM-CT-RM88",
+      "SM-CT-RM89",
+      "SM-CT-RM44",
+      "SM-CT-RM45",
+      "SM-CT-RM47",
+      "SM-CT-RM51",
+      "SM-CT-RM53",
+      "SM-CT-RM54",
+      "SM-CT-RM55",
+      "SM-CT-RM56",
+      "SM-CT-RM57",
+      "SM-CT-RM58",
+      "SM-CT-RM59",
+      "SM-CT-RM60",
+      "SM-CT-RM61",
+      "SM-CT-RM62",
+      "SM-CT-RM63",
+      "SM-CT-RM64",
+      "SM-CT-RM65",
+      "SM-CT-RM66",
+      "SM-CT-RM67",
+      "SM-CT-RM68",
+      "SM-CT-RM69",
+      "SM-CT-RM70",
+      "SM-CT-RM72",
+      "SM-CT-RM73",
+      "SM-CT-RM74",
+      "SM-CT-RM75",
+      "SM-CT-RM76",
+      "SM-CT-RM93",
+      "SM-CT-RM96",
+      "SM-CT-RM97",
+      "SM-CT-RM77",
+      "SM-CT-RM78",
+      "SM-CT-RM79",
+      "SM-CT-RM80",
+      "SM-CT-RM81",
+      "SM-CT-RM83",
+      "SM-CT-RM84",
+      "SM-CT-RM85",
+      "SM-CT-RM90",
+      "SM-CT-RM91",
+      "SM-CT-RM92",
+      "SM-CT-RM98",
+      "SM-CT-RM99",
+      "SM-CT-RM101"
+    ],
+    "note": "States are releasing-§2's (cleared, failed, retired, blank) read from each Result line's opening words. B8 blocks on blocking (every Result line cleared or retired); W1 lists older_open. A check with no Result line is no-result-line; retired_mark says its id line marks it retired, which counts only once a `Result: retired` line records it."
+  },
+  "libka0s": {
+    "vendored": "1.150.0",
+    "line": "CLAUDE.md:65",
+    "newest": "1.150.0",
+    "current": true
+  },
+  "standard": {
+    "places": {
+      "toc_x_standard": true,
+      "readme_badge": true,
+      "claude_md": true
+    },
+    "quirks": [
+      {
+        "file": "docs/midnight-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.153.1"
+      },
+      {
+        "file": "docs/forever-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.153.1"
+      }
+    ],
+    "current": "2.153.1",
+    "stamps_current": true
+  },
+  "interface": {
+    "tocs": [
+      {
+        "file": "CombatTrail.toc",
+        "numbers": [
+          120107,
+          16001
+        ],
+        "clients": [
+          "retail",
+          "forever"
+        ]
+      }
+    ],
+    "readme_badges": [
+      {
+        "label": "Midnight",
+        "version": "12.1.7",
+        "client": "retail"
+      },
+      {
+        "label": "Forever",
+        "version": "1.60.1",
+        "client": "forever"
+      }
+    ],
+    "badges_match": true,
+    "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
+  },
+  "version": {
+    "toc": "2.2.0",
+    "at_tag": "2.2.0",
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
+  },
+  "proposal": {
+    "base": "2.2.0",
+    "level": "minor",
+    "version": "2.3.0",
+    "set_by": [
+      {
+        "sha": "bdffa36d65",
+        "subject": "RV-CT: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "adds default key(s) toolScale"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "978379a4ef",
+        "subject": "Pre-release: correct the figures in three seed questions",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "55ff1af522",
+        "subject": "Seeds (retail): re-validated against 12.1.7.71586 (2026-12-30)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "9beaf40806",
+        "subject": "docs(settings): review the settings panel, 2026-12-30",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "ec51f02994",
+        "subject": "Audit: standard v2.153.1, eight Low deviations, none that blocks a release",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "825d71b61f",
+        "subject": "Re-vendor LibKa0s v1.150.0: test kit revision 84, no change in game",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "7379b97f0a",
+        "subject": "Docs: quirks catalog at standard v2.153.1, with the right AbbreviateNumbers call",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "46bbb804d3",
+        "subject": "Smoke: the owner passed the 4 checks of the 90-day retention, the live DPS and the damage chart",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "c97f1b6049",
+        "subject": "CT-CHART: The damage chart measures columns that hold the pet's damage by the merged damage",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "806515d272",
+        "subject": "CT-FMT: The live DPS takes the number ladder, with no decimal tail",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "eb371b0d09",
+        "subject": "CT-02: count only the fights that hold no best toward the fight cap",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "dad66a1423",
+        "subject": "CT-01: keep fights for 90 days by default",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "86cb75946f",
+        "subject": "R2-CT: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "b8d35db76f",
+        "subject": "Smoke: the owner passed the 3 checks of the 2026-12-28 issue batch",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "ae1b4d26d5",
+        "subject": "CT-169-F: re-pin insightsFilter for the heatmap, approved by the owner",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "14b0862c7e",
+        "subject": "Hold the insightsFilter ceilings for the owner",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "12c4191d84",
+        "subject": "CT-169-F: re-pin insightsFilter for the heatmap",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "a0c9d3e402",
+        "subject": "CT-169: Insights shows when you fight",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "bdffa36d65",
+        "subject": "RV-CT: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "adds default key(s) toolScale"
+      },
+      {
+        "sha": "4ba073b98b",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "8eb384a203",
+        "subject": "Re-vendor LibKa0s v1.145.0: the chart bars reach close to their names and numbers",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "384dc13658",
+        "subject": "Re-vendor LibKa0s v1.144.0: WebP is binary, no change in game",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "20bfcb2de6",
+        "subject": "Showcase: publish to CurseForge",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "220ddcef34",
+        "subject": "Showcase: render the deck",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "7a0a1a0bb8",
+        "subject": "Re-vendor LibKa0s v1.143.0: the Insights cards take the figure box look",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "5221f051a9",
+        "subject": "Docs: the figure box look, its recipe and smoke rows SM-CT-FB1 to FB5",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "23403381f1",
+        "subject": "Figure boxes: the skin's Card, a muted label over a white figure (skinning-§12)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "f5a860a99f",
+        "subject": "Results window: no line under its tabs",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      }
+    ],
+    "flags": [],
+    "note": "a heuristic over commit words and defaults diffs; the command reads the diffs and may raise or lower it with a reason (releasing-§3)"
+  },
+  "hot_paths": {
+    "newest_bundle": {
+      "path": "docs/perf-analysis/20261210-125819",
+      "commit": "7011d6f6c1ba75b5a733cfc1871e7b819e80f2b5",
+      "date": "2026-12-10"
+    },
+    "base": {
+      "kind": "tag",
+      "ref": "2.2.0-release"
+    },
+    "files": [
+      {
+        "path": "core/ChartsSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/SkinSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/BuffSeeds.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/Hearthstones.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/Profile.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/CalloutSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Charts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsHeatmap.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLog.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogWindow.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsAppearance.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsCompose.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsComposeMaster.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsDefaultLine.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPicker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWidgets.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWindowTab.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/PerfPanel.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanel.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanelRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/StepperIndex.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlockRoles.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Verdict.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictCollect.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictConstants.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictFacts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictScore.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsCopyWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsMarker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsToolScale.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "locales/enUS.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "locales/enUS_Insights.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Format.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Hud_Appearance.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Hud_Best.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Hud_Chart.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Hud_States.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/RaceWindow_Best.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/RaceWindow_Board.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/RaceWindow_States.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Results.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "modules/Results_Compare.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Results_Detail.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Results_Insights.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Results_InsightsData.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Retention.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Slices.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "modules/Style.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/General.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/History.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      }
+    ],
+    "note": "files changed since base, vendored libraries (libs/, shipped in the package) flagged vendored, files named for a debug or diagnostic mode flagged debug_named; whether a change touches a hot path is judged from the diff, and a handler that runs only while a debug or diagnostic mode is on is not one (releasing-§2.B11)"
+  },
+  "schema": {
+    "changed": false,
+    "head": {
+      "value": "14",
+      "at": "core/Database.lua:77",
+      "file": "core/Database.lua"
+    },
+    "at_tag": {
+      "value": "14",
+      "at": "core/Database.lua:77",
+      "file": "core/Database.lua"
+    },
+    "files_changed": [],
+    "evidence": [],
+    "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
+  },
+  "screenshots": {
+    "last_commit_date": "2026-12-27",
+    "visual_candidates": [
+      {
+        "sha": "55ff1af522",
+        "date": "2026-12-30",
+        "subject": "Seeds (retail): re-validated against 12.1.7.71586 (2026-12-30)"
+      },
+      {
+        "sha": "c97f1b6049",
+        "date": "2026-12-30",
+        "subject": "CT-CHART: The damage chart measures columns that hold the pet's damage by the merged damage"
+      },
+      {
+        "sha": "806515d272",
+        "date": "2026-12-30",
+        "subject": "CT-FMT: The live DPS takes the number ladder, with no decimal tail"
+      },
+      {
+        "sha": "eb371b0d09",
+        "date": "2026-12-30",
+        "subject": "CT-02: count only the fights that hold no best toward the fight cap"
+      },
+      {
+        "sha": "dad66a1423",
+        "date": "2026-12-30",
+        "subject": "CT-01: keep fights for 90 days by default"
+      },
+      {
+        "sha": "86cb75946f",
+        "date": "2026-12-29",
+        "subject": "R2-CT: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows"
+      },
+      {
+        "sha": "a0c9d3e402",
+        "date": "2026-12-28",
+        "subject": "CT-169: Insights shows when you fight"
+      },
+      {
+        "sha": "bdffa36d65",
+        "date": "2026-12-28",
+        "subject": "RV-CT: re-vendor LibKa0s v1.148.0 and add Tool window scale"
+      },
+      {
+        "sha": "4ba073b98b",
+        "date": "2026-12-28",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)"
+      }
+    ],
+    "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
+  },
+  "pkgmeta": {
+    "ignore": [
+      ".luacheckrc",
+      ".pkgmeta",
+      ".gitignore",
+      ".gitattributes",
+      "docs",
+      "tests",
+      "tools",
+      "CLAUDE.md",
+      "DEPENDENCIES.md",
+      "media/logos/*.png",
+      "media/logos/*.jpg",
+      "media/screenshots",
+      "_dev",
+      "*.bak"
+    ],
+    "player_files_changed": [
+      "README.md",
+      "core/ChartsSetup.lua",
+      "core/SkinSetup.lua",
+      "defaults/BuffSeeds.lua",
+      "defaults/Hearthstones.lua",
+      "defaults/Profile.lua",
+      "libs/LibKa0s/CalloutSettings.lua",
+      "libs/LibKa0s/Charts.lua",
+      "libs/LibKa0s/ChartsHeatmap.lua",
+      "libs/LibKa0s/ChartsRender.lua",
+      "libs/LibKa0s/DebugLog.lua",
+      "libs/LibKa0s/DebugLogWindow.lua",
+      "libs/LibKa0s/ExportWindow.lua",
+      "libs/LibKa0s/IconBrowser.lua",
+      "libs/LibKa0s/LibKa0s.xml",
+      "libs/LibKa0s/OptionsAppearance.lua",
+      "libs/LibKa0s/OptionsCompose.lua",
+      "libs/LibKa0s/OptionsComposeMaster.lua",
+      "libs/LibKa0s/OptionsDefaultLine.lua",
+      "libs/LibKa0s/OptionsSkinPicker.lua",
+      "libs/LibKa0s/OptionsWidgets.lua",
+      "libs/LibKa0s/OptionsWindowTab.lua",
+      "libs/LibKa0s/PerfPanel.lua",
+      "libs/LibKa0s/SimPanel.lua",
+      "libs/LibKa0s/SimPanelRender.lua",
+      "libs/LibKa0s/StepperIndex.lua",
+      "libs/LibKa0s/TooltipBlockRoles.lua",
+      "libs/LibKa0s/Verdict.lua",
+      "libs/LibKa0s/VerdictCollect.lua",
+      "libs/LibKa0s/VerdictConstants.lua",
+      "libs/LibKa0s/VerdictFacts.lua",
+      "libs/LibKa0s/VerdictScore.lua",
+      "libs/LibKa0s/VerdictSettings.lua",
+      "libs/LibKa0s/WaypointArrowSettings.lua",
+      "libs/LibKa0s/WidgetsCopyWindow.lua",
+      "libs/LibKa0s/WidgetsMarker.lua",
+      "libs/LibKa0s/WidgetsToolScale.lua",
+      "locales/enUS.lua",
+      "locales/enUS_Insights.lua",
+      "modules/Format.lua",
+      "modules/Hud_Appearance.lua",
+      "modules/Hud_Best.lua",
+      "modules/Hud_Chart.lua",
+      "modules/Hud_States.lua",
+      "modules/RaceWindow_Best.lua",
+      "modules/RaceWindow_Board.lua",
+      "modules/RaceWindow_States.lua",
+      "modules/Results.lua",
+      "modules/Results_Compare.lua",
+      "modules/Results_Detail.lua",
+      "modules/Results_Insights.lua",
+      "modules/Results_InsightsData.lua",
+      "modules/Retention.lua",
+      "modules/Slices.lua",
+      "modules/Style.lua",
+      "settings/General.lua",
+      "settings/History.lua"
+    ],
+    "nothing_for_players": false
+  },
+  "curseforge": {
+    "project_ids": {
+      "CombatTrail.toc": "1864863"
+    },
+    "comments": {
+      "CombatTrail.toc": null
+    },
+    "published": true,
+    "note": "published = a TOC carries ## X-Curse-Project-ID (toc-file-§1); not published: releasing-§2.B14 is n/a, citing the TOC's comment"
+  },
+  "audit": {
+    "bundle": "docs/audits/2026-12-30",
+    "commit": "ec51f029946d0e64c4cf47c4fb71f3765ae57c56",
+    "standard_version": "2.153.1",
+    "claimed": [],
+    "note": "claimed = a commit after the audit starts with the id. That alone never closes a deviation: read its cited lines at HEAD and find the rule met (releasing-§2.B17)"
+  },
+  "attempt": {
+    "file": "docs/pre-release-checklist/attempt.json",
+    "version": null,
+    "interface": null,
+    "waivers": [],
+    "open_questions": [
+      "CT-01",
+      "CT-03",
+      "CT-09",
+      "CT-12",
+      "CT-20",
+      "CT-21",
+      "CT-22",
+      "CT-23",
+      "SETTINGS:gap:modules/LaneRender.lua:line-thickness",
+      "SETTINGS:gap:docs/settings-panel.md:fixed-by-design",
+      "SETTINGS:words:lanes/General",
+      "SETTINGS:words:lanes/Size and position",
+      "SETTINGS:words:lanes/Icons",
+      "SETTINGS:words:lanes/Background and border",
+      "SETTINGS:words:lanes/Ticks and labels",
+      "SETTINGS:words:lanes/Visibility",
+      "SETTINGS:words:hud/Behavior",
+      "SETTINGS:words:hud/Layout",
+      "SETTINGS:words:hud/Clock and figures",
+      "SETTINGS:words:hud/Damage chart",
+      "SETTINGS:words:hud/Spell rows",
+      "SETTINGS:words:hud/Window",
+      "SETTINGS:words:sequence/General",
+      "SETTINGS:words:sequence/Docked drawer",
+      "SETTINGS:words:sequence/Detached window",
+      "SETTINGS:words:sequence/Order and display",
+      "SETTINGS:words:sequence/What to show",
+      "SETTINGS:words:sequence/Storage",
+      "SETTINGS:words:sequence/Results window",
+      "SETTINGS:words:history/Recording filters",
+      "SETTINGS:words:history/History",
+      "SETTINGS:words:history/Results window",
+      "SETTINGS:words:history/New-best toast",
+      "SETTINGS:words:race/General",
+      "SETTINGS:words:race/End of the race",
+      "SETTINGS:words:race/Scoring rules",
+      "SETTINGS:words:race/Race window",
+      "SEED:retail:buffs:59641",
+      "SEED:retail:buffs:61212",
+      "SEED:retail:buffs:64670",
+      "SEED:retail:buffs:101115",
+      "SEED:retail:buffs:405815",
+      "SEED:retail:wellfed:33774",
+      "SEED:retail:wellfed:43730",
+      "SEED:retail:wellfed:128307",
+      "SEED:retail:wellfed:128308",
+      "SEED:retail:wellfed:142271",
+      "SEED:retail:wellfed:147055",
+      "SEED:retail:wellfed:147226",
+      "SEED:retail:wellfed:147476",
+      "SEED:retail:wellfed:154295",
+      "SEED:retail:wellfed:161495",
+      "SEED:retail:wellfed:175797",
+      "SEED:retail:wellfed:192475",
+      "SEED:retail:wellfed:270372",
+      "SEED:retail:wellfed:276214",
+      "SEED:retail:wellfed:279882",
+      "SEED:retail:wellfed:295402",
+      "SEED:retail:wellfed:383212",
+      "SEED:retail:wellfed:391589",
+      "SEED:retail:wellfed:391590",
+      "SEED:retail:wellfed:391596",
+      "SEED:retail:wellfed:391603",
+      "SEED:retail:wellfed:391615",
+      "SEED:retail:wellfed:391619",
+      "SEED:retail:wellfed:391620",
+      "SEED:retail:wellfed:391624",
+      "SEED:retail:wellfed:391626",
+      "SEED:retail:wellfed:391628",
+      "SEED:retail:wellfed:391641",
+      "SEED:retail:wellfed:391643",
+      "SEED:retail:wellfed:391657",
+      "SEED:retail:wellfed:391664",
+      "SEED:retail:wellfed:392749",
+      "SEED:retail:wellfed:393372",
+      "SEED:retail:wellfed:394174",
+      "SEED:retail:wellfed:394196",
+      "SEED:retail:wellfed:405420",
+      "SEED:retail:wellfed:405444",
+      "SEED:retail:wellfed:405452",
+      "SEED:retail:wellfed:405454",
+      "SEED:retail:wellfed:410276",
+      "SEED:retail:wellfed:450905",
+      "SEED:retail:wellfed:450906",
+      "SEED:retail:wellfed:450907",
+      "SEED:retail:wellfed:455290",
+      "SEED:retail:wellfed:455325",
+      "SEED:retail:wellfed:462148",
+      "SEED:retail:wellfed:466400",
+      "SEED:retail:wellfed:1214555",
+      "SEED:retail:wellfed:1214575",
+      "SEED:retail:wellfed:1239149",
+      "SEED:retail:wellfed:1248409",
+      "SEED:retail:wellfed:1248415",
+      "SEED:retail:wellfed:1263074",
+      "SEED:retail:wellfed:1271918"
+    ]
+  }
+}

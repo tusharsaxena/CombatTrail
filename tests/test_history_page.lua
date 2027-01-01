@@ -340,7 +340,7 @@ test("history page: the minimum length tooltip names this client's default", fun
     local NS = T.load().NS
     local want = NS.Compat.IsForever() and 15 or 30
     local tip = NS.FindSchemaRow("history.minLength").tooltip
-    assertTrue(type(tip) == "string" and tip:find("default is " .. want .. " seconds", 1, true) ~= nil, tostring(tip))
+    assertTrue(type(tip) == "string" and tip:find("Default: " .. want .. " seconds.", 1, true) ~= nil, tostring(tip))
 end)
 
 test("history page: every tab renders without printing", function()

@@ -177,7 +177,6 @@ local STEPS = {
     -- dropped, so every window shows its bar. Idempotent: a fresh profile stores none.
     { to = 14, perProfile = true, run = function(_, profile) NS.DropTitleBarSwitch(profile) end },
 }
-NS.__migrationSteps = STEPS   -- test seam only
 
 --- Step 5's body: `profile.log`'s retired keys (the Source and Target column toggles, the drawer's
 --- fold and its folded line) dropped. A profile with no `log` table is left alone.
@@ -371,6 +370,8 @@ function NS:InitDB()
         db.RegisterCallback(NS, "OnProfileChanged", function(event, d, key) NS.OnProfileChanged(event, d, key) end)
         db.RegisterCallback(NS, "OnProfileCopied", function(event, d, key) NS.OnProfileChanged(event, d, key) end)
         db.RegisterCallback(NS, "OnProfileReset", function(event, d) NS.OnProfileChanged(event, d) end)
+        -- A deleted profile is never the active one: nothing to re-read, one line for the log (DC-3).
+        db.RegisterCallback(NS, "OnProfileDeleted", function(event, _, key) NS.Debug("Set", "%s '%s'", event, key) end)
     end
 end
 
@@ -379,7 +380,8 @@ function NS:RunMigrations()
     local g, sv = db.global, _G[addonName .. "DB"]
     -- A fresh install: no stamp yet (0, the default). Every install that ever ran this loop was stamped
     -- at least 1 (the first release's step), so 0 means nothing was stored before this load.
-    local fresh = (tonumber(g.schemaVersion) or 0) == 0
+    local from = tonumber(g.schemaVersion) or 0
+    local fresh = from == 0
     for _, step in ipairs(STEPS) do
         if (g.schemaVersion or 0) < step.to then
             if step.perProfile then
@@ -391,4 +393,6 @@ function NS:RunMigrations()
             g.schemaVersion = step.to
         end
     end
+    -- Logging is off at every login, so the line is held until it is turned on (DC-2).
+    if not fresh and g.schemaVersion ~= from then NS.DebugAtEnable("Migrate", "v%s -> v%s", from, g.schemaVersion) end
 end

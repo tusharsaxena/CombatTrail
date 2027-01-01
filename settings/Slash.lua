@@ -70,8 +70,8 @@ NS.COMMANDS = {
     { "unlock",      L["Unlock the DPS HUD and the windows to move them"],
                                                                    feature(function() doLock(false) end) },
     { "test",        NS.Compat.ForClient(RETAIL)
-                         and L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race"]
-                         or L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test notree holds a fight read with no talent tree"],
+                         and L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test race [idle|armed|running|result] holds a sample race; /ct test merged counts the pet's damage as yours"]
+                         or L["Test mode: sample data in the lanes, the HUD and the Results window; /ct test notree holds a fight read with no talent tree; /ct test merged counts the pet's damage as yours"],
                                                                    feature(function(rest) doTest(rest) end) },
     { "sim",         L["Sim mode: a made-up fight played in real time"],
                                                                    feature(function(rest) doSim(rest) end) },
@@ -224,7 +224,6 @@ cli = SlashLib:New({
     -- The dispatcher's own refusals land in the console as one `Cmd` line each (debug-logging-§4).
     debug        = function(tag, message) NS.Debug(tag, "%s", message) end,
 })
-Sl.__dispatcher = cli
 
 --- A verb that writes one composed Master row (`enable`/`disable` the `general.enabled` row,
 --- `lock`/`unlock` the `general.locked` row): through the seam, echoed by the CLI so the stored value is what the player reads
@@ -313,11 +312,13 @@ end
 --- `test`: test mode on or off, through the Master controls' row. On Retail `test race [state]` holds
 --- a sample race (Race mode, plan Task E1); the word is absent on WoW Forever, where `test` ignores it.
 --- On WoW Forever `test notree` holds the fight read with no talent tree (test-sim 2026-12-14 TS-3);
---- the word is absent on Retail, where `test` ignores it the same way.
+--- the word is absent on Retail, where `test` ignores it the same way. `test merged` holds the fight
+--- with the pet's damage folded in, on both clients (test-sim 2026-12-31 TS-2).
 function doTest(rest)
     local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(%S*)")
     if word:lower() == "race" and NS.Compat.ForClient(RETAIL) then return NS.TestRace(more) end
     if word:lower() == "notree" and NS.Compat.ForClient(FOREVER) then return NS.TestNoTree() end
+    if word:lower() == "merged" then return NS.TestMerged() end
     NS.ToggleTestMode()
 end
 

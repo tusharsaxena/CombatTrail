@@ -256,6 +256,12 @@ function NS.TestNoTree()
     return NS.Preview.TestNoTree()
 end
 
+--- `/ct test merged` (test-sim 2026-12-31 TS-2): test mode's fight with the pet's damage folded in.
+function NS.TestMerged()
+    if refused() then return false end
+    return NS.Preview.TestMerged()
+end
+
 --- Whether Sim mode reads on: the sim's step window shown or a sim running (modules/Sim.lua).
 function NS.IsSimMode()
     return NS.Sim.IsOn()

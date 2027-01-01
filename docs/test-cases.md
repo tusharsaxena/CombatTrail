@@ -45,6 +45,16 @@ Total.
 - load order: every derived path exists on disk
 - load order: no libs/ path leaked into the addon's own list
 
+### test_locale.lua (7)
+
+- locale: the literal reader decodes escapes, joins a concatenation and skips comments
+- locale: every enUS key is defined once, in one file
+- locale: the reader sees every key the loaded enUS table holds
+- locale: every key the code reads has an enUS entry
+- locale: every enUS key is read by the addon's files
+- locale: every enUS value uses characters every shipped face draws
+- locale: each topic file's TOC line says it is load-bearing
+
 ### test_vendor_sync.lua (3)
 
 - libs/LibKa0s is the LibKa0s release CLAUDE.md says this addon bundles
@@ -90,7 +100,7 @@ Total.
 - disabled 2+3: disabling through the write seam leaves NO registration behind
 - disabled 2+3: /ct disable takes the same route and leaves nothing registered
 - disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms
-- disabled 5: every window that was shown is hidden, refused at the source
+- disabled 5: every window and lane that was shown is hidden, refused at the source
 - disabled 6: every event fired anyway writes nothing, prints nothing, shows nothing
 - disabled 7: every verb answers while disabled; a feature verb answers exactly one refusal line
 - disabled 8: launcher clicks and the key bindings write nothing and show nothing
@@ -105,7 +115,7 @@ Total.
 - disabled: no authored file arms a bare C_Timer.After but the panel's drag throttle
 - disabled: no authored frame carries a non-unit event registration
 
-### test_surface_parity.lua (15)
+### test_surface_parity.lua (21)
 
 - parity: the degraded load is the library-absent load, and it initializes and answers /ct
 - parity: the DebugLog stub carries every member this addon calls
@@ -122,6 +132,12 @@ Total.
 - parity: the Toast stub carries the live instance's surface
 - parity: the Callout stub answers every member a live call-out has (Retail)
 - parity: the Options stub carries every Helpers member this addon calls
+- parity: the Skin stub carries the library's whole vocabulary and every member this addon calls
+- parity: the Schema stub carries every member this addon calls
+- parity: NS.Compat answers the same surface with and without the library
+- parity: with no Charts major the Insights tab keeps its filters and says so
+- parity: with no Stepper major the store's size is counted in the asker's frame
+- parity: with no Tooltip major every placer attaches the tooltip above its element
 
 ### test_slash.lua (24)
 
@@ -202,7 +218,7 @@ Total.
 - lane layout: TickStep reads the spacing setting and the haste
 - lane layout: LaneSize is length by icon, plus the padding, turned for up and down
 
-### test_lane_render.lua (41)
+### test_lane_render.lua (43)
 
 - lane render: a push shows one icon with the cast's texture
 - lane render: the pool reuses frames after expiry
@@ -228,6 +244,8 @@ Total.
 - lane render: the size follows width, icon size, padding and direction
 - lane render: the label reads You, and the pet's name or a dimmed Pet
 - lane render: background and now line follow their switches
+- lane render: Now line width defaults to 2 px and widens the line whichever way the lane runs
+- lane render: Glow thickness defaults to 2 px and moves a live icon's ring out by what it is set to
 - lane render: icon levels stay within laneLevel+1..laneLevel+8 after 500 pushes
 - lane render: the newest icon has the highest level in the band
 - lane render: lane uses its configured strata (default LOW) and Apply moves live icons with it
@@ -327,7 +345,7 @@ Total.
 - lane visibility: a lane set to never or switched off needs no event
 - lane visibility: stand-down drops every registration and the hide-after timer
 
-### test_lanes_page.lua (26)
+### test_lanes_page.lua (29)
 
 - lanes page: all seven tabs exist, General first and Ignored spells last
 - lanes page: every lane setting has a row for each lane
@@ -348,13 +366,16 @@ Total.
 - lanes page: preview fills the picked lane with sample casts
 - lanes page: a Use class color companion draws the player's class color
 - lanes page: the words follow options-ui-§16/§21 and frame-layering-§1
+- lanes page: Now line width and Glow thickness run 1 to 6 and gray out with their switch
+- lanes page: Label text and Frame by name are text boxes, and Enter saves what was typed
+- settings pages: every drawn text row names its choices or its control (options-ui-§36)
 - lanes page: every pixel row says (px) (options-ui-§21 Units)
 - lanes page: the three texture pickers offer Flat, so the flat default stays pickable
 - lanes page: the Frame level tooltip says lanes at one level mix their icons (frame-layering-§3)
 - lanes link: off by default; on, the Pet lane reads the Player lane's look but keeps its own place
 - lanes link: a linked Pet lane follows the Player lane's Visibility
 - lanes link: the Pet lane's tabs show only the rows it keeps while linked, with a note
-- lanes link: Copy from Player lane gives the Pet lane its own copy and unlinks it
+- lanes link: Copy settings from Player lane gives the Pet lane its own copy and unlinks it
 
 ### test_probe.lua (35)
 
@@ -1520,7 +1541,7 @@ Total.
 - log table: the categories and the auto attacks decide what shows; no amount test
 - log table: the chips are four, in order, with their categories and tips
 - log table: on WoW Forever the Buffs and Debuffs chips say what the client hides; Retail's say nothing
-- log page: on WoW Forever the aura settings' tooltips end with the note; Retail's do not
+- log page: on WoW Forever the aura settings' tooltips hold the note before the default; Retail's do not
 - log table: smoke row R5-CT-SM5 quotes the WoW Forever aura note as shipped
 - log table feed: instant reveals every line, newest first; a scroll pauses and Resume follows
 - log table feed: the view's count moves on with the ring and always equals a full walk
@@ -1753,7 +1774,7 @@ Total.
 - results: an incomplete race's Delta is shown muted, compared but never the best
 - results: the sample history's clean board drops on an ignore-list edit
 
-### test_insights_data.lua (16)
+### test_insights_data.lua (18)
 
 - insights: Filter opens wide; on Retail Include incomplete and Clean only judge the races
 - insights: Options lists each facet's values among the fights every other filter passes, with counts
@@ -1771,8 +1792,10 @@ Total.
 - insights: Compute buckets the damage tail, the 25 s outlier in 20+
 - insights: Compute lists late casts by spell, ignored apart, a sealed one as Unknown
 - insights: on WoW Forever there is no Races filter and no race-only section
+- insights: worked out in steps, the options and every figure equal the one-pass answer
+- insights: a step that raises passes its error on, and leaves a one-frame call whole
 
-### test_insights.lua (27)
+### test_insights.lua (35)
 
 - insights tab: built on its first show, its label lit while it shows; /ct results insights opens it
 - insights tab: the dropdowns list the stored fights with their counts, led by All
@@ -1801,6 +1824,14 @@ Total.
 - insights charts: every bar of data draws the skin's bar texture, under this addon's skin
 - insights charts: the damage tail after the buzzer draws in the chart's bar color, not a best's blue
 - insights tab: a switch back with nothing moved computes and lays out nothing
+- insights in steps: a filter shows at once, the last figures stay under the loading sign
+- insights in steps: the first show waits under the sign, never the empty state
+- insights in steps: a second filter and a saved fight each start the pass again, one result drawn
+- insights in steps: hidden, the pass stops; shown again, it runs
+- insights in steps: the stand-down cancels the pass, and it runs in combat
+- insights in steps: a board tab's own figures are worked out in steps too
+- insights in steps: with no LibKa0s the figures come in the click's frame
+- insights in steps: test mode over a pass under way lands the samples alone, and its end the player's own
 
 ### test_share.lua (17)
 
@@ -1822,7 +1853,7 @@ Total.
 - share: a lost race prints that it could not be read, and has no score line
 - share: on WoW Forever a saved race still shares, and no race line is printed
 
-### test_timeline.lua (16)
+### test_timeline.lua (19)
 
 - timeline: rows order long CDs first
 - timeline: decodes packed casts
@@ -1838,8 +1869,11 @@ Total.
 - timeline: Escape goes to it first, and it closes with the Results window
 - timeline: the empty cases
 - timeline: a stand-down refuses the open
-- timeline: no authored file adds a literal number to GetFrameLevel()
+- timeline: no authored file gives SetFrameLevel a bare number
 - timeline: a re-open of the same pair builds and lays out nothing; the pet toggle rebuilds
+- timeline: every control on the Casts line draws its mark from the shared catalog
+- timeline: with no library the Casts line falls back to the typed characters
+- window titles: every view's window reads the addon's name, a middle dot and the view
 
 ### test_timeline_marks.lua (11)
 
@@ -1994,9 +2028,10 @@ Total.
 - grip lock: the Results window has no lock, and its grip ignores it
 - grip lock: Sizing hands isLocked to the library; a locked press starts no drag and the grip hides
 
-### test_fade.lua (24)
+### test_fade.lua (25)
 
 - fade: General > Window carries the library's three rows, on, 0.2 s and 0.2 s, 0 to 1 in 0.05
+- window tab: the fade rows' labels and tooltips are the library's own words
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
@@ -2085,7 +2120,47 @@ Total.
 - flush notes: the Lanes page's notes keep the row gap, the linked Pet lane's note included
 - flush notes: the Race mode page's notes keep the row gap (Retail)
 
-### test_preview.lua (23)
+### test_settings_words.lua (37)
+
+- settings words: Lanes > General: every row says its default and fits its label
+- settings words: Lanes > Size and position: every row says its default and fits its label
+- settings words: Lanes > Icons: every row says its default and fits its label
+- settings words: Lanes > Background and border: every row says its default and fits its label
+- settings words: Lanes > Ticks and labels: every row says its default and fits its label
+- settings words: Lanes > Visibility: every row says its default and fits its label
+- settings words: DPS HUD > Behavior: every row says its default and fits its label
+- settings words: DPS HUD > Layout: every row says its default and fits its label
+- settings words: DPS HUD > Clock and figures: every row says its default and fits its label
+- settings words: DPS HUD > Damage chart: every row says its default and fits its label
+- settings words: DPS HUD > Spell rows: every row says its default and fits its label
+- settings words: DPS HUD > Window: every row says its default and fits its label
+- settings words: Combat Sequence > General: every row says its default and fits its label
+- settings words: Combat Sequence > Docked drawer: every row says its default and fits its label
+- settings words: Combat Sequence > Detached window: every row says its default and fits its label
+- settings words: Combat Sequence > Order and display: every row says its default and fits its label
+- settings words: Combat Sequence > What to show: every row says its default and fits its label
+- settings words: Combat Sequence > Storage: every row says its default and fits its label
+- settings words: Combat Sequence > Results window: every row says its default and fits its label
+- settings words: History > Recording filters: every row says its default and fits its label
+- settings words: History > History: every row says its default and fits its label
+- settings words: History > Results window: every row says its default and fits its label
+- settings words: History > New-best toast: every row says its default and fits its label
+- settings words: Race mode > General: every row says its default and fits its label
+- settings words: Race mode > End of the race: every row says its default and fits its label
+- settings words: Race mode > Scoring rules: every row says its default and fits its label
+- settings words: Race mode > Race window: every row says its default and fits its label
+- settings words: Lanes: a row that needs another is gray without it
+- settings words: DPS HUD: a row that needs another is gray without it
+- settings words: Combat Sequence: a row that needs another is gray without it
+- settings words: History: a row that needs another is gray without it
+- settings words: Race mode: a row that needs another is gray without it
+- settings words: Lanes: the names the review gave
+- settings words: DPS HUD: the names the review gave
+- settings words: Combat Sequence: the names the review gave
+- settings words: History: the names the review gave
+- settings words: Race mode: the names the review gave
+
+### test_preview.lua (24)
 
 - preview: test mode fills lanes, HUD and Results with sample strip, nothing written to db
 - preview: entering combat ends test mode
@@ -2098,6 +2173,7 @@ Total.
 - preview: a sample fight is the same each time, and its parts agree
 - preview: the sample history is built once a session, and each ask gets its own copy
 - preview: on WoW Forever, /ct test notree holds a fight read with no talent tree, and the footer names the hunter alone
+- preview: /ct test merged holds a fight with the pet's damage folded in, its chart and pace on the merged scale
 - preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back
 - preview: the first-run skin picker closed with no choice leaves the client's default skin
 - preview: a sample record carries a Combat Sequence: every plan cast, and made-up buffs and debuffs
@@ -2170,7 +2246,7 @@ Total.
 - sim race: race-newbest plays to its result card under a folded HUD with the Race window attached, and under a folded detached Race window
 - sim race: WoW Forever has no race scenario
 
-### test_showcase.lua (20)
+### test_showcase.lua (23)
 
 - showcase: every sample record adds up: rows to the damage, player plus pet, DPS over its length
 - showcase: every WoW Forever sample spell row is one the client names; Multi-Shot is rank 1
@@ -2192,6 +2268,9 @@ Total.
 - showcase: sim newbest toasts the fight (toast.fights) and says NEW_BEST on Retail; stop clears both
 - showcase: a real toast outlives the samples' cleanup
 - showcase: every Retail sample gear, trinket and potion id is the release season's
+- showcase: every Retail sample board names the map and the encounter its IDs are
+- showcase: the sample history reaches back through the 90 days kept, and its heatmap has a busy hour
+- showcase: test mode's lane shows a long-cooldown cast from the start
 
 ### test_sample_names.lua (2)
 
@@ -2236,6 +2315,32 @@ Total.
 - diagnostics: stood down, the runtime sections say so and the stored ones still print
 - diagnostics: the report arms no timer and registers no event
 - diagnostics: a rejected event is listed
+
+### test_debug_coverage.lua (23)
+
+- debug coverage: DC-1 no debug call builds its text before the console's gate
+- debug coverage: DC-1 a secret error from the client is logged as <secret>
+- debug coverage: DC-18 a meter or identity call that raises is one line for each different error
+- debug coverage: DC-2 an upgraded store says its versions once logging is on, a current or new one says nothing
+- debug coverage: DC-3 a deleted profile is one line
+- debug coverage: DC-4 the fights a login purges are said once logging is on, once
+- debug coverage: DC-4 a login purge that waits says so once, and its lines are held too
+- debug coverage: DC-4 the purge names a fight, a sim, and what /ct purge found
+- debug coverage: DC-5 a fight deleted, its note and its used items edited are a line each, never the note's words
+- debug coverage: DC-8 a fight the filters stop names the filter and its value
+- debug coverage: DC-11 enemies that could not be read say why, once a session, and a good read says nothing
+- debug coverage: DC-6 a hidden lane says which rule hid it, on change, and so does the report
+- debug coverage: DC-19 the lanes' sync says which lanes are on, and only when that changes
+- debug coverage: DC-7 a fight that finds the HUD closed says which rule keeps it so
+- debug coverage: DC-7 each open and close of the HUD is one line with its cause
+- debug coverage: DC-17 the report says the list's view, what opened and closed the HUD, and why the meter is off
+- debug coverage: DC-9 combat's end, an encounter's end and a parked fight are one line each
+- debug coverage: DC-10 a pet's own source is named by its creature number
+- debug coverage: DC-13 a race's quiet ends say what happened
+- debug coverage: DC-12 a stored fight or race with no toast says why
+- debug coverage: DC-14 a lane's ignore list writes a line for each change
+- debug coverage: DC-15 test mode, the sim and a share say what refused them
+- debug coverage: DC-16 the skin picker held, shown and closed are one line each
 
 ### test_skin_surfaces.lua (5)
 
@@ -2438,20 +2543,21 @@ Total.
 |-------|------:|
 | test_load.lua | 26 |
 | test_loadorder.lua | 5 |
+| test_locale.lua | 7 |
 | test_vendor_sync.lua | 3 |
 | test_settings.lua | 19 |
 | test_flow_report.lua | 1 |
 | test_confirm_combat.lua | 4 |
 | test_disabled.lua | 18 |
-| test_surface_parity.lua | 15 |
+| test_surface_parity.lua | 21 |
 | test_slash.lua | 24 |
 | test_lane_casts.lua | 33 |
 | test_lane_layout.lua | 13 |
-| test_lane_render.lua | 41 |
+| test_lane_render.lua | 43 |
 | test_icon_crop.lua | 8 |
 | test_lane_anchor.lua | 34 |
 | test_lane_visibility.lua | 30 |
-| test_lanes_page.lua | 26 |
+| test_lanes_page.lua | 29 |
 | test_probe.lua | 35 |
 | test_meter.lua | 50 |
 | test_format.lua | 25 |
@@ -2507,10 +2613,10 @@ Total.
 | test_target_level.lua | 12 |
 | test_results_sections.lua | 5 |
 | test_results_races.lua | 27 |
-| test_insights_data.lua | 16 |
-| test_insights.lua | 27 |
+| test_insights_data.lua | 18 |
+| test_insights.lua | 35 |
 | test_share.lua | 17 |
-| test_timeline.lua | 16 |
+| test_timeline.lua | 19 |
 | test_timeline_marks.lua | 11 |
 | test_compare.lua | 13 |
 | test_gear.lua | 6 |
@@ -2520,21 +2626,23 @@ Total.
 | test_window_chrome.lua | 15 |
 | test_minimize.lua | 19 |
 | test_grip_lock.lua | 8 |
-| test_fade.lua | 24 |
+| test_fade.lua | 25 |
 | test_master.lua | 8 |
 | test_usage_edit.lua | 4 |
 | test_usage_buffs.lua | 15 |
 | test_history_page.lua | 19 |
 | test_flush_notes.lua | 3 |
-| test_preview.lua | 23 |
+| test_settings_words.lua | 37 |
+| test_preview.lua | 24 |
 | test_sim.lua | 23 |
 | test_race_preview.lua | 10 |
 | test_sim_race.lua | 17 |
-| test_showcase.lua | 20 |
+| test_showcase.lua | 23 |
 | test_sample_names.lua | 2 |
 | test_real_name.lua | 5 |
 | test_bindings.lua | 14 |
 | test_diagnostics.lua | 11 |
+| test_debug_coverage.lua | 23 |
 | test_skin_surfaces.lua | 5 |
 | test_skin_escape.lua | 5 |
 | test_docs.lua | 15 |
@@ -2549,4 +2657,4 @@ Total.
 | test_skin_values.lua | 3 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **2087** |
+| **Total** | **2183** |

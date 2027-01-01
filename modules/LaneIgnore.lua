@@ -21,6 +21,13 @@ NS.LaneIgnore = LaneIgnore
 local IS_LANE = { player = true, pet = true }
 local LANE_NAME = { player = L["Player lane"], pet = L["Pet lane"] }
 
+-- The lists as the log names them (DC-14): no schema row holds one, so the settings writer's [Set] line
+-- never covers them, and each change writes its own.
+local PATH = { player = "lanes.player.ignore", pet = "lanes.pet.ignore" }
+local function log(fmt, laneKey, n)
+    if NS.Debug then NS.Debug("Set", fmt, PATH[laneKey], n) end
+end
+
 local function listOf(laneKey)
     local db = NS.db
     local lanes = db and db.profile and db.profile.lanes
@@ -59,6 +66,7 @@ function LaneIgnore.Add(laneKey, id)
     id = tonumber(id)
     if not (list and id) or list[id] == true then return false end
     list[id] = true
+    log("%s + %d", laneKey, id)
     changed(laneKey)
     return true
 end
@@ -69,6 +77,7 @@ function LaneIgnore.Remove(laneKey, id)
     id = tonumber(id)
     if not (list and id) or list[id] ~= true then return false end
     if isSeed(laneKey, id) then list[id] = false else list[id] = nil end
+    log("%s - %d", laneKey, id)
     changed(laneKey)
     return true
 end
@@ -78,7 +87,9 @@ function LaneIgnore.ResetToSeed(laneKey)
     local list = listOf(laneKey)
     if not list then return end
     for id in pairs(list) do list[id] = nil end
-    for id in pairs(NS.IgnoreSeedSet(laneKey)) do list[id] = true end
+    local n = 0
+    for id in pairs(NS.IgnoreSeedSet(laneKey)) do list[id], n = true, n + 1 end
+    log("%s reset: %d spells", laneKey, n)
     changed(laneKey)
 end
 

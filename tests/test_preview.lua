@@ -319,6 +319,45 @@ test("preview: on WoW Forever, /ct test notree holds a fight read with no talent
     NS.Preview.Stop()
 end)
 
+-- `/ct test merged` (test-sim 2026-12-31 TS-2; CT-CHART): what a pet class sees in combat, where the
+-- pet's damage is folded in the player's own figures: no Pet figure (Retail) or a dash (WoW Forever), and
+-- the chart and the pace on the merged damage. Bare `/ct test` keeps the fuller view, the pet beside it.
+-- red under: no merged word, so the held read carries a pet part and the chart the player's damage alone.
+test("preview: /ct test merged holds a fight with the pet's damage folded in, its chart and pace on the merged scale", function()
+    local NS = fresh()
+    local function read()
+        NS.Hud.Refresh()
+        local v = NS.Hud.View()
+        return v, NS.Slices.Get(v.fight.id)
+    end
+    NS.Slash:OnSlash("test")
+    local plain, rec = read()
+    assertTrue(plain.live.pet ~= nil and NS.Slices.PlayerOnly(rec), "plain test mode: the pet beside the player")
+    local playerDamage, petDamage, playerMax = plain.live.player.total, plain.live.pet.total, plain.chartView.max
+    NS.Slash:OnSlash("test merged")
+    assertEqual(NS.Preview.Mode(), "test", "switched in place")
+    assertEqual(NS.Preview.Diagnose().phase, "merged", "the held state")
+    local v, merged = read()
+    assertEqual(v.live.pet, nil, "no pet part")
+    assertEqual(v.live.petDash, NS.Compat.IsForever(), "the Pet row's dash is the folding client's")
+    assertEqual(v.live.player.total, playerDamage + petDamage, "the pet's damage in the player's total")
+    assertFalse(NS.Slices.PlayerOnly(merged), "the chart's steps hold the pet's damage too")
+    assertTrue(v.chartView.max > playerMax, "the chart on the merged scale")
+    local named = false
+    for _, s in ipairs(v.live.player.spells) do named = named or s.creatureName == NS.MockFights.Character("me").petName end
+    assertTrue(named, "the pet's own rows are in the list, named")
+    NS.Slash:OnSlash("test")
+    assertFalse(NS.Preview.IsActive(), "a bare /ct test turns it off")
+    NS.Slash:OnSlash("test merged")
+    assertTrue(NS.IsTestMode(), "from off, through the Test mode row, so the box follows")
+    assertEqual(NS.Preview.Diagnose().phase, "merged")
+    untouched(NS)
+    NS.Preview.Stop()
+    NS.Slash:OnSlash("test")
+    assertTrue(NS.Hud.View().live.pet ~= nil, "the next plain test mode has the pet beside again")
+    NS.Preview.Stop()
+end)
+
 test("preview: the first-run skin picker shows the HUD's sample in the skin, and its close puts it back", function()
     local inst = T.load{ loginPicker = true, mutate = function(m) installPaint(m) end }
     local NS = inst.NS

@@ -46,6 +46,11 @@ local _, NS = ...
 -- character's is: the HUD's footer names the sample hunter alone (CT-REV), and since the board key
 -- moves with the spec the pace bar reads as on a first fight. In test mode the word switches in place.
 --
+-- THE PET FOLDED IN (both clients, test-sim 2026-12-31 TS-2). `/ct test merged` holds the same fight as
+-- a pet class reads it in combat: the pet's damage in the player's own figures and spell rows, no Pet
+-- figure (a dash on WoW Forever), the chart and the pace on the merged damage (CT-CHART). Bare `/ct test`
+-- keeps the fuller view, the pet beside the player.
+--
 -- THE ALERTS (callout plan row C6, owner 2026-11-14). Plain `/ct test` stays the HUD's alone. The
 -- race word's result, a new best over the sample history, also shows the call-out's NEW_BEST
 -- (Countdown.SampleSay of Countdown.ResultWord, a real race's rule). Its running body is a still frame
@@ -69,6 +74,7 @@ Preview.TEST_FACTOR = 1.03
 -- How often test mode's lanes move on, and how far back their first fill reaches (s).
 Preview.LANE_TICK = 0.25
 Preview.LANE_BACK = 15
+Preview.LATE_MAJOR = 5   -- how long before the held moment its second long cooldown is cast (s)
 -- Race mode's held sample race (Retail): the state words (idle, test-sim 2026-12-09 TS-9: the Race
 -- window's idle body on the sample's dummy board), the default, and the running body's held
 -- moment (race seconds past the first hit, clear of the final countdown) at 3 percent over the best on
@@ -84,7 +90,7 @@ local resultsOpened   -- the Results window was opened by the preview (closed ag
 local dataset         -- the sample history the Results window reads meanwhile
 local still           -- test mode's held sample: { fight, plan }
 local raceWord        -- the sample race's held state word, while test mode holds one
-local noTree          -- test mode's held fight is read with no talent tree (`/ct test notree`)
+local heldWord        -- test mode's held fight in a state word: "notree" or "merged", nil for the plain one
 local queued          -- the next argument-less Start's options (Preview.Queue)
 local laneTimer, laneAt, laneZero
 
@@ -279,12 +285,15 @@ end
 
 -- The held HUD: the sample fight STILL_AT seconds past its first hit, beating the history's best on
 -- its board (the most a live body draws: the chart, the pace bar and the spell rows).
--- Its plan rules one interrupted cast into the lanes' first fill (MockFights' ruledCut, TS-14).
+-- Its plan rules one interrupted cast into the lanes' first fill (MockFights' ruledCut, TS-14), and
+-- its second long cooldown LATE_MAJOR seconds before the held moment, so a glowed icon is on the
+-- player's lane at once (test-sim 2026-12-31 TS-3).
 local function holdFight()
     local at = Preview.STILL_AT + NS.MockFights.FIRST_HIT
     holdLive(NS.MockFights.Sample({ id = "test", board = Preview.BOARD, length = Preview.TEST_LENGTH,
                                     factor = Preview.TEST_FACTOR, cut = { at - Preview.LANE_BACK, at },
-                                    noTree = noTree }, dataset),
+                                    lateMajor = at - Preview.LATE_MAJOR,
+                                    noTree = heldWord == "notree", merged = heldWord == "merged" }, dataset),
              Preview.STILL_AT)
 end
 
@@ -334,7 +343,7 @@ end
 local function stopTest()
     stopLanes()
     if still then NS.Slices.Forget(still.fight.id) end
-    still, noTree = nil, nil
+    still, heldWord = nil, nil
     if raceWord then
         raceWord = nil
         NS.RaceSample.Clear()
@@ -356,11 +365,14 @@ local RACING = { armed = true, running = true, stopping = true }
 --- The line refusing a start now, or nil: in combat, while a real fight is still being read (its
 --- settle), and while a real race is armed or racing. The sim's step session reads it as its refusal
 --- (modules/Sim.lua).
---- @return string|nil
+--- @return string|nil line
+--- @return string|nil why  the guard in plain English, for the log (DC-15)
 function Preview.Refusal()
-    if NS.Secrets.PlainTruth(UnitAffectingCombat("player")) then return L["Test mode is not available in combat."] end
-    if NS.Fight and NS.Fight.Current() then return L["Test mode is not available while a fight is being read."] end
-    if NS.Race and RACING[NS.Race.State()] then return L["Test mode is not available during a race."] end
+    if NS.Secrets.PlainTruth(UnitAffectingCombat("player")) then return L["Test mode is not available in combat."], "in combat" end
+    if NS.Fight and NS.Fight.Current() then
+        return L["Test mode is not available while a fight is being read."], "a fight is being read"
+    end
+    if NS.Race and RACING[NS.Race.State()] then return L["Test mode is not available during a race."], "a race is on" end
     return nil
 end
 
@@ -368,21 +380,22 @@ end
 --- simulator*; the Sim document's H5): Refusal's, then while test mode is on, in an instance and in a
 --- group, each read through NS.Compat at call time. A sim already playing is no refusal: a start
 --- switches it in place. The sim's step session reads it as its refusal (modules/Sim.lua).
---- @return string|nil
+--- @return string|nil line
+--- @return string|nil why  as Refusal's
 function Preview.SimRefusal()
-    local line = Preview.Refusal()
-    if line then return line end
-    if Preview.Mode() == "test" then return L["Sim mode is not available in test mode."] end
-    if NS.Compat.InInstance() then return L["Sim mode is not available in an instance."] end
-    if NS.Compat.InGroup() then return L["Sim mode is not available in a group."] end
+    local line, why = Preview.Refusal()
+    if line then return line, why end
+    if Preview.Mode() == "test" then return L["Sim mode is not available in test mode."], "test mode is on" end
+    if NS.Compat.InInstance() then return L["Sim mode is not available in an instance."], "in an instance" end
+    if NS.Compat.InGroup() then return L["Sim mode is not available in a group."], "in a group" end
     return nil
 end
 
 -- The line refusing a test start now: Refusal's, then while a sim runs (its session or its fight).
 local function testRefusal()
-    local line = Preview.Refusal()
-    if line then return line end
-    if NS.Sim and NS.Sim.Running() then return L["Test mode is not available while a sim runs."] end
+    local line, why = Preview.Refusal()
+    if line then return line, why end
+    if NS.Sim and NS.Sim.Running() then return L["Test mode is not available while a sim runs."], "a sim runs" end
     return nil
 end
 
@@ -402,7 +415,7 @@ end
 local function enter(opts)
     if mode == "sim" then return NS.Sim.Enter(opts.scenario) end
     if opts.race and NS.RaceSample then return startRaceTest(opts.race) end
-    noTree = opts.noTree == true or nil
+    heldWord = opts.held
     startTest()
 end
 
@@ -432,8 +445,9 @@ function Preview.Start(opts)
     queued = nil
     if NS.IsStoodDown() then return false end
     if delegatesToSession(opts) then return NS.Sim.Open(opts.scenario, opts.arm) end
-    local line = startRefusal(opts)
+    local line, why = startRefusal(opts)
     if line then
+        debug("%s refused: %s", opts.mode == "sim" and "sim" or "test", why)
         NS.Print(line)
         return false
     end
@@ -445,7 +459,7 @@ function Preview.Start(opts)
     clearLanes()
     enter(opts)
     repaintPanel()
-    debug("%s on (%s)", mode, tostring(mode == "sim" and NS.Sim.Scenario() or raceWord or noTree and "notree" or "held"))
+    debug("%s on (%s)", mode, mode == "sim" and NS.Sim.Scenario() or raceWord or heldWord or "held")
     return true
 end
 
@@ -465,7 +479,7 @@ end
 --- The sample race's held state word while test mode holds one, else nil.
 function Preview.RaceState() return Preview.Mode() == "test" and raceWord or nil end
 
--- Test mode's held views let go in place, before a state word holds another (SetRace, TestNoTree).
+-- Test mode's held views let go in place, before a state word holds another (SetRace, holdWord).
 local function releaseHeld()
     stopTest()
     endAlerts()
@@ -499,6 +513,7 @@ function Preview.TestRace(word)
         return false
     end
     if not NS.RaceMode.On() then
+        debug("test refused: Race mode is off")
         NS.Print(L["Race mode is off: turn it on on the Race mode page to race."])
         return false
     end
@@ -509,24 +524,36 @@ function Preview.TestRace(word)
     return Preview.RaceState() == word
 end
 
+-- Test mode's held fight in state word `word`: through the Test mode row, so the box follows; in test
+-- mode it switches the held fight in place.
+local function holdWord(word)
+    if Preview.Mode() == "test" then
+        releaseHeld()
+        heldWord = word
+        holdFight()
+        debug("test %s", word)
+        return true
+    end
+    Preview.Queue({ mode = "test", held = word })
+    NS.SetByPath("general.testMode", true)
+    queued = nil
+    return heldWord == word
+end
+
 --- `/ct test notree` (WoW Forever; test-sim 2026-12-14 TS-3): test mode's held fight read with no
 --- talent tree, as a low-level character's is (CT-REV), so the HUD's footer names the sample hunter
---- alone. Through the Test mode row so the box follows; in test mode it switches the held fight in
---- place. Absent on Retail, where every character has a spec.
+--- alone. Absent on Retail, where every character has a spec.
 --- @return boolean held
 function Preview.TestNoTree()
     if not NS.Compat.ForClient({ "forever" }) then return false end
-    if Preview.Mode() == "test" then
-        releaseHeld()
-        noTree = true
-        holdFight()
-        debug("test notree")
-        return true
-    end
-    Preview.Queue({ mode = "test", noTree = true })
-    NS.SetByPath("general.testMode", true)
-    queued = nil
-    return noTree == true
+    return holdWord("notree")
+end
+
+--- `/ct test merged` (both clients; test-sim 2026-12-31 TS-2): test mode's held fight with the pet's
+--- damage folded in the player's own, as a pet class reads it in combat.
+--- @return boolean held
+function Preview.TestMerged()
+    return holdWord("merged")
 end
 
 -- Give the windows back: the store to the Results window, each window let go if the preview opened
@@ -552,7 +579,7 @@ function Preview.Stop(reason)
     mode, dataset = nil, nil
     release()
     repaintPanel()
-    debug("%s off (%s)", tostring(was), reason or "switch")
+    debug("%s off (%s)", was, reason or "switch")
     return true
 end
 
@@ -560,13 +587,15 @@ end
 --- Results window it opened is dropped (the lifecycle hides it next), so the stand-up does not bring
 --- it back.
 function Preview.Suspend()
-    local was = Preview.active
+    local was, which = Preview.active, mode
     Preview.active = false
     stopRun(false, "standDown")
     if resultsOpened and NS.Results then NS.Results.wanted = false end
     mode, dataset, opened, resultsOpened = nil, nil, false, false
     NS.ResultsSource.Restore()
-    if was then repaintPanel() end
+    if not was then return end
+    debug("%s off (stood down)", which)
+    repaintPanel()
 end
 
 --- What the preview is doing, for the diagnostics report and the suites.
@@ -574,7 +603,7 @@ function Preview.Diagnose()
     local sim = NS.Sim and NS.Sim.Diagnose() or {}
     local phase = "none"
     if Preview.active then
-        phase = mode == "sim" and sim.phase or (raceWord and "race " .. raceWord) or (noTree and "notree") or "held"
+        phase = mode == "sim" and sim.phase or (raceWord and "race " .. raceWord) or heldWord or "held"
     end
     return { active = Preview.active, mode = Preview.Mode() or "none", phase = phase,
              scenario = Preview.active and mode == "sim" and sim.scenario or "none",

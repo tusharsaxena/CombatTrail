@@ -537,7 +537,7 @@ test("sim race: race-newbest plays to its result card under a folded HUD with th
         assertFalse(ui.content:IsShown(), what .. ": its body hidden")
         assertTrue(ui.fold:MarkerShown(), what .. ": the band carries the fold's marker")
         assertEqual(ui.fold:Marker():GetText(), "SIM", what .. ": the sim's word (FF-3)")
-        assertEqual(ui.frame.title:GetText(), "Race", what .. ": the title its own words")
+        assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race", what .. ": the title its own words")
         local readAt = NS.MockRaces.LENGTH + math.max(3.1, 4.2) + NS.RaceScoring.QUIET_BEFORE_READ
         playTo(S, t0, readAt + 0.1)
         assertTrue(RW.IsFolded(), what .. ": still folded at the read")
@@ -548,7 +548,7 @@ test("sim race: race-newbest plays to its result card under a folded HUD with th
         assertTrue(ui.content:IsShown(), what .. ": the body back")
         assertEqual(current(S), "result", what .. ": the result card")
         assertFalse(ui.fold:MarkerShown(), what .. ": the strip says it, the marker gone")
-        assertEqual(ui.frame.title:GetText(), "Race", what .. ": the title its own words")
+        assertEqual(ui.frame.title:GetText(), "Combat Trail \194\183 Race", what .. ": the title its own words")
         playTo(S, t0, readAt + NS.SimRace.RESULT_HOLD + 0.3)
         assertEqual(NS.Sim.Diagnose().phase, "results", what .. ": the scenario played to its end")
         untouched(S)

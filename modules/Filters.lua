@@ -22,12 +22,19 @@ end
 --- @return boolean ok
 --- @return string|nil reason  "short" (under the minimum length) or "filtered" (bosses only, or its
 ---   content kind switched off); nil when it passes
+--- @return string|nil rule  the filter that stopped it, for the recorder's log line: "length" (then the
+---   fight's length and the least one), "bosses" or "content" (then the kind)
 function Filters.Passes(identity, duration)
     local minLength = tonumber(setting("minLength")) or 0
-    if type(duration) ~= "number" or duration < minLength or duration <= 0 then return false, "short" end
+    if type(duration) ~= "number" or duration < minLength or duration <= 0 then
+        if type(duration) == "number" and duration < minLength then return false, "short", "length", duration, minLength end
+        return false, "short"
+    end
     if type(identity) ~= "table" then return false, "filtered" end
-    if setting("bossesOnly") == true and identity.isBoss ~= true then return false, "filtered" end
+    if setting("bossesOnly") == true and identity.isBoss ~= true then return false, "filtered", "bosses" end
     local content = setting("content")
-    if type(content) ~= "table" or content[identity.content] ~= true then return false, "filtered" end
+    if type(content) ~= "table" or content[identity.content] ~= true then
+        return false, "filtered", "content", identity.content
+    end
     return true
 end

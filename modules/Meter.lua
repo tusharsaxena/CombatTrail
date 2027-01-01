@@ -89,6 +89,14 @@ function Meter.Api()
     return api
 end
 
+-- A call that raised, once for each call and error (DC-18): a read that raises on every HUD update is one
+-- line, not one a beat. The gate's key is joined only while logging is on.
+local function logRaised(name, err)
+    if not NS.State.debug then return end
+    local key = name .. "\31" .. NS.SafeToString(err)
+    NS.DebugOnce(key, "Meter", "%s raised: %s", name, err)
+end
+
 --- Call C_DamageMeter[name](...) safely.
 --- @return boolean ok
 --- @return any a  the first result; on failure "unavailable" (no API or no such function) or "error"
@@ -99,7 +107,7 @@ function Meter.Call(name, ...)
     if type(fn) ~= "function" then return false, "unavailable" end
     local ok, a, b = pcall(fn, ...)
     if not ok then
-        debug("%s raised: %s", name, errorText(a))
+        logRaised(name, a)
         return false, "error", a
     end
     return true, a, b
@@ -325,6 +333,15 @@ local function readPlayer(acc, session, source, guid)
     return { total = total or 0, meterRate = meterRate, spells = readSpells(acc, source) }
 end
 
+-- The pet's own source, by its creature number (the Pet GUID's sixth part) and never its name (DC-10):
+-- which pet's source was read is what issue #14 turns on. The GUID is taken apart only while logging is on.
+local function logPetSource(petGUID, part)
+    if not NS.State.debug then return end
+    local guid = Secrets.PlainString(petGUID)
+    local creature = guid and guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)%-") or "unknown"
+    debug("pet part: own source, creature %s, %s damage, %d spells", creature, part.total, #part.spells)
+end
+
 -- The pet's own source: { total, meterRate, spells }, or nil when it dealt nothing or its read raised
 -- (the player's part stands; only a sealed pet read seals the whole read).
 local function readPetSource(acc, id, petGUID)
@@ -338,6 +355,7 @@ local function readPetSource(acc, id, petGUID)
     local part = { total = plain(acc, src.totalAmount) or 0, meterRate = plain(acc, src.amountPerSecond),
                    spells = readSpells(acc, src) }
     if part.total == 0 and #part.spells == 0 then return nil end
+    if not acc.sealed then logPetSource(petGUID, part) end
     return part
 end
 

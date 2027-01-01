@@ -223,7 +223,7 @@ local function tryArm()
     if not (armOn() and active()) or previewOn() or not idle() then return end
     if UnitAffectingCombat("player") then return end
     local ok, reason = NS.Race.Arm(armLength())
-    if not ok then return debug("auto-arm refused: %s", tostring(reason)) end
+    if not ok then return debug("auto-arm refused: %s", reason) end
     armedRace = NS.Race.Current()
     debug("auto-armed on a training dummy")
 end
